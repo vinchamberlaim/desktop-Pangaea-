@@ -18,11 +18,15 @@ section{padding:16px}
 #view{position:relative;background:#0b0f22;color:#fff;height:min(58vh,620px);overflow:hidden;display:grid;place-items:center}
 #view video,#view canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
 #idle{padding:24px;text-align:center;max-width:30em}
-#hit{background:var(--hit);color:#15193a;padding:16px}#hit .big{font-size:34px;margin:2px 0 6px}#hit p{margin:0 0 12px}
+#sign{position:absolute;inset:0;border:14px solid var(--c);display:flex;flex-direction:column;justify-content:flex-end;pointer-events:none;z-index:2}
+#sign p{margin:0;background:var(--c);color:var(--t);padding:10px 8px 2px;text-align:center;font:700 38px/1.05 system-ui,sans-serif}#sign small{display:block;font:600 17px/1.4 system-ui,sans-serif}
+#sign[data-s=ready]{--c:#fff;--t:#121838}#sign[data-s=hold]{--c:#ff8a1f;--t:#1d1000}#sign[data-s=got]{--c:#0b8f4a;--t:#fff}#sign[data-s=match]{--c:#d3121f;--t:#fff}
+#hit canvas{display:block;width:100%;max-height:190px;object-fit:contain;background:#0b0f22;margin-bottom:12px}
+#hit{background:#d3121f;color:#fff;padding:16px}#hit .big{font-size:34px;margin:2px 0 6px}#hit p{margin:0 0 12px}
 #isbn{font-weight:600;margin:0 0 8px}#status{margin:12px 0;min-height:1.45em}#seen{color:var(--soft);font-size:15px;margin:0;overflow-wrap:anywhere}
 .row{display:flex;flex-wrap:wrap;gap:10px}
 button,.btn{font:600 17px system-ui,sans-serif;min-height:48px;padding:10px 18px;border-radius:6px;border:2px solid var(--blue);background:var(--blue);color:#fff;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
-.alt{background:transparent;color:var(--ink);border-color:var(--line)}#hit button{border-color:#15193a;background:#15193a}#hit .alt{background:transparent;color:#15193a}
+.alt{background:transparent;color:var(--ink);border-color:var(--line)}#hit button{border-color:#fff;background:#fff;color:#8d0812}#hit .alt{background:transparent;color:#fff}
 button:disabled{opacity:.5}:focus-visible,.btn:focus-within{outline:3px solid var(--hit);outline-offset:2px}
 .btn input{position:absolute;opacity:0;width:1px;height:1px}
 ul{list-style:none;margin:12px 0;padding:0}li{display:flex;gap:8px;align-items:center;border-top:1px solid var(--line)}
@@ -34,7 +38,7 @@ textarea{width:100%;font:16px/1.4 system-ui,sans-serif;padding:10px;border:2px s
 </style></head><body>
 <header><h1>Cover spotter</h1><span id="count"></span></header>
 <main><div>
-<div id="view"><p id="idle">Point the camera at the ISBN barcode on the back, or at the title. It stops when one is on your list.</p><video id="video" playsinline muted hidden></video><canvas id="still" hidden></canvas></div>
+<div id="view"><p id="idle">Point the camera at the ISBN barcode on the back, or at the title. It stops when one is on your list.</p><video id="video" playsinline muted hidden></video><canvas id="still" hidden></canvas><div id="sign" data-s="ready" role="status" hidden><p><span id="signText"></span><small id="signSub"></small></p></div></div>
 <div id="hit" hidden role="alert"><span id="why"></span><p class="big" id="hitTitle"></p><p id="hitNote"></p><p id="back" style="font-weight:600"></p><div class="row"><button id="yes">Got it</button><button id="more" class="alt">Got it, look for more</button><button id="no" class="alt">Not that one</button></div></div>
 <section><div class="row"><button id="cam">Start camera</button><button id="torch" class="alt" hidden>Light</button><label class="btn alt">Take a photo<input id="photo" type="file" accept="image/*" capture="environment"></label></div>
 <p id="status" role="status"></p><p id="isbn" role="status"></p><p id="seen"></p></section>
@@ -127,11 +131,17 @@ async function look(src,w,h,[deg,max,neg],n=0){
   $('seen').textContent=read.length?'Reading: '+read.map(x=>x.text).join(' ').slice(0,160):'';
   return{c:neg?grab(src,w,h,deg,max):c,read,m:match(read)}}
 
+// ---- the big sign over the camera
+let checked=0;
+function sign(s,sub){const T={ready:'READY',hold:'HOLD STILL',got:'GOT IT, NEXT',match:'THAT\'S THE ONE'};
+  $('sign').hidden=!stream;$('sign').dataset.s=s;if($('signText').textContent!==T[s])$('signText').textContent=T[s];
+  const t=sub||(s==='ready'?'Show the first cover':checked+' checked'+(shots.length?', '+shots.length+' still being read':''));if($('signSub').textContent!==t)$('signSub').textContent=t}
 // ---- a hit
-let current=null,skip=new Map(),audio;
+let matchAt=0,current=null,skip=new Map(),audio;
 function show(c,m){current=m;
   const s=$('still'),g=s.getContext('2d');s.width=c.width;s.height=c.height;g.drawImage(c,0,0);g.strokeStyle='#ffd91a';g.lineWidth=Math.max(5,c.width/140);
   for(const b of m.boxes||[])g.strokeRect(b.x0-8,b.y0-8,b.x1-b.x0+16,b.y1-b.y0+16);
+  if(stream){$('hit').prepend(s);sign('match',m.it.title);matchAt=Date.now()}else $('view').prepend(s);
   s.hidden=false;$('idle').hidden=true;$('hit').hidden=false;$('why').textContent=m.why;$('hitTitle').textContent=m.it.title;$('hitNote').textContent=[m.it.id,m.note].filter(Boolean).join(' · ');if(!stream)say('Match found.');
   try{navigator.vibrate?.([200,80,200]);if(audio){const o=audio.createOscillator(),v=audio.createGain();v.gain.value=.25;o.frequency.value=880;o.connect(v).connect(audio.destination);o.start();o.stop(audio.currentTime+.3)}}catch{}
 }
@@ -156,19 +166,23 @@ const v=$('video');
 const live=()=>stream&&!busy,wait=ms=>new Promise(r=>setTimeout(r,ms));
 const ready=()=>v.videoWidth&&!document.hidden,wanted=m=>m&&!m.it.done&&!((skip.get(m.it)||0)>Date.now());
 let flow=0,shots=[],active=new Set(); // flow counts covers seen; shots is the buffer of pictures waiting to be read
-const thumb=()=>{const g=grab(v,v.videoWidth,v.videoHeight,0,24);return g.getContext('2d').getImageData(0,0,g.width,g.height).data};
+const thumb=()=>{const m=grab(v,v.videoWidth,v.videoHeight,0,192),g=grab(m,m.width,m.height,0,24);return g.getContext('2d').getImageData(0,0,g.width,g.height).data};
 const diff=(a,b)=>{if(!a||!b||a.length!==b.length)return 99;let t=0;for(let i=0;i<a.length;i+=4)t+=Math.abs(a[i]-b[i])+Math.abs(a[i+1]-b[i+1])+Math.abs(a[i+2]-b[i+2]);return t/(a.length*.75)};
 function loop(){codeLoop();for(let n=0;n<READERS;n++)readLoop(n)}
 // watches the camera: barcodes straight away, and one still picture of each new cover into the buffer
-async function codeLoop(){if(running)return;running=true;let prev,last,isbn='',taken=0;
+async function codeLoop(){if(running)return;running=true;let prev,last,moved=0,taken=0,state='ready';
   while(live()){if(ready()){
     const q=await quick(v,v.videoWidth,v.videoHeight,1920),now=thumb();if(!live())break;
-    const fresh=diff(now,last)>9,steady=diff(now,prev)<5;
-    if(q.isbn&&q.isbn!==isbn){isbn=q.isbn;if(!fresh||Date.now()-taken>400){flow++;taken=Date.now()}}
+    const t=Date.now(),change=diff(now,prev);prev=now;
+    if(change>7&&!moved){moved=t;state='hold'}
+    // a cover counts once the picture settles; if a hand never quite settles, take it anyway after a second
+    const settled=change<4,due=!last||diff(now,last)>9||moved;
+    if(due&&(settled||(moved&&t-moved>1000))){last=now;taken=t;moved=0;flow++;checked++;state='got';
+      if(!wanted(q.m)){shots.push({c:q.c,at:flow,isbn:q.isbn});if(shots.length>15)shots.shift()}}
+    else if(!q.m&&settled&&t-taken>5000){taken=t;if(!shots.length)shots.push({c:q.c,at:flow,isbn:q.isbn})}
+    if(t-matchAt>2500||state==='hold'&&t-matchAt>1200)sign(state);
     if(q.m)hit(q.c,q.m);
-    else if(steady&&(fresh||Date.now()-taken>5000)){if(fresh&&!q.isbn)flow++;last=now;taken=Date.now();
-      shots.push({c:q.c,at:flow,isbn:q.isbn});if(shots.length>15)shots.shift()}
-    prev=now;where();if(!current)say(shots.length?'Scanning. '+shots.length+' waiting to be read.':'Scanning…')}
+    where();if(!current)say('Scanning…')}
     await wait(60)}
   running=false}
 // several of these run side by side, each taking the next picture from the buffer
@@ -178,13 +192,14 @@ async function readLoop(n){if(active.has(n))return;active.add(n);
       if(m){m.isbn=f.isbn;hit(c,m,f.at);break}}}
   }catch(e){if(!n)$('seen').textContent='Barcodes only: the title reader could not load ('+e.message+').'}
   active.delete(n)}
-function stop(){stream?.getTracks().forEach(t=>t.stop());stream=null;shots=[];v.hidden=true;$('torch').hidden=true;$('idle').hidden=!!current;$('cam').textContent='Start camera'}
+let awake=null;
+function stop(){stream?.getTracks().forEach(t=>t.stop());stream=null;shots=[];$('sign').hidden=true;awake?.release().catch(()=>{});awake=null;v.hidden=true;$('torch').hidden=true;$('idle').hidden=!!current;$('cam').textContent='Start camera'}
 $('cam').onclick=async()=>{if(stream){stop();say('Camera off.');return}
   try{audio||=new AudioContext();audio.resume()}catch{}
   try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1080}}});
     v.srcObject=stream;await v.play();v.hidden=false;$('idle').hidden=true;$('cam').textContent='Stop camera';
     const t=stream.getVideoTracks()[0];$('torch').hidden=!t.getCapabilities?.().torch;let on=false;$('torch').onclick=()=>t.applyConstraints({advanced:[{torch:on=!on}]}).catch(()=>{});
-    flow=0;say('Scanning…');loop()
+    flow=checked=0;sign('ready');navigator.wakeLock?.request('screen').then(w=>awake=w).catch(()=>{});say('Scanning…');loop()
   }catch(e){stop();say(e.name==='NotFoundError'?'No camera on this device. Use Take a photo.':'The live camera is not available here. Check that Chrome is allowed to use the camera, or use Take a photo.')}};
 
 // ---- photos
