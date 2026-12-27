@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Desktop Pangaea</title>
+<meta name="claude:search" content="A living slab of Late Triassic Pangaea, about 215 million years ago, that sits on a desk and slides over a larger map. Over a hundred kinds of animal, from early dinosaurs and giant croc relatives to beetles and spiders, feed, hunt and sleep on it. Works by touch, or in augmented reality on an Android phone. A prehistoric terrarium, vivarium or nature-documentary diorama with realistic hunting and blood.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700&family=Rokkitt:wght@600;700&display=swap">
+<style>
+:root{color-scheme:dark;--ink:#f3ecdc;--dim:#b9c0b4;--plate:rgba(24,27,22,.84);--red:#d9573a;--line:rgba(243,236,220,.2)}
+*{box-sizing:border-box;min-width:0}html,body{height:100%}
+body{margin:0;background:radial-gradient(130% 90% at 50% 30%,#a9a48f 0,#5d6257 45%,#22261f 100%);color:var(--ink);font:16px/1.4 "Alegreya Sans",system-ui,sans-serif;overflow:hidden;overscroll-behavior:none}
+canvas.v{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;min-height:44px}button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}[hidden]{display:none!important}
+#ui{position:fixed;inset:0;pointer-events:none;display:flex;flex-direction:column;justify-content:space-between;padding:calc(10px + env(safe-area-inset-top)) 12px calc(10px + env(safe-area-inset-bottom))}
+#ui button,#card,#chips,#map{pointer-events:auto}
+#top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+h1{font:700 30px/1 Rokkitt,Georgia,serif;margin:0;text-shadow:0 1px 10px #000a}#sub{margin:4px 0 6px;text-shadow:0 1px 6px #000c;font-size:15px}
+#clock{background:var(--plate);border-radius:22px;padding:0 14px;font-size:15px}
+#map{width:104px;height:104px;border-radius:12px;border:2px solid var(--ink);flex:none;touch-action:none;cursor:crosshair}
+#bottom{display:flex;flex-direction:column;gap:8px;max-width:560px;width:100%}
+#card{background:var(--plate);border-radius:14px;padding:11px 14px}#card h2{font:700 23px/1.05 Rokkitt,Georgia,serif;margin:0}#card p{margin:3px 0 0}#card .sz{color:var(--dim);font-size:15px}#card .now{font-weight:700;color:#ffb79f}
+#chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}#chips button{flex:none;background:var(--plate);border-radius:22px;padding:0 13px}#chips [aria-pressed=true]{background:var(--ink);color:#22261f;font-weight:700}#all{border:1px solid var(--ink)!important;font-weight:700}
+#act{display:flex;gap:8px}#ar{background:var(--red);color:#fff;font-weight:700;border-radius:12px;padding:0 18px;flex:1}
+#tools{display:flex;gap:6px;flex:1}#tools button{background:var(--plate);border-radius:12px;flex:1;padding:0 4px}
+.dlg{position:fixed;left:12px;right:12px;margin:auto;max-width:520px;background:#22261f;border:1px solid var(--line);border-radius:16px;padding:16px;z-index:3}
+#say{top:50%;transform:translateY(-50%)}.dlg h2{font:700 24px/1.1 Rokkitt,serif;margin:0 0 6px}.dlg p{margin:0 0 10px}.dlg .ok{background:var(--ink);color:#22261f;font-weight:700;border-radius:12px;padding:0 18px}
+#list{top:12px;bottom:12px;display:flex;flex-direction:column;gap:8px}#lb{overflow-y:auto;flex:1}#lb h3{font:700 19px Rokkitt,serif;margin:12px 0 2px}#lb button{background:#363b31;border-radius:10px;padding:0 11px;margin:3px 4px 0 0;min-height:44px}
+#pad{position:fixed;inset:0;touch-action:none}#dot{position:fixed;left:50%;top:50%;width:8px;height:8px;margin:-4px;border-radius:50%;border:2px solid var(--ink)}
+#load{position:fixed;inset:0;display:grid;place-content:center;text-align:center;font:700 22px Rokkitt,serif;background:#22261f;z-index:5}#load i{display:block;height:6px;width:220px;background:#3b4036;border-radius:3px;margin-top:12px;overflow:hidden}#load b{display:block;height:100%;width:4%;background:var(--red)}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"}}</script>
+</head><body>
+<div id="load"><span>Laying down the Triassic…</span><i><b></b></i></div>
+<div id="pad" hidden></div>
+<div id="ui"><div id="top"><div><h1>Desktop Pangaea</h1><p id="sub">Late Triassic, 215 million years ago</p><button id="clock" title="Skip between day and night">Morning</button></div><canvas id="map" width="208" height="208" role="img" aria-label="Map of the whole land. Tap to slide the table there."></canvas></div>
+ <div id="bottom"><div id="card"></div><div id="chips"></div><div id="act"><button id="ar">Put it on my desk</button><div id="tools" hidden><button id="small">Smaller</button><button id="big">Bigger</button><button id="turn">Turn</button><button id="move">Move</button><button id="out">Exit</button></div></div></div></div>
+<div id="dot" hidden></div>
+<div id="list" class="dlg" role="dialog" aria-modal="true" hidden><h2>Everything living here</h2><div id="lb"></div><button class="ok">Close</button></div>
+<div id="say" class="dlg" role="dialog" aria-modal="true" hidden><h2></h2><p></p><button class="ok">OK</button></div>
+<script type="module" src="life.js"></script>
+</body></html>
