@@ -1,6 +1,6 @@
 // The moments you can look into. Each one is data plus a few small functions; the engine in life.js runs them all.
 // Leave a field out and the engine uses Pangaea's.
-import * as P0 from './cast.js?v=1798367238';
+import * as P0 from './cast.js?v=1798367459';
 
 const pangaea={key:'pangaea',title:'Desktop Pangaea',sub:'Late Triassic, 215 million years ago',when:'215 million years ago',load:'Laying down the Triassic…',
   blurb:'The first dinosaurs, giant croc relatives and 113 kinds of creature, back when all the land was one.',
@@ -32,17 +32,17 @@ const alps={key:'alps',title:'Hannibal in the Alps',sub:'Autumn, 218 BC',when:'2
     let s=smooth((h-line)/.1)*(1-smooth((sl-1.5)/.8));const tr=1-smooth((d-.022)/.028);c.lerp(C.snow,s);c.lerp(C.track,tr*(.5+.35*f));s*=1-tr*.8;return clamp(s)},
   sow(r,put,q,tree){const{x,z,h,sl,H}=q,{d}=near(x,z),w=alps.wood(x,z,H),a=r();if(d>.07&&h<.4&&sl<.95&&h>.01&&a<.075*w*(1-H.smooth((h-.26)/.14))){tree('conifer',.13+r()**1.5*.24);return}if(d>.06&&h<.44&&a>.9&&a<.9+.012*w){put('conifer',.03+r()*.05);return}if(a>.985&&d>.05)put('rock',(.006+r()**5*.075));else if(a>.955&&h<.3&&d>.06)put('log',.03+r()*.09);else if(a>.75&&a<.75+.13*H.smooth((.3-h)/.12)&&d>.05)put('fern',.012+r()*.014)},
   LOOK:{hide:['#4d4742','#6a625a','#857a6e','#3a3531',''],bay:['#3d2417','#5d3722','#7a4e33','#1c110b',''],dun:['#5b4a37','#7b6750','#a08c70','#33281d',''],grey:['#55524d','#7b7770','#a19c92','#34322e','spot'],goat:['#4a3a2c','#6d5742','#a8937a','#2c2119',''],
-    wool:['#5e4a34','#7a634a','#6b5540','#3f3022','spot'],red:['#6b2a22','#7d3a2e','#5c281f','#3d1814',''],flax:['#8d7f66','#a39578','#7d7059','#5c513f',''],indigo:['#2f3a4c','#3f4d61','#2c3644','#1d2530',''],pelt:['#4b3c2e','#675443','#58483a','#2d241b','spot'],white:['#a59c8b','#b8af9d','#988f7e','#776f60','']},
+    wool:['#5e4a34','#7a634a','#6b5540','#3f3022','spot'],red:['#6b2a22','#7d3a2e','#5c281f','#3d1814',''],flax:['#8d7f66','#a39578','#7d7059','#5c513f',''],indigo:['#2f3a4c','#3f4d61','#2c3644','#1d2530',''],pelt:['#4b3c2e','#675443','#58483a','#2d241b','spot'],white:['#a59c8b','#b8af9d','#988f7e','#6e2027','']},
   BIG:[
-['War elephant','eleph',2.5,'T',9,'hide',{dom:'march',say:'About 2.5 m at the shoulder'},'Elephants','Probably a small North African kind, now extinct. Polybius says they were starved and weak by the time they got down.'],
-['Hannibal','horse',1.45,'T',1,'bay',{dom:'march',say:'On horseback',rider:'purple'},'People','He was about 29. What he wore on the march isn’t known, so the dark cloak is a guess.'],
-['Numidian rider','horse',1.35,'T',8,'dun',{dom:'march',say:'Rider and small, tough horse',rider:'white'},'People','North African horsemen, famous for riding without a bridle.'],
-['Elephant driver','man',1.65,'T',9,'flax',{dom:'march',cloak:1,say:'Walking with his elephant'},'People','Each elephant had its own driver, who fed it and calmed it.'],
-['Libyan foot soldier','man',1.68,'T',24,'red',{dom:'march',cloak:1,pack:1,say:'On foot, carrying his kit'},'People','The core of the army. Many had fought beside Hannibal in Spain.'],
-['Iberian foot soldier','man',1.66,'T',18,'white',{dom:'march',pack:1,say:'On foot, carrying his kit'},'People','From Spain, often described in white tunics edged with crimson. Few had seen snow like this.'],
-['Gaulish ally','man',1.74,'T',12,'indigo',{dom:'march',cloak:1,say:'On foot'},'People','Some mountain and Po valley Gauls joined him. Good guides were worth more than gold up here.'],
+['War elephant','eleph',2.5,'T',9,'hide',{dom:'march',tone:.25,gear:['cap'],gearC:'#8b7c60',say:'About 2.5 m at the shoulder'},'Elephants','Probably a small North African kind, now extinct. Polybius says they were starved and weak by the time they got down.'],
+['Hannibal','horse',1.45,'T',1,'bay',{dom:'march',say:'On horseback',rider:'purple',tone:.45,beard:1},'People','He was about 29. What he wore on the march isn’t known, so the dark cloak is a guess.'],
+['Numidian rider','horse',1.35,'T',8,'dun',{dom:'march',say:'Rider and small, tough horse',rider:'white',tone:.22,beard:.5},'People','North African horsemen, famous for riding without a bridle.'],
+['Elephant driver','man',1.65,'T',9,'flax',{dom:'march',cloak:1,tone:.25,gear:['cap',0,'hood'],gearC:'#7d6a4c',say:'Walking with his elephant'},'People','Each elephant had its own driver, who fed it and calmed it.'],
+['Libyan foot soldier','man',1.68,'T',24,'red',{dom:'march',cloak:1,pack:1,tone:.3,beard:.6,gear:[0,'cap','hood'],gearC:'#5a2a22',say:'On foot, carrying his kit'},'People','The core of the army. Many had fought beside Hannibal in Spain.'],
+['Iberian foot soldier','man',1.66,'T',18,'white',{dom:'march',pack:1,tone:.55,beard:.4,gear:[0,'cap',0],gearC:'#54402c',say:'On foot, carrying his kit'},'People','From Spain, often described in white tunics edged with crimson. Few had seen snow like this.'],
+['Gaulish ally','man',1.74,'T',12,'indigo',{dom:'march',cloak:1,trews:1,tone:.88,beard:.8,hair:'#4a2f1a',gear:[0,0,'hood'],gearC:'#4b4a3c',say:'On foot'},'People','Some mountain and Po valley Gauls joined him. Good guides were worth more than gold up here.'],
 ['Pack mule','horse',1.3,'T',10,'grey',{dom:'march',say:'Loaded with food and tents',load:1,mule:1},'Animals','Polybius says pack animals broke through the fresh snow and stuck fast in the old ice beneath.'],
-['Mountain tribesman','man',1.7,'T',7,'pelt',{watch:1,cloak:1,steep:1,say:'Watching from the slopes'},'People','Local tribes ambushed the column and rolled rocks down on it in the narrow places.'],
+['Mountain tribesman','man',1.7,'T',7,'pelt',{watch:1,cloak:1,trews:1,tone:.78,beard:.8,hair:'#38261a',gear:['hood',0,'cap'],gearC:'#5d4b37',steep:1,say:'Watching from the slopes'},'People','Local tribes ambushed the column and rolled rocks down on it in the narrow places.'],
 ['Alpine ibex','horse',.9,'T',8,'goat',{horns:1,nk:.62,bk:1.12,lg:.92,steep:1,say:'About 90 cm at the shoulder'},'Animals','A wild goat of the high crags. Its rubbery hooves grip almost sheer rock.'],
 ['Chamois','horse',.75,'V',6,'goat',{horns:.35,nk:.72,steep:1,say:'About 75 cm at the shoulder'},'Animals','A small, quick mountain goat-antelope that comes down to the trees as the snow arrives.']],
   BUGS:[],

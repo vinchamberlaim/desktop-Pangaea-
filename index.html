@@ -16,7 +16,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;min-he
 h1{font:700 30px/1 Rokkitt,Georgia,serif;margin:0;text-shadow:0 1px 10px #000a}#sub{margin:4px 0 6px;text-shadow:0 1px 6px #000c;font-size:15px}
 #row{display:flex;gap:6px;flex-wrap:wrap;width:calc(100vw - 24px);max-width:560px}#row .br{flex-basis:100%;height:0;margin-top:-6px}#show{background:var(--ink);color:#22261f;font-weight:700;border-radius:22px;padding:0 15px;font-size:15px}#tray{display:grid;grid-template-columns:1fr 1fr;gap:6px}#tray button,#places{background:var(--plate)}#tray button{border-radius:12px}#places{border-radius:22px;padding:0 14px;font-size:15px}#tray,#tray button{pointer-events:auto}
 body.desk h1,body.desk #how{display:none}body.desk #sub{margin-top:0;max-width:240px}body.desk #card{padding:8px 13px;max-width:330px}body.desk #card h2{font-size:19px}body.desk #card p:not(.now):not(.help){display:none}body.desk #card.open p{display:block!important}body.desk #map{width:84px;height:84px}
-#clock,#how{background:var(--plate);border-radius:22px;padding:0 14px;font-size:15px}
+#clock,#snd,#how{background:var(--plate);border-radius:22px;padding:0 14px;font-size:15px}
 #map{width:104px;height:104px;border-radius:12px;border:2px solid var(--ink);flex:none;touch-action:none;cursor:crosshair}
 #bottom{display:flex;flex-direction:column;gap:8px;max-width:560px;width:100%}
 #card{background:var(--plate);border-radius:14px;padding:11px 14px}#card h2{font:700 23px/1.05 Rokkitt,Georgia,serif;margin:0}#card p{margin:3px 0 0}#card .sz{color:var(--dim);font-size:15px}#card .now{font-weight:700;color:#ffb79f}
@@ -34,12 +34,12 @@ body.desk h1,body.desk #how{display:none}body.desk #sub{margin-top:0;max-width:2
 </head><body>
 <div id="load"><span>Laying down the Triassic…</span><i><b></b></i></div>
 <div id="pad" hidden></div>
-<div id="ui"><div id="top"><div><h1>Desktop Pangaea</h1><p id="sub">Late Triassic, 215 million years ago</p><div id="row"><button id="show">Show me…</button><button id="places">Places</button><i class="br"></i><button id="clock">Make it night</button><button id="how">How do we know?</button></div></div><canvas id="map" width="208" height="208" role="img" aria-label="Map of the whole land. Tap to slide the table there."></canvas></div>
+<div id="ui"><div id="top"><div><h1>Desktop Pangaea</h1><p id="sub">Late Triassic, 215 million years ago</p><div id="row"><button id="show">Show me…</button><button id="places">Places</button><i class="br"></i><button id="clock">Make it night</button><button id="snd">Turn sound on</button><button id="how">How do we know?</button></div></div><canvas id="map" width="208" height="208" role="img" aria-label="Map of the whole land. Tap to slide the table there."></canvas></div>
  <div id="bottom"><div id="card"></div><div id="chips"></div><div id="tray" hidden><button id="small">Make it smaller</button><button id="big">Make it bigger</button><button id="turn">Turn it round</button><button id="move">Put it somewhere else</button></div><div id="act"><button id="ar">Put it on my desk</button><div id="tools" hidden><button id="corners">Mark the corners myself</button><button id="adjust">Size and position</button><button id="out">Leave the desk</button></div></div></div></div>
 <div id="dot" hidden></div>
 <div id="list" class="dlg" role="dialog" aria-modal="true" hidden><h2>Everything living here</h2><div id="lb"></div><button class="ok">Close</button></div>
 <div id="moments" class="dlg" role="dialog" aria-modal="true" hidden><h2>Show me…</h2><div id="mb"></div><p id="mn"></p><button class="ok">Close</button></div>
 <div id="placesD" class="dlg" role="dialog" aria-modal="true" hidden><h2>Go somewhere else in this world</h2><div id="pb"></div><p id="pn"></p><button class="ok">Close</button></div>
 <div id="say" class="dlg" role="dialog" aria-modal="true" hidden><h2></h2><p></p><button class="ok">OK</button></div>
-<script type="module" src="life.js?v=1798367238"></script>
+<script type="module" src="life.js?v=1798367459"></script>
 </body></html>
