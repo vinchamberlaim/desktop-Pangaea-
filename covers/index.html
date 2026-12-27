@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Cover spotter</title>
+<meta name="robots" content="noindex">
+<!-- The browser enforces this: the page can load its own files and cannot send anything to any other address. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' blob:; worker-src blob:; connect-src 'self' data: blob:; img-src data: blob:; media-src blob:; style-src 'unsafe-inline'; form-action 'none'; base-uri 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#10152b);--ink:light-dark(#121838,#f1f3ff);--soft:light-dark(#525a7d,#b4bbdc);--line:light-dark(#cfd4e8,#343c63);--blue:#2338a8;--hit:#ffd91a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 system-ui,sans-serif;overflow-x:clip}
+h1,h2,.big{font-family:system-ui,sans-serif;font-weight:700;line-height:1.05;margin:0}
+header{background:var(--blue);color:#fff;padding:14px 16px;display:flex;justify-content:space-between;align-items:center;gap:12px}
+h1{font-size:32px}h2{font-size:27px}#count{font-weight:600;white-space:nowrap}
+main{max-width:1240px;margin:auto;display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr)}
+@media(max-width:820px){main{grid-template-columns:minmax(0,1fr)}}
+section{padding:16px}
+#view{position:relative;background:#0b0f22;color:#fff;height:min(58vh,620px);overflow:hidden;display:grid;place-items:center}
+#view video,#view canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+#idle{padding:24px;text-align:center;max-width:30em}
+#hit{background:var(--hit);color:#15193a;padding:16px}#hit .big{font-size:34px;margin:2px 0 6px}#hit p{margin:0 0 12px}
+#isbn{font-weight:600;margin:0 0 8px}#status{margin:12px 0;min-height:1.45em}#seen{color:var(--soft);font-size:15px;margin:0;overflow-wrap:anywhere}
+.row{display:flex;flex-wrap:wrap;gap:10px}
+button,.btn{font:600 17px system-ui,sans-serif;min-height:48px;padding:10px 18px;border-radius:6px;border:2px solid var(--blue);background:var(--blue);color:#fff;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
+.alt{background:transparent;color:var(--ink);border-color:var(--line)}#hit button{border-color:#15193a;background:#15193a}#hit .alt{background:transparent;color:#15193a}
+button:disabled{opacity:.5}:focus-visible,.btn:focus-within{outline:3px solid var(--hit);outline-offset:2px}
+.btn input{position:absolute;opacity:0;width:1px;height:1px}
+ul{list-style:none;margin:12px 0;padding:0}li{display:flex;gap:8px;align-items:center;border-top:1px solid var(--line)}
+li label{flex:1;display:flex;gap:12px;align-items:center;padding:10px 0;cursor:pointer}li input{width:24px;height:24px;flex:none;accent-color:var(--blue)}
+li b{display:block;font-weight:600;line-height:1.25}li small{color:var(--soft);font-size:14px}li.done b{text-decoration:line-through;color:var(--soft)}
+li button{min-width:44px;padding:0;background:none;border:0;color:var(--soft);font-size:24px}
+textarea{width:100%;font:16px/1.4 system-ui,sans-serif;padding:10px;border:2px solid var(--line);border-radius:6px;background:transparent;color:inherit;margin:6px 0 10px}
+.note{color:var(--soft);font-size:15px}
+</style></head><body>
+<header><h1>Cover spotter</h1><span id="count"></span></header>
+<main><div>
+<div id="view"><p id="idle">Point the camera at the ISBN barcode on the back, or at the title. It stops when one is on your list.</p><video id="video" playsinline muted hidden></video><canvas id="still" hidden></canvas></div>
+<div id="hit" hidden role="alert"><span id="why"></span><p class="big" id="hitTitle"></p><p id="hitNote"></p><p id="back" style="font-weight:600"></p><div class="row"><button id="yes">Got it</button><button id="more" class="alt">Got it, look for more</button><button id="no" class="alt">Not that one</button></div></div>
+<section><div class="row"><button id="cam">Start camera</button><button id="torch" class="alt" hidden>Light</button><label class="btn alt">Take a photo<input id="photo" type="file" accept="image/*" capture="environment"></label></div>
+<p id="status" role="status"></p><p id="isbn" role="status"></p><p id="seen"></p></section>
+</div><section><h2>Looking for</h2><ul id="list"></ul>
+<label for="add">Add titles or ISBNs, one per line</label><textarea id="add" rows="3"></textarea>
+<div class="row"><button id="addBtn">Add</button><button id="clear" class="alt">Remove found</button></div>
+<p class="note">Everything stays on this phone. The camera pictures are read here and thrown away, the list is saved in this browser only, and the page is blocked from sending anything out.</p></section></main>
+<script>
+{
+const $=i=>document.getElementById(i),KEY='cover-spotter-1';
+const LIB=new URL('lib/',location.href.split('#')[0]).href;
+let items=[];
+try{const s=JSON.parse(localStorage.getItem(KEY));if(s){items=s.items;$('add').value=s.draft||''}}catch{}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({items,draft:$('add').value}))}catch{}};
+const say=t=>$('status').textContent=t;
+
+// ---- list
+function draw(){
+  $('list').replaceChildren(...items.map((it,n)=>{
+    const li=document.createElement('li'),l=document.createElement('label'),c=document.createElement('input'),d=document.createElement('span'),b=document.createElement('b'),s=document.createElement('small'),x=document.createElement('button');
+    c.type='checkbox';c.checked=it.done;c.onchange=()=>{it.done=c.checked;save();draw()};
+    b.textContent=it.title;s.textContent=[it.id,it.isbn?.length&&'ISBN '+it.isbn.join(' or '),it.more&&it.more+' picked so far'].filter(Boolean).join(' · ');d.append(b,s);l.append(c,d);
+    x.textContent='×';x.ariaLabel='Remove '+it.title;x.onclick=()=>{items.splice(n,1);save();draw()};
+    li.className=it.done?'done':'';li.append(l,x);return li}));
+  $('count').textContent=items.filter(i=>i.done).length+' of '+items.length+' found';
+}
+// every valid 13-digit book number in some text, dashes or spaces allowed
+function isbns(t){return[...new Set((String(t).match(/97[89](?:[- ]?\d){10}/g)||[]).map(x=>x.replace(/\D/g,'')).filter(d=>[...d].reduce((a,c,i)=>a+c*(i%2?3:1),0)%10===0))]}
+function addItems(a){let n=0;for(const i of a){let title=String(i.title||'').trim(),id=String(i.id||'').trim();
+  const isbn=isbns(title+' '+(i.isbn||'')+' '+id);title=title.replace(/[\d-]{13,17}/g,m=>isbns(m).length?'':m).replace(/^[\s,;:|]+|[\s,;:|]+$/g,'')||(isbn[0]&&'ISBN '+isbn[0])||'';
+  const old=items.find(o=>o.title.toLowerCase()===title.toLowerCase()&&(!id||!o.id||o.id===id));if(old&&isbn.length){old.isbn=[...new Set([...(old.isbn||[]),...isbn])];n++;continue}
+  if(!title||items.some(o=>id?o.id===id:o.title.toLowerCase()===title.toLowerCase()))continue;items.push({title,id,isbn,done:false});n++}
+  save();draw();return n}
+$('addBtn').onclick=()=>{const n=addItems($('add').value.split('\n').map(title=>({title})));$('add').value='';save();say(n+(n===1?' title added.':' titles added.'))};
+$('add').oninput=save;
+$('clear').onclick=()=>{items=items.filter(i=>!i.done);save();draw()};
+
+// ---- matching: compare words, allowing for misread letters
+const STOP=new Set('a an the of by and with me to in on for from at is it my your or'.split(' '));
+const words=s=>s.normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/['’]/g,'').match(/[\p{L}\p{N}]+/gu)||[];
+function dist(a,b){let p=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){const q=[i];for(let j=1;j<=b.length;j++)q[j]=Math.min(p[j]+1,q[j-1]+1,p[j-1]+(a[i-1]!==b[j-1]));p=q}return p[b.length]}
+const same=(a,b)=>a===b||(!/\d/.test(a)&&a.length>4&&Math.abs(a.length-b.length)<3&&dist(a,b)<=(a.length>7?2:1));
+function match(read,codes=''){ // read: [{text,bbox}]
+  const toks=read.flatMap(r=>words(r.text).map(w=>({w,r}))),digits=(read.map(r=>r.text).join(' ')+' '+codes).replace(/[^\d]+/g,' ');
+  const have=isbns(read.map(r=>r.text).join(' ')+' '+codes);
+  let best=null;
+  for(const it of items){ if(it.done)continue;
+    const num=(it.id.match(/\d{8,}/)||[])[0];
+    if(num&&digits.includes(num))return{it,score:2,boxes:read.filter(r=>r.text.includes(num)).map(r=>r.bbox),why:'Job number matches'};
+    if(have.some(x=>it.isbn?.includes(x)))return{it,score:2,boxes:[],why:'ISBN matches'};
+    const main=it.title.replace(/\([^)]*\)/g,' '),extra=words((it.title.match(/\(([^)]*)\)/)||[])[1]||'');
+    let want=words(main).filter(w=>!STOP.has(w));if(!want.length)want=words(main);if(!want.length)continue;
+    let got=0,all=0;const boxes=[];
+    for(const w of want){all+=w.length;const h=toks.find(t=>same(w,t.w));if(h){got+=w.length;boxes.push(h.r.bbox)}}
+    const score=got/all,need=want.length<3?1:.72;
+    if(score>=need&&(!best||score>best.score||(score===best.score&&all>best.all)))
+      best={it,score,all,boxes,why:'On your list',note:extra.length&&!extra.every(w=>toks.some(t=>same(w,t.w)))?'Check the edition: I did not read “'+extra.join(' ')+'” on it.':''};
+  }
+  return best;
+}
+
+// ---- reading text on the device
+let files,pool=[];
+const script=src=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>no(Error('library'));document.head.append(s)});
+const READERS=Math.max(1,Math.min(3,Math.floor((navigator.hardwareConcurrency||2)/2)));
+const reader=(n=0)=>pool[n]||=make().catch(e=>{pool[n]=null;throw e});
+async function make(){
+  files||=Promise.all([fetch('eng.txt').then(r=>{if(!r.ok)throw Error('language file');return r.text()}),script(LIB+'tesseract.min.js')]).catch(e=>{files=null;throw e});
+  const [b]=await files;
+  // the worker gets the language file handed to it, so it never has to download one
+  const boot='const B=Uint8Array.from(atob("'+b.trim()+'"),c=>c.charCodeAt(0)),F=self.fetch.bind(self);self.fetch=(u,o)=>String(u).includes("traineddata")?Promise.resolve(new Response(B)):F(u,o);importScripts("'+LIB+'worker.min.js")';
+  const w=await Tesseract.createWorker('eng',1,{workerBlobURL:false,workerPath:URL.createObjectURL(new Blob([boot],{type:'text/javascript'})),corePath:LIB.slice(0,-1),langPath:'https://local.invalid',cacheMethod:'none'});
+  await w.setParameters({tessedit_pageseg_mode:'12',thresholding_method:'1'});return w}
+let zx;const native='BarcodeDetector'in window?new BarcodeDetector():null;
+async function codesIn(c){ // the phone's own barcode reader if it has one, else a library
+  if(native)try{return(await native.detect(c)).map(b=>b.rawValue)}catch{}
+  try{zx||=script(LIB+'zxing.min.js').then(()=>{const Z=ZXing,r=new Z.MultiFormatReader();r.setHints(new Map([[Z.DecodeHintType.POSSIBLE_FORMATS,[Z.BarcodeFormat.EAN_13]],[Z.DecodeHintType.TRY_HARDER,true]]));
+      return c=>{try{return[r.decodeWithState(new Z.BinaryBitmap(new Z.HybridBinarizer(new Z.HTMLCanvasElementLuminanceSource(c)))).getText()]}catch{return[]}}});
+    return(await zx)(c)}catch{return[]}}
+let lastIsbn='';
+async function quick(src,w,h,max=1600){const c=grab(src,w,h,0,max),codes=(await codesIn(c)).join(' '),i=isbns(codes)[0];
+  if(i){lastIsbn=i;$('isbn').textContent='ISBN '+i+(items.some(t=>t.isbn?.includes(i))?'':' is not on your list')}
+  return{c,codes,isbn:i,m:codes?match([],codes):null}}
+const PASSES=[[0,1100,1],[0,700],[0,1500,1],[180,700]]; // turn, size, negative (for light text on dark); sideways text is handled by the reader
+function grab(src,sw,sh,deg,max,neg){const k=Math.min(1,max/Math.max(sw,sh)),w=Math.round(sw*k),h=Math.round(sh*k),c=document.createElement('canvas'),t=deg%180;
+  c.width=t?h:w;c.height=t?w:h;const g=c.getContext('2d');g.translate(c.width/2,c.height/2);g.rotate(deg*Math.PI/180);g.drawImage(src,-w/2,-h/2,w,h);if(neg){g.globalCompositeOperation='difference';g.fillStyle='#fff';g.fillRect(-w/2,-h/2,w,h)}return c}
+async function look(src,w,h,[deg,max,neg],n=0){
+  const r=await reader(n),t=grab(src,w,h,deg,max,neg),c=t;
+  const {data}=await r.recognize(c),read=data.words.filter(x=>x.confidence>45&&/[\p{L}\p{N}]{2}/u.test(x.text));
+  $('seen').textContent=read.length?'Reading: '+read.map(x=>x.text).join(' ').slice(0,160):'';
+  return{c:neg?grab(src,w,h,deg,max):c,read,m:match(read)}}
+
+// ---- a hit
+let current=null,skip=new Map(),audio;
+function show(c,m){current=m;
+  const s=$('still'),g=s.getContext('2d');s.width=c.width;s.height=c.height;g.drawImage(c,0,0);g.strokeStyle='#ffd91a';g.lineWidth=Math.max(5,c.width/140);
+  for(const b of m.boxes||[])g.strokeRect(b.x0-8,b.y0-8,b.x1-b.x0+16,b.y1-b.y0+16);
+  s.hidden=false;$('idle').hidden=true;$('hit').hidden=false;$('why').textContent=m.why;$('hitTitle').textContent=m.it.title;$('hitNote').textContent=[m.it.id,m.note].filter(Boolean).join(' · ');if(!stream)say('Match found.');
+  try{navigator.vibrate?.([200,80,200]);if(audio){const o=audio.createOscillator(),v=audio.createGain();v.gain.value=.25;o.frequency.value=880;o.connect(v).connect(audio.destination);o.start();o.stop(audio.currentTime+.3)}}catch{}
+}
+// matches wait their turn, so scanning never stops for one
+let queue=[];
+function hit(c,m,at=flow){if(!wanted(m)||current?.it===m.it||queue.some(q=>q.m.it===m.it))return;
+  m.at=at;if(current)queue.push({c,m});else show(c,m);where()}
+function where(){const back=current&&stream?flow-current.at:0;
+  $('back').textContent=[back>0?'About '+back+(back===1?' cover':' covers')+' back in the pile':'',queue.length?queue.length+' more waiting':''].filter(Boolean).join(' · ')}
+function next(){$('hit').hidden=true;$('still').hidden=true;current=null;
+  let q;while((q=queue.shift())&&q.m.it.done);if(q){show(q.c,q.m);return where()}
+  $('idle').hidden=!!stream;say(stream?'Scanning…':'');loop()}
+// a cover matched by its title teaches the list its ISBN, so the next one matches at once
+const learn=()=>{const i=current.isbn;if(i&&!current.it.isbn?.includes(i)&&!items.some(t=>t.isbn?.includes(i)))(current.it.isbn||=[]).push(i)};
+$('yes').onclick=()=>{learn();current.it.done=true;save();draw();next()};
+$('more').onclick=()=>{learn();current.it.more=(current.it.more||0)+1;skip.set(current.it,Date.now()+2500);save();draw();next()};
+$('no').onclick=()=>{skip.set(current.it,Date.now()+8000);next()};
+
+// ---- live camera
+let stream=null,running=false,busy=false;
+const v=$('video');
+const live=()=>stream&&!busy,wait=ms=>new Promise(r=>setTimeout(r,ms));
+const ready=()=>v.videoWidth&&!document.hidden,wanted=m=>m&&!m.it.done&&!((skip.get(m.it)||0)>Date.now());
+let flow=0,shots=[],active=new Set(); // flow counts covers seen; shots is the buffer of pictures waiting to be read
+const thumb=()=>{const g=grab(v,v.videoWidth,v.videoHeight,0,24);return g.getContext('2d').getImageData(0,0,g.width,g.height).data};
+const diff=(a,b)=>{if(!a||!b||a.length!==b.length)return 99;let t=0;for(let i=0;i<a.length;i+=4)t+=Math.abs(a[i]-b[i])+Math.abs(a[i+1]-b[i+1])+Math.abs(a[i+2]-b[i+2]);return t/(a.length*.75)};
+function loop(){codeLoop();for(let n=0;n<READERS;n++)readLoop(n)}
+// watches the camera: barcodes straight away, and one still picture of each new cover into the buffer
+async function codeLoop(){if(running)return;running=true;let prev,last,isbn='',taken=0;
+  while(live()){if(ready()){
+    const q=await quick(v,v.videoWidth,v.videoHeight,1920),now=thumb();if(!live())break;
+    const fresh=diff(now,last)>9,steady=diff(now,prev)<5;
+    if(q.isbn&&q.isbn!==isbn){isbn=q.isbn;if(!fresh||Date.now()-taken>400){flow++;taken=Date.now()}}
+    if(q.m)hit(q.c,q.m);
+    else if(steady&&(fresh||Date.now()-taken>5000)){if(fresh&&!q.isbn)flow++;last=now;taken=Date.now();
+      shots.push({c:q.c,at:flow,isbn:q.isbn});if(shots.length>15)shots.shift()}
+    prev=now;where();if(!current)say(shots.length?'Scanning. '+shots.length+' waiting to be read.':'Scanning…')}
+    await wait(60)}
+  running=false}
+// several of these run side by side, each taking the next picture from the buffer
+async function readLoop(n){if(active.has(n))return;active.add(n);
+  try{await reader(n);while(live()){const f=shots.shift();if(!f){await wait(80);continue}
+    for(const pass of PASSES){const{c,m}=await look(f.c,f.c.width,f.c.height,pass,n);if(!live())break;
+      if(m){m.isbn=f.isbn;hit(c,m,f.at);break}}}
+  }catch(e){if(!n)$('seen').textContent='Barcodes only: the title reader could not load ('+e.message+').'}
+  active.delete(n)}
+function stop(){stream?.getTracks().forEach(t=>t.stop());stream=null;shots=[];v.hidden=true;$('torch').hidden=true;$('idle').hidden=!!current;$('cam').textContent='Start camera'}
+$('cam').onclick=async()=>{if(stream){stop();say('Camera off.');return}
+  try{audio||=new AudioContext();audio.resume()}catch{}
+  try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1080}}});
+    v.srcObject=stream;await v.play();v.hidden=false;$('idle').hidden=true;$('cam').textContent='Stop camera';
+    const t=stream.getVideoTracks()[0];$('torch').hidden=!t.getCapabilities?.().torch;let on=false;$('torch').onclick=()=>t.applyConstraints({advanced:[{torch:on=!on}]}).catch(()=>{});
+    flow=0;say('Scanning…');loop()
+  }catch(e){stop();say(e.name==='NotFoundError'?'No camera on this device. Use Take a photo.':'The live camera is not available here. Check that Chrome is allowed to use the camera, or use Take a photo.')}};
+
+// ---- photos
+const pic=async f=>{const b=await createImageBitmap(f);return{src:b,w:b.width,h:b.height}};
+$('photo').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+  try{const p=await pic(f),q=await quick(p.src,p.w,p.h,2200);if(q.m)return show(q.c,q.m);
+    busy=true;for(const pass of PASSES){say('Reading the photo…');const{c,m}=await look(p.src,p.w,p.h,[...pass]);if(m){busy=false;return show(c,m)}}
+    say('None of your titles in that picture.')}catch{say('That photo could not be read. Try another.')}
+  busy=false;loop()};
+// a list can arrive in the link, after the #. Browsers never send that part to the server.
+function fromLink(){const h=(location.hash.match(/^#list=([\w-]+)/)||[])[1];if(!h)return;
+  try{const a=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(h.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0))));
+    const n=addItems(a.map(([title,id,isbn])=>({title,id,isbn})));say(n?n+(n===1?' book':' books')+' added from your link.':'')}catch{say('The list in that link could not be read.')}
+  history.replaceState(null,'',location.pathname)}
+draw();fromLink();addEventListener('hashchange',fromLink);
+draw();
+}
+</script></body></html>
