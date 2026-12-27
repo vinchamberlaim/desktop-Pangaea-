@@ -1,6 +1,6 @@
 // The moments you can look into. Each one is data plus a few small functions; the engine in life.js runs them all.
 // Leave a field out and the engine uses Pangaea's.
-import * as P0 from './cast.js?v=1798335537';
+import * as P0 from './cast.js?v=1798367238';
 
 const pangaea={key:'pangaea',title:'Desktop Pangaea',sub:'Late Triassic, 215 million years ago',when:'215 million years ago',load:'Laying down the Triassic…',
   blurb:'The first dinosaurs, giant croc relatives and 113 kinds of creature, back when all the land was one.',
@@ -23,7 +23,7 @@ const alps={key:'alps',title:'Hannibal in the Alps',sub:'Autumn, 218 BC',when:'2
   start:{x:-.1,z:-.12},day:.38,deep:.16,wall:'.9,.95,1.02',rock:'#6f7276',
   reg:{V:{n:'The climb',at:[-1.7,.3],s:'the forested valleys on the Gaulish side'},T:{n:'The pass',at:[.05,0],s:'the top of the pass, in the first snow of the year'},I:{n:'The way down',at:[1.9,.1],s:'the steep Italian side, with the plain of the Po beyond'}},
   tintAt:{V:['#6f6a48','#565438'],T:['#77716a','#5f5a55'],I:['#7d7458','#646047']},
-  mist:[.02,.05,.4,.47,.54,.61,.69,.77],snowfall:700,backdrop:'radial-gradient(130% 90% at 50% 25%,#c3ccd2 0,#74818a 50%,#2a3036 100%)',
+  mist:[.02,.05,.4,.47,.54,.61,.69,.77],snowfall:700,spindrift:.5,backdrop:'radial-gradient(130% 90% at 50% 25%,#c3ccd2 0,#74818a 50%,#2a3036 100%)',
   path:LINE,coast:()=>9,wood:(x,z,H)=>H.smooth((H.fbm(x*2.1+40,z*2.1,3)-.4)*6),
   fresh:(x,z)=>Math.abs(z-trough(x)+.07)-.03+(x>-1.5&&x<2?.5:0),
   clear:(x,z)=>near(x,z).d>.13,
