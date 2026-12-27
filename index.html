@@ -14,7 +14,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;min-he
 #ui button,#card,#chips,#map{pointer-events:auto}
 #top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
 h1{font:700 30px/1 Rokkitt,Georgia,serif;margin:0;text-shadow:0 1px 10px #000a}#sub{margin:4px 0 6px;text-shadow:0 1px 6px #000c;font-size:15px}
-#clock{background:var(--plate);border-radius:22px;padding:0 14px;font-size:15px}
+#row{display:flex;gap:6px;flex-wrap:wrap}#show{background:var(--ink);color:#22261f;font-weight:700;border-radius:22px;padding:0 15px;font-size:15px}#clock,#how{background:var(--plate);border-radius:22px;padding:0 14px;font-size:15px}
 #map{width:104px;height:104px;border-radius:12px;border:2px solid var(--ink);flex:none;touch-action:none;cursor:crosshair}
 #bottom{display:flex;flex-direction:column;gap:8px;max-width:560px;width:100%}
 #card{background:var(--plate);border-radius:14px;padding:11px 14px}#card h2{font:700 23px/1.05 Rokkitt,Georgia,serif;margin:0}#card p{margin:3px 0 0}#card .sz{color:var(--dim);font-size:15px}#card .now{font-weight:700;color:#ffb79f}
@@ -23,6 +23,7 @@ h1{font:700 30px/1 Rokkitt,Georgia,serif;margin:0;text-shadow:0 1px 10px #000a}#
 #tools{display:flex;gap:6px;flex:1}#tools button{background:var(--plate);border-radius:12px;flex:1;padding:0 4px}
 .dlg{position:fixed;left:12px;right:12px;margin:auto;max-width:520px;background:#22261f;border:1px solid var(--line);border-radius:16px;padding:16px;z-index:3}
 #say{top:50%;transform:translateY(-50%)}.dlg h2{font:700 24px/1.1 Rokkitt,serif;margin:0 0 6px}.dlg p{margin:0 0 10px}.dlg .ok{background:var(--ink);color:#22261f;font-weight:700;border-radius:12px;padding:0 18px}
+#moments{top:50%;transform:translateY(-50%);max-height:92vh;overflow:auto}#mb{display:grid;gap:8px;margin:8px 0 12px}.mo{display:grid;text-align:left;background:#363b31;border-radius:12px;padding:10px 13px;border:2px solid transparent}.mo[aria-pressed=true]{border-color:var(--ink)}.mo b{color:#ffb79f}.mo span{font:700 21px/1.15 Rokkitt,serif}.mo small{font-size:15px;color:var(--dim)}
 #list{top:12px;bottom:12px;display:flex;flex-direction:column;gap:8px}#lb{overflow-y:auto;flex:1}#lb h3{font:700 19px Rokkitt,serif;margin:12px 0 2px}#lb button{background:#363b31;border-radius:10px;padding:0 11px;margin:3px 4px 0 0;min-height:44px}
 #pad{position:fixed;inset:0;touch-action:none}#dot{position:fixed;left:50%;top:50%;width:8px;height:8px;margin:-4px;border-radius:50%;border:2px solid var(--ink)}
 #load{position:fixed;inset:0;display:grid;place-content:center;text-align:center;font:700 22px Rokkitt,serif;background:#22261f;z-index:5}#load i{display:block;height:6px;width:220px;background:#3b4036;border-radius:3px;margin-top:12px;overflow:hidden}#load b{display:block;height:100%;width:4%;background:var(--red)}
@@ -31,10 +32,11 @@ h1{font:700 30px/1 Rokkitt,Georgia,serif;margin:0;text-shadow:0 1px 10px #000a}#
 </head><body>
 <div id="load"><span>Laying down the Triassic…</span><i><b></b></i></div>
 <div id="pad" hidden></div>
-<div id="ui"><div id="top"><div><h1>Desktop Pangaea</h1><p id="sub">Late Triassic, 215 million years ago</p><button id="clock" title="Skip between day and night">Morning</button></div><canvas id="map" width="208" height="208" role="img" aria-label="Map of the whole land. Tap to slide the table there."></canvas></div>
+<div id="ui"><div id="top"><div><h1>Desktop Pangaea</h1><p id="sub">Late Triassic, 215 million years ago</p><div id="row"><button id="show">Show me…</button><button id="clock" title="Skip between day and night">Morning</button><button id="how">How do we know?</button></div></div><canvas id="map" width="208" height="208" role="img" aria-label="Map of the whole land. Tap to slide the table there."></canvas></div>
  <div id="bottom"><div id="card"></div><div id="chips"></div><div id="act"><button id="ar">Put it on my desk</button><div id="tools" hidden><button id="corners">Corners</button><button id="small">Smaller</button><button id="big">Bigger</button><button id="turn">Turn</button><button id="move">Move</button><button id="out">Exit</button></div></div></div></div>
 <div id="dot" hidden></div>
 <div id="list" class="dlg" role="dialog" aria-modal="true" hidden><h2>Everything living here</h2><div id="lb"></div><button class="ok">Close</button></div>
+<div id="moments" class="dlg" role="dialog" aria-modal="true" hidden><h2>Show me…</h2><div id="mb"></div><p>Want another time or place? Ask Claude for it and it can be built onto this same desk.</p><button class="ok">Close</button></div>
 <div id="say" class="dlg" role="dialog" aria-modal="true" hidden><h2></h2><p></p><button class="ok">OK</button></div>
-<script type="module" src="life.js?v=1798334483"></script>
+<script type="module" src="life.js?v=1798335537"></script>
 </body></html>
