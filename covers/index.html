@@ -39,12 +39,12 @@ textarea{width:100%;font:16px/1.4 system-ui,sans-serif;padding:10px;border:2px s
 </style></head><body>
 <header><h1>Cover spotter</h1><span id="count"></span></header>
 <main><div>
-<div id="view"><p id="idle">Point the camera at the ISBN barcode on the back, or at the title. It stops when one is on your list.</p><video id="video" playsinline muted hidden></video><canvas id="still" hidden></canvas><div id="sign" data-s="ready" role="status" hidden><p><span id="signText"></span><small id="signSub"></small></p></div></div>
+<div id="view"><p id="idle">Point the camera at any striped barcode on the cover: the MOD job number or the ISBN. It stops when one is on your list.</p><video id="video" playsinline muted hidden></video><canvas id="still" hidden></canvas><div id="sign" data-s="ready" role="status" hidden><p><span id="signText"></span><small id="signSub"></small></p></div></div>
 <div id="hit" hidden role="alert"><span id="why"></span><p class="big" id="hitTitle"></p><p id="hitNote"></p><p id="back" style="font-weight:600"></p><div class="row"><button id="yes">Got it</button><button id="more" class="alt">Got it, look for more</button><button id="no" class="alt">Not that one</button></div></div>
 <section><div class="row"><button id="cam">Start camera</button><button id="torch" class="alt" hidden>Light</button><label class="btn alt">Take a photo<input id="photo" type="file" accept="image/*" capture="environment"></label></div>
 <p id="status" role="status"></p><p id="isbn" role="status"></p><p id="seen"></p></section>
 </div><section><h2>Looking for</h2><ul id="list"></ul>
-<label for="add">Add titles or ISBNs, one per line</label><textarea id="add" rows="3"></textarea>
+<label for="add">Add titles, job numbers or ISBNs, one per line</label><textarea id="add" rows="3"></textarea>
 <div class="row"><button id="addBtn">Add</button><button id="clear" class="alt">Remove found</button></div>
 <p class="note">Everything stays on this phone. The camera pictures are read here and thrown away, the list is saved in this browser only, and the page is blocked from sending anything out.</p></section></main>
 <script>
@@ -61,15 +61,17 @@ function draw(){
   $('list').replaceChildren(...items.map((it,n)=>{
     const li=document.createElement('li'),l=document.createElement('label'),c=document.createElement('input'),d=document.createElement('span'),b=document.createElement('b'),s=document.createElement('small'),x=document.createElement('button');
     c.type='checkbox';c.checked=it.done;c.onchange=()=>{it.done=c.checked;save();draw()};
-    b.textContent=it.title;s.textContent=[it.id,it.isbn?.length&&'ISBN '+it.isbn.join(' or '),it.more&&it.more+' picked so far'].filter(Boolean).join(' · ');d.append(b,s);l.append(c,d);
+    b.textContent=it.title;s.textContent=[it.id,it.isbn?.length&&it.isbn.map(name).join(' or '),it.more&&it.more+' picked so far'].filter(Boolean).join(' · ');d.append(b,s);l.append(c,d);
     x.textContent='×';x.ariaLabel='Remove '+it.title;x.onclick=()=>{items.splice(n,1);save();draw()};
     li.className=it.done?'done':'';li.append(l,x);return li}));
   $('count').textContent=items.filter(i=>i.done).length+' of '+items.length+' found';
 }
-// every valid 13-digit book number in some text, dashes or spaces allowed
-function isbns(t){return[...new Set((String(t).match(/97[89](?:[- ]?\d){10}/g)||[]).map(x=>x.replace(/\D/g,'')).filter(d=>[...d].reduce((a,c,i)=>a+c*(i%2?3:1),0)%10===0))]}
+// every valid 13-digit book number in some text (dashes or spaces allowed), and Amazon's own B0 codes for books without one
+function isbns(t){t=String(t);return[...new Set([...(t.match(/97[89](?:[- ]?\d){10}/g)||[]).map(x=>x.replace(/\D/g,'')).filter(d=>[...d].reduce((a,c,i)=>a+c*(i%2?3:1),0)%10===0),...(t.toUpperCase().match(/\bB0[A-Z0-9]{8}\b/g)||[])])]}
+const name=c=>(/^97[89]\d{10}$/.test(c)?'ISBN ':/^M[O0]D\d/i.test(c)?'Job ':'Code ')+c;
 function addItems(a){let n=0;for(const i of a){let title=String(i.title||'').trim(),id=String(i.id||'').trim();
-  const isbn=isbns(title+' '+(i.isbn||'')+' '+id);title=title.replace(/[\d-]{13,17}/g,m=>isbns(m).length?'':m).replace(/^[\s,;:|]+|[\s,;:|]+$/g,'')||(isbn[0]&&'ISBN '+isbn[0])||'';
+  const mod=title.match(/\bM[O0]D ?(\d{8,})\b/i);if(mod){id='MOD'+mod[1];title=title.replace(mod[0],'').replace(/^[\s,;:|]+|[\s,;:|]+$/g,'')||'Job '+id}
+  const isbn=isbns(title+' '+(i.isbn||'')+' '+id);title=title.replace(/[\d-]{13,17}|\bB0[A-Z0-9]{8}\b/gi,m=>isbns(m).length?'':m).replace(/^[\s,;:|]+|[\s,;:|]+$/g,'')||(isbn[0]&&name(isbn[0]))||'';
   const old=items.find(o=>o.title.toLowerCase()===title.toLowerCase()&&(!id||!o.id||o.id===id));if(old&&isbn.length){old.isbn=[...new Set([...(old.isbn||[]),...isbn])];n++;continue}
   if(!title||items.some(o=>id?o.id===id:o.title.toLowerCase()===title.toLowerCase()))continue;items.push({title,id,isbn,done:false});n++}
   save();draw();return n}
@@ -84,12 +86,12 @@ function dist(a,b){let p=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i
 const same=(a,b)=>a===b||(!/\d/.test(a)&&a.length>4&&Math.abs(a.length-b.length)<3&&dist(a,b)<=(a.length>7?2:1));
 function match(read,codes=''){ // read: [{text,bbox}]
   const toks=read.flatMap(r=>words(r.text).map(w=>({w,r}))),digits=(read.map(r=>r.text).join(' ')+' '+codes).replace(/[^\d]+/g,' ');
-  const have=isbns(read.map(r=>r.text).join(' ')+' '+codes);
+  const have=[...isbns(read.map(r=>r.text).join(' ')+' '+codes),...codes.split('\n')];
   let best=null;
   for(const it of items){ if(it.done)continue;
     const num=(it.id.match(/\d{8,}/)||[])[0];
     if(num&&digits.includes(num))return{it,score:2,boxes:read.filter(r=>r.text.includes(num)).map(r=>r.bbox),why:'Job number matches'};
-    if(have.some(x=>it.isbn?.includes(x)))return{it,score:2,boxes:[],why:'ISBN matches'};
+    if(have.some(x=>it.isbn?.includes(x)))return{it,score:2,boxes:[],why:'Barcode matches'};
     const main=it.title.replace(/\([^)]*\)/g,' '),extra=words((it.title.match(/\(([^)]*)\)/)||[])[1]||'');
     let want=words(main).filter(w=>!STOP.has(w));if(!want.length)want=words(main);if(!want.length)continue;
     let got=0,all=0;const boxes=[];
@@ -114,14 +116,28 @@ async function make(){
   const w=await Tesseract.createWorker('eng',1,{workerBlobURL:false,workerPath:URL.createObjectURL(new Blob([boot],{type:'text/javascript'})),corePath:LIB.slice(0,-1),langPath:'https://local.invalid',cacheMethod:'none'});
   await w.setParameters({tessedit_pageseg_mode:'12',thresholding_method:'1'});return w}
 let zx;const native='BarcodeDetector'in window?new BarcodeDetector():null;
-async function codesIn(c){ // the phone's own barcode reader if it has one, else a library
-  if(native)try{return(await native.detect(c)).map(b=>b.rawValue)}catch{}
-  try{zx||=script(LIB+'zxing.min.js').then(()=>{const Z=ZXing,r=new Z.MultiFormatReader();r.setHints(new Map([[Z.DecodeHintType.POSSIBLE_FORMATS,[Z.BarcodeFormat.EAN_13]],[Z.DecodeHintType.TRY_HARDER,true]]));
-      return c=>{try{return[r.decodeWithState(new Z.BinaryBitmap(new Z.HybridBinarizer(new Z.HTMLCanvasElementLuminanceSource(c)))).getText()]}catch{return[]}}});
-    return(await zx)(c)}catch{return[]}}
+const SQUARE=/qr|data_?matrix|aztec|pdf417/i;let tries=0;
+// returns the striped barcodes first, then the little square ones (which only count if they hold a wanted number)
+async function codesIn(c){
+  let square=[];
+  if(native)try{const r=await native.detect(c),stripes=r.filter(b=>!SQUARE.test(b.format)).map(b=>b.rawValue);
+    square=r.filter(b=>SQUARE.test(b.format)).map(b=>b.rawValue);if(stripes.length||tries++%3)return{stripes,square}}catch{}
+  // second opinion from a library, in the background so the camera stays smooth: always without a built-in reader, otherwise every third miss
+  return{stripes:await second(c).catch(()=>[]),square}}
+function second(c){
+  zx||=new Worker(URL.createObjectURL(new Blob(['importScripts("'+LIB+'zxing.min.js");('+zxWorker+')()'],{type:'text/javascript'})));
+  const k=c.width>1300?grab(c,c.width,c.height,0,1280):c,d=k.getContext('2d').getImageData(0,0,k.width,k.height);
+  return new Promise((ok,no)=>{zx.onmessage=e=>ok(e.data);zx.onerror=no;zx.postMessage({w:k.width,h:k.height,p:d.data},[d.data.buffer])})}
+function zxWorker(){const Z=ZXing,F=Z.BarcodeFormat,r=new Z.MultiFormatReader();let n=0;
+  r.setHints(new Map([[Z.DecodeHintType.POSSIBLE_FORMATS,[F.EAN_13,F.UPC_A,F.EAN_8,F.CODE_128,F.CODE_39,F.ITF]],[Z.DecodeHintType.TRY_HARDER,true]]));
+  self.onmessage=({data:{w,h,p}})=>{const g=new Uint8ClampedArray(w*h),t=new Uint8ClampedArray(w*h);
+    for(let y=0,i=0;y<h;y++)for(let x=0;x<w;x++,i++){const v=(p[i*4]*77+p[i*4+1]*150+p[i*4+2]*29)>>8;g[i]=v;t[x*h+h-1-y]=v}
+    const B=n++%3===2?Z.GlobalHistogramBinarizer:Z.HybridBinarizer;
+    for(const[a,ww,hh]of[[g,w,h],[t,h,w]])try{const s=r.decodeWithState(new Z.BinaryBitmap(new B(new Z.RGBLuminanceSource(a,ww,hh)))).getText();if(s.length>7)return self.postMessage([s])}catch{}
+    self.postMessage([])}}
 let lastIsbn='';
-async function quick(src,w,h,max=1600){const c=grab(src,w,h,0,max),codes=(await codesIn(c)).join(' '),i=isbns(codes)[0];
-  if(i){lastIsbn=i;$('isbn').textContent='ISBN '+i+(items.some(t=>t.isbn?.includes(i))?'':' is not on your list')}
+async function quick(src,w,h,max=1600){const c=grab(src,w,h,0,max),{stripes,square}=await codesIn(c),codes=[...stripes,...square].join('\n'),i=isbns(stripes.join('\n'))[0]||stripes.find(x=>x.length>7);
+  if(i){lastIsbn=i;$('isbn').textContent=name(i)+(items.some(t=>t.isbn?.includes(i)||(t.id&&t.id.match(/\d{8,}/)?.[0]===i.match(/\d{8,}/)?.[0]))?'':' is not on your list')}
   return{c,codes,isbn:i,m:codes?match([],codes):null}}
 const PASSES=[[0,1100,1],[0,700],[0,1500,1],[180,700]]; // turn, size, negative (for light text on dark); sideways text is handled by the reader
 function grab(src,sw,sh,deg,max,neg){const k=Math.min(1,max/Math.max(sw,sh)),w=Math.round(sw*k),h=Math.round(sh*k),c=document.createElement('canvas'),t=deg%180;
@@ -156,7 +172,7 @@ function next(){$('hit').hidden=true;$('still').hidden=true;current=null;
   let q;while((q=queue.shift())&&q.m.it.done);if(q){show(q.c,q.m);return where()}
   $('idle').hidden=!!stream;say(stream?'Scanning…':'');loop()}
 // a cover matched by its title teaches the list its ISBN, so the next one matches at once
-const learn=()=>{const i=current.isbn;if(i&&!current.it.isbn?.includes(i)&&!items.some(t=>t.isbn?.includes(i)))(current.it.isbn||=[]).push(i)};
+const learn=()=>{const i=current.isbn;if(i&&!/^M[O0]D\d/i.test(i)&&!current.it.isbn?.includes(i)&&!items.some(t=>t.isbn?.includes(i)))(current.it.isbn||=[]).push(i)};
 $('yes').onclick=()=>{learn();current.it.done=true;save();draw();next()};
 $('more').onclick=()=>{learn();current.it.more=(current.it.more||0)+1;skip.set(current.it,Date.now()+2500);save();draw();next()};
 $('no').onclick=()=>{skip.set(current.it,Date.now()+8000);next()};
@@ -204,7 +220,7 @@ function stop(){stream?.getTracks().forEach(t=>t.stop());stream=null;shots=[];$(
 $('cam').onclick=async()=>{if(stream){stop();say('Camera off.');return}
   try{audio||=new AudioContext();audio.resume()}catch{}
   try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1080}}});
-    v.srcObject=stream;await v.play();v.hidden=false;$('idle').hidden=true;$('cam').textContent='Stop camera';
+    v.srcObject=stream;stream.getVideoTracks()[0].applyConstraints({advanced:[{focusMode:'continuous'}]}).catch(()=>{});await v.play();v.hidden=false;$('idle').hidden=true;$('cam').textContent='Stop camera';
     const t=stream.getVideoTracks()[0];$('torch').hidden=!t.getCapabilities?.().torch;let on=false;$('torch').onclick=()=>t.applyConstraints({advanced:[{torch:on=!on}]}).catch(()=>{});
     flow=checked=0;sign('ready');navigator.wakeLock?.request('screen').then(w=>awake=w).catch(()=>{});say('Scanning…');loop()
   }catch(e){stop();say(e.name==='NotFoundError'?'No camera on this device. Use Take a photo.':'The live camera is not available here. Check that Chrome is allowed to use the camera, or use Take a photo.')}};
