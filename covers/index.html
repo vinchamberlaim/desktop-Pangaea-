@@ -23,7 +23,7 @@ body[data-s] #view,body[data-s] header{background:var(--c);color:var(--t)}
 #sign p{margin:0;background:var(--c);color:var(--t);padding:10px 8px 2px;text-align:center;font:700 38px/1.05 system-ui,sans-serif}#sign small{display:block;font:600 17px/1.4 system-ui,sans-serif}
 [data-s=ready]{--c:#fff;--t:#121838}[data-s=hold]{--c:#ff8a1f;--t:#1d1000}[data-s=got]{--c:#0b8f4a;--t:#fff}[data-s=add]{--c:#2338a8;--t:#fff}[data-s=match]{--c:#d3121f;--t:#fff}
 #adding{background:#2338a8;color:#fff;padding:16px}#adding p{margin:0 0 12px;font-weight:600}#adding button{background:#fff;color:#2338a8;border-color:#fff}#adding .btn{color:#fff;border-color:#fff}
-#misses{background:#6a2aa3;color:#fff;padding:16px}#misses p{margin:6px 0 12px}#missRow{display:flex;gap:10px;overflow-x:auto;margin-bottom:12px}#missRow figure{margin:0;flex:none;width:150px;font-size:14px}#missRow img{display:block;width:150px;height:110px;object-fit:cover;border-radius:4px}#misses button{color:#fff;border-color:#fff}
+#misses{background:#6a2aa3;color:#fff;padding:16px}#misses p{margin:6px 0 12px}#missRow{display:flex;gap:10px;overflow-x:auto;margin-bottom:12px}#missRow figure{margin:0;flex:none;width:150px;font-size:14px}#missRow img{display:block;width:150px;height:110px;object-fit:cover;border-radius:4px}#misses button{color:#fff;border-color:#fff}#misses a{color:#fff;font-weight:600;font-size:16px;display:inline-block;padding:12px 0}
 #hit canvas{display:block;width:100%;max-height:190px;object-fit:contain;background:#0b0f22;margin-bottom:12px}
 #hit{background:#d3121f;color:#fff;padding:16px}#hit .big{font-size:34px;margin:2px 0 6px}#hit p{margin:0 0 12px}
 #isbn{font-weight:600;margin:0 0 8px}#status{margin:12px 0;min-height:1.45em}#seen{color:var(--soft);font-size:15px;margin:0;overflow-wrap:anywhere}
@@ -44,14 +44,14 @@ textarea{width:100%;font:16px/1.4 system-ui,sans-serif;padding:10px;border:2px s
 <div id="view"><p id="idle">Point the camera at any striped barcode on the cover: the MOD job number or the ISBN. It stops when one is on your list.</p><video id="video" playsinline muted hidden></video><canvas id="still" hidden></canvas><div id="sign" data-s="ready" role="status" hidden><p><span id="signText"></span><small id="signSub"></small></p></div></div>
 <div id="hit" hidden role="alert"><span id="why"></span><p class="big" id="hitTitle"></p><p id="hitNote"></p><p id="back" style="font-weight:600"></p><div class="row"><button id="yes">Got it</button><button id="more" class="alt">Got it, look for more</button><button id="no" class="alt">Not that one</button></div></div>
 <div id="adding" hidden><p id="addText"></p><div class="row"><button id="addDone">Done adding</button></div></div>
-<div id="misses" hidden><h2>Check these by eye</h2><p id="missText"></p><div id="missRow"></div><button id="missClear" class="alt">Checked them all</button></div>
+<div id="misses" hidden><h2>Check these by eye</h2><p id="missText"></p><div id="missRow"></div><div class="row"><button id="missCopy" class="alt">Copy these ISBNs</button><button id="missClear" class="alt">Checked them all</button></div></div>
 <section><div class="row"><button id="cam">Start camera</button><button id="torch" class="alt" hidden>Light</button><label class="btn alt">Take a photo<input id="photo" type="file" accept="image/*" capture="environment"></label></div>
 <p id="status" role="status"></p><p id="isbn" role="status"></p><p id="seen"></p></section>
 </div><section><h2>Looking for</h2><div class="row" style="margin-top:12px"><button id="scanAdd">Add by barcode</button><button id="wipe" class="alt">Clear list</button></div><ul id="list"></ul>
 <label for="add">Add titles, job numbers or ISBNs, one per line</label><textarea id="add" rows="3"></textarea>
 <div class="row"><button id="addBtn">Add</button><button id="clear" class="alt">Remove found</button></div>
 <label style="display:flex;gap:12px;align-items:center;margin-top:16px"><input id="online" type="checkbox" checked style="width:24px;height:24px;flex:none">Look up titles online from the ISBN</label>
-<p class="note">Your list, job numbers and camera pictures stay on this phone. The only thing sent out is the ISBN of a scanned cover, to Open Library and Google Books, to find its title. Untick “Look up titles online” to stop that.</p></section></main>
+<p class="note">Your list, job numbers and camera pictures stay on this phone. The only thing sent out is the ISBN of a scanned cover, to Open Library and Google Books, to find its title. “Find on Amazon” opens an Amazon search for that ISBN. Untick “Look up titles online” to stop that.</p></section></main>
 <script>
 {
 const $=i=>document.getElementById(i),KEY='cover-spotter-1';
@@ -213,7 +213,8 @@ async function lookup(q,at){if(!$('online').checked||!/^97[89]\d{10}$/.test(q.is
   if(misses.some(x=>x.isbn===q.isbn))return;
   misses.push({isbn:q.isbn,at,why:t===null?'No connection':'No title found',pic:grab(q.c,q.c.width,q.c.height,0,420).toDataURL('image/jpeg',.7)});if(misses.length>80)misses.shift();drawMisses()}
 function drawMisses(){$('misses').hidden=!misses.length;$('missText').textContent=misses.length+(misses.length===1?' cover':' covers')+' I could not get a title for. They could be on your list.';
-  $('missRow').replaceChildren(...[...misses].reverse().map(x=>{const f=document.createElement('figure'),i=document.createElement('img'),c=document.createElement('figcaption');i.src=x.pic;i.alt='';c.textContent='Cover '+x.at+' of this run. '+x.why+'. '+x.isbn;f.append(i,c);return f}))}
+  $('missRow').replaceChildren(...[...misses].reverse().map(x=>{const f=document.createElement('figure'),i=document.createElement('img'),c=document.createElement('figcaption');i.src=x.pic;i.alt='';c.textContent='Cover '+x.at+' of this run. '+x.why+'. '+x.isbn;const a=document.createElement('a');a.href='https://www.amazon.co.uk/s?k='+x.isbn;a.target='_blank';a.rel='noopener noreferrer';a.textContent='Find on Amazon';f.append(i,c,a);return f}))}
+$('missCopy').onclick=async()=>{const t=misses.map(x=>x.isbn).join('\n');try{await navigator.clipboard.writeText(t);$('missText').textContent=misses.length+' copied.'}catch{$('missText').textContent=t}};
 $('missClear').onclick=()=>{misses=[];drawMisses()};
 // ---- adding books by scanning their barcodes
 let adding=false,added=0;
