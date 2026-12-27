@@ -8,7 +8,7 @@ export async function toggleSound(want=!on){if(want&&!ac){ac=new (window.AudioCo
     out=ac.createGain();out.gain.value=3.2;const sq=ac.createDynamicsCompressor(),lim=ac.createDynamicsCompressor();sq.threshold.value=-16;sq.ratio.value=5;lim.threshold.value=-5;lim.ratio.value=20;lim.knee.value=0;lim.attack.value=.001;const master=ac.createGain();master.gain.value=.6;out.connect(sq).connect(lim).connect(master).connect(ac.destination);dry=ac.createGain();dry.connect(out);
     // a valley to echo round in
     far=ac.createConvolver();const n=ac.sampleRate*3.2|0,b=ac.createBuffer(2,n,ac.sampleRate);for(let c=0;c<2;c++){const d=b.getChannelData(c);let y=0;for(let i=0;i<n;i++){const t=i/ac.sampleRate,k=.06+.3*Math.exp(-t*2);y+=k*((Math.random()*2-1)-y);d[i]=y*Math.exp(-t*1.7)*(1+(Math.abs(t-.31-c*.05)<.03?2.2:0)+(Math.abs(t-.74+c*.04)<.04?1.4:0))}}far.buffer=b;const w=ac.createGain();w.gain.value=.8;far.connect(w).connect(out);
-    const m=ac.sampleRate*2;noise=ac.createBuffer(1,m,ac.sampleRate);const d=noise.getChannelData(0);for(let i=0;i<m;i++)d[i]=Math.random()*2-1;beds()}
+    const m=ac.sampleRate*2;noise=ac.createBuffer(1,m,ac.sampleRate);const d=noise.getChannelData(0);for(let i=0;i<m;i++)d[i]=Math.random()*2-1;beds();loadBank()}
   on=want;if(ac)await(on?ac.resume():ac.suspend());return on}
 const nz=(t,dur)=>{const s=ac.createBufferSource();s.buffer=noise;s.loop=true;s.start(t,Math.random()*1.5);s.stop(t+dur);return s};
 // one voice: pitch path, roughness, breath and a throat shape
@@ -19,8 +19,24 @@ function voice(dst,o){const t=ac.currentTime+(o.at||0)+.01,D=o.dur,g=ac.createGa
   mix.connect(am);for(const[f,q,l]of o.throat){const b=ac.createBiquadFilter();b.type='bandpass';b.frequency.value=f;b.Q.value=q;const bg=ac.createGain();bg.gain.value=l;am.connect(b).connect(bg).connect(g)}
   g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(o.vol,t+D*(o.up||.18));g.gain.setValueAtTime(o.vol,t+D*(o.hold||.55));g.gain.exponentialRampToValueAtTime(.0008,t+D);g.connect(dst);return(o.at||0)+D}
 const hiss=(dst,o)=>{const t=ac.currentTime+(o.at||0)+.01,s=nz(t,o.dur+.05),f=ac.createBiquadFilter(),g=ac.createGain();f.type='bandpass';f.frequency.setValueAtTime(o.f[0],t);f.frequency.linearRampToValueAtTime(o.f[1],t+o.dur);f.Q.value=o.q||1;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(o.vol,t+o.dur*.15);g.gain.exponentialRampToValueAtTime(.0008,t+o.dur);s.connect(f).connect(g).connect(dst);return(o.at||0)+o.dur};
+// real animals underneath the big voices: cattle, pigs, crows, dogs and snoring, slowed to the size of the caller and layered
+let bank=null;const CUT={"moo":[[0.1,1.74],[1.96,1.16],[3.24,2.03],[5.39,1.95],[7.46,1.34],[8.92,1.22]],"growl":[[10.26,2.08],[12.46,0.78],[13.36,1.27],[14.75,1.27]],"grunt":[[16.14,0.32],[16.58,0.3],[17.0,0.3],[17.42,0.3]],"squeal":[[17.84,1.06],[19.02,1.73],[20.87,1.4],[22.39,0.52]],"rattle":[[23.03,1.6],[24.75,1.14],[26.01,1.45]],"croak":[[27.58,0.63],[28.33,0.83],[29.28,0.42],[29.82,0.47]],"bark":[[30.41,0.27],[30.8,0.35]]},used={};
+async function loadBank(){try{const r=await fetch('voices.mp3?v=1798376907');if(r.ok)bank=await ac.decodeAudioData(await r.arrayBuffer())}catch{}}
+function smp(dst,kind,rate,vol,at=0,bend=[1,1,.9],cut=9000){const L=CUT[kind];let i=Math.random()*L.length|0;if(i===used[kind])i=(i+1)%L.length;used[kind]=i;const[o,d]=L[i],D=d/rate/((bend[0]+bend[1]+bend[2])/3),t=ac.currentTime+at+.01,q=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();q.buffer=bank;const R=q.playbackRate;R.setValueAtTime(rate*bend[0],t);R.linearRampToValueAtTime(rate*bend[1],t+D*.35);R.linearRampToValueAtTime(rate*bend[2],t+D);
+  f.type='lowpass';f.frequency.value=cut;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol*2.6,t+.02);g.gain.setValueAtTime(vol*2.6,t+D*.8);g.gain.linearRampToValueAtTime(0,t+D);q.connect(f).connect(g).connect(dst);q.start(t,o,d);q.stop(t+D+.05);return at+D}
+function beast(dst,type,m,s){const r=Math.min(1.5,Math.max(.4,Math.pow(2.4/m,.42)))*s,R=(a,b)=>a+Math.random()*(b-a),sub=(D,v)=>voice(dst,{dur:D,pitch:[62*r,74*r,58*r],rough:.3,rate:13,throat:[[110,.8,1]],sub:1.2,vol:v,up:.3});let e=0;
+  switch(type){
+  case'roar':e=Math.max(smp(dst,'growl',r*.6,1,0,[.8,1.15,.7]),smp(dst,'squeal',r*.33,.6,.08,[.8,1.2,.75],2200),smp(dst,'rattle',r*.5,.7,0,[1,1.1,.8]));sub(Math.min(3,e),.5);break;
+  case'bellow':e=Math.max(smp(dst,'moo',r*.7,1,0,[.85,1,.8],3500),smp(dst,'rattle',r*.45,.4,.1));if(m>4)sub(Math.min(3.5,e),.45);break;
+  case'contact':e=Math.random()<.5?smp(dst,'grunt',r*.62,.7):smp(dst,'moo',r*.95,.4,0,[.9,1,.85],2600);break;
+  case'alarm':{const k=m<3?'croak':'bark',n=2+(Math.random()*2|0);for(let i=0;i<n;i++)e=smp(dst,k,r*(k==='bark'?.5:.62),1,i*R(.42,.6),[1.1,1,.75]);break}
+  case'distress':e=Math.max(smp(dst,'squeal',r*.6,.9,0,[1,1.15,.8]),smp(dst,'moo',r*1.15,.6,.15,[1,1.25,.9]));break;
+  case'display':e=smp(dst,'growl',r*.55,.8,0,[.9,1.05,.8],3000);e=Math.max(e,smp(dst,'rattle',r*.5,.6,.2));break;
+  case'snort':e=smp(dst,'grunt',R(.85,1.1)*s,.8);if(Math.random()<.5)e=smp(dst,'grunt',R(.7,.9)*s,.6,e+.12);break;
+  case'trumpet':e=Math.max(smp(dst,'squeal',.72*s,.55,0,[.8,1.25,.9],5200),sing(dst,'trumpet',m,s,1));smp(dst,'rattle',.45*s,.5,.1);break}
+  return e}
 // m: real length in metres sets the pitch; s: this animal's own voice, steady for life
-function sing(dst,type,m,s){const f=Math.min(1500,Math.max(46,215/Math.pow(m,.82)))*s,T=k=>[[f*2.1*k,3,1],[f*4.3*k,4,.8],[f*8*k,5,.4],...(f<200?[[380,.9,.9],[820,1.1,.6]]:[])];let e=0;
+function sing(dst,type,m,s,raw){if(bank&&!raw&&type!=='shout'&&type!=='chirp'&&(m>1.1||type==='roar'))return beast(dst,type,m,s);const f=Math.min(1500,Math.max(46,215/Math.pow(m,.82)))*s,T=k=>[[f*2.1*k,3,1],[f*4.3*k,4,.8],[f*8*k,5,.4],...(f<200?[[380,.9,.9],[820,1.1,.6]]:[])];let e=0;
   switch(type){
   case'roar':e=voice(dst,{dur:rnd(1.6,2.3),pitch:[f*.8,f*1.35,f*1.1,f*.62],rough:.55,rate:rnd(22,34),air:.35,throat:T(1),vol:.95});e=Math.max(e,hiss(dst,{at:e-.5,dur:.9,f:[900,300],vol:.16}));break;
   case'bellow':e=voice(dst,{dur:rnd(1.8,3),pitch:[f*.7,f,f*.96,f*.6],rough:.2,rate:14,air:.12,throat:T(.8),sub:1,vol:1,up:.3});break;
@@ -47,17 +63,17 @@ export function cry(id,type,loud,metres,get){if(!on||!ac||ac.state!=='running'||
   const pan=ac.createPanner();pan.panningModel=live>6?'equalpower':'HRTF';pan.distanceModel='inverse';pan.refDistance=.55;pan.rolloffFactor=1.15;pan.maxDistance=12;const g=ac.createGain(),f=ac.createBiquadFilter(),wet=ac.createGain();f.type='lowpass';g.gain.value=loud*.9;g.connect(f);f.connect(pan).connect(dry);const wp=ac.createGain();f.connect(wet).connect(wp).connect(far);
   const p={pan,lp:f,wet,get},key={};place(p,get());moving.set(key,p);live++;let h=0;for(const c of String(id))h=(h*31+c.charCodeAt(0))|0;const e=sing(g,type,metres,.86+((h>>>0)%1000)/1000*.28);setTimeout(()=>{live--;moving.delete(key);g.disconnect();f.disconnect();pan.disconnect();wet.disconnect();wp.disconnect()},(e+.4)*1000)}
 // quiet background: air in the trees, water, insects at night. mood is set by the engine
-let bed=null,spots=[];function beds(){const mk=(f,q,type,rate,dep,to=out)=>{const s=ac.createBufferSource();s.buffer=noise;s.loop=true;s.playbackRate.value=rate;const b=ac.createBiquadFilter();b.type=type;b.frequency.value=f;b.Q.value=q;const g=ac.createGain();g.gain.value=0;const a=ac.createGain();a.gain.value=1;const l=ac.createOscillator(),lg=ac.createGain();l.frequency.value=dep[0];lg.gain.value=dep[1];l.connect(lg).connect(a.gain);l.start();s.connect(b).connect(a).connect(g).connect(to);s.start(0,Math.random()*1.5);return g};
+let bed=null,spots=[],air;function beds(){{const n=ac.sampleRate*19|0,f=ac.sampleRate*2|0;air=ac.createBuffer(1,n,ac.sampleRate);const d=air.getChannelData(0),h=new Float32Array(n+f);let a=0,b=0;for(let i=0;i<n+f;i++){const w=Math.random()*2-1;a+=.012*(w-a);b+=.09*(w-b);h[i]=a*6+b*1.5}for(let i=0;i<n;i++)d[i]=i<f?h[i]*Math.sqrt(i/f)+h[n+i]*Math.sqrt(1-i/f):h[i]}const mk=(f,q,type,rate,dep,to=out)=>{const s=ac.createBufferSource();s.buffer=type==='lowpass'?air:noise;s.loop=true;s.playbackRate.value=rate;const b=ac.createBiquadFilter();b.type=type;b.frequency.value=f;b.Q.value=q;const g=ac.createGain();g.gain.value=0;const a=ac.createGain();a.gain.value=1;const l=ac.createOscillator(),lg=ac.createGain();l.frequency.value=dep[0];lg.gain.value=dep[1];l.connect(lg).connect(a.gain);l.start();s.connect(b).connect(a).connect(g).connect(to);s.start(0,Math.random()*1.5);g.tone=b.frequency;return g};
   const pan=()=>{const p=ac.createPanner();p.panningModel='HRTF';p.distanceModel='exponential';p.refDistance=.35;p.rolloffFactor=1.05;p.connect(out);return p};
   // each clump of trees and each stretch of water has its own place on the table and its own sound
-  const spot=(kind,f,rate,dep)=>{const p=pan(),q={kind,pan:p,at:null,k:Math.random()*20};q.g=mk(f,kind==='water'?.7:.6,'bandpass',rate,dep,p);if(kind==='trees')q.bugs=mk(4300+Math.random()*900-450,16,'bandpass',1,[12+Math.random()*3,.9],p);return q};
-  spots=[spot('trees',900,.55,[.11,.3]),spot('trees',1250,.6,[.083,.3]),spot('trees',700,.5,[.137,.3]),spot('water',1300,.8,[.9,.2]),spot('water',1050,.75,[.7,.25])];
-  bed={wind:mk(330,.5,'bandpass',.45,[.07,.55]),rain:mk(3000,.35,'bandpass',1,[.23,.15])}}
+  const spot=(kind,f,rate,dep)=>{const p=pan(),q={kind,pan:p,at:null,k:Math.random()*20};q.f=f;q.g=mk(f,kind==='water'?.7:.3,kind==='water'?'bandpass':'lowpass',rate,dep,p);if(kind==='trees')q.bugs=mk(4300+Math.random()*900-450,16,'bandpass',1,[12+Math.random()*3,.9],p);return q};
+  spots=[spot('trees',520,.8,[.031,.15]),spot('trees',680,.9,[.023,.15]),spot('trees',430,.75,[.037,.15]),spot('water',1300,.8,[.9,.2]),spot('water',1050,.75,[.7,.25])];
+  bed={wind:mk(260,.3,'lowpass',.7,[.019,.2]),rain:mk(3000,.35,'bandpass',1,[.23,.15])}}
 // find(kind, others) gives a new place, still(kind, place) says if the old one will do, world(place) puts it in the drawn world
-export function mood({wind=0,bugs=0,rain=0,gust=0,find,still}){if(!on||!bed)return;const t=ac.currentTime;bed.wind.gain.setTargetAtTime(wind*.13*Math.max(0,Math.sin(t*.23)*Math.sin(t*.091+1)+.12),t,1.5);bed.rain.gain.setTargetAtTime(rain*.09,t,1.5);
+export function mood({wind=0,bugs=0,rain=0,gust,find,still}){if(!on||!bed)return;const t=ac.currentTime;bed.wind.gain.setTargetAtTime(wind*.2*gust(null),t,.6);bed.rain.gain.setTargetAtTime(rain*.09,t,1.5);
   for(const q of spots){if(q.at&&!still(q.kind,q.at)){q.at=null;q.g.gain.setTargetAtTime(0,t,.15);q.bugs?.gain.setTargetAtTime(0,t,.15);continue}if(!q.at){q.at=find(q.kind,spots.filter(o=>o!==q&&o.at&&o.kind===q.kind).map(o=>o.at));if(!q.at)continue}
-    // leaves are quiet most of the time and stir when a breath of wind gets to that clump
-    const br=Math.max(0,Math.sin(t*.31+q.k)*Math.sin(t*.117+q.k*2.3)-.25)*1.35+gust;q.g.gain.setTargetAtTime(q.kind==='water'?.2:.5*Math.min(1,br),t,q.kind==='water'?.8:1.1);q.bugs?.gain.setTargetAtTime(bugs*.07,t,2)}}
+    // leaves are silent until a gust gets to that clump
+    const br=q.kind==='water'?0:Math.min(1.1,gust(q.at));q.g.gain.setTargetAtTime(q.kind==='water'?.2:.62*br,t,q.kind==='water'?.8:.45);if(q.kind==='trees')q.g.tone.setTargetAtTime(q.f*(.55+1.5*br),t,.5);q.bugs?.gain.setTargetAtTime(bugs*.07,t,2)}}
 export function anchorBeds(world){if(!on||!bed)return;const t=ac.currentTime;for(const q of spots)if(q.at){const w=world(q.at),p=q.pan;if(p.positionX){p.positionX.setTargetAtTime(w.x/L.k,t,.05);p.positionY.setTargetAtTime(w.y/L.k,t,.05);p.positionZ.setTargetAtTime(w.z/L.k,t,.05)}else p.setPosition(w.x/L.k,w.y/L.k,w.z/L.k)}}
 // one-off small sounds: feet, feeding, drinking, digging, insects. m is the animal's length in metres
 let small=0;export function foley(type,m,vol,get){if(!on||!ac||ac.state!=='running'||small>12)return;const p=ac.createPanner(),g=ac.createGain(),w=get(),x=w.x/L.k,y=w.y/L.k,z=w.z/L.k;p.panningModel='HRTF';p.distanceModel='inverse';p.refDistance=.5;p.rolloffFactor=1.2;if(p.positionX){p.positionX.value=x;p.positionY.value=y;p.positionZ.value=z}else p.setPosition(x,y,z);g.gain.value=vol;g.connect(p).connect(dry);small++;
@@ -75,3 +91,4 @@ let small=0;export function foley(type,m,vol,get){if(!on||!ac||ac.state!=='runni
   case'sniff':for(let i=0;i<2;i++)e=hiss(g,{at:i*.17,dur:.1,f:[2300,3100],q:1.2,vol:.45});break;
   case'cricket':{const f=rnd(3100,5200),n=4+(Math.random()*9|0),r=rnd(.045,.075);const t=ac.currentTime+.01,o=ac.createOscillator(),q=ac.createGain();o.frequency.value=f;q.gain.setValueAtTime(0,t);for(let i=0;i<n;i++){q.gain.setValueAtTime(0,t+i*r);q.gain.linearRampToValueAtTime(.3,t+i*r+r*.25);q.gain.linearRampToValueAtTime(0,t+i*r+r*.7)}o.connect(q).connect(g);o.start(t);o.stop(t+n*r+.02);e=n*r}}
   setTimeout(()=>{small--;g.disconnect();p.disconnect()},(e||.5)*1000+500)}
+export const hasBank=()=>!!bank;
