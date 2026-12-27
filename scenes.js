@@ -1,9 +1,9 @@
 // The moments you can look into. Each one is data plus a few small functions; the engine in life.js runs them all.
 // Leave a field out and the engine uses Pangaea's.
-import * as P0 from './cast.js?v=1798394697';
+import * as P0 from './cast.js?v=1798396528';
 
 const pangaea={key:'pangaea',title:'Desktop Pangaea',sub:'Late Triassic, 215 million years ago',when:'215 million years ago',load:'Laying down the Triassic…',
-  blurb:'The first dinosaurs, giant croc relatives and 113 kinds of creature, back when all the land was one.',
+  blurb:'The first dinosaurs, giant croc relatives and 320 kinds of creature, back when all the land was one.',
   known:'Every animal here is named from real fossils, and its size and build follow them.',
   guess:'The colours, the exact plants in each spot, and much of the behaviour, which is worked out from living relatives. Nobody knows what any of them sounded like, or how they took each other’s calls; who runs, who stands and who hides is worked out from living animals of similar size and build. Animals from different places and a few million years apart share one table.',
   BIG:P0.BIG,BUGS:P0.BUGS,LOOK:P0.LOOK};
