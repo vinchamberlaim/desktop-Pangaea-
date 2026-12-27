@@ -134,9 +134,9 @@ async function look(src,w,h,[deg,max,neg],n=0){
 
 // ---- the big sign over the camera
 let checked=0;
-function sign(s,sub){const T={ready:'READY',hold:'HOLD STILL',got:'GOT IT, NEXT',match:'THAT\'S THE ONE'};
+function sign(s,sub){const T={ready:'READY',hold:'SHOW BARCODE',got:'GOT IT, NEXT',match:'THAT\'S THE ONE'};
   $('sign').hidden=!stream;document.body.dataset.s=$('sign').dataset.s=s;if($('signText').textContent!==T[s])$('signText').textContent=T[s];
-  const t=sub||(s==='ready'?'Show the first cover':checked+' checked'+(shots.length?', '+shots.length+' still being read':''));if($('signSub').textContent!==t)$('signSub').textContent=t}
+  const t=sub||(s==='ready'?'Show the first cover':checked+' scanned'+(shots.length?', '+shots.length+(shots.length===1?' title':' titles')+' being read':''));if($('signSub').textContent!==t)$('signSub').textContent=t}
 // ---- a hit
 let matchAt=0,current=null,skip=new Map(),audio;
 function show(c,m){current=m;
@@ -144,7 +144,7 @@ function show(c,m){current=m;
   for(const b of m.boxes||[])g.strokeRect(b.x0-8,b.y0-8,b.x1-b.x0+16,b.y1-b.y0+16);
   if(stream){$('hit').prepend(s);sign('match',m.it.title);matchAt=Date.now()}else $('view').prepend(s);
   s.hidden=false;$('idle').hidden=true;$('hit').hidden=false;$('why').textContent=m.why;$('hitTitle').textContent=m.it.title;$('hitNote').textContent=[m.it.id,m.note].filter(Boolean).join(' · ');if(!stream)say('Match found.');
-  try{navigator.vibrate?.([200,80,200]);if(audio){const o=audio.createOscillator(),v=audio.createGain();v.gain.value=.25;o.frequency.value=880;o.connect(v).connect(audio.destination);o.start();o.stop(audio.currentTime+.3)}}catch{}
+  try{navigator.vibrate?.([350,100,350,100,350]);if(audio){const o=audio.createOscillator(),v=audio.createGain();v.gain.value=.25;o.frequency.value=880;o.connect(v).connect(audio.destination);o.start();o.stop(audio.currentTime+.3)}}catch{}
 }
 // matches wait their turn, so scanning never stops for one
 let queue=[];
@@ -171,20 +171,26 @@ const thumb=()=>{const m=grab(v,v.videoWidth,v.videoHeight,0,192),g=grab(m,m.wid
 const diff=(a,b)=>{if(!a||!b||a.length!==b.length)return 99;let t=0;for(let i=0;i<a.length;i+=4)t+=Math.abs(a[i]-b[i])+Math.abs(a[i+1]-b[i+1])+Math.abs(a[i+2]-b[i+2]);return t/(a.length*.75)};
 function loop(){codeLoop();for(let n=0;n<READERS;n++)readLoop(n)}
 // watches the camera: barcodes straight away, and one still picture of each new cover into the buffer
-async function codeLoop(){if(running)return;running=true;let prev,last,moved=0,taken=0,state='ready';
+// green means one thing: the barcode has been read
+async function codeLoop(){if(running)return;running=true;let prev,last,moved=0,taken=0,state='ready',isbn='',readAt=0,movedSince=false;
+  const shoot=q=>{shots.push({c:q.c,at:flow,isbn:q.isbn});if(shots.length>15)shots.shift()};
   while(live()){if(ready()){
     const q=await quick(v,v.videoWidth,v.videoHeight,1920),now=thumb();if(!live())break;
     const t=Date.now(),change=diff(now,prev);prev=now;
-    if(change>7&&!moved){moved=t;state='hold'}
-    // a cover counts once the picture settles; if a hand never quite settles, take it anyway after a second
-    const settled=change<4,due=!last||diff(now,last)>9||moved;
-    if(due&&(settled||(moved&&t-moved>1000))){last=now;taken=t;moved=0;flow++;checked++;state='got';
-      if(!wanted(q.m)){shots.push({c:q.c,at:flow,isbn:q.isbn});if(shots.length>15)shots.shift()}}
-    else if(!q.m&&settled&&t-taken>5000){taken=t;if(!shots.length)shots.push({c:q.c,at:flow,isbn:q.isbn})}
-    if(t-matchAt>2500||state==='hold'&&t-matchAt>1200)sign(state);
+    if(change>7){moved||=t;movedSince=true}
+    if(q.isbn){
+      // a new cover: a different number, or the same number again after the last one was moved away
+      if(q.isbn!==isbn||(movedSince&&t-readAt>350)){flow++;checked++;last=now;moved=0;taken=t;if(!wanted(q.m)){navigator.vibrate?.(70);shoot(q)}}
+      isbn=q.isbn;readAt=t;movedSince=false;state='got'}
+    else if(movedSince&&t-readAt>350)state='hold';
+    // no barcode in view: still take a picture once it settles, so the title gets read
+    const settled=change<4;
+    if(!q.isbn&&(!last||diff(now,last)>9||moved)&&(settled||(moved&&t-moved>1000))){last=now;moved=0;taken=t;shoot(q)}
+    else if(!q.m&&settled&&t-taken>5000&&!shots.length){taken=t;shoot(q)}
+    if(t-matchAt>2500||(state==='got'&&!q.m&&t-matchAt>600))sign(state);
     if(q.m)hit(q.c,q.m);
     where();if(!current)say('Scanning…')}
-    await wait(60)}
+    await wait(50)}
   running=false}
 // several of these run side by side, each taking the next picture from the buffer
 async function readLoop(n){if(active.has(n))return;active.add(n);
