@@ -32,7 +32,7 @@ export function veil(tex){byRef(tex);VEIL.fwT.value=tex;
     vec3 c=gl_FragColor.rgb;float g=dot(c,vec3(.3,.59,.11));vec3 old=mix(vec3(g),c,.4)*.56+fwC.rgb*.13;c=mix(old,c,smoothstep(.05,.95,k.r));
     // the billows are worked out where your line of sight meets one flat layer, so the hills underneath don't show through as edges
     vec3 cp=(fwM*vec4(cameraPosition,1.)).xyz,r=vFw-cp;vec2 q=cp.xz+r.xz*((.3-cp.y)/min(r.y,-.05))+fwO.xy;float b=fwN(q*2.7+fwS.x*.04)*.6+fwN(q*7.1-fwS.x*.06)*.4,rm=1.-smoothstep(.7,.95,max(abs(q.x-fwO.x)/fwO.z,abs(q.y-fwO.y)/fwO.w));
-    c=mix(fwC.rgb*mix(1.,.86+.24*b,rm),c,open);gl_FragColor.rgb=mix(gl_FragColor.rgb,c,fwC.w);}`)}
+    c=mix(fwC.rgb*mix(1.,.86+.24*b,rm),c,open);gl_FragColor.rgb=mix(gl_FragColor.rgb,c,max(fwC.w,1.-rim));}`)}
 
 /* ---------------- you, seen from above ---------------- */
 function figure(clip){const M=1/22,g=new T.Group,skin=new T.MeshStandardMaterial({color:'#8a5a3c',roughness:.8,clippingPlanes:clip}),hide=new T.MeshStandardMaterial({color:'#5b4330',roughness:.95,clippingPlanes:clip}),hair=new T.MeshStandardMaterial({color:'#1d1512',roughness:.9,clippingPlanes:clip});
