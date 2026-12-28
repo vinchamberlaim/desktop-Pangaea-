@@ -21,11 +21,12 @@ export const THINGS={
   blood:{n:'wad of blood',many:'wads of blood',cap:4},green:{n:'dab of leaf green',many:'dabs of leaf green',cap:4},orange:{n:'lump of burnt orange',many:'lumps of burnt orange',cap:4},bone_black:{n:'lump of bone black',many:'lumps of bone black',cap:4},crimson:{n:'dab of beetle red',many:'dabs of beetle red',cap:4},plum:{n:'dab of seed purple',many:'dabs of seed purple',cap:4},
   firesticks:{n:'pair of fire sticks',many:'pairs of fire sticks',cap:1},tinder:{n:'bundle of tinder',many:'bundles of tinder',cap:3},kindling:{n:'handful of kindling',many:'handfuls of kindling',cap:3},
   twigs:{n:'handful of twigs',many:'handfuls of twigs',cap:8},bark:{n:'strip of dry bark',many:'strips of dry bark',cap:6},log:{n:'log',many:'logs',cap:2},punk:{n:'lump of crumbly rotten wood',many:'lumps of crumbly rotten wood',cap:4},
+  crust:{n:'piece of pale leathery fungus',many:'pieces of pale leathery fungus',cap:4},knob:{n:'lump of hard black fungus',many:'lumps of hard black fungus',cap:3},jelly:{n:'handful of soft orange fungus',many:'handfuls of soft orange fungus',cap:4},
   resin:{n:'lump of pale resin',many:'lumps of pale resin',cap:4},gum:{n:'lump of dark resin',many:'lumps of dark resin',cap:4},tallow:{n:'lump of hard white fat',many:'lumps of hard white fat',cap:4},grease:{n:'lump of soft yellow fat',many:'lumps of soft yellow fat',cap:4},oil:{n:'lump of oily fat',many:'lumps of oily fat',cap:4},
   made:{n:'torch',many:'torches',cap:3},
   torch:{n:'something burning',many:'burning things',cap:1,verb:'Wave'},
   embers:{n:'bundle of embers',many:'bundles of embers',cap:1,verb:'Blow'}};
-export const HOLD=['tuskspear','bonespear','hardspear','spear','torch','embers','axe','knife','stick','stone','made','firesticks','tinder','kindling','fibre','twigs','bark','log','punk','resin','gum','tallow','grease','oil'];
+export const HOLD=['tuskspear','bonespear','hardspear','spear','torch','embers','axe','knife','stick','stone','made','firesticks','tinder','kindling','fibre','twigs','bark','log','punk','crust','knob','jelly','resin','gum','tallow','grease','oil'];
 export const some=(k,n)=>n===1?(/^[aeiou]/.test(THINGS[k].n)?'an ':'a ')+THINGS[k].n:n+' '+THINGS[k].many;
 
 /* ---------------- making things ---------------- */
@@ -103,6 +104,8 @@ export const CHILL={after:80,warm:20,hunger:.35,heal:.8,pace:.1,bold:1.4};
 // The order is real. The numbers are guesses, and seconds here are a good deal shorter than they would be outdoors.
 // Resin: Late Triassic conifers bled it, and at one site in the Dolomites the old soil is up to a twentieth amber (Seyfullah and others 2022). Two kinds with different burns is a guess, and so is every animal's fat.
 // Rotten wood holds an ember for hours, as bracket fungus does. No bracket fungus is known from before the Cretaceous (Kiecksee and others 2012), but fungus was already rotting Triassic conifer wood to crumbs (Harper and others 2016).
+// Three kinds of fungus on trunks, none of them a shelf. By the family tree most early ones grew as flat crusts (Varga and others 2019), so the pale crust is the safest guess. The hard black lump and the soft one are bigger guesses: soft things hardly ever turn to stone.
+// A big dense lump smoulders for hours, a thin one doesn't, and a wet one hardly at all
 export const BURNS={
   tinder:{light:.08,slow:.6,secs:5,hot:.32,glow:0,damp:1,wind:1},
   fibre:{light:.14,slow:1,secs:7,hot:.42,glow:0,damp:1,wind:.9},
@@ -112,6 +115,9 @@ export const BURNS={
   stick:{light:.5,slow:8,secs:70,hot:.72,glow:60,damp:.6,wind:.4},
   log:{light:1.35,slow:26,secs:300,hot:1.1,glow:260,damp:.5,wind:.2},
   punk:{light:.1,slow:4,secs:0,hot:0,glow:180,damp:.9,wind:.3},
+  crust:{light:.16,slow:3,secs:0,hot:0,glow:50,damp:1,wind:.4},
+  knob:{light:.34,slow:9,secs:0,hot:0,glow:240,damp:.35,wind:.15},
+  jelly:{light:.7,slow:12,secs:0,hot:0,glow:3,damp:1,wind:.3},
   resin:{light:.26,slow:2,secs:26,hot:1,glow:0,damp:.1,wind:.35},
   gum:{light:.36,slow:3,secs:42,hot:.8,glow:0,damp:.1,wind:.25},
   tallow:{light:.55,slow:4,secs:40,hot:.7,glow:0,damp:.15,wind:.5},
@@ -134,7 +140,11 @@ export function burnStep(f,dt,air){const big=flame(f);f.srcT=Math.max(0,(f.srcT|
 // Fire in your hand is one piece by itself, with nothing to keep it going, so it doesn't last like it does on a pile. flame, then glow, in seconds
 export const HAND={fibre:[6,0],bark:[12,3],stick:[17,24]};
 // Something hot wrapped up to carry. How long it glows depends on what is round it
-export const EMBERS={fibre:70,punk:500};
+export const EMBERS={fibre:70,punk:330,crust:120,knob:620,jelly:9};
+// what you wrapped them in on a damp day holds them for less time. damp: how damp the days have been, 0 to 1
+export const emberSecs=(k,damp)=>EMBERS[k]*(1-.6*damp*BURNS[k].damp);
+// which trees have fungus on them, and which kind. It goes by where the tree stands, so every phone agrees. Dead trunks nearly always have some
+export function fungusAt(x,z,dead){const h=n=>{const v=Math.sin(Math.round(x*2e3)*n+Math.round(z*2e3)*78.233)*43758.5;return v-Math.floor(v)};if(h(12.9898)>(dead?.9:.16))return'';const k=h(39.346);return k<.42?'crust':k<.72?'jelly':'knob'}
 // Torches. What burns: secs for one lump, and how hot. What holds it: how long it makes a lump of resin or of fat last. Nothing in the game shows any of this: people find out by trying
 export const OILS={resin:{secs:46,hot:.95,wind:.3,damp:.1,res:1},gum:{secs:72,hot:.75,wind:.2,damp:.1,res:1},tallow:{secs:64,hot:.55,wind:.5,damp:.25},grease:{secs:44,hot:.65,wind:.5,damp:.25},oil:{secs:30,hot:.9,wind:.6,damp:.25}};
 export const WICKS={fibre:[.9,1.35],bark:[1.35,.7],tinder:[.55,.8],punk:[.8,.6]};

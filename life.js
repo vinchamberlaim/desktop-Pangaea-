@@ -1,22 +1,22 @@
 import * as T from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
-import {BUGGROUP,RARITY} from './cast.js?v=1798500600';
-import {SCENES} from './scenes.js?v=1798500600';
-import {HUMANS,humanLine} from './humans.js?v=1798500600';
-import {windSeed,wind as W1,TOP,blow,windWord,shed,drift,clearScent,cloud,whiff,scentAt,track,carry} from './scent.js?v=1798500600';
-import {rate,senseLine} from './senses.js?v=1798500600';
-import {camp} from './camp.js?v=1798500600';import {wheel} from './wheel.js?v=1798500600';
-import {tracks as makeTracks} from './tracks.js?v=1798500600';
-import {sheets} from './traits.js?v=1798500600';
-import {foodweb} from './foodweb.js?v=1798500600';
-import {herds} from './herds.js?v=1798500600';
-import {wildfire} from './wild.js?v=1798500600';
-import {stalk,WADE,STANCE} from './stalk.js?v=1798500600';
-import {sight as makeSight} from './sight.js?v=1798500600';
-import {sky as makeSky,veil} from './sky.js?v=1798500600';
-import {net} from './net.js?v=1798500600';
-import {crew,COLOURS} from './crew.js?v=1798500600';
-import {toggleSound,soundOn,listen,cry,mood,anchorBeds,foley,hasBank} from './sound.js?v=1798500600';
+import {BUGGROUP,RARITY} from './cast.js?v=1798501200';
+import {SCENES} from './scenes.js?v=1798501200';
+import {HUMANS,humanLine} from './humans.js?v=1798501200';
+import {windSeed,wind as W1,TOP,blow,windWord,shed,drift,clearScent,cloud,whiff,scentAt,track,carry} from './scent.js?v=1798501200';
+import {rate,senseLine} from './senses.js?v=1798501200';
+import {camp} from './camp.js?v=1798501200';import {wheel} from './wheel.js?v=1798501200';
+import {tracks as makeTracks} from './tracks.js?v=1798501200';
+import {sheets} from './traits.js?v=1798501200';
+import {foodweb} from './foodweb.js?v=1798501200';
+import {herds} from './herds.js?v=1798501200';
+import {wildfire} from './wild.js?v=1798501200';
+import {stalk,WADE,STANCE} from './stalk.js?v=1798501200';
+import {sight as makeSight} from './sight.js?v=1798501200';
+import {sky as makeSky,veil} from './sky.js?v=1798501200';
+import {net} from './net.js?v=1798501200';
+import {crew,COLOURS} from './crew.js?v=1798501200';
+import {toggleSound,soundOn,listen,cry,mood,anchorBeds,foley,hasBank} from './sound.js?v=1798501200';
 // which moment to show: the part after # in the address
 const SC=SCENES.find(s=>s.key===decodeURIComponent(location.hash.slice(1)))||SCENES[0],{BIG,BUGS,LOOK}=SC,SENSES=rate([...BIG,...BUGS].filter(r=>HUMANS[r[0]]));
 const $=i=>document.getElementById(i),{sin,cos,PI,hypot,min,max,abs,random,sqrt,floor}=Math;
@@ -1226,4 +1226,4 @@ const bar=v=>$('load').querySelector('b').style.width=v*100+'%',tick=()=>new Pro
     WILD=wildfire({mine,friends,leading:()=>!NET?.on||NET.leading(),ht,hw,veg,salt:(x,z)=>coast(x,z)<.05,wetAt:(x,z)=>at(FR,x,z),worn:(x,z)=>TRF[((clamp((z+HALF)/(2*HALF),0,.999)*TN|0)*TN+(clamp((x+HALF)/(2*HALF),0,.999)*TN|0))*2+1],wetness:()=>WX.value.w,wetSeason:()=>wetSeason(today()),rising:()=>wetSeason(today()+1)>wetSeason(today()),daySecs:TIDE.daySecs,rain:()=>rainLv,night:()=>night,wind:W1,carry,beasts,me:()=>ME,OFF,wor,PX,TIME,WD,WX,uO,uS,light:mistCol,scale:()=>W.scale.x,die,
       camp:()=>CAMP.data,dry:(x,z)=>hw(x,z)>-.025&&slope(x,z)<1,hadFire:()=>{const D=CAMP.data;return!!(D.hadFire||D.fires.some(f=>f.fuel>0)||D.bag.embers||D.bag.torch)},strikeTree:(x,z)=>CAMP.strike(x,z),
       fires:()=>CAMP.data.fires,walls:()=>CAMP.data.walls,charred:()=>{charT=1},thunder:p=>{thunder(p);NET?.tell('bolt',...p)},sound:(k,m,v,p)=>{if(soundOn()&&onT(p,1.05))foley(k,m,v,()=>toW(p))}});uF.value=WILD.tex;CAMP.sources.push(WILD.sources);CAMP.clock=false;connect()}
-  window.P={SIGHT,VIEW,get NET(){return NET},PALS,CREW,WEB,shift:d=>{tideShift+=d},today,TRAITS:WEB&&sheets(BIG,BUGS),quick(dt){time+=dt;tideShift+=dt/TIDE.daySecs;day=(day+dt*(day>.8||day<.22?.42/48:.58/DAY))%1;light();nearL=[];for(const b of beasts){b.near=false;if(b.away)continue;try{b.step(dt,false)}catch(e){slip(b,e)}}HERDS?.step(dt);WEB?.step(dt)},CAMP,STALK,stance,quietAt,omens,get prowlers(){return PROWLERS},danger,landing,tell,get day(){return day},get ME(){return ME},TIDE,TM,tideAt,tideTxt,today,wl,hw,get sea(){return SEA*U},get surge(){return surge},set tideShift(d){tideShift=d},get tideShift(){return tideShift},goDown,goUp,prowl,meets,noticed,aware,HUMANS,SENSES,clear,solid,BOOK,spot,openList,haunt,TRF,carpet,relics,TRACKS,HERDS,WILD,wetSeason,setQ,wor,holdFood,get food(){return food},feed,get time(){return time},voiceOf,gustAt,eyes,noses,tracks,noseOf,wind:W1,cloud,whiff,scentAt,WD,hasBank,call,setOnCall,WX,beasts,swarms,OFF,cam,ctl,goTo,look,sim,BIG,BUGS,ht,set day(v){day=v},W,R,S,frame,bodyGeo,get focus(){return focus}};$('load').remove();{let d=0;try{d=sessionStorage.getItem('desk');sessionStorage.removeItem('desk')}catch{}if(d){say(SC.title+' is ready','Point the phone at your desk again.');const o=$('say').children[2],f=o.onclick;o.textContent='Put it on my desk';o.onclick=()=>{o.textContent='OK';o.onclick=f;$('say').hidden=true;$('ar').click()}}}R.setAnimationLoop(frame)})().catch(e=>{$('load').firstElementChild.textContent='Something went wrong: '+e.message;console.error(e.stack||e)});
+  window.P={trees,SIGHT,VIEW,get NET(){return NET},PALS,CREW,WEB,shift:d=>{tideShift+=d},today,TRAITS:WEB&&sheets(BIG,BUGS),quick(dt){time+=dt;tideShift+=dt/TIDE.daySecs;day=(day+dt*(day>.8||day<.22?.42/48:.58/DAY))%1;light();nearL=[];for(const b of beasts){b.near=false;if(b.away)continue;try{b.step(dt,false)}catch(e){slip(b,e)}}HERDS?.step(dt);WEB?.step(dt)},CAMP,STALK,stance,quietAt,omens,get prowlers(){return PROWLERS},danger,landing,tell,get day(){return day},get ME(){return ME},TIDE,TM,tideAt,tideTxt,today,wl,hw,get sea(){return SEA*U},get surge(){return surge},set tideShift(d){tideShift=d},get tideShift(){return tideShift},goDown,goUp,prowl,meets,noticed,aware,HUMANS,SENSES,clear,solid,BOOK,spot,openList,haunt,TRF,carpet,relics,TRACKS,HERDS,WILD,wetSeason,setQ,wor,holdFood,get food(){return food},feed,get time(){return time},voiceOf,gustAt,eyes,noses,tracks,noseOf,wind:W1,cloud,whiff,scentAt,WD,hasBank,call,setOnCall,WX,beasts,swarms,OFF,cam,ctl,goTo,look,sim,BIG,BUGS,ht,set day(v){day=v},W,R,S,frame,bodyGeo,get focus(){return focus}};$('load').remove();{let d=0;try{d=sessionStorage.getItem('desk');sessionStorage.removeItem('desk')}catch{}if(d){say(SC.title+' is ready','Point the phone at your desk again.');const o=$('say').children[2],f=o.onclick;o.textContent='Put it on my desk';o.onclick=()=>{o.textContent='OK';o.onclick=f;$('say').hidden=true;$('ar').click()}}}R.setAnimationLoop(frame)})().catch(e=>{$('load').firstElementChild.textContent='Something went wrong: '+e.message;console.error(e.stack||e)});
