@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Pangaea digging test</title>
+<meta name="claude:search" content="A small first-person digging test for a Triassic world: walk a red hillside by a river, dig tunnels, overhangs and shafts, live in a ready-made mine with a campfire, and slice the hill open to see inside. Smooth voxel ground, with a speed test for phones. Similar to digging in 7 Days to Die.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700&family=Rokkitt:wght@600;700&display=swap">
+<style>
+:root{color-scheme:dark;--ink:#f3ecdc;--dim:#c3c7bb;--plate:rgba(24,27,22,.86);--red:#d9573a}
+*{box-sizing:border-box;min-width:0}html,body{height:100%}[hidden]{display:none!important}
+body{margin:0;background:#a9b3ad;color:var(--ink);font:16px/1.4 "Alegreya Sans",system-ui,sans-serif;overflow:hidden;overscroll-behavior:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block}
+button{font:700 16px "Alegreya Sans",system-ui,sans-serif;color:var(--ink);background:var(--plate);border:0;border-radius:22px;min-height:44px;padding:0 15px;cursor:pointer;touch-action:manipulation}
+button:focus-visible,input:focus-visible{outline:3px solid var(--ink);outline-offset:2px}button[aria-pressed=true]{background:var(--ink);color:#22261f}
+.row{display:flex;gap:7px;flex-wrap:wrap}
+#top{position:fixed;left:calc(10px + env(safe-area-inset-left));right:calc(10px + env(safe-area-inset-right));top:calc(10px + env(safe-area-inset-top));display:flex;justify-content:space-between;align-items:flex-start;gap:8px;pointer-events:none}#top>*{pointer-events:auto}
+#msg{position:fixed;left:50%;top:calc(66px + env(safe-area-inset-top));transform:translateX(-50%);max-width:min(430px,calc(100vw - 20px));width:max-content;text-align:center;background:var(--plate);border-radius:14px;padding:8px 14px;margin:0;pointer-events:none}
+#tools{position:fixed;right:calc(14px + env(safe-area-inset-right));bottom:calc(16px + env(safe-area-inset-bottom));display:grid;justify-items:end;gap:10px}
+#dig{width:92px;height:92px;border-radius:50%;background:var(--red);font:700 23px Rokkitt,Georgia,serif;touch-action:none}
+#jump{touch-action:none}
+#stick{position:fixed;width:112px;height:112px;margin:-56px;border-radius:50%;border:2px solid rgba(243,236,220,.45);background:rgba(24,27,22,.22);pointer-events:none}#stick b{position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px;border-radius:50%;background:rgba(243,236,220,.6)}
+#dot{position:fixed;left:50%;top:50%;width:10px;height:10px;margin:-5px;border-radius:50%;border:2px solid var(--ink);box-shadow:0 0 3px #000;pointer-events:none}
+#slice{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom));width:min(440px,calc(100vw - 20px));background:var(--plate);border-radius:16px;padding:10px 16px}#slice input{width:100%;height:44px;accent-color:var(--red);margin:0;display:block}
+#panel{position:fixed;left:calc(10px + env(safe-area-inset-left));top:calc(64px + env(safe-area-inset-top));width:min(380px,calc(100vw - 20px));max-height:calc(100dvh - 84px);overflow:auto;background:rgba(24,27,22,.95);border-radius:16px;padding:14px 16px 16px;user-select:text;-webkit-user-select:text;z-index:3}
+#panel h2{font:700 21px/1.1 Rokkitt,Georgia,serif;margin:16px 0 7px}#panel h2:first-child{margin-top:0}#panel p{margin:0 0 9px}#panel .row button{background:#3b4036}#panel .row button[aria-pressed=true]{background:var(--ink)}
+dl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 14px;margin:0 0 9px}dt{color:var(--dim)}dd{margin:0;text-align:right;font-variant-numeric:tabular-nums}
+#load{position:fixed;inset:0;display:grid;place-content:center;text-align:center;padding:20px;font:700 23px Rokkitt,Georgia,serif;background:#22261f;z-index:5}
+@media(max-height:480px){#msg{top:calc(10px + env(safe-area-inset-top))}}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"}}</script>
+</head><body>
+<div id="load" role="status">Pangaea digging test<br>Laying down the hillside…</div>
+<i id="dot"></i><i id="stick" hidden><b></b></i>
+<div id="top"><button id="menu" aria-expanded="false" aria-controls="panel">Test panel</button><button id="view" aria-pressed="false">Slice the hill</button></div>
+<p id="msg" role="status"></p>
+<div id="tools"><div class="row"><button id="tT" aria-pressed="true">Passage</button><button id="tS" aria-pressed="false">Scoop</button></div><button id="jump">Jump</button><button id="dig">Dig</button></div>
+<label id="slice" hidden>Move the cut through the hill<input id="cut" type="range" min="4" max="60" step=".25" value="20"></label>
+<div id="panel" hidden>
+<h2>Where shapes are made</h2><div class="row" id="modes"><button data-m="main">Main program</button><button data-m="worker">Background</button><button data-m="server">Server</button></div><p id="modeNote"></p>
+<h2>Last dig</h2><dl id="stats"></dl>
+<h2>Speed test</h2><p>Repeats the starter mine all three ways and times it. Nothing in your world changes.</p><div class="row"><button id="test">Run speed test</button><button id="copy" hidden>Copy results</button></div><dl id="res"></dl>
+<h2>Looks</h2><div class="row" id="looks"><button data-l="full">Full</button><button data-l="plain">Plain</button></div><p>Plain is for weaker phones. Digging works exactly the same.</p>
+<h2>Ground</h2><div class="row"><button id="mine">Starter mine</button><button id="fresh">Untouched hill</button></div>
+</div>
+<script type="module" src="main.js"></script>
+</body></html>
