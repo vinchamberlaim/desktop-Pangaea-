@@ -89,7 +89,7 @@ export function sky(G){
   // what is under your finger: an animal in sight, or the memory of one
   const ago=t=>t<50?'a moment ago':t<200?'a little while ago':t<300?'about a day ago':'days ago';
   function tap(x,y){let best=null,bs=34;const c=G.camera(),test=(o,px,py,pz,s)=>{v.set(px-OFF.x,py+s*.2,pz-OFF.z);if(max(abs(v.x),abs(v.z))>SKY.window)return;v.applyMatrix4(W.matrixWorld);const f=v.distanceTo(at0.setFromMatrixPosition(c.matrixWorld));v.project(c);if(v.z>1)return;const r=hypot((v.x+1)/2*innerWidth-x,(1-v.y)/2*innerHeight-y)-min(60,s*W.scale.x/f*innerHeight*.5);if(r<bs){bs=r;best=o}};
-    for(const b of G.beasts)if(b.insight&&b.root.visible)test({b},b.x,b.y,b.z,b.size);for(const m of sight.seen.values())if(!m.b.insight)test({m},m.x,m.y,m.z,m.b.size);
+    for(const b of[...G.beasts,...G.pals])if(b.insight&&b.root.visible)test({b},b.x,b.y,b.z,b.size);for(const m of sight.seen.values())if(!m.b.insight)test({m},m.x,m.y,m.z,m.b.size);
     if(best?.b){tapped=best.b;G.look(best.b);return}G.look(null);tapped=null;if(best){const m=best.m;G.tell((G.book[m.id]?m.id:'Something '+G.metre(m.b.row[2])+' long')+' was here '+ago(G.now()-m.t)+'.',4500)}}
 
   /* ---------------- every frame ---------------- */
