@@ -15,7 +15,7 @@ export const THINGS={
   bonespear:{n:'bone-tipped spear',many:'bone-tipped spears',cap:1,reach:2.4,power:29,point:3,verb:'Stab'},
   tuskspear:{n:'tusk-tipped spear',many:'tusk-tipped spears',cap:1,reach:2.4,power:35,point:3,verb:'Stab'},
   bone:{n:'bone',many:'bones',cap:8},tusk:{n:'tusk',many:'tusks',cap:4},
-  beetle:{n:'dark beetle',many:'dark beetles',cap:9},seed:{n:'fleshy seed',many:'fleshy seeds',cap:9,back:860},
+  beetle:{n:'dark beetle',many:'dark beetles',cap:9},seed:{n:'fleshy seed',many:'fleshy seeds',cap:9,back:860},shoot:{n:'young fern shoot',many:'young fern shoots',cap:9,back:860},
   charcoal:{n:'lump of charcoal',many:'lumps of charcoal',cap:4},red:{n:'lump of red clay',many:'lumps of red clay',cap:4,back:860},yellow:{n:'lump of yellow clay',many:'lumps of yellow clay',cap:4,back:860},grey:{n:'lump of grey clay',many:'lumps of grey clay',cap:4,back:860},white:{n:'lump of white clay',many:'lumps of white clay',cap:4,back:860},
   blood:{n:'wad of blood',many:'wads of blood',cap:4},green:{n:'dab of leaf green',many:'dabs of leaf green',cap:4},orange:{n:'lump of burnt orange',many:'lumps of burnt orange',cap:4},bone_black:{n:'lump of bone black',many:'lumps of bone black',cap:4},crimson:{n:'dab of beetle red',many:'dabs of beetle red',cap:4},plum:{n:'dab of seed purple',many:'dabs of seed purple',cap:4},
   firesticks:{n:'pair of fire sticks',many:'pairs of fire sticks',cap:1},tinder:{n:'bundle of tinder',many:'bundles of tinder',cap:3},kindling:{n:'handful of kindling',many:'handfuls of kindling',cap:3},
@@ -68,7 +68,7 @@ export const LUMP=6000,DAB={finger:1,palm:2.2,stick:.5,point:.25,hand:500,print:
 
 /* ---------------- skills ---------------- */
 // Skills grow by doing the thing. steps: how much practice each level takes. Add others here as they come
-export const SKILLS={fire:{n:'Fire keeper',steps:[9,40,90],learn:['You’ve worked out how to make fire yourself, with fire sticks and tinder. It’s hard work. Kindling helps.','You can feel when an ember is about to catch.','Damp doesn’t beat you as often now.']},art:{n:'Artist',steps:[2500,8000,18000],learn:['You’ve worked out how to make green from leaves.','You’ve worked out how to make orange and a deep black, with fire.','You’ve worked out how to make paint from beetles and seeds.']}};
+export const SKILLS={stalk:{n:'Stalker',steps:[90,360,1080],learn:['Your feet have started to find the quiet places by themselves.','You keep lower now, and it doesn’t slow you down as much.','You can move through a wood like something that lives there.']},fire:{n:'Fire keeper',steps:[9,40,90],learn:['You’ve worked out how to make fire yourself, with fire sticks and tinder. It’s hard work. Kindling helps.','You can feel when an ember is about to catch.','Damp doesn’t beat you as often now.']},art:{n:'Artist',steps:[2500,8000,18000],learn:['You’ve worked out how to make green from leaves.','You’ve worked out how to make orange and a deep black, with fire.','You’ve worked out how to make paint from beetles and seeds.']}};
 export const level=(k,done=0)=>SKILLS[k].steps.filter(s=>done>=s).length;
 // what is still missing, as [thing, how many more], or null if it can be made
 export function lacking(r,bag){const L=[];for(const k in r.need){const w=r.need[k]+(r.have[k]||0);if((bag[k]||0)<w)L.push([k,w-(bag[k]||0)])}for(const k in r.have)if(!r.need[k]&&(bag[k]||0)<r.have[k])L.push([k,r.have[k]-(bag[k]||0)]);return L.length?L:null}
@@ -113,6 +113,12 @@ export function risk(p){if(isGrub(p))return p.f>0?0:.4;if(p.f<=0)return p.c?.75:
 export const stateOf=p=>p.f<=0?'rotten':p.f<.3?'going off':p.f<.7?'a day or two old':'fresh';
 export const foodName=p=>isGrub(p)?'Grubs':['Raw ','Cooked ','Burnt '][p.c]+p.from+' meat';
 // how many pieces a carcass has in it when nobody has eaten any
+/* ---------------- food lying on the ground ---------------- */
+// What each kind eats is in humans.js. Seeds and shoots are found by eye from close by. Meat is found by smell, further off the older it is and the better the nose.
+// The distances are guesses, in metres. Living scavengers find a carcass from far further, but the smell of a piece this size soon thins out
+export const GREENS=['seed','shoot','fibre'];
+export const eats=(food='',p)=>p.k?p.k==='seed'?/seed|anything/.test(food):/plant|anything/.test(food):isGrub(p)?/grub|insect|bug|anything/.test(food):/meat|scrap|anything|carr/.test(food);
+export const reach=(p,nose=.3)=>p.k?p.k==='seed'?9:7:isGrub(p)?5:(8+30*nose*nose)*(1+1.2*(1-p.f))*(p.c?.8:1);
 export const pieces=kg=>Math.round(Math.min(30,Math.max(1,kg*.35)));
 
 /* ---------------- weapons ---------------- */
@@ -134,5 +140,5 @@ const h1=(i,j,k)=>{const s=Math.sin(i*127.1+j*311.7+k*74.7)*43758.5453;return s-
 const clay=(x,z,sea,r)=>r<.35?'grey':sea?'white':h1(Math.floor(x/.42),Math.floor(z/.42),21)<.5?'red':'yellow';
 // here(x,z) gives {wood, wet, bank} from 0 to 1 (bank reaches further from the water than wet) and sea, whether the sea is close, or null where nothing can lie
 export function looseAt(i,j,here){const x=(i+.15+.7*h1(i,j,1))*CELL,z=(j+.15+.7*h1(i,j,2))*CELL,e=here(x,z);if(!e)return null;
-  const w={stick:.05+.42*e.wood,stone:.1+.22*e.wet,flint:.035+.09*e.wet,fibre:.1+.12*e.wood+.12*e.wet,seed:.035*e.wood,clay:e.bank>0?.08+.17*e.bank:0};let r=h1(i,j,3);
+  const w={stick:.05+.42*e.wood,stone:.1+.22*e.wet,flint:.035+.09*e.wet,fibre:.1+.12*e.wood+.12*e.wet,seed:.035*e.wood,clay:e.bank>0?.08+.17*e.bank:0,shoot:.025+.05*e.wood+.05*e.wet};let r=h1(i,j,3);
   for(const k in w)if((r-=w[k])<0)return{k:k==='clay'?clay(x,z,e.sea,h1(i,j,6)):k,x,z,a:h1(i,j,4)*6.283,s:.8+.4*h1(i,j,5),key:i+','+j};return null}

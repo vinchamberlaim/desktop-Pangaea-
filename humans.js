@@ -95,7 +95,7 @@ const RATED=[
 {of:'Hybodus',awake:[38,54,3,5],at:7,how:'dash',pack:0,night:[15,0],food:'fish',from:'living',why:'A shark about as long as you are tall. Those hardly ever bite people, but it isn’t never.'},
 {of:'Acrodus Polyacrodus Nemacanthus Synechodus Pseudodalatias Agkistracanthus',awake:[72,28,0,0],at:5,how:'dash',pack:0,night:[15,0],food:'fish and shellfish',from:'living',why:'A small shark or ratfish. It leaves.'},
 {of:'Birgeria',awake:[60,40,0,0],at:6,how:'dash',pack:0,night:[15,0],food:'fish',from:'living',why:'A big hunter of fish. You aren’t one.'},
-{of:'Saurichthys Gyrolepis Gabanellia Heterolepidotus Ptycholepis Semiolepis Colobodus Sargodon Paralepidotus Endennia',awake:[90,10,0,0],at:4,how:'dash',pack:0,night:[5,0],food:'bait',from:'living',why:'A fish. One splash and it’s gone.'},
+{of:'Saurichthys Gyrolepis Gabanellia Heterolepidotus Ptycholepis Semiolepis Colobodus Sargodon Paralepidotus Endennia',awake:[90,10,0,0],at:4,how:'dash',pack:0,night:[5,0],food:'bait',from:'living',why:'A fish. Nearly everything eats it, so it doesn’t wait to see what you want.'},
 {of:'Pholidophorus Pholidoctenus Legnonotus Italopterus',awake:[97,3,0,0],at:4,how:'dash',pack:0,night:[3,0],food:'bait',from:'living',why:'Small and shoaling. They all go at once.'},
 {of:'Dapedium Dandya Eomesodon Brembodus Gibbodon',awake:[84,16,0,0],at:3,how:'dash',pack:0,night:[3,0],food:'bait',from:'living',why:'A reef fish. Ducks behind the nearest rock.'},
 /* ---------------- lakes and rivers ---------------- */
