@@ -36,7 +36,7 @@ export function herds(G){
       const R=ROADS[s.r].road;b.trek={to:w.to,road:w.to==='wet'?R:[...R].reverse(),i:0,n:0};snap(b)}}
   function snap(b){const t=b.trek;let bd=9;t.road.forEach((p,i)=>{const d=hypot(p[0]-b.x,p[1]-b.z);if(d<bd){bd=d;t.i=i}});t.n=0}
   // called when it next decides what to do. Gives false if it has nothing to do with the journey just now
-  function walk(b,add,go){const t=b.trek,s=b.season;if(hypot(t.road[t.i][0]-b.x,t.road[t.i][1]-b.z)>.75&&t.n>1)snap(b);
+  function walk(b,add,go){const t=b.trek,s=b.season;if(t.i<t.road.length&&hypot(t.road[t.i][0]-b.x,t.road[t.i][1]-b.z)>.75&&t.n>1)snap(b);
     while(t.i<t.road.length&&(hypot(t.road[t.i][0]-b.x,t.road[t.i][1]-b.z)<.17||t.n>3)){t.i++;t.n=0}
     if(t.i>=t.road.length){settle(b,t.to);add('look',rnd(2,4),t.to==='wet'?'Arrived on fresh ground':'Back by the water');return true}
     // the ones in front wait for the ones behind
