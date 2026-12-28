@@ -39,7 +39,7 @@ export function net(G){
   function leave(){shut=true;clearTimeout(timer);const w=ws;ws=null;try{w?.close(1000)}catch{}for(const p of[...peers.values()])away(p);if(on)alone();set('off')}
   function desk(s){if(s==='.')return;const m=JSON.parse(s);if(m.t==='hi'){n=m.you;on=true;retry=0;out=[];owed=0;joinT=secs();
       // someone is here already: the world is theirs, so nothing is mine until they hand it over
-      ready=!m.who.length;for(const b of beasts){b.own=ready?n:0;b.ep=0;b.hold=0;b.sent='';if(!ready)shed(b)}G.camp?.begin(ready);for(const k of m.who)meet(k);set(ready?'on':'joining');hello(0,1)}
+      ready=!m.who.length;for(const b of beasts){b.own=ready?n:0;b.ep=0;b.hold=0;b.sent='';if(!ready)shed(b)}G.camp?.begin(ready);if(!ready)G.web?.forget();for(const k of m.who)meet(k);set(ready?'on':'joining');hello(0,1)}
     else if(m.t==='in'){meet(m.n);hello(m.n)}else if(m.t==='out'){const p=peers.get(m.n);if(p)away(p)}else if(m.t==='full')gone(4002)}
   function meet(k){const o=peers.get(k);if(o)away(o);peers.set(k,{n:k,name:'',awake:true,ok:false,t:secs(),x:0,z:0,y:0,yaw:0,v:0,ox:9,oz:9,walk:false,st:'walk',held:'',got:-1})}
   function away(p){peers.delete(p.n);G.left?.(p)}
@@ -76,13 +76,13 @@ export function net(G){
   function flush(L){let ev=[],size=0;const all=out;out=[];for(const e of all){const l=JSON.stringify(e).length*1.1;if(l>CHUNK*3)continue;if(size+l>CHUNK&&ev.length){send(0,L,ev);L=[];ev=[];size=0}ev.push(e);size+=l}send(0,L,ev)}
   // everything a newcomer has to know. The lead sends the camp and the fires, and everyone sends the animals they run
   function world(to){let L=[],ev=[],size=0;const go=()=>{if(L.length||ev.length)send(to,L,ev);L=[];ev=[];size=0},add=e=>{const l=JSON.stringify(e).length*1.1;if(size+l>CHUNK)go();ev.push(e);size+=l};
-    if(leading()){add(['sky',G.sky()]);for(const e of G.camp?.all()||[])add(['camp',e]);const w=G.wild?.all();if(w)add(['wild',w]);if(G.web)add(['web',G.web.small()])}beasts.forEach((b,i)=>{if(b.own!==n)return;L.push(i);add(['f',facts(b)])});add(['end']);go()}
+    if(leading()){add(['sky',G.sky()]);for(const e of G.camp?.all()||[])add(['camp',e]);const w=G.wild?.all();if(w)add(['wild',w]);for(const e of G.web?.everything()||[])add(['web',e])}beasts.forEach((b,i)=>{if(b.own!==n)return;L.push(i);add(['f',facts(b)])});add(['end']);go()}
   function tick(){const L=[],who=awake(),m=G.me(),eyes=who.some(p=>p.up)?[...(m?[[m.x,m.z]]:[]),...who.filter(p=>p.walk).map(at)]:[];turn++;share(); // someone looking down from the sky sees what is round everybody on foot
     if(!who.length&&!out.length){if(turn%10===0)send(0,[]);return}
     beasts.forEach((b,i)=>{if(b.own!==n)return;const by=(x,z)=>abs(b.x-x)<SEEN+b.size&&abs(b.z-z)<SEEN+b.size,near=who.some(p=>by(...at(p)))||eyes.some(e=>by(...e)),s=(turn+i)%10===0;if(!near&&!s)return;
       if(near){if(b.txt!==b.was){b.was=b.txt;tell('t',i,b.txt)}}const k=q(b.x)+','+q(b.z)+','+q(b.y||0)+b.pose+(b.dead||0)+(b.bad||0)+(b.v>.002)+round(b.yaw*20);if(s?near||k!==b.sent:k!==b.sent){b.sent=k;L.push(i)}});
     // and the slow things, a few animals at a time
-    for(let k=0,i=0;k<3&&i<60;i++){const b=beasts[slot=(slot+1)%beasts.length];if(b.own===n&&!b.away){full(b);k++}else if(b.own===n&&i%20===0)full(b)}if(G.web&&turn%75===0&&leading())tell('web',G.web.small());for(const e of G.camp?.changes()||[])tell('camp',e);flush(L)}
+    for(let k=0,i=0;k<3&&i<60;i++){const b=beasts[slot=(slot+1)%beasts.length];if(b.own===n&&!b.away){full(b);k++}else if(b.own===n&&i%20===0)full(b)}for(const e of G.web?.changes()||[])tell('web',e);for(const e of G.camp?.changes()||[])tell('camp',e);flush(L)}
 
   /* ---------------- receiving ---------------- */
   // is what p says about this animal newer than what is known here? If so it is theirs
@@ -104,7 +104,7 @@ export function net(G){
   function hear(p,e){const[k,a,c]=e;if(k==='hello'){if(a!==PROTO||c!==sig){G.differs?.(p);return}p.name=cleanName(e[3])||'Friend '+p.n;const first=!p.ok;p.ok=true;if(first)G.came?.(p);if(e[4]&&ready)world(p.n);return}if(!p.ok)return;
     if(k==='f')learn(p,a);else if(k==='t'){const b=beasts[a];if(b&&b.own===p.n)b.txt=txt(c,120)}
     else if(k==='c'){const b=beasts[a];if(b&&b.own===p.n&&CALLS.includes(c)&&num(e[3],0,2))G.called(b,c,e[3],CALLS.includes(e[4])?e[4]:c)}
-    else if(k==='camp')G.camp?.apply(a,p);else if(k==='wild')G.wild?.apply(a);else if(k==='web'){if(p.n===lead()||!ready)G.web?.hear(a)}else if(k==='bolt'){if(num(a,-EDGE,EDGE)&&num(c,-EDGE,EDGE))G.bolt([a,c])}else if(k==='shout')G.shout?.(p);
+    else if(k==='camp')G.camp?.apply(a,p);else if(k==='wild')G.wild?.apply(a);else if(k==='web')G.web?.hear(a);else if(k==='bolt'){if(num(a,-EDGE,EDGE)&&num(c,-EDGE,EDGE))G.bolt([a,c])}else if(k==='shout')G.shout?.(p);
     else if(k==='day'){if(num(a,0,1))G.setDay(a)}else if(k==='sky'){if(!ready&&Array.isArray(a)&&a.length===2&&a.every(v=>num(v,0,1000)))G.sky(a)}
     else if(k==='away'){p.awake=false;p.walk=false}else if(k==='end'){p.end=1;if(!ready&&[...peers.values()].every(p=>!p.ok||p.end))begin()}}
   function begin(){ready=true;G.camp?.begin(true);set('on')}

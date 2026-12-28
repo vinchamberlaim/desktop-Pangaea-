@@ -25,12 +25,16 @@ export function herds(G){
     if(e<0)continue;const way=[];for(let k=e;k>=0;k=P[k])way.push([co(k%N),co(k/N|0)]);way.reverse();const road=way.filter((p,i)=>i%2===0||i===way.length-1);ROADS[r]={road,dry:road[0],wet:road.at(-1)}}
 
   const goes=b=>{const t=TRAITS[b.id];if(!t?.migrates||b.dom!=='land'||b.bad&&!b.away||!ROADS[b.row[3]])return 0;return t.eatsMeat?2:1};
-  const list=[];const join=b=>{const g=goes(b);if(!g||!b.home)return;const r=b.row[3];b.season={g,r,home:[...b.home],off:(hash('road'+r)*2-1)*RULES.spread+(hash(b.id)-.5)*RULES.kinds+(g===2?RULES.behind:0),at:'dry'};list.push(b)};for(const b of beasts)join(b);
+  const list=[];
+  // one that lives in the hills and rivers of the first map, come back from the notes in foodweb.js. at: which end of its journey it was at
+  function enlist(b,at,home){if(!goes(b)||!b.home||hypot(b.home[0],b.home[1])>3)return;if(!list.includes(b))join(b);else b.season={...seasonOf(b)};if(!b.season)return;if(home)b.season.home=home;if(at)b.season.at=at}
+  const seasonOf=b=>{const r=b.row[3];return{g:goes(b),r,home:[...b.home],off:(hash('road'+r)*2-1)*RULES.spread+(hash(b.id)-.5)*RULES.kinds+(goes(b)===2?RULES.behind:0),at:'dry'}};
+  const join=b=>{if(!goes(b)||!b.home)return;b.season=seasonOf(b);list.push(b)};for(const b of beasts)if(!b.away)enlist(b);
   // where the calendar says it should be, and how many days ago that changed
   const due=(b,d)=>{const Y=G.year,t=((d-b.season.off)/Y-G.wettest+1.25)%1;return t<.5?{to:'wet',ago:t*Y}:{to:'dry',ago:(t-.5)*Y}};
   function settle(b,to){const s=b.season;s.at=to;b.trek=null;b.home=to==='wet'?[...ROADS[s.r].wet,.6]:[...s.home]}
   function place(b,to){settle(b,to);const p=b.spot();if(p){[b.x,b.z]=p;b.q=[];b.with=null;b.lf=-9}}
-  let T=0;function step(dt){if((T-=dt)>0)return;T=2;const d=G.today();for(const b of list){if(b.dead||b.bad||G.mine&&!G.mine(b))continue;const s=b.season,w=due(b,d);if(w.to===(b.trek?b.trek.to:s.at))continue;
+  let T=0;function step(dt){if((T-=dt)>0)return;T=2;const d=G.today();for(const b of list){if(!b.season||b.dead||b.bad||G.mine&&!G.mine(b))continue;const s=b.season,w=due(b,d);if(w.to===(b.trek?b.trek.to:s.at))continue;
       // away while the game was shut, or turned round half way: it has long since arrived
       if(w.ago>2.5&&!b.near){place(b,w.to);continue}
       const R=ROADS[s.r].road;b.trek={to:w.to,road:w.to==='wet'?R:[...R].reverse(),i:0,n:0};snap(b)}}
@@ -47,5 +51,5 @@ export function herds(G){
     go(p,s.g===2?'Trailing the herds':(mates?'On the move with the herd, ':'On the move, ')+(t.to==='wet'?'making for higher ground':'heading back to the water'),1.1);
     if(random()<.16)add(s.g===2?'sniff':'eat',rnd(3,6),s.g===2?'Checking the ground for scent':'A few mouthfuls on the way');return true}
   // put everything where the calendar has it, for when the game opens
-  function start(){const d=G.today();for(const b of list)if(due(b,d).to!==b.season.at)place(b,due(b,d).to)}
-  return{join,step,walk,start,due,roads:ROADS,list}}
+  function start(){const d=G.today();for(const b of list)if(b.season&&!b.away&&due(b,d).to!==b.season.at)place(b,due(b,d).to)}
+  return{join,enlist,step,walk,start,due,roads:ROADS,list}}
