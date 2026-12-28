@@ -21,7 +21,7 @@ h1{font:700 27px/1.02 Rokkitt,Georgia,serif;margin:0;text-shadow:0 1px 10px #000
 #down,#up{width:auto;border-radius:23px;display:flex;align-items:center;gap:5px;padding:0 13px 0 10px;font-size:14px;font-weight:700}
 #walk{position:fixed;inset:0;touch-action:none}#stick{position:fixed;width:112px;height:112px;margin:-56px;border-radius:50%;border:2px solid rgba(243,236,220,.35);background:rgba(24,27,22,.18)}#stick b{position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px;border-radius:50%;background:rgba(243,236,220,.45)}
 #hurt{position:fixed;inset:0;pointer-events:none;opacity:0;background:radial-gradient(70% 70% at 50% 50%,transparent 30%,rgba(120,8,4,.9))}#puff{align-self:center;width:64px;height:5px;border-radius:3px;background:rgba(24,27,22,.55);overflow:hidden}#puff b{display:block;height:100%;background:var(--ink);transform-origin:left}
-.walk #left{top:calc(10px + env(safe-area-inset-top));bottom:auto}.walk #drawer{top:calc(62px + env(safe-area-inset-top));bottom:auto}.walk #right,.walk #feed,.walk #down{display:none}
+.walk #left{top:calc(10px + env(safe-area-inset-top));bottom:auto}.walk #drawer{top:calc(62px + env(safe-area-inset-top));bottom:auto}.walk #right,.walk #feed,.walk #down,.walk #tools{display:none!important}
 #map{position:absolute;right:calc(10px + env(safe-area-inset-right));top:calc(10px + env(safe-area-inset-top));width:50px;height:50px;border-radius:10px;border:1px solid rgba(243,236,220,.7);touch-action:none;cursor:crosshair;opacity:.85}.open #map{width:128px;height:128px;opacity:1}
 #drawer{position:absolute;left:calc(10px + env(safe-area-inset-left));bottom:calc(102px + env(safe-area-inset-bottom));width:min(300px,calc(100vw - 20px));display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:6px;border-radius:16px;background:rgba(24,27,22,.86);pointer-events:auto}#tools{display:contents}
 #drawer button{min-height:52px;border-radius:11px;padding:5px 2px;display:grid;justify-items:center;align-content:center;gap:3px;font-size:13px;line-height:1.05}
@@ -51,5 +51,5 @@ h1{font:700 27px/1.02 Rokkitt,Georgia,serif;margin:0;text-shadow:0 1px 10px #000
 <div id="moments" class="dlg" role="dialog" aria-modal="true" hidden><h2>Show me…</h2><div id="mb"></div><p id="mn"></p><button class="ok">Close</button></div>
 <div id="placesD" class="dlg" role="dialog" aria-modal="true" hidden><h2>Go somewhere else in this world</h2><div id="pb"></div><p id="pn"></p><button class="ok">Close</button></div>
 <div id="say" class="dlg" role="dialog" aria-modal="true" hidden><h2></h2><p></p><button class="ok">OK</button></div>
-<script type="module" src="life.js?v=1798397272"></script>
+<script type="module" src="life.js?v=1798483318"></script>
 </body></html>
