@@ -12,6 +12,7 @@ export const THINGS={
   knife:{n:'stone knife',many:'stone knives',cap:1,reach:1.2,power:15,point:2,verb:'Stab'},
   axe:{n:'stone axe',many:'stone axes',cap:1,reach:1.5,power:19,point:2,verb:'Hit'},
   spear:{n:'sharp spear',many:'sharp spears',cap:1,reach:2.4,power:24,point:2,verb:'Stab'},
+  hardspear:{n:'hardened spear',many:'hardened spears',cap:1,reach:2.4,power:27,point:2,snap:.05,verb:'Stab'},
   bonespear:{n:'bone-tipped spear',many:'bone-tipped spears',cap:1,reach:2.4,power:29,point:3,verb:'Stab'},
   tuskspear:{n:'tusk-tipped spear',many:'tusk-tipped spears',cap:1,reach:2.4,power:35,point:3,verb:'Stab'},
   bone:{n:'bone',many:'bones',cap:8},tusk:{n:'tusk',many:'tusks',cap:4},
@@ -19,9 +20,12 @@ export const THINGS={
   charcoal:{n:'lump of charcoal',many:'lumps of charcoal',cap:4},red:{n:'lump of red clay',many:'lumps of red clay',cap:4,back:860},yellow:{n:'lump of yellow clay',many:'lumps of yellow clay',cap:4,back:860},grey:{n:'lump of grey clay',many:'lumps of grey clay',cap:4,back:860},white:{n:'lump of white clay',many:'lumps of white clay',cap:4,back:860},
   blood:{n:'wad of blood',many:'wads of blood',cap:4},green:{n:'dab of leaf green',many:'dabs of leaf green',cap:4},orange:{n:'lump of burnt orange',many:'lumps of burnt orange',cap:4},bone_black:{n:'lump of bone black',many:'lumps of bone black',cap:4},crimson:{n:'dab of beetle red',many:'dabs of beetle red',cap:4},plum:{n:'dab of seed purple',many:'dabs of seed purple',cap:4},
   firesticks:{n:'pair of fire sticks',many:'pairs of fire sticks',cap:1},tinder:{n:'bundle of tinder',many:'bundles of tinder',cap:3},kindling:{n:'handful of kindling',many:'handfuls of kindling',cap:3},
-  torch:{n:'burning branch',many:'burning branches',cap:1,verb:'Wave'},
-  embers:{n:'bundle of embers',many:'bundles of embers',cap:1}};
-export const HOLD=['tuskspear','bonespear','spear','torch','axe','knife','stick','stone'];
+  twigs:{n:'handful of twigs',many:'handfuls of twigs',cap:8},bark:{n:'strip of dry bark',many:'strips of dry bark',cap:6},log:{n:'log',many:'logs',cap:2},punk:{n:'lump of crumbly rotten wood',many:'lumps of crumbly rotten wood',cap:4},
+  resin:{n:'lump of pale resin',many:'lumps of pale resin',cap:4},gum:{n:'lump of dark resin',many:'lumps of dark resin',cap:4},tallow:{n:'lump of hard white fat',many:'lumps of hard white fat',cap:4},grease:{n:'lump of soft yellow fat',many:'lumps of soft yellow fat',cap:4},oil:{n:'lump of oily fat',many:'lumps of oily fat',cap:4},
+  made:{n:'torch',many:'torches',cap:3},
+  torch:{n:'something burning',many:'burning things',cap:1,verb:'Wave'},
+  embers:{n:'bundle of embers',many:'bundles of embers',cap:1,verb:'Blow'}};
+export const HOLD=['tuskspear','bonespear','hardspear','spear','torch','embers','axe','knife','stick','stone','made','firesticks','tinder','kindling','fibre','twigs','bark','log','punk','resin','gum','tallow','grease','oil'];
 export const some=(k,n)=>n===1?(/^[aeiou]/.test(THINGS[k].n)?'an ':'a ')+THINGS[k].n:n+' '+THINGS[k].many;
 
 /* ---------------- making things ---------------- */
@@ -33,11 +37,12 @@ export const MAKE=[
   {k:'bonespear',n:'Bone-tipped spear',need:{stick:1,bone:1,fibre:1},have:{knife:1},t:6,how:'whittle',say:'A splinter of bone, worked to a point and lashed on. Gets through thick hide.'},
   {k:'tuskspear',n:'Tusk-tipped spear',need:{stick:1,tusk:1,fibre:2},have:{knife:1},t:7,how:'whittle',say:'Heavier and harder than bone. The best point you can make for now.'},
   {k:'axe',n:'Stone axe',need:{stick:1,stone:1,fibre:2},have:{},t:5,how:'knap',say:'Gets three sticks off a tree at a time instead of one.'},
-  {k:'fire',n:'Campfire',need:{stick:3,stone:3},have:{},t:4,how:'knap',put:1,say:'Laid ready, not lit. A burning branch or embers will light it.'},
+  {k:'fire',n:'Campfire',need:{stick:3,stone:3},have:{},t:4,how:'knap',put:1,say:'Sticks inside a ring of stones, which keeps some of the wind off. It isn’t lit.'},
+  {k:'heap',n:'Small fire',need:{stick:1,twigs:1},have:{},t:2.5,how:'knap',put:1,say:'A little heap on the bare ground, with nothing round it. It isn’t lit.'},
+  {k:'twigs',n:'Twigs',need:{stick:1},have:{},t:2,how:'whittle',say:'A stick, snapped up small.'},
   {k:'firesticks',n:'Fire sticks',tend:1,need:{stick:2},have:{stone:1},t:12,how:'whittle',say:'A flat piece with a notch, and a straight one to spin in it. You can use them again and again.'},
   {k:'tinder',n:'Tinder',tend:1,need:{fibre:4},have:{},t:7,dry:1,how:'whittle',say:'Dry fibre, teased out fine enough to catch from one tiny ember. Can’t be made in the rain.'},
-  {k:'kindling',n:'Kindling',tend:1,need:{stick:1},have:{knife:1},t:6,how:'whittle',say:'A stick shaved into thin curls. Gives you a better chance of lighting a fire, most of all in the damp.'},
-  {k:'torch',n:'Burning branch',need:{stick:1},have:{embers:1},with:'embers',t:4,how:'whittle',say:'Lit from your embers. Wave it at a hunter to drive it off its kill. It might not go.'},
+  {k:'kindling',n:'Kindling',tend:1,need:{stick:1},have:{knife:1},t:6,how:'whittle',say:'A stick shaved into thin curls.'},
   {k:'basket',n:'Food basket',need:{stick:2,fibre:5},have:{},t:5,how:'whittle',put:1,say:'Woven, for storing food at camp. In the shade it keeps longer, and it isn’t on you, smelling.'},
   {k:'wall',n:'Stick wall',need:{stick:4,fibre:1},have:{},t:4,how:'whittle',put:1,say:'Two metres of fence. Keeps small things out for good and big ones out for a while.'},
   // paints. art: how good an artist you must be. fire: only beside a lit fire
@@ -68,7 +73,7 @@ export const LUMP=6000,DAB={finger:1,palm:2.2,stick:.5,point:.25,hand:500,print:
 
 /* ---------------- skills ---------------- */
 // Skills grow by doing the thing. steps: how much practice each level takes. Add others here as they come
-export const SKILLS={stalk:{n:'Stalker',steps:[90,360,1080],learn:['Your feet have started to find the quiet places by themselves.','You keep lower now, and it doesn’t slow you down as much.','You can move through a wood like something that lives there.']},fire:{n:'Fire keeper',steps:[9,40,90],learn:['You’ve worked out how to make fire yourself, with fire sticks and tinder. It’s hard work. Kindling helps.','You can feel when an ember is about to catch.','Damp doesn’t beat you as often now.']},art:{n:'Artist',steps:[2500,8000,18000],learn:['You’ve worked out how to make green from leaves.','You’ve worked out how to make orange and a deep black, with fire.','You’ve worked out how to make paint from beetles and seeds.']}};
+export const SKILLS={stalk:{n:'Stalker',steps:[90,360,1080],learn:['Your feet have started to find the quiet places by themselves.','You keep lower now, and it doesn’t slow you down as much.','You can move through a wood like something that lives there.']},fire:{n:'Fire keeper',steps:[9,40,90],learn:['You’ve been round fire long enough to think you could make it yourself. It’ll be hard work.','You can feel when an ember is about to catch, and you have ideas about how to make a stick burn for longer.','Damp doesn’t beat you as often now.']},art:{n:'Artist',steps:[2500,8000,18000],learn:['You’ve worked out how to make green from leaves.','You’ve worked out how to make orange and a deep black, with fire.','You’ve worked out how to make paint from beetles and seeds.']}};
 export const level=(k,done=0)=>SKILLS[k].steps.filter(s=>done>=s).length;
 // what is still missing, as [thing, how many more], or null if it can be made
 export function lacking(r,bag){const L=[];for(const k in r.need){const w=r.need[k]+(r.have[k]||0);if((bag[k]||0)<w)L.push([k,w-(bag[k]||0)])}for(const k in r.have)if(!r.need[k]&&(bag[k]||0)<r.have[k])L.push([k,r.have[k]-(bag[k]||0)]);return L.length?L:null}
@@ -93,8 +98,51 @@ export const DAY=288,LIGHTNING={first:[1,6],smoulder:5*DAY,again:14*DAY,retry:[1
 export const CHILL={after:80,warm:20,hunger:.35,heal:.8,pace:.1,bold:1.4};
 
 /* ---------------- fire you carry, and mud ---------------- */
-// how long a bundle of embers keeps glowing, what a handful of fibre adds to it, and how long a branch burns. Rain gets through both, and wading puts both out
-export const EMBERS=480,FEED=150,BRANCH=80;
+// Everything that burns goes by the same few numbers, and everything else about fire comes out of them: working up from fluff to logs, a stick that goes out on the way home, a line of small fires.
+// light: the heat it takes to catch. slow: seconds to catch once it's hot enough. secs: how long one piece flames. hot: the heat it gives. glow: seconds of embers it leaves behind. damp, wind: how much each gets to it, 0 to 1
+// The order is real. The numbers are guesses, and seconds here are a good deal shorter than they would be outdoors.
+// Resin: Late Triassic conifers bled it, and at one site in the Dolomites the old soil is up to a twentieth amber (Seyfullah and others 2022). Two kinds with different burns is a guess, and so is every animal's fat.
+// Rotten wood holds an ember for hours, as bracket fungus does. No bracket fungus is known from before the Cretaceous (Kiecksee and others 2012), but fungus was already rotting Triassic conifer wood to crumbs (Harper and others 2016).
+export const BURNS={
+  tinder:{light:.08,slow:.6,secs:5,hot:.32,glow:0,damp:1,wind:1},
+  fibre:{light:.14,slow:1,secs:7,hot:.42,glow:0,damp:1,wind:.9},
+  kindling:{light:.2,slow:1.5,secs:16,hot:.6,glow:4,damp:.35,wind:.6},
+  bark:{light:.24,slow:1.8,secs:15,hot:.5,glow:4,damp:.4,wind:.6},
+  twigs:{light:.3,slow:2.5,secs:22,hot:.62,glow:10,damp:.7,wind:.6},
+  stick:{light:.5,slow:8,secs:70,hot:.72,glow:60,damp:.6,wind:.4},
+  log:{light:1.35,slow:26,secs:300,hot:1.1,glow:260,damp:.5,wind:.2},
+  punk:{light:.1,slow:4,secs:0,hot:0,glow:180,damp:.9,wind:.3},
+  resin:{light:.26,slow:2,secs:26,hot:1,glow:0,damp:.1,wind:.35},
+  gum:{light:.36,slow:3,secs:42,hot:.8,glow:0,damp:.1,wind:.25},
+  tallow:{light:.55,slow:4,secs:40,hot:.7,glow:0,damp:.15,wind:.5},
+  grease:{light:.45,slow:3,secs:28,hot:.8,glow:0,damp:.15,wind:.5},
+  oil:{light:.4,slow:2,secs:18,hot:.95,glow:0,damp:.15,wind:.6}};
+export const FUELS=Object.keys(BURNS);
+// A fire is {bed:{stick:[not yet lit, burning]}, coal: seconds of embers, src, srcT: heat held to it from outside, and for how much longer}
+export const coalHeat=c=>c>0?.5*Math.sqrt(Math.min(1,c/150)):0;
+export const flame=f=>{let h=0;for(const k in f.bed)h+=f.bed[k][1]*BURNS[k].hot;return h};
+export const unlit=f=>Object.values(f.bed).some(q=>q[0]>.02);
+// one moment of a fire. air: {rain, damp, wind} from 0 to 1. There's no luck in it, so every phone that shows the same fire sees it burn the same way
+export function burnStep(f,dt,air){const big=flame(f);f.srcT=Math.max(0,(f.srcT||0)-dt);const h=(big+coalHeat(f.coal)*(f.blow>0?1.7:1)+(f.srcT>0?f.src:0))*(1-.3*air.wind*(big<1?1:0))*(1-.35*air.rain);if(f.blow>0)f.blow-=dt;
+  for(const k in f.bed){const q=f.bed[k],B=BURNS[k],need=B.light*(1+1.5*air.damp*B.damp);
+    if(q[1]>0){const n=Math.max(.6,q[1]),gone=Math.min(q[1],B.secs?dt*n/B.secs*(1+.8*air.wind*B.wind+1.4*air.rain*(big>1.5?.4:1)):q[1]);q[1]-=gone;f.coal=Math.min(500,(f.coal||0)+gone*B.glow)}
+    if(q[0]>0&&h>=need){const c=Math.min(q[0],dt/B.slow*Math.min(1,.25+2*(h/need-1))*Math.max(1,q[0]));q[0]-=c;q[1]+=c}
+    if(q[0]<.02&&q[1]<.004){delete f.bed[k]}}
+  // embers last under a fire that is still burning, and fade once they're on their own
+  f.coal=Math.max(0,(f.coal||0)-dt*(big>.25?.25:1)*(1+3*air.rain)*(1+.5*air.wind));return flame(f)}
+
+// Fire in your hand is one piece by itself, with nothing to keep it going, so it doesn't last like it does on a pile. flame, then glow, in seconds
+export const HAND={fibre:[6,0],bark:[12,3],stick:[17,24]};
+// Something hot wrapped up to carry. How long it glows depends on what is round it
+export const EMBERS={fibre:70,punk:500};
+// Torches. What burns: secs for one lump, and how hot. What holds it: how long it makes a lump of resin or of fat last. Nothing in the game shows any of this: people find out by trying
+export const OILS={resin:{secs:46,hot:.95,wind:.3,damp:.1,res:1},gum:{secs:72,hot:.75,wind:.2,damp:.1,res:1},tallow:{secs:64,hot:.55,wind:.5,damp:.25},grease:{secs:44,hot:.65,wind:.5,damp:.25},oil:{secs:30,hot:.9,wind:.6,damp:.25}};
+export const WICKS={fibre:[.9,1.35],bark:[1.35,.7],tinder:[.55,.8],punk:[.8,.6]};
+// on: one or two lumps. Resin and fat worked together burn better than either. Rotten wood only smoulders
+export function torchOf(on,wick){const L=on.map(k=>OILS[k]),n=L.length,avg=q=>L.reduce((s,o)=>s+(o[q]||0),0)/n,res=avg('res'),w=WICKS[wick];
+  return{flame:L.reduce((s,o)=>s+o.secs*w[o.res?0:1],0)*(res>0&&res<1?1.15:1),glow:wick==='punk'?60:14,hot:avg('hot')*(wick==='punk'?.35:wick==='tinder'?1.1:1),wind:avg('wind'),damp:avg('damp')}}
+// which fat an animal gives, by the broad kind of animal: guesses, from how fats differ today
+export const fatOf=(swims,diet)=>swims?'oil':diet==='meat'?'grease':'tallow';
 // how likely waving a burning branch is to send an animal off. attack: how often its kind goes for people, out of 100 (humans.js)
 export const daunt=(attack,hunger,size,night)=>Math.min(.95,Math.max(.12,1.02-attack*.0045-.25*Math.min(1,Math.max(0,hunger))-(size>.2?.08:0)+.12*night));
 // a coat of mud (1 fresh, 0 gone) lasts most of a day and hides up to five sixths of your smell. Rain washes it off, wading does it in seconds
@@ -142,3 +190,7 @@ const clay=(x,z,sea,r)=>r<.35?'grey':sea?'white':h1(Math.floor(x/.42),Math.floor
 export function looseAt(i,j,here){const x=(i+.15+.7*h1(i,j,1))*CELL,z=(j+.15+.7*h1(i,j,2))*CELL,e=here(x,z);if(!e)return null;
   const w={stick:.05+.42*e.wood,stone:.1+.22*e.wet,flint:.035+.09*e.wet,fibre:.1+.12*e.wood+.12*e.wet,seed:.035*e.wood,clay:e.bank>0?.08+.17*e.bank:0,shoot:.025+.05*e.wood+.05*e.wet};let r=h1(i,j,3);
   for(const k in w)if((r-=w[k])<0)return{k:k==='clay'?clay(x,z,e.sea,h1(i,j,6)):k,x,z,a:h1(i,j,4)*6.283,s:.8+.4*h1(i,j,5),key:i+','+j};return null}
+
+/* ---------------- a spear held in the fire ---------------- */
+// Seconds over the flames until the point is hard, and until it is only a burnt stick. Fire makes wood a little harder but about a third easier to break (Ennos and Chan 2016), so it hits better and now and then it snaps (snap in THINGS)
+export const HARDEN=[6,13];
