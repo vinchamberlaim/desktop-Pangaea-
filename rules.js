@@ -143,8 +143,10 @@ export const HAND={fibre:[6,0],bark:[12,3],stick:[17,24]};
 export const EMBERS={fibre:70,punk:330,crust:120,knob:620,jelly:9};
 // what you wrapped them in on a damp day holds them for less time. damp: how damp the days have been, 0 to 1
 export const emberSecs=(k,damp)=>EMBERS[k]*(1-.6*damp*BURNS[k].damp);
+// a number from 0 to 1 that belongs to a spot, and a name for it
+export const spotLuck=(x,z,n)=>{const v=Math.sin(Math.round(x*2e3)%7919*n+Math.round(z*2e3)%7907*37.719)*43758.5;return v-Math.floor(v)},spotId=(x,z)=>Math.round(x*2e3)+'_'+Math.round(z*2e3);
 // which trees have fungus on them, and which kind. It goes by where the tree stands, so every phone agrees. Dead trunks nearly always have some
-export function fungusAt(x,z,dead){const h=n=>{const v=Math.sin(Math.round(x*2e3)*n+Math.round(z*2e3)*78.233)*43758.5;return v-Math.floor(v)};if(h(12.9898)>(dead?.9:.16))return'';const k=h(39.346);return k<.42?'crust':k<.72?'jelly':'knob'}
+export function fungusAt(x,z,dead){const h=n=>spotLuck(x,z,n);if(h(91.7)>(dead?.9:.16))return'';const k=h(39.346);return k<.42?'crust':k<.72?'jelly':'knob'}
 // Torches. What burns: secs for one lump, and how hot. What holds it: how long it makes a lump of resin or of fat last. Nothing in the game shows any of this: people find out by trying
 export const OILS={resin:{secs:46,hot:.95,wind:.3,damp:.1,res:1},gum:{secs:72,hot:.75,wind:.2,damp:.1,res:1},tallow:{secs:64,hot:.55,wind:.5,damp:.25},grease:{secs:44,hot:.65,wind:.5,damp:.25},oil:{secs:30,hot:.9,wind:.6,damp:.25}};
 export const WICKS={fibre:[.9,1.35],bark:[1.35,.7],tinder:[.55,.8],punk:[.8,.6]};

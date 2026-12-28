@@ -1,7 +1,7 @@
 // Playing with friends, as the page shows it: inviting with a QR code, joining from one, the list of who is here, and the compass strip.
 // Who runs which animal is in net.js, and what friends look like in the world is in life.js.
-import {RELAY} from './relay.js?v=1798700000';
-import {cleanName} from './net.js?v=1798700000';
+import {RELAY} from './relay.js?v=1798800000';
+import {cleanName} from './net.js?v=1798800000';
 // one colour each, for the name over a friend's head, the dot on the map and the mark on the compass
 export const COLOURS=['#ffb079','#8fd3ff','#c8e87a','#ffd76a','#e3a8ff','#7fe6c4','#ff9db0','#cfd6e6'];
 const QR='https://cdn.jsdelivr.net/npm/qrcode-generator@2.0.4/dist/qrcode.mjs',{PI,atan2,abs,hypot,round,min,max}=Math;
@@ -45,7 +45,7 @@ export function crew({$,on:here,tell,metres,me,menu}){
     const used=[];g.font='700 13px "Alegreya Sans",sans-serif';for(const{p,d,a}of P){const off=abs(a)>SPAN*.93,s=Math.sign(a)||1,x=off?w/2+s*(w/2-8):X(a),t=p.name+' '+metres(d)+' m',tw=g.measureText(t).width;g.fillStyle=COLOURS[p.n-1];g.beginPath();if(off){g.moveTo(x+s*5,34);g.lineTo(x-s*3,28);g.lineTo(x-s*3,40)}else{g.moveTo(x,23);g.lineTo(x-5,30);g.lineTo(x+5,30)}g.fill();const l=off?(s>0?x-7-tw:x+7):min(w-tw-4,max(4,x-tw/2));if(used.some(([a,b])=>l<b+6&&l+tw>a-6))continue;used.push([l,l+tw]);g.textAlign='left';g.fillText(t,l,off?34:38)}
     if(performance.now()>nextSay){nextSay=performance.now()+3000;const f=LONG[((round(face/(PI/4))%8)+8)%8];C.setAttribute('aria-label','Facing '+f+'. '+P.map(({p,d,a})=>p.name+' is '+metres(d)+' metres away, '+(abs(a)<.4?'ahead':abs(a)>2.6?'behind you':a>0?'to your right':'to your left')+'.').join(' '))}}
 
-  return{get name(){return name},world:guest?'-'+asked:'',strip,on,
+  return{guest,get name(){return name},world:guest?'-'+asked:'',strip,on,
     start(n){NET=n;if(!on||!asked)return;let back=!guest;try{back||=sessionStorage.getItem('pangaea-in')===asked}catch{}if(back)enter(asked);else open()},
     changed(s){if(!box.hidden)draw();if(s==='lost'&&said!=='lost')tell(STATE.lost,6000);if(s==='on'&&said==='lost')tell('Connected again',3000);if(s==='full'||s==='elsewhere')tell(STATE[s],8000);said=s},
     differs(p){tell('Your friend has a different version of the game. Both of you need to reload the page.',12000)}}}

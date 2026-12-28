@@ -49,5 +49,5 @@ export function wheel({me,camp,stance}){
   B.addEventListener('click',e=>{if(skip){skip=0;e.stopImmediatePropagation()}},true);
   $('mood').onclick=()=>stance('walk');$('more').onclick=more;
   $('ringback').addEventListener('pointerdown',shut);
-  addEventListener('keydown',e=>{if(!me()||e.repeat||e.ctrlKey||e.metaKey||e.altKey||!$('bag').hidden||camp().easel.isOpen)return;if(e.key.toLowerCase()==='r'){if(open)shut();else if(show())R.querySelector('button')?.focus()}else if(e.key==='Escape'&&open){e.stopImmediatePropagation();shut()}},true);
+  addEventListener('keydown',e=>{if(!me()||e.repeat||e.ctrlKey||e.metaKey||e.altKey||document.querySelector('.dlg:not([hidden])')||camp().easel.isOpen)return;if(e.key.toLowerCase()==='r'){if(open)shut();else if(show())R.querySelector('button')?.focus()}else if(e.key==='Escape'&&open){e.stopImmediatePropagation();shut()}},true);
   return{shut,show,more,get open(){return open}}}
