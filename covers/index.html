@@ -113,7 +113,8 @@ const words=s=>s.normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase().
 function dist(a,b){let p=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){const q=[i];for(let j=1;j<=b.length;j++)q[j]=Math.min(p[j]+1,q[j-1]+1,p[j-1]+(a[i-1]!==b[j-1]));p=q}return p[b.length]}
 const same=(a,b)=>a===b||(!/\d/.test(a)&&a.length>4&&Math.abs(a.length-b.length)<3&&dist(a,b)<=(a.length>7?2:1));
 function match(read,codes=''){ // read: [{text,bbox}]
-  const toks=read.flatMap(r=>words(r.text).map(w=>({w,r}))),digits=(read.map(r=>r.text).join(' ')+' '+codes).replace(/[^\d]+/g,' ');
+  const toks=read.flatMap(r=>words(r.text).map(w=>({w,r})));for(let i=toks.length-1;i>0;i--)if(toks[i-1].w.length>2&&toks[i].w.length>2)toks.push({w:toks[i-1].w+toks[i].w,r:toks[i-1].r}); // a word read as two halves
+  const digits=(read.map(r=>r.text).join(' ')+' '+codes).replace(/[^\d]+/g,' ');
   const have=[...isbns(read.map(r=>r.text).join(' ')+' '+codes),...codes.split('\n')];
   let best=null;
   for(const it of items){ if(it.done)continue;
@@ -168,15 +169,23 @@ let lastIsbn='';
 async function quick(src,w,h,max=1600){const c=grab(src,w,h,0,max),{stripes,square}=await codesIn(c),codes=[...stripes,...square].join('\n'),i=isbns(stripes.join('\n'))[0]||stripes.find(x=>x.length>7);
   if(i){lastIsbn=i;$('isbn').textContent=name(i)+(items.some(t=>t.isbn?.includes(i)||t.maybe?.includes(i)||(t.id&&t.id.match(/\d{8,}/)?.[0]===i.match(/\d{8,}/)?.[0]))?'':' is not on your list')}
   return{c,codes,isbn:i,m:codes?match([],codes):null}}
-const PASSES=[[0,1100,1],[0,700],[0,1500,1],[180,700]]; // turn, size, negative (for light text on dark); sideways text is handled by the reader
+const PASSES=[[0,1100,0,'light'],[0,1100,1],[0,700],[0,1500,0,'light'],[0,1100,0,'dark'],[180,700]]; // turn, size, negative (for light text on dark); sideways text is handled by the reader
 function grab(src,sw,sh,deg,max,neg){const k=Math.min(1,max/Math.max(sw,sh)),w=Math.round(sw*k),h=Math.round(sh*k),c=document.createElement('canvas'),t=deg%180;
   c.width=t?h:w;c.height=t?w:h;const g=c.getContext('2d');g.translate(c.width/2,c.height/2);g.rotate(deg*Math.PI/180);g.drawImage(src,-w/2,-h/2,w,h);if(neg){g.globalCompositeOperation='difference';g.fillStyle='#fff';g.fillRect(-w/2,-h/2,w,h)}return c}
-async function look(src,w,h,[deg,max,neg],n=0){
-  const r=await reader(n),t=grab(src,w,h,deg,max,neg),c=t;
+// pulls plain white (or black) lettering out of a busy picture: keeps only what is much lighter (or darker) than its surroundings and has no colour
+function letters(c,kind){const w=c.width,h=c.height,g=c.getContext('2d'),I=g.getImageData(0,0,w,h),d=I.data,n=w*h,v=new Uint8Array(n),S=new Float64Array((w+1)*(h+1)),lite=kind==='light';
+  for(let i=0;i<n;i++){const a=d[i*4],b=d[i*4+1],e=d[i*4+2];v[i]=lite?Math.min(a,b,e):255-Math.max(a,b,e)}
+  for(let y=0;y<h;y++)for(let x=0,t=0;x<w;x++){t+=v[y*w+x];S[(y+1)*(w+1)+x+1]=S[y*(w+1)+x+1]+t}
+  const R=Math.round(Math.max(w,h)/14);
+  for(let y=0,i=0;y<h;y++)for(let x=0;x<w;x++,i++){const x0=Math.max(0,x-R),x1=Math.min(w,x+R),y0=Math.max(0,y-R),y1=Math.min(h,y+R),m=(S[y1*(w+1)+x1]-S[y0*(w+1)+x1]-S[y1*(w+1)+x0]+S[y0*(w+1)+x0])/((x1-x0)*(y1-y0));
+    const o=v[i]>135&&v[i]>m+45?0:255;d[i*4]=d[i*4+1]=d[i*4+2]=o}
+  g.putImageData(I,0,0);return c}
+async function look(src,w,h,[deg,max,neg,kind],n=0,so=[]){
+  const r=await reader(n),t=grab(src,w,h,deg,max,neg),c=kind?letters(t,kind):t;
   await r.setParameters({tessedit_pageseg_mode:'12',thresholding_method:'1',tessedit_char_whitelist:''});
   const {data}=await r.recognize(c),read=data.words.filter(x=>x.confidence>45&&/[\p{L}\p{N}]{2}/u.test(x.text));
   $('seen').textContent=read.length?'Reading: '+read.map(x=>x.text).join(' ').slice(0,160):'';
-  return{c:neg?grab(src,w,h,deg,max):c,read,m:match(read)}}
+  return{c:neg||kind?grab(src,w,h,deg,max):c,read,m:(()=>{so.push(...read);const m=match(so);if(m)m.boxes=(m.boxes||[]).filter(b=>read.some(x=>x.bbox===b));return m})()}}
 
 // ---- the big sign over the camera
 let checked=0;
@@ -278,7 +287,7 @@ async function codeLoop(){if(running)return;running=true;let prev,last,moved=0,t
 // several of these run side by side, each taking the next picture from the buffer
 async function readLoop(n){if(active.has(n))return;active.add(n);
   try{await reader(n);while(live()){const f=shots.shift();if(!f){await wait(80);continue}
-    for(const pass of PASSES){const{c,m}=await look(f.c,f.c.width,f.c.height,pass,n);if(!live())break;
+    const so=[];for(const pass of PASSES){const{c,m}=await look(f.c,f.c.width,f.c.height,pass,n,so);if(!live())break;
       if(m){m.isbn=f.isbn;hit(c,m,f.at);break}}}
   }catch(e){if(!n)$('seen').textContent='Barcodes only: the title reader could not load ('+e.message+').'}
   active.delete(n)}
@@ -297,7 +306,7 @@ async function openCamera(){
 const pic=async f=>{const b=await createImageBitmap(f);return{src:b,w:b.width,h:b.height}};
 $('photo').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
   try{const p=await pic(f),q=await quick(p.src,p.w,p.h,2200);if(q.m)return show(q.c,q.m);if(q.isbn)await lookup(q,flow);if(current)return;
-    busy=true;for(const pass of PASSES){say('Reading the photo…');const{c,m}=await look(p.src,p.w,p.h,[...pass]);if(m){busy=false;return show(c,m)}}
+    busy=true;const so=[];for(const pass of PASSES){say('Reading the photo…');const{c,m}=await look(p.src,p.w,p.h,[...pass],0,so);if(m){busy=false;return show(c,m)}}
     say('None of your titles in that picture.')}catch{say('That photo could not be read. Try another.')}
   busy=false;loop()};
 // a list can arrive in the link, after the #. Browsers never send that part to the server.
