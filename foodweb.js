@@ -8,7 +8,7 @@
 // Plants, bugs and small water life are only numbers, one for each region, where 1 is the usual amount. So are the animals nobody is near, as good as:
 // each is looked at about once a second, and a hunter's search for prey happens only when it's hungry.
 // Hunger: 0 is full, 1 is hungry and looking, 2 is dead. All times are in days of this world, and a day is about five minutes.
-import {TRAITS,fits} from './traits.js?v=1798501200';
+import {TRAITS,fits} from './traits.js?v=1798700000';
 const {hypot,min,max,abs,random,sin,cos,round,ceil,sqrt,exp,PI}=Math,rnd=(a,b)=>a+random()*(b-a),clamp=(v,a=0,b=1)=>min(b,max(a,v)),M=1/22;
 export const RULES={
   scale:1,          // every territory times this. The map is 136 m across, so they are far smaller than in life. Raise it when the world grows
