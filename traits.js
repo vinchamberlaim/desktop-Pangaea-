@@ -3,9 +3,13 @@
 // The code that makes animals live, foodweb.js, reads only the sheet and never asks what an animal is called.
 // Senses come from senses.js, how it takes to people from humans.js, and weight, hit points and hide from toughness.js. They are read in here, not copied.
 //
-// How sure: "sure" has a line each for food, life (hunger, births, growth, lifespan), territory and mating.
+// How sure: "sure" has a line each for food, life (hunger, births, growth, lifespan), territory, mating and country.
+//   Country is mostly judged from build and food. Bones get buried where mud and sand settle, so nearly every kind was found by a river, a lake or the sea, and hills leave next to none: scores for upland and alpine are guesses throughout.
 //   fossil: something found in the rocks says so. living: worked out from living relatives, or animals of the same build. guess: from size and build alone.
 // Read for this:
+//   Limestone islands with caves, round Bristol and south Wales: bristol.ac.uk/news/2021/february/prehistoric-landscape-reconstruction.html
+//   Several hundred Tanytrachelos from one old lake bed: en.wikipedia.org/wiki/Tanytrachelos
+//   Mystriosuchus from a sea basin near land: dipbsf.uninsubria.it/paleo/mystriosuchus1.htm
 //   Coelophysis had eaten a small croc relative, not its own young: Nesbitt and others 2006, PMC1834007
 //   Smok's droppings hold dicynodont, amphibian, small archosaur and fish: Qvarnström and others 2019, PMC6353991
 //   Silesaurus and beetles, and a lungfish (Ptychoceratodus) that ate fish and shellfish: Qvarnström and others 2019, PMC6458417
@@ -20,9 +24,12 @@ import {SENSES} from './senses.js?v=1798500000';
 import {toughness} from './toughness.js?v=1798500000';
 const {min,max,sqrt,round}=Math,r2=v=>+v.toPrecision(3),clamp=(v,a,b)=>min(b,max(a,v));
 export const SURE=['fossil','living','guess'],REALM=['land','shore','lake','sea','air','tree'];
+// kinds of country. Nowhere is only one of them: country(x,z) gives a blend, and fits() says how well a blend suits an animal
+export const COUNTRY=['wetland','fern','forest','dry','upland','alpine','coast','river','lake','sea'];
 const n=(group,min,max,unit,what)=>({t:'number',group,min,max,unit,what}),y=(group,what)=>({t:'bool',group,what}),o=(group,of,what)=>({t:'choice',group,of,what});
 export const FIELDS={
   realm:o('body',REALM,'Where it lives'),
+  suits:{t:'scores',group:'country',of:COUNTRY,min:0,max:1,what:'How well each kind of country suits it. 0 is never there, 1 is at its best'},
   length:n('body',.0004,30,'m','Length, or wingspan'),
   weight:n('body',0,150000,'kg','Weight'),
   hp:n('body',1,20000,'','Hit points. A person has 100'),
@@ -62,7 +69,7 @@ export const FIELDS={
   see:n('senses',0,1,'','Sight'),hear:n('senses',0,1,'','Hearing'),smell:n('senses',0,1,'','Smell'),tracks:y('senses','Follows scent trails'),nocturnal:y('senses','Active at night'),daytime:y('senses','Active by day'),
   // you. Out of 100 meetings
   runs:n('people',0,100,'in 100','Runs from a person'),ignores:n('people',0,100,'in 100','Takes no notice'),warns:n('people',0,100,'in 100','Warns a person off'),attacks:n('people',0,100,'in 100','Attacks a person'),notices:n('people',0,40,'m','How near a person gets before it decides')};
-const GROUPS=['food','life','territory','mating'];
+const GROUPS=['food','life','territory','mating','country'];
 
 /* ---------------- food, by body plan ---------------- */
 // [plants, insects, waterlife, prey], smallest and largest prey against its own length, how sure, and why
@@ -204,6 +211,69 @@ const WAYSOWN={
 const ways={};for(const k in WAYSOWN)for(const m of k.split(' '))ways[m]=WAYSOWN[k];
 const BUGWAYS={spider:['female','males',.4,.3],dragon:['neither','males',0,.6],hopper:['female','males',0,.5],cray:['male','males',.4,.4],beetle:['neither','males',0,.1],horse:['female','none',0,0]};
 const DIGS='Skybalonyx Unguinychus Chinlestegophis Funcusvermis Ancistronychus Enoploclytia Friularachne Protogryllus Morganucodon Trucidocynodon Hypsognathus',GOES=/^(sauro|saurq|dicyno)$/,FOLLOWS=/^(raui|rauiq|thero)$/;
+/* ---------------- country ---------------- */
+// scores for wetland, fern, forest, dry, upland, alpine, coast, river, lake, sea, in that order, then how sure, and why
+const C=(v,sure,why)=>({v,sure,why});
+const LANDS={
+thero:C([.7,.9,.6,.6,.4,.05,.3,0,0,0],'guess','Follows its prey, most of which feeds in open country and near water.'),
+sauro:C([.6,.9,.6,.5,.5,.05,.2,0,0,0],'guess','Long neck for browsing, so ferns and the lower trees. Needs a lot of plants close together.'),
+saurq:C([.6,.9,.45,.5,.25,0,.2,0,0,0],'guess','Too heavy for steep ground or thick trees, and needs a lot of plants.'),
+raui:C([.8,.8,.7,.5,.4,0,.2,0,0,0],'guess','A short-burst hunter, best with cover near the places where animals drink.'),
+rauiq:C([.8,.9,.5,.5,.3,0,.2,0,0,0],'guess','A heavy hunter of big prey, best where the big plant-eaters are.'),
+popo:C([.5,1,.45,.6,.35,0,.1,0,0,0],'guess','Long running legs are for open ground.'),
+aeto:C([.8,.9,.5,.45,.2,0,.1,0,0,0],'guess','A rooting snout wants soft ground, and armour is heavy on a slope.'),
+cursor:C([.5,.8,.8,.6,.55,.1,.1,0,0,0],'guess','Light and quick, and small enough to live almost anywhere with cover.'),
+lizard:C([.35,.7,.6,.8,.7,.3,.3,0,0,0],'living','Small reptiles do well in warm, dry, broken ground.'),
+shore:C([.9,.2,.2,.1,.1,0,.5,.7,.9,.1],'living','Lives in and beside water.'),
+drep:C([.4,.1,1,.05,.4,0,.1,0,0,0],'living','Built for climbing, so it needs trees.'),
+glider:C([.3,.1,1,.1,.5,0,.1,0,0,0],'living','Glides from trunk to trunk, so it needs trees.'),
+turtle:C([.6,.8,.5,.6,.3,0,.2,0,0,0],'living','Rated like land tortoises.'),
+ptero:C([.5,.4,.3,.4,.5,.3,1,.4,.6,.3],'living','Flies out to feed, most of all over water. Many early ones come from sea rocks.'),
+dicyno:C([.8,1,.5,.4,.3,0,.1,0,0,0],'guess','A low feeder that wants a lot of ferns and horsetails.'),
+cyno:C([.5,.7,.9,.4,.6,.2,.1,0,0,0],'living','Small and furry or nearly so. Leaf litter and cover, and able to stand cooler hills.'),
+phyto:C([1,.1,.1,0,0,0,.3,1,.9,.05],'living','Lived like a crocodile, in slow rivers and lakes.'),
+amph:C([1,.05,.1,0,0,0,.05,.8,1,0],'living','Its skin and eggs need fresh water.'),
+sea:C([0,0,0,0,0,0,.1,0,0,1],'living','Lives in the sea.'),
+lake:C([.3,0,0,0,0,0,0,.7,1,0],'living','Lives in fresh water.')};
+const BUGLANDS={
+beetle:C([.7,.8,1,.4,.5,.2,.2,0,0,0],'living','Beetles live nearly everywhere, most of all where wood rots.'),
+weevil:C([.4,.8,1,.4,.5,.2,.1,0,0,0],'living','Wherever its food plants grow.'),
+fly:C([1,.6,.7,.15,.4,.3,.4,.6,.9,0],'living','Its young grow up in wet places.'),
+lace:C([.6,.8,1,.3,.6,.2,.1,.1,.1,0],'living','Hunts among leaves.'),
+moth:C([.8,.4,.7,.05,.7,.4,0,1,.6,0],'living','Its young grow up in clean streams.'),
+wasp:C([.4,.7,1,.3,.6,.3,.1,0,0,0],'living','Its young feed on trees.'),
+dragon:C([1,.5,.4,.15,.3,.1,.2,.8,1,0],'living','Its young grow up under water.'),
+hopper:C([.5,1,.6,.7,.7,.4,.3,0,0,0],'living','Low plants and open ground.'),
+roach:C([.7,.7,1,.3,.4,.1,.2,0,0,0],'living','Leaf litter and rotting wood.'),
+leafbug:C([.6,1,.9,.3,.5,.2,.1,0,0,0],'living','Sits on the plants it drinks from.'),
+spider:C([.7,.8,1,.7,.7,.4,.4,0,0,0],'living','Spiders live wherever there are insects.'),
+lake:C([.6,0,0,0,0,0,0,.6,1,0],'living','Lives in fresh water.'),
+sea:C([0,0,0,0,0,0,.3,0,0,1],'living','Lives in the sea.'),
+shore:C([1,.2,.2,.1,.1,0,.6,.5,.7,0],'living','Lives on wet ground at the water’s edge.')};
+const caves=[.3,.7,.6,1,.7,.1,.6,0,0,0],OWNLANDS={
+'Clevosaurus Diphydontosaurus Planocephalosaurus Tricuspisaurus Variodens Kuehneotherium':C(caves,'fossil','Found in old caves in limestone hills that stood as islands in a warm sea.'),
+'Morganucodon Eozostrodon':C([.4,.7,.8,.8,.7,.2,.5,0,0,0],'fossil','Found in old caves in limestone hills that stood as islands. Small enough to live in most places.'),
+'Pendraig Thecodontosaurus Pantydraco Asylosaurus':C([.4,.9,.6,.8,.7,.1,.6,0,0,0],'fossil','Found where limestone islands stood in a warm sea.'),
+'Caelestiventus':C([.4,.3,.1,1,.4,.1,.3,.1,.7,0],'fossil','Found at an oasis among desert dunes.'),
+'Pachagnathus Yelaphomte':C([.5,.4,.3,.9,.5,.2,.2,.5,.6,0],'fossil','Found inland, far from the nearest coast. How dry it was there is taken from the red rocks.'),
+'Plateosaurus':C([.85,1,.6,.5,.4,.05,.2,0,0,0],'fossil','Many died stuck in mud on wet plains.'),
+'Mystriosuchus':C([.7,.05,.05,0,0,0,.9,.7,.8,.7],'fossil','Found in sea rocks near old coasts. It may have lived in fresh water, the shallow sea, or both.'),
+'Vancleavea':C([1,.05,.1,0,0,0,0,.6,1,0],'living','A fin on its tail and short legs. A pond swimmer.'),
+'Tanystropheus':C([.1,0,0,0,0,0,1,0,.1,.8],'living','Its long neck suits fishing from the shallows or the shore.'),
+'Pachystropheus':C([.1,0,0,0,0,0,1,.1,.1,.9],'living','A slim swimmer from the old coasts round Bristol.'),
+'Endennasaurus':C([.1,0,0,0,0,0,1,0,.1,.7],'living','Toothless, with a swimmer’s tail. A shore animal of lagoon coasts.'),
+'Tanytrachelos':C([.7,0,.05,0,0,0,0,.3,1,0],'fossil','Hundreds come from the beds of old lakes.'),
+'Chinlestegophis Rileymillerus Funcusvermis':C([1,.5,.5,.1,.1,0,0,.4,.6,0],'guess','Small, with a build for digging in damp ground.'),
+'Drepanosaurus Ancistronychus Skybalonyx Unguinychus':C([.5,.4,1,.2,.4,0,.1,0,0,0],'guess','Big claws for tearing into wood or soil. Mostly trees, though some may have dug.'),
+'Semionotus Turseodus Lasalichthys Cionichthys Synorichthys Tanaocrossus Hemicalypterus Lophionotus Diplurus':C([.3,0,0,0,0,0,0,.6,1,0],'fossil','Found in the beds of old lakes and slow rivers.'),
+'Ceratodus Arganodus Ptychoceratodus':C([.8,0,0,0,0,0,0,.9,.9,0],'living','Living lungfish stand still, muddy water that others can’t.'),
+'Psephoderma Placochelys Macroplacus Dandya Eomesodon Brembodus Gibbodon Sargodon Paralepidotus':C([0,0,0,0,0,0,.4,0,0,1],'living','A sea animal of shallow water, such as reefs and lagoons.'),
+'Triops Euestheria':C([1,.1,0,.4,.1,0,0,.1,.8,0],'living','Its eggs wait in dry mud for ponds to fill, so it even does well where water comes and goes.'),
+'Antediplodon':C([.3,0,0,0,0,0,0,1,.6,0],'living','A river mussel.'),
+'Limulitella':C([.1,0,0,0,0,0,1,.1,.1,.7],'living','Living horseshoe crabs keep to shallow water and come ashore to breed.')};
+const lands=(()=>{const r={};for(const k in OWNLANDS)for(const id of k.split(' '))r[id]=OWNLANDS[k];return r})();
+export const fits=(id,blend)=>{let a=0,w=0;for(const k in blend){a+=blend[k]*(TRAITS[id].suits[k]||0);w+=blend[k]}return w?a/w:0};
+
 // about half of the big hunters go after the herds. Which half is a toss-up, settled by the name so that it is always the same
 const hash=s=>{let h=2166136261;for(const c of s)h=Math.imul(h^c.charCodeAt(0),16777619);h=Math.imul(h^h>>>15,2246822507);return((h^h>>>13)>>>0)/4294967296};
 
@@ -219,15 +289,17 @@ function sheet(r,bug){const id=r[0],k=r[1],H=HUMANS[id],S=SENSES[id],t=toughness
   else{const w=ways[id]||WAYS[k];Object.assign(s,{range:r2(clamp((hunts?9.5:6.5)*L0**.35*w.range,1.6,40)),roams:hunts?1.7:1.35,apart:w.apart,territorial:w.apart>=.4,groups:!!w.groups,social:r2(w.groups?.95-.4*w.apart:clamp(.35-.3*w.apart+.2*w.guards,0,1)),migrates:realm==='land'&&(GOES.test(k)&&L0>=2.5||FOLLOWS.test(k)&&L0>=4&&hash(id)<.5),season:w.season,fights:w.fights,fightsMates:w.fights>=.3,bigger:w.bigger,rivals:w.fights>=.1?w.rivals:'none',guards:w.guards})}
   Object.assign(s,{see:S?.see,hear:S?.hear,smell:S?.smell,tracks:S?.track,nocturnal:S?S.active!=='day':undefined,daytime:S?S.active!=='night':undefined,runs:H?.awake[0],ignores:H?.awake[1],warns:H?.awake[2],attacks:H?.awake[3],notices:H?.at});
   const w=bug?null:ways[id]||WAYS[k];s.sure={food:f.sure,life:bug?'living':B.sure,territory:bug?'living':w.st,mating:bug?'living':w.sm};
-  s.why={food:f.why,life:LIFEWHY[s.sure.life]+'.',mating:bug?'Rated like its living relatives.':w.why};return s}
+  const land=lands[id]||(bug?BUGLANDS[/^(lake|sea|shore)$/.test(realm)?realm:k]:LANDS[/^(lake|sea)$/.test(realm)?realm:k==='lizard'&&realm==='shore'?'shore':k]);s.suits=Object.fromEntries(COUNTRY.map((c,i)=>[c,land?.v[i]]));s.sure.country=land?.sure;
+  s.why={country:land?.why,food:f.why,life:LIFEWHY[s.sure.life]+'.',mating:bug?'Rated like its living relatives.':w.why};return s}
 export const TRAITS={};
 // fills in the sheet for everybody. senses.js must have been filled first, with rate()
 export function sheets(BIG,BUGS){for(const r of BIG)TRAITS[r[0]]=sheet(r,0);for(const r of BUGS)TRAITS[r[0]]=sheet(r,1);return TRAITS}
 // meat-eater, plant-eater and so on, from the flags
 export function dietWord(s){const a=s.prey+s.waterlife+s.insects;if(s.plants>=.9)return'plant-eater';if(s.plants>=.15&&a>=.15)return'omnivore';return s.insects>=.6?'insect-eater':s.waterlife>=.6?'fish and shellfish eater':'meat-eater'}
 export function faults(){const bad=[];for(const id in TRAITS){const s=TRAITS[id];for(const k in FIELDS){const f=FIELDS[k],v=s[k];
+      if(f.t==='scores'){let top=0;for(const c of f.of){const q=v?.[c];if(typeof q!=='number'||!(q>=0&&q<=1))bad.push(id+': '+k+' '+c+' is '+q);top=max(top,q)}if(!(top>=.8))bad.push(id+': no country really suits it');continue}
       if(f.t==='number'?typeof v!=='number'||!isFinite(v)||v<f.min||v>f.max:f.t==='bool'?typeof v!=='boolean':!f.of.includes(v))bad.push(id+': '+k+' is '+v)}
     for(const k in s)if(!FIELDS[k]&&k!=='sure'&&k!=='why')bad.push(id+': '+k+' is not on the form');for(const g of GROUPS)if(!SURE.includes(s.sure[g]))bad.push(id+': how sure of its '+g+'?');
     if(Math.abs(s.plants+s.insects+s.waterlife+s.prey-1)>.011)bad.push(id+': its food adds up to '+(s.plants+s.insects+s.waterlife+s.prey));if(s.prey>0&&!(s.preyMax>s.preyMin))bad.push(id+': hunts, but no size of prey');if(!s.nocturnal&&!s.daytime)bad.push(id+': never awake');if(s.fightsMates&&s.rivals==='none')bad.push(id+': fights, but who?')}return bad}
 // names in the tables above that aren't in the cast
-export const strays=()=>[...Object.keys(food),...Object.keys(ways),...Object.keys(CRAWLOWN),...DIGS.split(' ')].filter(id=>!TRAITS[id]);
+export const strays=()=>[...Object.keys(food),...Object.keys(ways),...Object.keys(CRAWLOWN),...DIGS.split(' '),...Object.keys(lands)].filter(id=>!TRAITS[id]);
