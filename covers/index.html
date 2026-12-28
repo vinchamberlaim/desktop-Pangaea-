@@ -52,7 +52,7 @@ textarea{width:100%;font:16px/1.4 system-ui,sans-serif;padding:10px;border:2px s
 <label for="add">Add titles, job numbers or ISBNs, one per line</label><textarea id="add" rows="3"></textarea>
 <div class="row"><button id="addBtn">Add</button><button id="clear" class="alt">Remove found</button></div>
 <label style="display:flex;gap:12px;align-items:center;margin-top:16px"><input id="online" type="checkbox" checked style="width:24px;height:24px;flex:none">Look up titles online from the ISBN</label>
-<p class="note">Your list, job numbers and camera pictures stay on this phone. What gets sent out is the ISBN of a scanned cover, and, only when you tap “Find ISBNs”, the titles on your list. Both go to Open Library and Google Books. The “Amazon” link searches Amazon for that title. “Find on Amazon” opens an Amazon search for that ISBN. Untick “Look up titles online” to stop scanned ISBNs being sent.</p></section></main>
+<p class="note">Your list, job numbers and camera pictures stay on this phone. What gets sent out is the ISBN of a scanned cover, and, only when you tap “Find ISBNs”, the titles on your list. Both go to Open Library and Google Books. The “Amazon” link searches Amazon for the hardcover of that title. “Find on Amazon” opens an Amazon search for that ISBN. Untick “Look up titles online” to stop scanned ISBNs being sent.</p></section></main>
 <script>
 {
 const $=i=>document.getElementById(i),KEY='cover-spotter-1';
@@ -68,7 +68,7 @@ function draw(){
     const li=document.createElement('li'),l=document.createElement('label'),c=document.createElement('input'),d=document.createElement('span'),b=document.createElement('b'),s=document.createElement('small'),x=document.createElement('button');
     c.type='checkbox';c.checked=it.done;c.onchange=()=>{it.done=c.checked;save();draw()};
     b.textContent=it.title;s.textContent=[it.id,it.isbn?.length&&it.isbn.map(name).join(' or '),!it.isbn?.length&&(it.maybe?.length?'Watching for '+it.maybe.length+(it.maybe.length===1?' possible ISBN':' possible ISBNs'):'No ISBN yet'),it.more&&it.more+' picked so far'].filter(Boolean).join(' · ');d.append(b,s);l.append(c,d);
-    const f=document.createElement('span');f.className='find';if(!it.done&&!it.isbn?.length&&!/^Job MOD/.test(it.title)){const a=document.createElement('a'),p=document.createElement('button');a.href='https://www.amazon.co.uk/s?i=stripbooks&k='+encodeURIComponent(it.title);a.target='_blank';a.rel='noopener noreferrer';a.textContent='Amazon';a.ariaLabel='Find '+it.title+' on Amazon';p.textContent='Add ISBN';p.ariaLabel='Add the ISBN for '+it.title;p.onclick=()=>addIsbn(it);f.append(a,p)}
+    const f=document.createElement('span');f.className='find';if(!it.done&&!it.isbn?.length&&!/^Job MOD/.test(it.title)){const a=document.createElement('a'),p=document.createElement('button');a.href='https://www.amazon.co.uk/s?i=stripbooks&k='+encodeURIComponent(it.title+' hardcover');a.target='_blank';a.rel='noopener noreferrer';a.textContent='Amazon';a.ariaLabel='Find the hardcover of '+it.title+' on Amazon';p.textContent='Add ISBN';p.ariaLabel='Add the ISBN for '+it.title;p.onclick=()=>addIsbn(it);f.append(a,p)}
     x.textContent='×';x.ariaLabel='Remove '+it.title;x.onclick=()=>{items.splice(n,1);save();draw()};
     li.className=it.done?'done':'';li.append(l,f,x);return li}));
   $('count').textContent=items.filter(i=>i.done).length+' of '+items.length+' found';
@@ -95,7 +95,7 @@ $('wipe').onclick=()=>{const b=$('wipe');
 $('clear').onclick=()=>{items=items.filter(i=>!i.done);save();draw()};
 
 // ---- from a title to its ISBNs. Only runs when the button is tapped, and only the title is sent
-function addIsbn(it){const t=prompt('Paste or type the ISBN-13 for “'+it.title+'”. On Amazon it is under Product details.');if(t===null)return;const n=isbns(t);if(!n.length)return say('That is not a full 13-digit ISBN, or a digit is wrong. Nothing added.');it.isbn=[...new Set([...(it.isbn||[]),...n])];save();draw();say('ISBN added to '+it.title+'.')}
+function addIsbn(it){const t=prompt('Paste or type the hardcover ISBN-13 for “'+it.title+'”. On Amazon, pick Hardcover, then look under Product details.');if(t===null)return;const n=isbns(t);if(!n.length)return say('That is not a full 13-digit ISBN, or a digit is wrong. Nothing added.');it.isbn=[...new Set([...(it.isbn||[]),...n])];save();draw();say('ISBN added to '+it.title+'.')}
 const plain=t=>words(String(t).replace(/\([^)]*\)/g,' ')).filter(w=>!STOP.has(w)).join(' ');
 // the same book: the whole title agrees, with or without the subtitle
 const sameBook=(want,title,sub)=>{const w=plain(want);return!!w&&(w===plain(title)||w===plain(title+' '+(sub||''))||plain(want.split(':')[0])===plain(title)&&!sub)};
@@ -105,7 +105,7 @@ async function byTitle(title){const q=title.replace(/\([^)]*\)/g,' ').replace(/[
   return{isbns:[...out].slice(0,400),ok:done.some(d=>d.status==='fulfilled')}}
 $('find').onclick=async()=>{const todo=items.filter(i=>!i.done&&!i.isbn?.length&&!/^Job MOD/.test(i.title));if(!todo.length)return say(items.length?'Every book on the list already has an ISBN.':'Add some titles first.');
   const b=$('find');b.disabled=true;let got=0,off=0;for(const[n,it]of todo.entries()){say('Looking up '+(n+1)+' of '+todo.length+': '+it.title);const r=await byTitle(it.title);if(!r.ok)off++;if(r.isbns.length){it.maybe=r.isbns;got++}save();draw()}
-  b.disabled=false;say(got+' of '+todo.length+' found.'+(off?' '+off+' could not be checked, try again in a minute.':'')+(got<todo.length?' For the rest, tap Amazon, then Add ISBN.':''))};
+  b.disabled=false;say(got+' of '+todo.length+' found.'+(off?' '+off+' could not be checked, try again in a minute.':'')+(got<todo.length?' For the rest, tap Amazon, pick Hardcover, then Add ISBN.':''))};
 
 // ---- matching: compare words, allowing for misread letters
 const STOP=new Set('a an the of by and with me to in on for from at is it my your or'.split(' '));
