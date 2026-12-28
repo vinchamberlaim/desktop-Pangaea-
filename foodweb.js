@@ -13,13 +13,18 @@ const {hypot,min,max,abs,random,sin,cos,round,ceil,sqrt,exp,PI}=Math,rnd=(a,b)=>
 export const RULES={
   scale:1,          // every territory times this. The map is 136 m across, so they are far smaller than in life. Raise it when the world grows
   comeback:6,      // days, on average, before a stranger of a missing kind wanders in
-  top:560,          // most animals the map holds at once
+  top:620,          // most animals the map holds at once
   gorge:-.3,        // how far past full a big meal can take one
   meal:.08,         // the share of its own weight that takes an animal from hungry to full
   finds:1.5,        // food it can gather in a day when things are as usual, against what it burns
   catch:.3,         // how often a fish that is caught up with is really caught. The rest dart off
+  senses:3.2,       // metres at which a one-metre animal is noticed, times how sharp the hunter's sight, hearing and smell are together
   save:15};         // seconds between saves
 const LANDS=['U','G','A','S'];
+
+// With several phones, G.mine(b) says whether this phone runs that animal, and G.boss() whether it's the one that keeps the plants, bugs and arrivals.
+// What has to go along when an animal changes phones: grow hunger home child age span away tried, and season's home and at
+export const CARRY=['grow','hunger','home','child','age','span','away','tried'];
 
 export function foodweb(G){
   const {beasts,BIG,BUGS,DAY}=G,sheet=b=>TRAITS[b.id],row=Object.fromEntries(BIG.map(r=>[r[0],r])),here=r=>r;
@@ -64,12 +69,14 @@ export function foodweb(G){
   const WATER=/lake|sea/;
   // would this one take that one? Starving animals try things they would normally leave alone
   // how many of its own kind are near enough to help. Ten together can pull down what one would leave alone
-  function pack(b){const s=sheet(b);if(s.groups<.4)return 1;if(b.packT>G.now())return b.pack;let n=1;for(const o of beasts)if(o!==b&&o.id===b.id&&alive(o)&&abs(o.x-b.x)<.4&&abs(o.z-b.z)<.4)n+=s.groups;b.packT=G.now()+4;return b.pack=n}
+  function pack(b){const s=sheet(b);if(!s.groups)return 1;if(b.packT>G.now())return b.pack;let n=1;for(const o of beasts)if(o!==b&&o.id===b.id&&alive(o)&&abs(o.x-b.x)<.4&&abs(o.z-b.z)<.4)n+=s.social;b.packT=G.now()+4;return b.pack=n}
   function takes(b,o){const s=sheet(b),q=sheet(o),top=s.preyMax*pack(b)**.4;if(!s.prey||o.id===b.id&&want(b)<.8)return 0;const w=want(b),r=q.length*min(1,o.grow||1)/(s.length*(b.grow||1));if(r<s.preyMin*(1-.4*w)||r>top*(1+.25*w))return 0;
     if(q.prey>.5&&r>min(top,.6*pack(b)**.4+.3*w))return 0;return 1/(1+(q.hide>=4?.7:q.hide>=3?.2:0)*(1-w))}
+  // how far off, in map units, it picks up something this long. Hungry animals pay more attention. With little about, it has to walk until it meets something
+  const finds=(b,o)=>{const s=sheet(b);return RULES.senses*(s.see+s.hear+s.smell)*(.5+.5*min(1.6,sqrt(sheet(o).length)))*(1+.6*want(b))*M};
   // the nearest thing on land it would hunt. life.js does the stalking and the chase
-  function prey(b){const R=max(.3,reach(b)*1.25);let g=null,d=R;const L=sheet(b).length;for(const o of beasts){if(o===b||!alive(o)||o.dom!=='land'&&o.dom!=='amph'||o.P.top)continue;if(abs(o.x-b.x)>R||abs(o.z-b.z)>R)continue;const k=takes(b,o);if(!k||b.dom==='amph'&&!G.bank(o.x,o.z))continue;
-      const e=hypot(o.x-b.x,o.z-b.z)*(1.4-min(.7,sheet(o).length/L))/k/b.airs(o);if(e<d){d=e;g=o}}return g}
+  function prey(b){const R=max(.3,reach(b)*1.25);let g=null,d=R;const L=sheet(b).length;for(const o of beasts){if(o===b||!alive(o)||o.dom!=='land'&&o.dom!=='amph'||o.P.top)continue;if(abs(o.x-b.x)>R||abs(o.z-b.z)>R)continue;const k=takes(b,o);if(!k||worth(b,o)<.02*(1-want(b))||b.dom==='amph'&&!G.bank(o.x,o.z))continue;
+      const far=hypot(o.x-b.x,o.z-b.z),e=far*(1.4-min(.7,sheet(o).length/L))/k/b.airs(o);if(e<d&&far<finds(b,o)){d=e;g=o}}return g}
   // how much hunger a carcass of this weight can take away, all told
   const mass=b=>sheet(b).weight*min(1,b.grow||1)**3,worth=(b,c)=>mass(c)/(mass(b)*RULES.meal);
   // how hungry it is after eating something that weighs kg
@@ -77,7 +84,7 @@ export function foodweb(G){
   function chew(b,c,dt){const w=worth(b,c),n=min(.09*dt,w*c.meat,w*dt*.25,max(0,b.hunger-RULES.gorge));b.hunger-=n;c.meat-=n/w;return n>0&&b.hunger>RULES.gorge+.01}
   // fish and flyers: pick one out, go after it, and take it. Out of sight it is over at once
   function fishing(b,el){const s=sheet(b);if(b.quarry){const o=b.quarry,d=hypot(o.x-b.x,o.z-b.z);b.tries=(b.tries||0)+el;if(!alive(o)||b.tries>14){b.quarry=null;b.again=G.now()+rnd(20,50);return}
-      const near=b.near||o.near;if(!near||d<.03+b.size*.5+o.size*.3){if(near)G.splash(o.x,o.y+o.size*.1,o.z,.4,8);if(random()>RULES.catch){b.quarry=null;b.again=G.now()+rnd(50,130)*(1.6-.6*want(b));return}b.hunger=max(RULES.gorge,b.hunger-worth(b,o));b.quarry=null;note('eaten',o.id);(log.by??={})[b.id]=(log.by[b.id]||0)+1;leave(o);return}
+      const near=b.near||o.near;if(!near||d<.03+b.size*.5+o.size*.3){if(near)G.splash(o.x,o.y+o.size*.1,o.z,.4,8);if(random()>RULES.catch){b.quarry=null;b.again=G.now()+rnd(50,130)*(1.6-.6*want(b));return}b.hunger=max(RULES.gorge,b.hunger-worth(b,o));b.quarry=null;note('eaten',o.id);if(!G.mine||G.mine(o))leave(o);else G.took?.(o,b);return}
       if(b.dom!=='amph'){b.to=[o.x,o.z];b.dash=true;b.dip=true;b.txt='Going after a fish'}return}
     if(b.hunger<=1||!s.eatsFish||G.now()<(b.again||0)||b.pose==='sleep')return;const R=max(.35,reach(b)*1.25);let g=null,d=R;for(const o of beasts){if(o===b||!alive(o)||!WATER.test(sheet(o).realm)||abs(o.x-b.x)>R||abs(o.z-b.z)>R||!takes(b,o)||worth(b,o)<.1*(1-want(b)))continue;const e=hypot(o.x-b.x,o.z-b.z);if(e<d&&random()<.7){d=e;g=o}}
     if(g&&random()<.6){b.quarry=g;b.tries=0}else b.again=G.now()+rnd(25,60)}
@@ -88,7 +95,7 @@ export function foodweb(G){
   // out of the world. Its place is kept for another of its kind
   function leave(b){b.bad=1;b.away=1;b.dead=0;b.q=[];b.quarry=null;if(b.with){b.with.with=null;b.with=null}if(b.chaser){b.chaser.prey_=null;b.chaser=null}if(b.prey_){b.prey_.chaser=null;b.prey_=null}b.mine=b.trail=b.met=null;b.root.visible=false;G.lost(b)}
   function die(b,why,txt){note(why,b.id);if(!b.near&&(b.P.swim||b.dom==='air'||b.dom==='tree'))return leave(b);b.fade(txt)}
-  function enter(id,x,z,home,g){let b=beasts.find(o=>o.away&&o.id===id);if(!b){if(beasts.length>=RULES.top*1.35)return null;b=G.make(row[id],beasts.reduce((n,o)=>n+(o.id===id?1:0),0))}if(!b)return null;b.anew(x,z,home,g);b.wt=G.now();b.away=0;b.span=rnd(.7,1.35);b.age=0;count[id]=(count[id]||0)+1;return b}
+  function enter(id,x,z,home,g){const b=beasts.find(o=>o.away&&o.id===id);if(!b)return null;b.anew(x,z,home,g);b.wt=G.now();b.away=0;b.span=rnd(.7,1.35);b.age=0;count[id]=(count[id]||0)+1;return b}
   // a spot it can stand on, within r of (x,z), where nobody would see it appear
   function hidden(b,x,z,r){for(let i=0;i<40;i++){const a=rnd(0,2*PI),d=sqrt(random())*r,X=x+cos(a)*d,Z=z+sin(a)*d;if(b.always(X,Z)&&!G.seen(X,Z))return[X,Z]}return null}
   function birth(b){const s=sheet(b);if(count[b.id]>=s.most||total()>=RULES.top)return;const p=b.dom==='tree'||b.dom==='air'?(G.seen(b.x,b.z)?null:[b.x,b.z]):hidden(b,b.x,b.z,.12)||hidden(b,b.home[0],b.home[1],b.home[2]);if(!p)return;
@@ -125,7 +132,9 @@ export function foodweb(G){
 
   /* ---------------- running it ---------------- */
   let at=0,nT=0,aT=5,sT=RULES.save;
-  function step(dt){const n=beasts.length;let k=min(n,ceil(n*min(1,dt)));const now=G.now();while(k-->0){at=(at+1)%beasts.length;const b=beasts[at],el=now-(b.wt??now);b.wt=now;if(!alive(b)||b.dom==='march'||b.fall||el<=0)continue;live(b,min(el,60))}
+  function step(dt){const n=beasts.length;let k=min(n,ceil(n*min(1,dt)));const now=G.now();while(k-->0){at=(at+1)%beasts.length;const b=beasts[at],el=now-(b.wt??now);b.wt=now;if(!alive(b)||b.dom==='march'||G.mine&&!G.mine(b)||b.fall||el<=0)continue;live(b,min(el,60))}
+    // what isn't about one animal runs on one phone only
+    if(G.boss&&!G.boss())return;
     if((nT-=dt)<=0){nature(3-nT);nT=3}
     if((aT-=dt)<=0){aT=5;recount();for(const r of BIG){const id=r[0],u=r[4];if(count[id]>=u)continue;if(random()<5/DAY/RULES.comeback*(u-count[id])*clamp(living(id)*1.3-.3,.03,1.5))arrive(id)}}
     if((sT-=dt)<=0){sT=RULES.save;keep()}}
@@ -133,12 +142,13 @@ export function foodweb(G){
   function killed(b,by){note(by.id==='you'?'you':by.id==='fall'?'other':'eaten',b.id)}
 
   /* ---------------- keeping it between visits ---------------- */
-  const KEY='foodweb1',f2=v=>+v.toFixed(2);function state(){const n={};for(const r of BIG)n[r[0]]=[];for(const b of beasts)if(alive(b)&&n[b.id]&&b.home){const h=b.season?.home||b.home;n[b.id].push([f2(b.grow),f2(b.hunger),f2(h[0]),f2(h[1]),b.child?1:0,b.no,f2(b.age||0)])}return{v:1,green:Object.values(green).map(f2),fry:Object.values(fry).map(f2),bugs:BUGS.map(r=>Object.values(bugs[r[0]]).map(f2)),n}}
+  const KEY='foodweb',f2=v=>+v.toFixed(2);function state(){const n={};for(const r of BIG)n[r[0]]=[];for(const b of beasts){if(!n[b.id])continue;if(!alive(b)||!b.home){n[b.id].push(0);continue}const h=b.season?.home||b.home;n[b.id].push([f2(b.grow),f2(b.hunger),f2(h[0]),f2(h[1]),b.child?1:0,f2(b.age||0)])}return{v:2,green:Object.values(green).map(f2),fry:Object.values(fry).map(f2),bugs:BUGS.map(r=>Object.values(bugs[r[0]]).map(f2)),n}}
   const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify(state()))}catch{}};
-  let old=null;try{old=JSON.parse(localStorage.getItem(KEY));if(old?.v!==1)old=null}catch{}
-  // who to put on the map when the game opens: [grow, hunger, home x, home z, still a child], one for each
-  const cast=r=>old?.n[r[0]]||Array.from({length:r[4]},()=>null);
+  let old=null;try{old=JSON.parse(localStorage.getItem(KEY));if(old?.v!==2)old=null}catch{}
+  // The list holds a place for every animal there can be, so that it's the same list in the same order on every phone. An empty place is 0.
+  // Otherwise it's how the animal was when last seen, [grow, hunger, home x, home z, still a child, age], or null for a new one
+  const cast=r=>Array.from({length:TRAITS[r[0]].most},(_,i)=>old?old.n[r[0]]?.[i]??0:i<r[4]?null:0);
   function start(){if(old){Object.keys(green).forEach((k,i)=>green[k]=old.green[i]??1);Object.keys(fry).forEach((k,i)=>fry[k]=old.fry[i]??1);BUGS.forEach((r,i)=>Object.keys(bugs[r[0]]).forEach((k,j)=>bugs[r[0]][k]=old.bugs[i]?.[j]??1));tally()}
-    recount();for(const b of beasts){if(b.bad||b.dom==='march')continue;b.wt=G.now()-rnd(0,1);if(b.kept){const[g,h,x,z,c,no,age]=b.kept;b.was=no;b.age=age;b.grow=g;b.hunger=h;b.child=c;if(b.always(x,z)){b.home=[x,z,sheet(b).range*M];b.x=x;b.z=z}continue}
+    recount();for(const b of beasts){if(b.bad&&b.kept&&b.always(b.kept[2],b.kept[3]))b.bad=0;if(b.bad||b.dom==="march")continue;b.wt=G.now()-rnd(0,1);if(b.kept){const[g,h,x,z,c,age]=b.kept;b.age=age;b.grow=g;b.hunger=h;b.child=c;if(b.always(x,z)){b.home=[x,z,sheet(b).range*M];b.x=x;b.z=z}continue}
       b.hunger=rnd(.15,.95);if(sheet(b).apart>=.3&&b.dom!=='tree'&&b.dom!=='air'&&settle(b,1)){b.x=b.home[0];b.z=b.home[1]}else b.home[2]=max(.14,sheet(b).range*M*RULES.scale)}}
-  return{step,start,cast,fill,prey,chew,worth,killed,leave,state,keep,log,count,recount,total,room,reach,living,green,fry,bugs,insects:r=>insects[r],water:r=>water[r],bold:b=>1+.6*want(b),hunts:b=>sheet(b).eatsMeat,scavenges:b=>sheet(b).eatsCarrion,many:(id,r)=>bugs[id]?.[r]??bugs[id]?.W??1,want}}
+  return{step,start,cast,enter,fill,prey,chew,worth,killed,leave,state,keep,log,count,recount,total,room,reach,living,green,fry,bugs,insects:r=>insects[r],water:r=>water[r],bold:b=>1+.6*want(b),hunts:b=>sheet(b).eatsMeat,scavenges:b=>sheet(b).eatsCarrion,many:(id,r)=>bugs[id]?.[r]??bugs[id]?.W??1,want}}

@@ -24,8 +24,8 @@ export function herds(G){
     const{D,P}=reach(s);let e=-1,es=-9;for(let k=0;k<N*N;k++){if(D[k]<RULES.far[0]||D[k]>RULES.far[1])continue;const x=co(k%N),z=co(k/N|0),w=wetAt(x,z);if(w<.3||coast(x,z)<.3||ht(x,z)>.34)continue;let room=0;for(let v=-3;v<=3;v++)for(let u=-3;u<=3;u++)room+=OPEN[k+v*N+u]||0;const other=min(9,...Object.keys(REG).filter(q=>q!==r).map(q=>hypot(REG[q].at[0]-x,REG[q].at[1]-z))),q=room/49+.5*min(1,w)+.3*min(1,other)+.6*D[k]/RULES.far[1];if(q>es){es=q;e=k}}
     if(e<0)continue;const way=[];for(let k=e;k>=0;k=P[k])way.push([co(k%N),co(k/N|0)]);way.reverse();const road=way.filter((p,i)=>i%2===0||i===way.length-1);ROADS[r]={road,dry:road[0],wet:road.at(-1)}}
 
-  const goes=b=>{const t=TRAITS[b.id];if(!t?.migrates||!ROADS[b.row[3]])return 0;return t.eatsMeat?2:1};
-  const list=[];const join=b=>{const g=goes(b);if(!g)return;const r=b.row[3];b.season={g,r,home:[...b.home],off:(hash('road'+r)*2-1)*RULES.spread+(hash(b.id)-.5)*RULES.kinds+(g===2?RULES.behind:0),at:'dry'};list.push(b)};for(const b of beasts)join(b);
+  const goes=b=>{const t=TRAITS[b.id];if(!t?.migrates||b.dom!=='land'||b.bad&&!b.away||!ROADS[b.row[3]])return 0;return t.eatsMeat?2:1};
+  const list=[];const join=b=>{const g=goes(b);if(!g||!b.home)return;const r=b.row[3];b.season={g,r,home:[...b.home],off:(hash('road'+r)*2-1)*RULES.spread+(hash(b.id)-.5)*RULES.kinds+(g===2?RULES.behind:0),at:'dry'};list.push(b)};for(const b of beasts)join(b);
   // where the calendar says it should be, and how many days ago that changed
   const due=(b,d)=>{const Y=G.year,t=((d-b.season.off)/Y-G.wettest+1.25)%1;return t<.5?{to:'wet',ago:t*Y}:{to:'dry',ago:(t-.5)*Y}};
   function settle(b,to){const s=b.season;s.at=to;b.trek=null;b.home=to==='wet'?[...ROADS[s.r].wet,.6]:[...s.home]}

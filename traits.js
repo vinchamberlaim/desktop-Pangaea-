@@ -49,6 +49,7 @@ export const FIELDS={
   apart:n('territory',0,1,'','How hard it keeps rivals away from its home spot'),
   territorial:y('territory','Holds a territory'),
   groups:y('territory','Lives in groups'),
+  social:n('territory',0,1,'','How well it gets on with its own kind: 0 is a loner, 1 is a herd'),
   migrates:y('territory','Moves with the seasons'),
   // the yearly round
   season:n('mating',0,1,'','How far births bunch into one season. 0 is all year round'),
@@ -213,9 +214,9 @@ function sheet(r,bug){const id=r[0],k=r[1],H=HUMANS[id],S=SENSES[id],t=toughness
   Object.assign(s,{eatsPlants:f.p>0,eatsInsects:f.i>0,eatsFish:f.w>0,eatsMeat:!bug&&f.a>0&&/land|shore/.test(realm),eatsCarrion:!bug&&f.a>=.5&&/land|shore/.test(realm)||bug&&/^(fly|roach|cray)$/.test(k)&&realm!=='lake'||id==='Enoploclytia',plants:f.p,insects:f.i,waterlife:f.w,prey:f.a,preyMin:f.lo,preyMax:f.hi});
   const B=LIFE[k],hunts=f.a+(f.w+f.i)*.3>.4;
   if(bug)Object.assign(s,{hungry:.5,starve:clamp(r2(20*L0**.5),.5,8),young:f.young,grown:r2(clamp(60/f.young,.5,6)),life:r2(clamp(300/f.young,2,40)),most:8});
-  else Object.assign(s,{hungry:r2(clamp(1.9*L0**.35/B.burn,.3,12)),starve:r2(clamp(3.4*L0**.5/B.burn**.7,.5,40)),young:r2(clamp(14*L0**-.5*B.brood,.8,60)),grown:r2(clamp(4.5*L0**.5/B.brood,.8,30)),life:r2(clamp(26*L0**.4*B.long,5,400)),most:L0<.6?r[4]*4:L0<2?r[4]*2+1:L0<5?r[4]*2:r[4]+1});
-  if(bug){const[bigger,rivals,guards,fights]=id!=='Triasacarus'&&BUGWAYS[k]||['female','none',0,0];Object.assign(s,{range:5,roams:1.2,apart:(k==='spider'&&id!=='Triasacarus')||k==='dragon'?.5:0,territorial:(k==='spider'&&id!=='Triasacarus')||k==='dragon',groups:/^(fly|leafbug|roach|shell|ammo)$/.test(k)||id==='Triassothrips',migrates:false,season:.6,fights,fightsMates:fights>=.3,bigger,rivals,guards})}
-  else{const w=ways[id]||WAYS[k];Object.assign(s,{range:r2(clamp((hunts?9.5:6.5)*L0**.35*w.range,1.6,40)),roams:hunts?1.7:1.35,apart:w.apart,territorial:w.apart>=.4,groups:!!w.groups,migrates:realm==='land'&&(GOES.test(k)&&L0>=2.5||FOLLOWS.test(k)&&L0>=4&&hash(id)<.5),season:w.season,fights:w.fights,fightsMates:w.fights>=.3,bigger:w.bigger,rivals:w.fights>=.1?w.rivals:'none',guards:w.guards})}
+  else Object.assign(s,{hungry:r2(clamp(1.9*L0**.35/B.burn,.3,12)),starve:r2(clamp(3.4*L0**.5/B.burn**.7,.5,40)),young:r2(clamp(14*L0**-.5*B.brood,.8,60)),grown:r2(clamp(4.5*L0**.5/B.brood,.8,30)),life:r2(clamp(26*L0**.4*B.long,5,400)),most:L0<.6?r[4]*3:L0<2?r[4]*2+1:L0<5?r[4]*2:r[4]+1});
+  if(bug){const[bigger,rivals,guards,fights]=id!=='Triasacarus'&&BUGWAYS[k]||['female','none',0,0];Object.assign(s,{social:/^(fly|leafbug|roach|shell|ammo)$/.test(k)?.6:.1,range:5,roams:1.2,apart:(k==='spider'&&id!=='Triasacarus')||k==='dragon'?.5:0,territorial:(k==='spider'&&id!=='Triasacarus')||k==='dragon',groups:/^(fly|leafbug|roach|shell|ammo)$/.test(k)||id==='Triassothrips',migrates:false,season:.6,fights,fightsMates:fights>=.3,bigger,rivals,guards})}
+  else{const w=ways[id]||WAYS[k];Object.assign(s,{range:r2(clamp((hunts?9.5:6.5)*L0**.35*w.range,1.6,40)),roams:hunts?1.7:1.35,apart:w.apart,territorial:w.apart>=.4,groups:!!w.groups,social:r2(w.groups?.95-.4*w.apart:clamp(.35-.3*w.apart+.2*w.guards,0,1)),migrates:realm==='land'&&(GOES.test(k)&&L0>=2.5||FOLLOWS.test(k)&&L0>=4&&hash(id)<.5),season:w.season,fights:w.fights,fightsMates:w.fights>=.3,bigger:w.bigger,rivals:w.fights>=.1?w.rivals:'none',guards:w.guards})}
   Object.assign(s,{see:S?.see,hear:S?.hear,smell:S?.smell,tracks:S?.track,nocturnal:S?S.active!=='day':undefined,daytime:S?S.active!=='night':undefined,runs:H?.awake[0],ignores:H?.awake[1],warns:H?.awake[2],attacks:H?.awake[3],notices:H?.at});
   const w=bug?null:ways[id]||WAYS[k];s.sure={food:f.sure,life:bug?'living':B.sure,territory:bug?'living':w.st,mating:bug?'living':w.sm};
   s.why={food:f.why,life:LIFEWHY[s.sure.life]+'.',mating:bug?'Rated like its living relatives.':w.why};return s}
