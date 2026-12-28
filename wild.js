@@ -46,7 +46,9 @@ export function wildfire(G){
   function hide(k){for(const s of more.get(k)||[]){for(let i=0;i<PER;i++)how[(s*PER+i)*3+1]=0;free.push(s)}more.delete(k);const s=slot.get(k);if(s===undefined)return;put(k,0);slot.delete(k);free.push(s)}
 
   /* ---------------- burning ---------------- */
-  function light(k){if(k<0||burning.has(k)||fuel[k]<.12)return false;if(!burning.size&&!embers.size)spent=0;spent++;burning.add(k);left[k]=FIRE.burn[0]+(FIRE.burn[1]-FIRE.burn[0])*fuel[k]*rnd(.8,1.2);show(k);mark(k);return true}
+  // news: patches lit here that friends' phones haven't been told about
+  const news=[],leads=()=>!G.leading||G.leading();
+  function light(k,told){if(k<0||burning.has(k)||fuel[k]<.12)return false;if(!told&&G.friends?.())news.push(k);if(!burning.size&&!embers.size)spent=0;spent++;burning.add(k);left[k]=FIRE.burn[0]+(FIRE.burn[1]-FIRE.burn[0])*fuel[k]*rnd(.8,1.2);show(k);mark(k);return true}
   function out(k){burning.delete(k);if(stay.has(k)){for(const s of[slot.get(k),...plume(k)])if(s!==undefined){for(let i=0;i<PER;i++){const j=(s*PER+i)*3;how[j]=(i+random())/PER;how[j+1]=i<1?.4:2;how[j+2]=i<1?0:1}g.attributes.q.needsUpdate=true}}else hide(k);glow[k]=FIRE.glow*rnd(.4,1)*(.3+.7*fuel[k]);embers.add(k);char[k]=1;mark(k);G.charred()}
   // a spot with something dry to burn, near (x,z) if given
   function tinder(x,z,r){let b=-1,bs=.25;for(let i=0;i<60;i++){const k=x===undefined?random()*NN|0:at(x+rnd(-r,r),z+rnd(-r,r));if(k<0)continue;const s=ready(k);if(s>bs){bs=s;b=k}}return b}
@@ -54,7 +56,7 @@ export function wildfire(G){
   function strike(){const p=start();if(p){G.strikeTree(...p);G.thunder(p)}return p}
   const NEXT=[];for(let v=-1;v<=1;v++)for(let u=-1;u<=1;u++)if(u||v)NEXT.push([u,v,hypot(u,v)]);
   function creep(dt){const d=dryness(),rain=G.rain(),wind=G.wind,v=clamp(wind.v+.4*G.WX.value.z,0,1.1),tired=1-smooth((spent-FIRE.most*.6)/(FIRE.most*.4));
-    for(const k of[...burning]){const i=k%N,j=k/N|0,h=ht(cx(k),cz(k));left[k]-=dt*(1+rain*3);if(left[k]<=0||hw(cx(k),cz(k))<0){out(k);continue}char[k]=max(char[k],.7);
+    for(const k of[...burning]){const i=k%N,j=k/N|0,h=ht(cx(k),cz(k));left[k]-=dt*(1+rain*3);if(left[k]<=0||hw(cx(k),cz(k))<0){out(k);continue}char[k]=max(char[k],.7);if(!leads())continue;
       for(const[u,w,l]of NEXT){const a=i+u,b=j+w;if(a<0||b<0||a>=N||b>=N)continue;const q=b*N+a;if(burning.has(q)||fuel[q]<.12)continue;const f=ready(q);if(f<.1)continue;const with_=(u*wind.x+w*wind.z)/l,up=(ht(cx(q),cz(q))-h)/(C*l),p=FIRE.spread*f*d*tired*(1-.93*rain)*exp(FIRE.wind*v*with_-(with_<0?.5*v:0)+FIRE.slope*clamp(up,-.6,.6))/l;if(random()<p*dt)light(q)}
       // in a strong wind burning scraps blow ahead of it and start new fires, across a river now and then
       if(v>.5&&random()<dt*.012*v*d*tired*(1-rain)){const r=rnd(.1,.34),q=at(cx(k)+wind.x*r+rnd(-.05,.05),cz(k)+wind.z*r+rnd(-.05,.05));if(q>=0&&ready(q)>.35)light(q)}}
@@ -64,20 +66,20 @@ export function wildfire(G){
   /* ---------------- what starts one ---------------- */
   // Dry lightning, mostly in the first storms at the end of the dry season; and sparks from a campfire nobody is minding, in a strong wind with dry ferns close by
   const chance=()=>{const w=G.wetSeason(),turn=G.rising()?smooth((w-.12)/.2)*(1-smooth((w-.6)/.2)):0;return(FIRE.perDay[0]*smooth((.5-w)/.3)+FIRE.perDay[1]*turn)/G.daySecs};
-  function sparks(dt){if(burning.size||G.rain()>.05)return;if(random()<chance()*dt)strike();const d=dryness(),wind=G.wind,e=G.me();if(d<.55||wind.v<.6)return;for(const f of G.fires())if(f.fuel>40&&!(e&&hypot(e.x-f.x,e.z-f.z)<.2)&&random()<dt*.0012){const r=rnd(.07,.2),k=at(f.x+wind.x*r,f.z+wind.z*r);if(k>=0&&ready(k)>.3)light(k)}}
+  function sparks(dt){if(!leads()||burning.size||G.rain()>.05)return;if(random()<chance()*dt)strike();const d=dryness(),wind=G.wind,e=G.me();if(d<.55||wind.v<.6)return;for(const f of G.fires())if(f.fuel>40&&!(e&&hypot(e.x-f.x,e.z-f.z)<.2)&&random()<dt*.0012){const r=rnd(.07,.2),k=at(f.x+wind.x*r,f.z+wind.z*r);if(k>=0&&ready(k)>.3)light(k)}}
 
   // The first fire anyone has is one they go and find: lightning strikes somewhere they can walk to, and it smokes for days.
   // Nothing says so, there is only the thunder and the smoke. If they never got to it, another comes within the next week
   const stay=new Map;let firstT=0;
   function firstFire(){const e=G.me(),D=G.camp();if(!e||e.dead||!D)return;const F=D.first??={};if(F.done)return;if(G.hadFire()){F.done=1;return}if(stay.size||D.struck.length)return;if(F.at===undefined||F.sent){F.at=D.t+rnd(.4,FIRE.first)*G.daySecs;F.sent=0;return}if(D.t<F.at||G.rain()>.1)return;
     let k=-1;for(let i=0;i<500&&k<0;i++){const a=rnd(0,2*PI),r=rnd(.36,i<250?.8:1.3),x=e.x+cos(a)*r,z=e.z+sin(a)*r,q=at(x,z);if(q<0||abs(x)>2||abs(z)>2||fuel[q]<(i<350?.25:.12)||char[q]>.2)continue;let ok=true;for(let t=0;t<1&&ok;t+=.06)ok=G.dry(e.x+(x-e.x)*t,e.z+(z-e.z)*t);if(ok)k=q}
-    if(k<0)return;const x=cx(k),z=cz(k);if(!light(k))return;spent=FIRE.most*.9;stay.set(k,FIRE.stay);F.sent=1;G.strikeTree(x,z);G.thunder([x,z])}
+    if(k<0)return;const x=cx(k),z=cz(k);if(!light(k))return;spent=FIRE.most*.9;stay.set(k,FIRE.stay);F.sent=1;G.kept?.(k,FIRE.stay);G.strikeTree(x,z);G.thunder([x,z])}
 
   /* ---------------- what runs from it ---------------- */
   const hot=(x,z)=>{const k=at(x,z);return k>=0&&burning.has(k)};
   function nearest(x,z,r){let b=-1,d=r;for(const k of burning){const e=hypot(cx(k)-x,cz(k)-z);if(e<d){d=e;b=k}}return b<0?null:{k:b,d,x:cx(b),z:cz(b)}}
   // They smell and see it coming, from further off down the wind. Nothing is brave about this one
-  function scare(){for(const b of G.beasts){if(b.dead||b.bad||b.P.swim||b.dom!=='land'||b.q[0]?.hot)continue;const f=nearest(b.x,b.z,.6);if(!f||f.d>.17+b.size*.5+.1*G.carry(f.x,f.z,b.x,b.z))continue;b.mine=b.trail=b.met=null;if(b.prey_){b.prey_.chaser=null;b.prey_=null}b.chaser=null;for(const r of[.5,.3,.75,.15]){b.bolt(f,'Running from the fire',2.2,r);if(b.q[0]?.go)break}if(b.q[0])b.q[0].hot=1}}
+  function scare(){for(const b of G.beasts){if(b.dead||b.bad||G.mine&&!G.mine(b)||b.P.swim||b.dom!=='land'||b.q[0]?.hot)continue;const f=nearest(b.x,b.z,.6);if(!f||f.d>.17+b.size*.5+.1*G.carry(f.x,f.z,b.x,b.z))continue;b.mine=b.trail=b.met=null;if(b.prey_){b.prey_.chaser=null;b.prey_=null}b.chaser=null;for(const r of[.5,.3,.75,.15]){b.bolt(f,'Running from the fire',2.2,r);if(b.q[0]?.go)break}if(b.q[0])b.q[0].hot=1}}
   // smoke hides your smell from anything downwind
   const smoky=(x,z)=>{if(!burning.size)return 0;const f=nearest(x-G.wind.x*.12,z-G.wind.z*.12,.35);return f?1-f.d/.35:0};
 
@@ -89,4 +91,10 @@ export function wildfire(G){
   // spots near you that are still alight or glowing, nearest first, for camp.js to take fire from
   const sources=()=>{const e=G.me();if(!e||!burning.size&&!embers.size)return[];const L=[];for(const s of[burning,embers])for(const k of s){const x=cx(k),z=cz(k),d=hypot(x-e.x,z-e.z);if(d<.14)L.push({x,z,d})}return L.sort((a,b)=>a.d-b.d).slice(0,12)};
   const reset=()=>{for(const k of[...slot.keys()])hide(k);stay.clear();burning.clear();embers.clear();glow.fill(0);char.fill(0);map.fill(0);tex.needsUpdate=true;G.charred()};
-  return{step,hot,stay,firstFire,light:(x,z)=>light(at(x,z)),start,strike,sources,smoky,nearest,dryness,chance,reset,tex,burning,embers,charAt:(x,z)=>{const k=at(x,z);return k<0?0:char[k]},fuelAt:(x,z)=>{const k=at(x,z);return k<0?0:fuel[k]},readyAt:(x,z)=>{const k=at(x,z);return k<0?0:ready(k)},get spent(){return spent},cells:NN,at,cx,cz}}
+  /* ---------------- shared with friends ---------------- */
+  const cellOk=k=>Number.isInteger(k)&&k>=0&&k<NN,n1=v=>Math.round(v*100)/100;
+  const changes=()=>news.length?{lit:news.splice(0,600)}:null;
+  const all=()=>{news.length=0;const C=[];for(let k=0;k<NN;k++)if(char[k]>.05)C.push(k,n1(char[k]));return{lit:[...burning],left:[...burning].map(k=>n1(left[k])),glow:[...embers].flatMap(k=>[k,Math.round(glow[k])]),char:C.slice(0,12000),stay:[...stay].flat(),spent}};
+  function apply(o){if(!o||typeof o!=='object')return;const L=(a,f)=>{if(Array.isArray(a))for(let i=0;i+1<a.length;i+=2)if(cellOk(a[i])&&a[i+1]>0&&a[i+1]<1e5)f(a[i],a[i+1])};if(Array.isArray(o.lit))o.lit.slice(0,4000).forEach((k,i)=>{if(cellOk(k)&&light(k,1)&&o.left?.[i]>0)left[k]=min(60,o.left[i])});
+    L(o.stay,(k,s)=>{stay.set(k,s);if(!burning.has(k)){show(k);out(k)}});L(o.glow,(k,g)=>{glow[k]=min(FIRE.glow,g);embers.add(k);mark(k)});L(o.char,(k,c)=>{char[k]=min(1,c);mark(k)});if(o.spent>0)spent=min(1e4,o.spent);if(o.char)G.charred()}
+  return{changes,all,apply,step,hot,stay,firstFire,light:(x,z)=>light(at(x,z)),start,strike,sources,smoky,nearest,dryness,chance,reset,tex,burning,embers,charAt:(x,z)=>{const k=at(x,z);return k<0?0:char[k]},fuelAt:(x,z)=>{const k=at(x,z);return k<0?0:fuel[k]},readyAt:(x,z)=>{const k=at(x,z);return k<0?0:ready(k)},get spent(){return spent},cells:NN,at,cx,cz}}

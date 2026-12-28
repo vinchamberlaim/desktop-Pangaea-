@@ -31,7 +31,7 @@ export function herds(G){
   const due=(b,d)=>{const Y=G.year,t=((d-b.season.off)/Y-G.wettest+1.25)%1;return t<.5?{to:'wet',ago:t*Y}:{to:'dry',ago:(t-.5)*Y}};
   function settle(b,to){const s=b.season;s.at=to;b.trek=null;b.home=to==='wet'?[...ROADS[s.r].wet,.6]:[...s.home]}
   function place(b,to){settle(b,to);const p=b.spot();if(p){[b.x,b.z]=p;b.q=[];b.with=null;b.lf=-9}}
-  let T=0;function step(dt){if((T-=dt)>0)return;T=2;const d=G.today();for(const b of list){if(b.dead||b.bad)continue;const s=b.season,w=due(b,d);if(w.to===(b.trek?b.trek.to:s.at))continue;
+  let T=0;function step(dt){if((T-=dt)>0)return;T=2;const d=G.today();for(const b of list){if(b.dead||b.bad||G.mine&&!G.mine(b))continue;const s=b.season,w=due(b,d);if(w.to===(b.trek?b.trek.to:s.at))continue;
       // away while the game was shut, or turned round half way: it has long since arrived
       if(w.ago>2.5&&!b.near){place(b,w.to);continue}
       const R=ROADS[s.r].road;b.trek={to:w.to,road:w.to==='wet'?R:[...R].reverse(),i:0,n:0};snap(b)}}
