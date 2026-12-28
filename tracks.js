@@ -54,7 +54,7 @@ export const lengthTxt=m=>m<.05?'as long as your thumb':m<.09?'as long as your f
 const COUNT=['','','two','three','four','five','six'];
 
 export function tracks(G){
-  const {ht,hw,BIG}=G,X=new Float32Array(MANY),Z=new Float32Array(MANY),T0=new Float32Array(MANY),L=new Float32Array(MANY),A=new Float32Array(MANY),Y=new Float32Array(MANY),SZ=new Float32Array(MANY)/* of the back foot, also for a front print, so either can be read as the size of the animal */,KIND=new Int16Array(MANY).fill(-1),WHO=new Int32Array(MANY);let n=0,ns=0,wipe=0;const over=new Map,key=(x,z)=>floor(x/PATCH)*8192+floor(z/PATCH);
+  const {ht,hw,BIG}=G,X=new Float32Array(MANY),Z=new Float32Array(MANY),T0=new Float32Array(MANY),L=new Float32Array(MANY),A=new Float32Array(MANY),Y=new Float32Array(MANY),SZ=new Float32Array(MANY)/* of the back foot, also for a front print, so either can be read as the size of the animal */,KIND=new Int16Array(MANY).fill(-1),WHO=new Int32Array(MANY);let n=0,ns=0,wipe=0;const over=new Map,key=(x,z)=>floor(x/PATCH)*65536+floor(z/PATCH);
   // a foot that comes down on an old print treads it out and takes its place
   const slot=(x,z,firm)=>{const k=key(x,z);let i=over.get(k);if(i!==undefined&&KIND[i]!==-1&&key(X[i],Z[i])===k&&(i<SCUFFS)===!firm)return i;i=firm?SCUFFS+n++%(MANY-SCUFFS):ns++%SCUFFS;if(KIND[i]!==-1){const o=key(X[i],Z[i]);if(over.get(o)===i)over.delete(o)}over.set(k,i);return i};
   const g=new T.InstancedBufferGeometry,b=new T.PlaneGeometry(1,1).rotateX(-PI/2),ATT=[['iP',4],['iQ',4],['iN',3]];g.index=b.index;g.setAttribute('position',b.attributes.position);g.setAttribute('uv',b.attributes.uv);for(const[k,w]of ATT){const a=new T.InstancedBufferAttribute(new Float32Array(MANY*w),w);a.setUsage(T.DynamicDrawUsage);g.setAttribute(k,a)}g.instanceCount=0;
@@ -72,7 +72,7 @@ export function tracks(G){
     g.attributes.iP.setXYZW(i,x+cos(yaw)*s*.2,h,z-sin(yaw)*s*.2,yaw);g.attributes.iQ.setXYZW(i,F.c+min(.98,s),T0[i],q.hold,q.last);g.attributes.iN.setXYZ(i,ht(x-e,z)-ht(x+e,z),2*e,ht(x,z-e)-ht(x,z+e));push(i,['iP','iQ','iN']);g.instanceCount=n?SCUFFS+min(n,MANY-SCUFFS):min(ns,SCUFFS)}
   const kindOf=b=>b.kindN??=BIG.indexOf(b.row);
   // a foot has just come down. Small feet only show on soft ground
-  function foot(b,l){if(b.P.wing||b.P.swim||b.v<b.speed*.08)return;const x=l.p.x,z=l.p.z;if(hw(x,z)<.0008)return;const f=footOf(b.row);if(!f||b.size<.045||abs(x-G.OFF.x)>1.1||abs(z-G.OFF.z)>1.1)return;if(b.size<.075&&abs(soft(x,z).hold)<.5)return;
+  function foot(b,l){if(b.P.wing||b.P.swim||b.v<b.speed*.08)return;const x=l.p.x,z=l.p.z;if(hw(x,z)<.0008)return;const f=b.pal?'bare':footOf(b.row);if(!f||b.size<.045||abs(x-G.OFF.x)>1.1||abs(z-G.OFF.z)>1.1)return;if(b.size<.075&&abs(soft(x,z).hold)<.5)return;
     const F=FEET[f],hand=l.k==='f'&&!b.P.biped&&!!F.hand;put(x,z,b.yaw+(l.s||0)*(b.P.man?-.12:.06),f,b.size*F.len*(b.grow<.8?b.grow:1)*(hand?F.hand:1),kindOf(b),b.no,hand)}
   // animals too far off to be drawn still leave a trail on soft ground, so it is there to be found when you get to it
   function far(b,ox,oz){if(b.dead||b.bad||b.size<.1||b.dom!=='land'&&b.dom!=='amph'||b.P.wing||b.P.swim)return;const dx=b.x-ox,dz=b.z-oz,d=hypot(dx,dz);if(d<1e-5||d>.2)return;const st=max(.012,b.legL*b.k*.7),f=footOf(b.row);if(!f)return;const F=FEET[f];
@@ -87,7 +87,7 @@ export function tracks(G){
   function near(e){const fx=-sin(e.yaw),fz=-cos(e.yaw);let best=-1,bs=9;const N=g.instanceCount;for(let i=0;i<N;i++){if(KIND[i]===-1)continue;const dx=X[i]-e.x,dz=Z[i]-e.z,d=hypot(dx,dz);if(d>.12||d>.02&&(dx*fx+dz*fz)/d<.6)continue;const p=plain(i);if(p<.4)continue;const s=d*8+(KIND[i]===-2?2:0)-p*.3;if(s<bs){bs=s;best=i}}return best}
   // What can be made of it. If you have the animal in your book you can name it, or the few in your book it could be. If not, only what is there to see
   function read(i,book){const len=SZ[i]*U*.8,age=G.now()-T0[i],u=age/L[i],when=age<40?'They’re fresh: whatever made them is close.':u<.3?'The edges are still sharp.':u<.6?'The edges have started to crumble.':'They’re old and half gone.',way='heading '+heading(Y[i]);
-    if(KIND[i]===-2)return{known:1,text:'Your own footprints, '+way+'.'};
+    if(KIND[i]===-2)return{known:1,text:'Your own footprints, '+way+'.'};if(KIND[i]<-2)return{known:1,text:(G.friend?.(-3-KIND[i])||'Someone')+'’s footprints, '+way+'. '+when};
     const row=BIG[KIND[i]],f=footOf(row),F=FEET[f],seen=new Set;for(let j=0;j<g.instanceCount;j++)if(KIND[j]===KIND[i]&&plain(j)>.3&&hypot(X[j]-X[i],Z[j]-Z[i])<.35&&abs(T0[j]-T0[i])<60)seen.add(WHO[j]);
     const many=seen.size>1?' At least '+(COUNT[seen.size]||'seven')+' animals went this way.':'',could=BIG.filter(r=>book[r[0]]&&footOf(r)===f).map(r=>[r[0],SZ[i]/(G.sizeOf(r[6].draw||r[2])*F.len)]).filter(r=>r[1]>.8&&r[1]<1.25).sort((a,b)=>abs(1-a[1])-abs(1-b[1])).map(r=>r[0]);
     // the true one is always among those named if you know it
