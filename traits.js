@@ -189,7 +189,7 @@ const WAYSOWN={
 'Placerias':W(1,0,1,.7,.9,'male','males',.5,'fossil','fossil','Comes in two forms, long-tusked and short. The long ones look like weapons for fighting rivals.'),
 'Pentasaurus Moghreberia':W(1,0,1,.7,.75,'male','males',.5,'living','living','A tusked relative of Placerias, so rated like it.'),
 'Machaeroprosopus Nicrosaurus Redondasaurus':W(.9,.6,0,.7,.65,'male','males',.5,'living','fossil','Some have a tall snout crest and some don’t. Those may be males and females, though it is argued over.'),
-'Coelophysis':W(1,.1,1,.6,.35,'neither','males',.4,'fossil','fossil','The sexes were the same size: a study of many skeletons found only different speeds of growing up. Many died together.'),
+'Coelophysis':W(1,.1,1,.6,.35,'neither','males',.4,'fossil','guess','The sexes were the same size: a study of many skeletons found only different speeds of growing up. Many died together.'),
 'Plateosaurus':W(1,0,1,.7,.2,'neither','males',.2,'fossil','fossil','Great numbers are known, and no two sizes for the sexes. It grew at the pace its food allowed.'),
 'Macrocollum':W(1,0,1,.7,.2,'neither','males',.2,'fossil','guess','Three were found together.'),
 'Aetosaurus':W(.8,0,1,.6,.25,'neither','males',.4,'fossil','guess','More than twenty young ones were found heaped together.'),
