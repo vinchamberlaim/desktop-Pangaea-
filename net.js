@@ -69,7 +69,7 @@ export function net(G){
     v.setFloat32(20,o.x);v.setFloat32(24,o.z);v.setFloat64(28,G.time());v.setFloat32(36,G.day())}
   function send(to,L,ev=[]){if(ws?.readyState!==1)return;const j=ev.length?E.encode(JSON.stringify(ev)):null,a=new Uint8Array(HEAD+L.length*REC+(j?j.length:0)),v=new DataView(a.buffer);v.setUint8(0,to);head(v);v.setUint16(40,L.length);L.forEach((i,k)=>rec(v,HEAD+k*REC,beasts[i],i));if(j)a.set(j,HEAD+L.length*REC);ws.send(a)}
   const R3=v=>+v.toFixed(4);
-  function facts(b){const o={i:b.no,e:b.ep,o:b.own};if(b.away)return{...o,away:1,bad:1}; // an empty place, kept for one of its kind
+  function facts(b){const o={i:b.no,e:b.ep,o:b.own,x:R3(b.x),z:R3(b.z)};if(b.away)return{...o,away:1,bad:1}; // an empty place, kept for one of its kind
     for(const k of FIELDS)if(typeof b[k]==='number'&&isFinite(b[k]))o[k]=R3(b[k]);o.home=b.home.map(R3);if(b.mem)o.mem=[b.mem.use,b.mem.fear,b.mem.bold,b.mem.pl.map(p=>[R3(p.x),R3(p.z),R3(p.v)])];if(b.dead)o.dead=1;if(b.bad)o.bad=1;if(b.quiet)o.quiet=1;if(b.season){o.s=b.season.at;if(b.season.home)o.sh=b.season.home.map(R3)}o.txt=b.txt;
     const s=b.q[0];if(s?.go)o.go=[R3(s.go[0]),R3(s.go[1]),R3(s.run||1),s.txt||''];else if(s?.pose&&s.t>0)o.do=[s.pose,R3(min(60,s.t)),s.txt||''];return G.more?{...o,m:G.more(b)}:o}
   const full=b=>tell('f',facts(b));
@@ -96,7 +96,7 @@ export function net(G){
     if(T){const w=G.treeAt(a);if(!ok(...w))return;[b.x,b.z]=w;b.nair=f&32?[a,c,clamp(e)]:null;b.ntr=a;b.nhh=c/60000}else{b.nx_=a;b.nz_=c;b.ny=e}
     b.nt=t;if(!!(f&1)!==!!b.dead){if(f&1){G.died(b,!(f&128));b.quiet=f&128?1:0}else G.born(b)}}
   function learn(p,o){if(!o||typeof o!=='object')return;const b=beasts[o.i];if(!b||!num(o.e,0,65535)||!Number.isInteger(o.e)||!num(o.o,1,8))return;const r=newer(b,p,o.e,o.o);if(!r)return;if(b.away&&!o.away)G.fresh?.(b);
-    if(!!o.dead!==!!b.dead){if(o.dead){G.died(b,(o.dt||0)<3&&!o.quiet);b.quiet=o.quiet?1:0}else G.born(b)}for(const k of FIELDS)if(num(o[k],-1e8,1e8))b[k]=o[k];if(o.hpl===undefined)b.hpl=undefined;if(Array.isArray(o.home)&&o.home.length===3&&o.home.every(v=>num(v,-EDGE,EDGE)))b.home=o.home;b.bad=o.bad?1:0;b.txt=txt(o.txt,120);
+    if(!!o.dead!==!!b.dead){if(o.dead){G.died(b,(o.dt||0)<3&&!o.quiet);b.quiet=o.quiet?1:0}else G.born(b)}for(const k of FIELDS)if(num(o[k],-1e8,1e8))b[k]=o[k];if(o.hpl===undefined)b.hpl=undefined;if(Array.isArray(o.home)&&o.home.length===3&&o.home.every(v=>num(v,-EDGE,EDGE)))b.home=o.home;if(b.dom!=='tree'&&num(o.x,-EDGE,EDGE)&&num(o.z,-EDGE,EDGE)&&hypot(o.x-b.x,o.z-b.z)>.5){b.x=b.nx_=o.x;b.z=b.nz_=o.z}b.bad=o.bad?1:0;b.txt=txt(o.txt,120);
     if(Array.isArray(o.mem)&&Array.isArray(o.mem[3]))b.mem={use:clamp(+o.mem[0]||0),fear:clamp(+o.mem[1]||0),bold:clamp(+o.mem[2]||0),pl:o.mem[3].slice(0,4).filter(a=>Array.isArray(a)&&a.every(v=>num(v,-EDGE,EDGE))).map(([x,z,v])=>({x,z,v}))};else b.mem=null;
     if(b.season&&(o.s==='wet'||o.s==='dry'))b.season.at=o.s;if(b.season&&Array.isArray(o.sh)&&o.sh.length===3&&o.sh.every(v=>num(v,-4,4)))b.season.home=o.sh;if(o.m)G.less?.(b,o.m);
     if(r==='mine'){b.next=null;if(Array.isArray(o.go)&&num(o.go[0],-EDGE,EDGE)&&num(o.go[1],-EDGE,EDGE))b.next={go:[o.go[0],o.go[1]],run:clamp(+o.go[2]||1,.2,4),txt:txt(o.go[3],120)};else if(Array.isArray(o.do)&&POSES.includes(o.do[0])&&o.do[0]!=='feed'&&o.do[0]!=='bite')b.next={pose:o.do[0],t:clamp(+o.do[1]||1,0,60),txt:txt(o.do[2],120)};

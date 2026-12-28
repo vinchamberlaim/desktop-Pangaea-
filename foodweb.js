@@ -78,7 +78,7 @@ export function foodweb(G){
     p.homes.forEach(([id,x,z,far])=>{if((n[id]||0)<p.hope[id]&&random()<k){n[id]=(n[id]||0)+1;write(p,{q:G.name(),id,x,z,far,n:1})}})}
   const TELL=[];const write=(p,o)=>{p.notes.set(o.q,o);TELL.push({a:[p.k,jot(o)]})},drop=(p,o)=>{if(p.notes.delete(o.q))TELL.push({d:[p.k,o.q]})};
   const f3=v=>+v.toFixed(3),jot=o=>o.n?[o.q,o.id,f3(o.x),f3(o.z),o.far]:[o.q,o.id,f3(o.x),f3(o.z),0,f3(o.t),...[o.grow,o.hunger,...o.home,o.child,o.age,o.sex,o.span,o.tame||0].map(f3),o.at?o.at==='wet'?2:1:0,...(o.at?o.sh.map(f3):[])];
-  const num=(v,a,b)=>typeof v==='number'&&v>=a&&v<=b,open=L=>{if(!Array.isArray(L)||typeof L[0]!=='string'||L[0].length>24||!row[L[1]]||!L.slice(2).every(v=>num(v,-1e6,1e6))||!num(L[2],-130,130)||!num(L[3],-130,130))return null;const[q,id,x,z,far,t,grow,hunger,hx,hz,hr,child,age,sex,span,tame,at,sx,sz,sr]=L;if(far)return{q,id,x,z,far:clamp(far,.1,2),n:1};
+  const num=(v,a,b)=>typeof v==='number'&&v>=a&&v<=b,open=L=>{if(!Array.isArray(L)||typeof L[0]!=='string'||L[0].length>24||!row[L[1]]||!L.slice(2).every(v=>num(v,-1e9,1e9))||!num(L[2],-130,130)||!num(L[3],-130,130))return null;const[q,id,x,z,far,t,grow,hunger,hx,hz,hr,child,age,sex,span,tame,at,sx,sz,sr]=L;if(far)return{q,id,x,z,far:clamp(far,.1,2),n:1};
     return L.length>16&&num(hx,-130,130)&&num(hz,-130,130)?{q,id,x,z,t,grow:clamp(grow,.2,1.1),hunger:clamp(hunger,-.5,1.99),home:[hx,hz,clamp(hr,.05,3)],child:child?1:0,age:max(0,age),sex:sex?1:0,span:clamp(span,.5,1.5),tame:clamp(tame),...(at&&sr?{at:at===2?'wet':'dry',sh:[sx,sz,sr]}:{})}:null};
   // out of the notes and onto its feet. Gives false if there is no room for it just now
   function wake(p,o){const s=sheet(o),probe=kin[o.id][0],h=o.home||[o.x,o.z],r0=o.n?o.far:.05;let w=null;const spare=kin[o.id].some(b=>b.away);if(!spare||total_>=RULES.top)return false;
@@ -150,8 +150,8 @@ export function foodweb(G){
     if(g&&random()<.6){b.quarry=g;b.tries=0}else b.again=G.now()+rnd(25,60)}
 
   /* ---------------- coming and going ---------------- */
-  const recount=()=>{for(const r of BIG){count[r[0]]=0;kin[r[0]]??=beasts.filter(b=>b.id===r[0])}for(const b of beasts)if(alive(b)&&b.id in count)count[b.id]++;jostle()};
-  const total=()=>beasts.reduce((n,b)=>n+(alive(b)?1:0),0);
+  const recount=()=>{for(const r of BIG){count[r[0]]=0;kin[r[0]]??=beasts.filter(b=>b.id===r[0])}const[X,Z]=G.middle(),F=RULES.far+.3;for(const b of beasts)if(alive(b)&&b.id in count&&max(abs(b.x-X),abs(b.z-Z))<F)count[b.id]++;jostle()};
+  const total=()=>{const[X,Z]=G.middle(),F=RULES.far;return beasts.reduce((n,b)=>n+(alive(b)&&max(abs(b.x-X),abs(b.z-Z))<F+.3?1:0),0)}; // round you. A friend a long way off has their own
   // out of the world. Its place is kept for another of its kind
   function leave(b){b.bad=1;b.away=1;b.dead=0;b.q=[];b.quarry=null;if(b.with){b.with.with=null;b.with=null}if(b.chaser){b.chaser.prey_=null;b.chaser=null}if(b.prey_){b.prey_.chaser=null;b.prey_=null}b.mine=b.trail=b.met=null;b.root.visible=false;b.season=null;G.lost(b)}
   function die(b,why,txt){note(why,b.id);if(!b.near&&(b.P.swim||b.dom==='air'||b.dom==='tree'))return leave(b);b.fade(txt)}
@@ -228,7 +228,7 @@ export function foodweb(G){
   const KEY='foodweb'+(G.world||''),f2=v=>+v.toFixed(2),levels=p=>[p.k,f3(p.t),p.done?1:0,f2(p.green),f2(p.fry),f2(p.salt),[...p.bugs].every(v=>abs(v-1)<.03)?0:[...p.bugs].map(f2)];
   function state(){const add={};for(const b of beasts)if(alive(b)&&b.home&&b.dom!=='march')(add[land(b.x,b.z).k]??=[]).push(jot(note_(b)));for(const p of HERE)if(p.live)p.t=today();
     return{v:3,at:G.middle().map(f2),land:[...LAND.values()].filter(p=>p.done).sort((a,b)=>b.t-a.t).slice(0,RULES.kept).map(p=>[...levels(p),[...[...p.notes.values()].map(jot),...(add[p.k]||[])]])}}
-  function fill_(L,notes){if(!Array.isArray(L)||!/^-?\d{1,2},-?\d{1,2}$/.test(L[0])||!L.slice(1,6).every(v=>num(v,-1e6,1e6)))return;const p=patch(...L[0].split(',').map(Number));if(L[2])p.done=1;p.t=L[1];[p.green,p.fry,p.salt]=[L[3],L[4],L[5]].map(v=>clamp(v,.03,8));if(Array.isArray(L[6]))for(let i=0;i<p.bugs.length;i++)if(num(L[6][i],0,8))p.bugs[i]=L[6][i];tally(p);if(notes)for(const n of(L[7]||[]).slice(0,500)){const o=open(n);if(o)p.notes.set(o.q,o)}}
+  function fill_(L,notes){if(!Array.isArray(L)||!/^-?\d{1,2},-?\d{1,2}$/.test(L[0])||!L.slice(1,6).every(v=>num(v,-1e9,1e9)))return;const p=patch(...L[0].split(',').map(Number));if(L[2])p.done=1;p.t=L[1];[p.green,p.fry,p.salt]=[L[3],L[4],L[5]].map(v=>clamp(v,.03,8));if(Array.isArray(L[6]))for(let i=0;i<p.bugs.length;i++)if(num(L[6][i],0,8))p.bugs[i]=L[6][i];tally(p);if(notes)for(const n of(L[7]||[]).slice(0,500)){const o=open(n);if(o)p.notes.set(o.q,o)}}
   // for the other phones: everything, for somebody new, and what has changed since last time
   const everything=()=>[...LAND.values()].filter(p=>p.done).sort((a,b)=>b.t-a.t).slice(0,RULES.kept).map(p=>({p:[...levels(p),[...p.notes.values()].map(jot)]}));
   let nw=0;function changes(){const L=TELL.splice(0,400);if(++nw%75===0)for(const p of HERE)if(p.done&&G.keeps(p.x,p.z))L.push({p:levels(p)});for(const p of LAND.values())if(p.news){p.news=0;L.push({p:[...levels(p),[...p.notes.values()].map(jot)]})}return L}

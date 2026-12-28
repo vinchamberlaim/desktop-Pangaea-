@@ -1193,7 +1193,7 @@ let met=0;function connect(){NET=net({inside,moves:()=>GR.moves,treeAt:LAND.tree
     clock:(t,d)=>{const e=t-time;if(e>1.5)time=t;else if(e>.02)time+=e*.15;if(d!==null){const q=((d-day+1.5)%1)-.5;if(abs(q)>.004)day=(day+(abs(q)>.03?q:q*.15)+1)%1}},
     sky:windSeed,held:()=>max(0,CAMP.HOLDS.indexOf(CAMP.data.held||'')),name:()=>CREW.name,camp:CAMP,wild:WILD,died,born:b=>b.revive(),fresh:b=>b.anew(b.x,b.z,b.home,.45),web:WEB,
     called:(b,type,loud,mean)=>{b.voc=time+(type==='chirp'?.35:type==='talk'?1.4:.9);spread(b,loud,mean,0);voiceOf(b,type,loud)},bolt:thunder,
-    came:p=>{tell(p.name+' is here',5000);if(CREW.guest&&!met){met=1;if(!ME)travel(p.walk?p.x:p.ox,p.walk?p.z:p.oz)}},left:p=>{if(p.ok)tell(p.name+' has gone',5000)},differs:p=>CREW.differs(p),changed:s=>CREW.changed(s)});CREW.start(NET)}
+    came:p=>{tell(p.name+' is here',5000);if(CREW.guest&&!met&&!NET.ready){met=1;if(!ME)travel(p.walk?p.x:p.ox,p.walk?p.z:p.oz)}},left:p=>{if(p.ok)tell(p.name+' has gone',5000)},differs:p=>CREW.differs(p),changed:s=>CREW.changed(s)});CREW.start(NET)}
 const CREW=crew({$,on:!!SC.BUGS.length,tell:(t,ms)=>tell(t,ms),metres:d=>Math.round(d*U),me:()=>ME,menu:v=>menu(v)});
 // In high country the slab under the table comes up with the land, so that you look at the ground and not at a tower of rock. Only from above: on foot, high is high
 let BASE=0;function floorUp(dt){if(!BIGLAND)return;let h=0;if(!ME)for(let i=0;i<9;i++)h+=max(0,ht(OFF.x+(i%3-1)*.8,OFF.z+((i/3|0)-1)*.8))/9;const t=ME?0:max(0,h-.3),b=ME||dt===0?t:abs(t-BASE)<1e-4?t:lerp(BASE,t,min(1,dt*3)),d=b-BASE;BASE=b;uB.value=b-(inAR?LIFT:DEEP);plinth.position.y=b-DEEP-.015;if(!ME&&!inAR&&d){cam.position.y+=d;ctl.target.y+=d}}
