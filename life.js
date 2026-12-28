@@ -1,13 +1,13 @@
 import * as T from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
-import {BUGGROUP,RARITY} from './cast.js?v=1798488900';
-import {SCENES} from './scenes.js?v=1798488900';
-import {HUMANS,humanLine} from './humans.js?v=1798488900';
-import {wind as W1,TOP,blow,windWord,shed,drift,clearScent,cloud,whiff,scentAt,track,carry} from './scent.js?v=1798488900';
-import {SENSES} from './senses.js?v=1798488900';
-import {toggleSound,soundOn,listen,cry,mood,anchorBeds,foley,hasBank} from './sound.js?v=1798488900';
+import {BUGGROUP,RARITY} from './cast.js?v=1798489800';
+import {SCENES} from './scenes.js?v=1798489800';
+import {HUMANS,humanLine} from './humans.js?v=1798489800';
+import {wind as W1,TOP,blow,windWord,shed,drift,clearScent,cloud,whiff,scentAt,track,carry} from './scent.js?v=1798489800';
+import {rate,senseLine} from './senses.js?v=1798489800';
+import {toggleSound,soundOn,listen,cry,mood,anchorBeds,foley,hasBank} from './sound.js?v=1798489800';
 // which moment to show: the part after # in the address
-const SC=SCENES.find(s=>s.key===decodeURIComponent(location.hash.slice(1)))||SCENES[0],{BIG,BUGS,LOOK}=SC;
+const SC=SCENES.find(s=>s.key===decodeURIComponent(location.hash.slice(1)))||SCENES[0],{BIG,BUGS,LOOK}=SC,SENSES=rate([...BIG,...BUGS].filter(r=>HUMANS[r[0]]));
 const $=i=>document.getElementById(i),{sin,cos,PI,hypot,min,max,abs,random,sqrt,floor}=Math;
 const lerp=(a,b,t)=>a+(b-a)*t,clamp=(v,a=0,b=1)=>min(b,max(a,v)),smooth=t=>{t=clamp(t);return t*t*(3-2*t)},rnd=(a,b)=>a+random()*(b-a),pick=a=>a[random()*a.length|0],C=h=>new T.Color(h),V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),wrap=a=>Math.atan2(sin(a),cos(a));
 // 1 unit = 22 m. Anything under 2 m is drawn bigger than it should be, or you would never find it.
@@ -554,7 +554,7 @@ class Beast{
   prey(){const L=this.row[2];let b=null,d=.75;for(const o of beasts){if(o.dead||o.P.top||o.P.swim||o.dom==='air'||o.dom==='tree'||o.id===this.id)continue;const r=o.row[2]/L;if(r<.06||r>(this.P.jaw[1][2]>.06?1.15:.62)||o.P.diet==='meat'&&r>.6)continue;if(this.dom==='amph'&&at(FR,o.x,o.z)>.1)continue;const e=hypot(o.x-this.x,o.z-this.z)*(1.4-min(.7,r))/this.airs(o);if(e<d){d=e;b=o}}return b}
   plan(){if(this.mine){this.q.push({pose:'stalk',t:.5,txt:'Working out how to reach you',face:EYE,cur:1,fd:1});return}if(this.P.o.watch){const c=beasts.find(b=>b.dom==='march'&&hypot(b.x-this.x,b.z-this.z)<1.1);if(random()<.25){const p=this.spot(.3);if(p)this.q.push({go:p,txt:'Moving along the slope',run:1})}this.q.push({pose:'look',t:rnd(6,14),txt:c?'Watching the column pass':'Keeping lookout',face:c?[c.x,c.z]:undefined});return}const D=this.P.diet,N=night>.5,add=(pose,t,txt,o={})=>this.q.push({pose:pose==='sleep'&&slope(this.x,this.z)>.38?'look':pose,t,txt:pose==='sleep'&&slope(this.x,this.z)>.38?'Looking for somewhere flat to lie down':txt,...o}),go=(p,txt='On the move',run=1)=>p&&this.q.push({go:p,txt,run});
     if(D==='meat'){const c=beasts.find(b=>b.dead&&b.meat>.15&&b!==this&&b.row[2]>.4&&hypot(b.x-this.x,b.z-this.z)<.8*this.airs(b));if(this.hunger>.45&&c&&this.dom!=='amph'&&beasts.filter(b=>b.q.some(q=>q.c===c)).length<5){go([c.x+rnd(-.02,.02),c.z+rnd(-.02,.02)],hypot(c.x-this.x,c.z-this.z)>.8?'Following the smell of a carcass up the wind':'Heading for a carcass',1.3);add('feed',rnd(9,15),'Tearing at the carcass',{c});return}if(this.hunger>1){const p=this.prey();if(p){this.q.push({hunt:p,t:0});return}}}
-    const w=this.P.dark?!N:N,r=random(),day2=D==='meat'?.42:.68;if(w&&r<day2){add('sleep',rnd(16,28),this.P.dark?'Curled up, waiting for dark':'Asleep');return}
+    const act=SENSES[this.id]?.active||(this.P.dark?'night':'day'),w=act==='night'?!N:N,r=random(),day2=(D==='meat'?.42:.68)*(act==='both'?.6:1);if(w&&r<day2){add('sleep',rnd(16,28),act==='night'?'Curled up, waiting for dark':'Asleep');return}
     if(this.dom==='amph')return this.planShore(add,go,random());
     // the rest of its kind nearby: the biggest leads, the young stay close to a grown one
     const kin=[];for(const b of beasts)if(b!==this&&b.id===this.id&&!b.dead&&!b.bad&&hypot(b.x-this.x,b.z-this.z)<1.1)kin.push(b);const young=this.grow<.8,big=kin.reduce((a,b)=>b.grow>a.grow?b:a,this),lead=big===this,dl=hypot(big.x-this.x,big.z-this.z),by=(o,k=1)=>{for(let i=0;i<14;i++){const a=rnd(0,6.3),d=this.size*rnd(.5,1.1)*k+o.size*.4,x=o.x+cos(a)*d,z=o.z+sin(a)*d;if(this.ok(x,z)&&!solid(x,z,this.size*.13,this.size))return[x,z]}return null},mate=kin.length?kin.reduce((a,b)=>hypot(b.x-this.x,b.z-this.z)<hypot(a.x-this.x,a.z-this.z)?b:a):null,food=()=>{const tx=D==='plant'?TXT.plant.graze:TXT[D]||TXT.any;add(D==='meat'?'sniff':D==='root'?'dig':'eat',rnd(5,10),pick(tx))};
@@ -753,7 +753,7 @@ let inAR=false,placed=false,auto=0,cardFor='';const el=(t,c,x)=>{const e=documen
 const metre=m=>m>=1?(+m.toFixed(1))+' m':m>=.01?Math.round(m*100)+' cm':(+(m*1000).toFixed(1))+' mm';
 const lab=(id,t)=>{const q=$(id).lastElementChild;if(q.textContent!==t)q.textContent=t};
 // the rolling line: each time round it picks up what the animal is doing now
-const about=()=>{const f=focus;if(!f){const r=REG[reg(OFF.x,OFF.z)];return[r.n,'','You’re over '+r.s+'. '+(inAR?'Walk round it and lean in close to any animal. ':'Drag to turn, pinch to lean in, and tap anything that moves. ')+SC.title+', '+SC.sub[0].toLowerCase()+SC.sub.slice(1)+'.']}const r=f.row;if(f.L)return[r[0],'',metre(r[2]/100)+' long. '+r[6]+(HUMANS[r[0]]?' '+humanLine(r[0]):'')];return[r[0],f.txt+(f.bond?.()?'. '+f.bond():''),(f.P.o.say?f.P.o.say+'. ':f.P.wing?metre(r[2])+' across the wings. ':'About '+metre(r[2])+' long. ')+r[8]+(HUMANS[r[0]]?' '+humanLine(r[0]):'')+(r.finds?' '+rareTxt(r)+'. '+findTxt(r)+'.':'')]};
+const about=()=>{const f=focus;if(!f){const r=REG[reg(OFF.x,OFF.z)];return[r.n,'','You’re over '+r.s+'. '+(inAR?'Walk round it and lean in close to any animal. ':'Drag to turn, pinch to lean in, and tap anything that moves. ')+SC.title+', '+SC.sub[0].toLowerCase()+SC.sub.slice(1)+'.']}const r=f.row;if(f.L)return[r[0],'',metre(r[2]/100)+' long. '+r[6]+(HUMANS[r[0]]?' '+humanLine(r[0])+' '+senseLine(r[0]):'')];return[r[0],f.txt+(f.bond?.()?'. '+f.bond():''),(f.P.o.say?f.P.o.say+'. ':f.P.wing?metre(r[2])+' across the wings. ':'About '+metre(r[2])+' long. ')+r[8]+(HUMANS[r[0]]?' '+humanLine(r[0])+' '+senseLine(r[0]):'')+(r.finds?' '+rareTxt(r)+'. '+findTxt(r)+'.':'')]};
 let rollX=0,hold='';const roll=$('roll'),lineOf=()=>{const[a,b,c]=about(),e=el('span');e.append(el('b','',a+'. '));if(b)e.append(el('i','',b+'. '));e.append(c);return e},note=t=>{if(news){if(!t)return;news=0;$('tick').classList.remove('rare')}if(t===hold)return;hold=t;$('msg').textContent=t;$('msg').hidden=!t;roll.hidden=!!t};
 function restart(){roll.replaceChildren(lineOf(),lineOf());rollX=14}
 function tickRoll(dt){if(hold||!roll.firstChild)return;rollX-=dt*52;const w=roll.firstChild.offsetWidth;if(rollX<-w){rollX+=w;roll.firstChild.remove();roll.append(lineOf())}while(roll.childElementCount<6&&roll.scrollWidth+rollX<$('tick').offsetWidth*1.3)roll.append(lineOf());roll.style.transform='translateX('+rollX.toFixed(1)+'px)'}
@@ -979,27 +979,35 @@ function standoff(b,H){b.with=null;b.lk=0;
 // hunters can be after you two at a time, more if they hunt as a group. def: only driving you off, so it ends as soon as you give ground or get hit
 function after(b,def){b.mine={t:0,lost:0,on:def?1:0,def};b.with=null;b.lk=0;b.q=[{pose:def?'display':'stalk',t:def?.8:rnd(1.4,2.6),txt:def?'Has had enough of you':'Has seen you',face:EYE,cur:1,fd:1}]}
 const chasing=()=>{let n=0;for(const b of beasts)if(b.mine&&!b.mine.def)n++;return n};
+// how it comes to know you are there. Sight needs a clear view and light, and weak eyes only catch movement.
+// Hearing needs you to be moving, works round corners and behind its back, and rain drowns it. Smell comes with the wind and calls noticed() itself
+function aware(b,d,R){const s=SENSES[b.id],asleep=b.pose==='sleep',dark=night*(s.active==='night'?.1:s.active==='both'?.4:.65);
+  const heard=s.hear*(ME.v>.08?1.5:ME.v>.03?.75:ME.v>.01?.3:0)*(1-.5*rainLv);if(d<R*heard)return'heard';if(asleep||ME.v<.01&&s.see<.4&&d>R*.15)return'';
+  const wide=b.P.diet==='meat'?1.9:2.5,front=b.P.swim||b.dom==='air'||b.dom==='tree'||abs(wrap(Math.atan2(-(ME.z-b.z),ME.x-b.x)-b.yaw))<wide;return(front||d<R*.12)&&d<R*(.4+.7*s.see)*(1-dark)&&lineTo(b)?'saw':''}
+// it knows about you: make up its mind, and act on it
+function noticed(b){const H=HUMANS[b.id];if(!H||!ME||b.met||b.mine||b.dead||b.prey_||b.chaser)return;let w=decide(b,H);if(w==='go'&&(b.P.swim||chasing()>=2))w='stay';if(b.P.swim&&w==='warn')w='run';
+    b.met={w,t:0,off:0,nx:0};b.gazeT=time+1.5;b.gaze=EYE;if(w==='run')flee(b,H);else if(w==='warn')standoff(b,H);
+    else if(w==='go'){after(b,0);if(H.pack)for(const o of nearL)if(o!==b&&o.id===b.id&&!o.dead&&!o.bad&&!o.mine&&!o.prey_&&!o.chaser&&o.grow>.7&&o.pose!=='sleep'&&time>=(o.full||0)&&hypot(o.x-b.x,o.z-b.z)<.6&&chasing()<4&&random()<.75){o.met={w:'go',t:0,off:0,nx:0};after(o,0)}}
+    else if(b.dom==='land'&&b.pose!=='sleep'&&b.q[0]?.pose&&random()<.6)b.q.unshift(FACE('look',rnd(1.2,2.4),b.size>.25?'Glancing down at you, not bothered':'Looked up at you, not bothered'));}
 function meets(b,dt){const H=HUMANS[b.id],d=max(0,hypot(b.x-ME.x,b.z-ME.z,b.dom==='air'?b.y-ME.y:0)-b.size*.3),m=b.met;if(!H||b.prey_||b.chaser||b.mine)return;const R=wary(b,H);
   if(m){m.t+=dt;if(d>max(R*1.5,.12)){if((m.off+=dt)>12)b.met=null}else m.off=0}
   if(d>R)return;
-  // it has to know you are there: in view, or close enough to hear and smell from behind a tree
-  if(!m){if(b.q[0]?.hunt)return;const back=b.dom==='land'&&abs(wrap(Math.atan2(-(ME.z-b.z),ME.x-b.x)-b.yaw))>2;if((back&&ME.v<.08&&d>R*.4)||d>R*.3&&!b.P.swim&&!lineTo(b))return;let w=decide(b,H);if(w==='go'&&(b.P.swim||chasing()>=2))w='stay';if(b.P.swim&&w==='warn')w='run';
-    b.met={w,t:0,off:0,nx:0};b.gazeT=time+1.5;b.gaze=EYE;if(w==='run')flee(b,H);else if(w==='warn')standoff(b,H);
-    else if(w==='go'){after(b,0);if(H.pack)for(const o of nearL)if(o!==b&&o.id===b.id&&!o.dead&&!o.bad&&!o.mine&&!o.prey_&&!o.chaser&&o.grow>.7&&o.pose!=='sleep'&&time>=(o.full||0)&&hypot(o.x-b.x,o.z-b.z)<.6&&chasing()<4&&random()<.75){o.met={w:'go',t:0,off:0,nx:0};after(o,0)}}
-    else if(b.dom==='land'&&b.pose!=='sleep'&&b.q[0]?.pose&&random()<.6)b.q.unshift(FACE('look',rnd(1.2,2.4),b.size>.25?'Glancing down at you, not bothered':'Looked up at you, not bothered'));return}
+  if(!m){if(b.q[0]?.hunt||!aware(b,d,R))return;noticed(b);return}
   if(m.w==='go'){if(m.t>30&&time>=(b.full||0)&&!b.q[0]?.hunt)b.met=null;return}
   if(time<m.nx)return;
   // still running, and you are still coming
   if(m.w==='run'){if(d<R*.75){m.nx=time+rnd(1.5,2.6);flee(b,H)}return}
   if(m.w==='stay'){if(d<R*.33&&b.pose!=='sleep'){const[r,,w]=H.awake;m.w=r+w===0?'stay':random()*(r+w)<r?'run':'warn';m.nx=time+.6;if(m.w==='run')flee(b,H);else if(m.w==='warn')standoff(b,H)}return}
   // you were warned
+  // give ground and it lets you go. Come on, and it stops asking
+  const back=d>(m.d0??d)+.0008;m.d0=d;if(back){m.nx=time+.5;return}
   if(d<R*.5&&m.t>2){m.nx=time+2;if(H.how==='shell'||H.how==='hunker'||b.P.swim||b.dom==='tree'||b.dom==='air'){standoff(b,H);return}
-    if(H.how==='swing'){if(d<b.size*.32+.018){b.hush=0;call(b,'display',.5);b.q=[{pose:'bite',t:.95,txt:'Swinging its armour at you',face:EYE,cur:1}];hurt(b,clamp(b.size*1.6,.12,.35));m.nx=time+3}else standoff(b,H);return}
+    if(H.how==='swing'){if(d<b.size*.32+.018){b.hush=0;call(b,'display',.5);b.q=[{pose:'bite',t:.95,txt:'Swinging its armour at you',face:EYE,cur:1}];hurt(b,clamp(b.size*1.4,.1,.26));m.nx=time+4}else standoff(b,H);return}
     if(ME.t>8)after(b,1)}else if(!b.q[0]?.face)m.nx=time+2,standoff(b,H)}
 /* ---------------- smelling a person ----------------
    Smell is only a way of finding out about you. A hunter that goes by its nose comes up your trail until it can see you, and then meets() takes over.
    A shy animal that gets a noseful looks up the wind, and moves off if it's strong */
-const noseOf=b=>b.nose??=SENSES[b.id]?.smell??0,tracks=b=>b.P.diet==='meat'&&(b.dom==='land'||b.dom==='amph')&&noseOf(b)>=.5;
+const noseOf=b=>b.nose??=SENSES[b.id]?.smell??0,tracks=b=>!!SENSES[b.id]?.track&&(b.dom==='land'||b.dom==='amph');
 let noseN=0;function noses(dt){noseN=(noseN+1)%3;dt*=3;let on=0;for(const b of beasts)if(b.trail)on++;
   for(let i=noseN;i<beasts.length;i+=3){const b=beasts[i],n=noseOf(b);if(!n)continue;const m=b.trail,off=(txt,k)=>{b.trail=null;b.airT=time+k;if(txt)b.q=[{pose:'look',t:rnd(2,4),txt}]};
     if(b.dead||b.bad||b.mine||b.met||b.prey_||b.chaser||b.q[0]?.hunt||b.with){if(m)off('',rnd(15,30));continue}
@@ -1008,7 +1016,10 @@ let noseN=0;function noses(dt){noseN=(noseN+1)%3;dt*=3;let on=0;for(const b of b
       const c=Math.atan2(g.z-b.z,g.x-b.x);let p=null;for(const o of[0,.5,-.5,1,-1,1.6,-1.6]){const r=hypot(g.x-b.x,g.z-b.z),x=b.x+cos(c+o)*r,z=b.z+sin(c+o)*r;if(b.ok(x,z)){p=[x,z];break}}
       if(p)b.q=[{go:p,txt:m.lost?'Casting back and forth for your scent':W1.v<.06?'Can smell you, but not where you are':'Following your scent up the wind',run:m.lost?.9:1.15,cur:1}];continue}
     if(b.pose==='sleep'||time<(b.airT||0)||ME.t<20||(b.tame||0)>.55||b.P.swim||b.dom==='air'||b.dom==='tree')continue;const k=whiff(b.x,b.z,n);if(k<.2)continue;const H=HUMANS[b.id];if(!H)continue;const up=[b.x-W1.x*.4,b.z-W1.z*.4],still=W1.v<.06;
-    if(tracks(b)&&H.awake[3]>0&&b.grow>.7){if(on<3&&b.hunger>.3&&time>=(b.full||0)&&random()<k*b.hunger*dt*.5){on++;b.trail={t:0,lost:0,n:0};b.lk=0;b.q=[{pose:'sniff',t:rnd(1.4,2.4),txt:'Caught your scent',face:still?undefined:up,cur:1}];fol('sniff',b.row[2],1.4,b.x,b.y+b.size*.3,b.z)}continue}
+    // that close, and that strong: it knows
+    if(k>.6&&hypot(b.x-ME.x,b.z-ME.z)<wary(b,H)*.6){noticed(b);continue}
+    // only the kinds that would take on a person bother to come looking for one
+    if(tracks(b)&&H.awake[3]>=10&&b.grow>.7){if(on<3&&b.hunger>.3&&time>=(b.full||0)&&random()<k*b.hunger*dt*.5){on++;b.trail={t:0,lost:0,n:0};b.lk=0;b.q=[{pose:'sniff',t:rnd(1.4,2.4),txt:'Caught your scent',face:still?undefined:up,cur:1}];fol('sniff',b.row[2],1.4,b.x,b.y+b.size*.3,b.z)}continue}
     // the ones that would run from you if they saw you
     if(H.awake[0]<40||b.dom!=='land'||b.q[0]?.cur||random()>k*dt*.6)continue;b.airT=time+rnd(20,40);b.lk=0;
     if(k>.55&&!still&&random()<H.awake[0]/100)b.bolt({x:up[0],z:up[1]},'Smelt you on the wind, moving off',1.3,.4);else b.q=[{pose:'look',t:rnd(2.5,5),txt:still?'Smells you, but can’t tell from where':'Smelt you on the wind, looking for you',face:still?undefined:up}]}}
@@ -1016,9 +1027,9 @@ let noseN=0;function noses(dt){noseN=(noseN+1)%3;dt*=3;let on=0;for(const b of b
 function prowl(dt){if(ME.dead)return;for(const b of beasts){const M=b.mine;if(!M)continue;const d=hypot(b.x-ME.x,b.z-ME.z),L=b.P.sp.at(-1)[0]*b.k,croc=b.dom==='amph',H=HUMANS[b.id];
     if(b.dead||b.bad||b.prey_||b.chaser){b.mine=null;continue}
     M.t+=dt;const see=d<.09||lineTo(b);M.lost=see?0:M.lost+dt;if(d<(M.min??9)-.02){M.min=d;M.pt=0}else M.pt=(M.pt||0)+dt*(d<L*1.3+.03||b.v>b.speed*.6?0:1);const s0=b.q[0],X={cur:1,fd:1,face:EYE},quit=(txt,k)=>{b.mine=null;b.full=time+k;if(b.met){b.met.w=M.def?'warn':'stay';b.met.nx=time+k;b.met.t=0}b.q=[FACE('look',rnd(2,4),txt)]};
-    if(M.def){if(M.hit||M.t>5||d>H.at*M1*1.1||!b.near){quit(M.hit?'Made its point':'Saw you off',M.hit?9:5);continue}}
+    if(M.def){if(M.hit||M.t>5||d>H.at*M1*1.1||!b.near){quit(M.hit?'Made its point':'Saw you off',M.hit?14:6);continue}}
     else if(d>(croc?.5:1.15)||M.lost>3.5||M.pt>7||M.t>26||!b.near){quit(M.lost>3.5?'Lost sight of you':M.pt>7?'Can’t get to you, giving up':'Given up on you',rnd(18,35));continue}
-    if(M.t<(M.def?.8:1.4)||s0?.pose==='bite'){if(s0?.pose==='bite'&&!s0.hit&&s0.t<.5){s0.hit=1;if(d<L*1.25+.035){M.hit=1;hurt(b,clamp(M.def?b.size*1.5:b.size*2.1,.12,M.def?.5:.55))}if(ME.dead){b.mine=null;b.met=null;b.full=time+60;b.shy=time+20;b.wary=0;if(b.P.diet==='meat'&&!M.def){b.hunger=0;b.q=[{pose:'feed',t:7,txt:'Eating you'}]}else b.q=[{pose:'look',t:4,txt:'Standing over you'}];for(const o of beasts)if(o.mine){o.mine=null;o.q=[]}return}}continue}
+    if(M.t<(M.def?.8:1.4)||s0?.pose==='bite'){if(s0?.pose==='bite'&&!s0.hit&&s0.t<.5){s0.hit=1;if(d<L*1.25+.035){M.hit=1;hurt(b,clamp(M.def?b.size:b.size*2.1,.1,M.def?.36:.55))}if(ME.dead){b.mine=null;b.met=null;b.full=time+60;b.shy=time+20;b.wary=0;if(b.P.diet==='meat'&&!M.def){b.hunger=0;b.q=[{pose:'feed',t:7,txt:'Eating you'}]}else b.q=[{pose:'look',t:4,txt:'Standing over you'}];for(const o of beasts)if(o.mine){o.mine=null;o.q=[]}return}}continue}
     if(d<L*1.05+.02){b.q=[{pose:'bite',t:.95,txt:M.def?(b.P.tusks?'Driving its tusks at you':b.P.diet==='meat'?'Snapping at you':'Knocking you away'):'Biting you',...X}];continue}
     if(!M.on&&d<.42){M.on=1;b.hush=0;callTok=max(callTok,2);call(b,'roar',.8)}
     const far=M.on||ME.v>.08,g=[ME.x,ME.z],txt=M.def?'Charging at you':far?'Coming for you':'Stalking you',run=M.def?2.2:far?2.6:1.15;if(s0?.go&&s0.me){s0.go=g;s0.run=run;s0.txt=txt}else b.q=[{go:g,me:1,txt,run,cur:1,fd:1}]}}
@@ -1073,4 +1084,4 @@ const shM=new T.Matrix4;let shW=null;function frame(ms,xf){const raw=(ms-last)/1
   if(!inAR&&fr>60){slow=lerp(slow,raw>.045?1:0,.02);if(slow>.6&&PR>.9){PR*=.8;R.setPixelRatio(PR);fit();slow=0;if(PR<1.1&&sun.shadow.mapSize.x>1024){sun.shadow.mapSize.setScalar(1024);sun.shadow.map?.dispose();sun.shadow.map=null}}}}
 document.addEventListener('visibilitychange',()=>last=performance.now());
 const bar=v=>$('load').querySelector('b').style.width=v*100+'%',tick=()=>new Promise(r=>setTimeout(r));
-(async()=>{fit();await tick();await makeLand(bar);bar(.82);await tick();makeTex();bar(.9);await tick();makeTable();makeMist();makeSnow();makePlants();makeCarpet();makePrints();makeAir();makeMats();makeGore();makeSpray();bar(.94);await tick();let n=0;for(const row of BIG){for(let i=0;i<(small&&SC.BUGS.length?max(1,Math.round(row[4]*.65)):row[4]);i++)beasts.push(new Beast(row,i));if(++n%8===0){bar(.94+.05*n/BIG.length);await tick()}}muster();makeBugs();home();window.P={get ME(){return ME},goDown,goUp,prowl,meets,HUMANS,clear,solid,BOOK,spot,openList,haunt,TRF,carpet,relics,get prints(){return prN},setQ,wor,holdFood,get food(){return food},feed,get time(){return time},voiceOf,gustAt,eyes,noses,tracks,noseOf,wind:W1,cloud,whiff,scentAt,WD,hasBank,call,setOnCall,WX,beasts,swarms,OFF,cam,ctl,goTo,look,sim,BIG,BUGS,ht,set day(v){day=v},W,R,S,frame,bodyGeo,get focus(){return focus}};$('load').remove();{let d=0;try{d=sessionStorage.getItem('desk');sessionStorage.removeItem('desk')}catch{}if(d){say(SC.title+' is ready','Point the phone at your desk again.');const o=$('say').children[2],f=o.onclick;o.textContent='Put it on my desk';o.onclick=()=>{o.textContent='OK';o.onclick=f;$('say').hidden=true;$('ar').click()}}}R.setAnimationLoop(frame)})().catch(e=>{$('load').firstElementChild.textContent='Something went wrong: '+e.message;console.error(e.stack||e)});
+(async()=>{fit();await tick();await makeLand(bar);bar(.82);await tick();makeTex();bar(.9);await tick();makeTable();makeMist();makeSnow();makePlants();makeCarpet();makePrints();makeAir();makeMats();makeGore();makeSpray();bar(.94);await tick();let n=0;for(const row of BIG){for(let i=0;i<(small&&SC.BUGS.length?max(1,Math.round(row[4]*.65)):row[4]);i++)beasts.push(new Beast(row,i));if(++n%8===0){bar(.94+.05*n/BIG.length);await tick()}}muster();makeBugs();home();window.P={get ME(){return ME},goDown,goUp,prowl,meets,noticed,aware,HUMANS,SENSES,clear,solid,BOOK,spot,openList,haunt,TRF,carpet,relics,get prints(){return prN},setQ,wor,holdFood,get food(){return food},feed,get time(){return time},voiceOf,gustAt,eyes,noses,tracks,noseOf,wind:W1,cloud,whiff,scentAt,WD,hasBank,call,setOnCall,WX,beasts,swarms,OFF,cam,ctl,goTo,look,sim,BIG,BUGS,ht,set day(v){day=v},W,R,S,frame,bodyGeo,get focus(){return focus}};$('load').remove();{let d=0;try{d=sessionStorage.getItem('desk');sessionStorage.removeItem('desk')}catch{}if(d){say(SC.title+' is ready','Point the phone at your desk again.');const o=$('say').children[2],f=o.onclick;o.textContent='Put it on my desk';o.onclick=()=>{o.textContent='OK';o.onclick=f;$('say').hidden=true;$('ar').click()}}}R.setAnimationLoop(frame)})().catch(e=>{$('load').firstElementChild.textContent='Something went wrong: '+e.message;console.error(e.stack||e)});
