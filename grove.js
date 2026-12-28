@@ -84,7 +84,7 @@ export function grove(G){
 
   /* ---------------- as time goes by ---------------- */
   let owed=0;function step(dt){chew(dt);owed+=dt;if(owed<2)return;const t=owed;owed=0;for(let i=smells.length;i--;)if((smells[i].t-=t)<0)smells.splice(i,1);
-    const S=D().soil,fade=.5**(t/FADE);for(let i=S.length;i--;)if((S[i].n*=fade)<.02)S.splice(i,1);
+    const S=D().soil,fade=.5**(t/FADE);for(let i=S.length;i--;)if((S[i].n*=fade)<.004)S.splice(i,1);
     // the dead feed the ground they lie on, bigger ones for longer
     for(const b of G.beasts){const u=b.dead?null:guts.get(b);if(u&&(u.t-=t)<0){guts.delete(b);if(G.mine(b)&&b.dom==='land'){feed(b.x,b.z,.1);add(u.k,b.x,b.z)}}
       if(b.dead&&!b.bad&&!b.away&&G.mine(b)&&(b.dt||0)>40){const n=fed.get(b)||0,most=clamp(b.size*(b.grow||1)*2.2,.08,1);if(n<most){fed.set(b,n+t*.006);feed(b.x,b.z,t*.006)}}else if(!b.dead&&fed.has(b))fed.delete(b)}
