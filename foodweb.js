@@ -8,7 +8,7 @@
 // Plants, bugs and small water life are only numbers, one for each region, where 1 is the usual amount. So are the animals nobody is near, as good as:
 // each is looked at about once a second, and a hunter's search for prey happens only when it's hungry.
 // Hunger: 0 is full, 1 is hungry and looking, 2 is dead. All times are in days of this world, and a day is about five minutes.
-import {TRAITS} from './traits.js?v=1798496000';
+import {TRAITS,fits} from './traits.js?v=1798496000';
 const {hypot,min,max,abs,random,sin,cos,round,ceil,sqrt,exp,PI}=Math,rnd=(a,b)=>a+random()*(b-a),clamp=(v,a=0,b=1)=>min(b,max(a,v)),M=1/22;
 export const RULES={
   scale:1,          // every territory times this. The map is 136 m across, so they are far smaller than in life. Raise it when the world grows
@@ -106,8 +106,9 @@ export function foodweb(G){
   const rivals=(a,b)=>{const s=sheet(a),q=sheet(b);if(s.apart<.3||q.apart<.3)return 0;if(a.id===b.id)return min(s.apart,q.apart);if(!s.eatsMeat||!q.eatsMeat||s.prey<.5||q.prey<.5||s.realm!==q.realm)return 0;const w=s.length/q.length;return w>.6&&w<1.65&&!(s.nocturnal!==q.nocturnal&&s.daytime!==q.daytime)?.7*min(s.apart,q.apart):0};
   // how clear a spot is of rivals' home spots: under 1, they overlap too much
   function room(b,x,z){let m=9;for(const o of beasts){if(o===b||!alive(o)||o.child||!o.home)continue;const k=rivals(b,o);if(!k)continue;const c=k*.62*(sheet(b).range+sheet(o).range)*M*RULES.scale,d=hypot(o.home[0]-x,o.home[1]-z);if(d/c<m)m=d/c}return m}
+  // G.country(x,z), when there is one, says what sort of country a spot is, and animals settle where it suits them.
   // grown up: find a home spot of its own. With no room, it hangs on for a while and then leaves for somewhere else
-  function settle(b,first){const s=sheet(b),R=s.range*M*RULES.scale;if(b.season&&!first&&b.season.at==='wet')return 0;const at=G.region(b.row[3]);let g=null,bs=-9;for(let i=0;i<60;i++){const a=rnd(0,2*PI),d=sqrt(random())*(first?1:R*2.2+.25),x=(first?at[0]:b.home[0])+cos(a)*d,z=(first?at[1]:b.home[1])+sin(a)*d;if(hypot(x-at[0],z-at[1])>RULES.land||!b.always(x,z))continue;const q=min(1.05,room(b,x,z))-.1*random();if(q>bs){bs=q;g=[x,z]}}
+  function settle(b,first){const s=sheet(b),R=s.range*M*RULES.scale;if(b.season&&!first&&b.season.at==='wet')return 0;const at=G.region(b.row[3]);let g=null,bs=-9;for(let i=0;i<60;i++){const a=rnd(0,2*PI),d=sqrt(random())*(first?1:R*2.2+.25),x=(first?at[0]:b.home[0])+cos(a)*d,z=(first?at[1]:b.home[1])+sin(a)*d;if(hypot(x-at[0],z-at[1])>RULES.land||!b.always(x,z))continue;const q=min(1.05,room(b,x,z))*(G.country?.4+.6*fits(b.id,G.country(x,z)):1)-.1*random();if(q>bs){bs=q;g=[x,z]}}
     if(!g)return 0;if(bs<.8&&s.apart>=.3&&!first)return -1;b.home=[...g,R];if(b.season)b.season.home=[...b.home];return 1}
   function arrive(id){const s=TRAITS[id],r=row[id],probe=beasts.find(b=>b.id===id);if(!probe||total()>=RULES.top)return;const at=G.region(r[3]);let p=null;
     // from the edge of the map, on the side nearest where its kind lives
