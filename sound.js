@@ -96,6 +96,7 @@ let small=0;export function foley(type,m,vol,get){if(!on||!ac||ac.state!=='runni
   case'knap':hiss(g,{dur:.035,f:[5200,3600],q:5,vol:1.5});hiss(g,{at:.012,dur:.05,f:[2900,1900],q:3,vol:.8});break;
   case'whittle':e=hiss(g,{dur:.2,f:[2400,3800],q:2.2,vol:.7});break;
   case'whoosh':e=hiss(g,{dur:.18,f:[500,1500],q:1.2,vol:.6});break;
+  case'thunder':e=3.6;hiss(g,{dur:.12,f:[2600,500],q:.6,vol:1});for(let i=0;i<7;i++)hiss(g,{at:.05+i*.38+rnd(0,.2),dur:rnd(.5,1.1),f:[rnd(120,260),60],q:.7,vol:1.5*(1-i/8)});break;
   case'crackle':for(let i=0;i<4;i++)e=hiss(g,{at:rnd(0,.5),dur:.03,f:[rnd(1800,4200),1500],q:3,vol:rnd(.3,1)});e=.6;hiss(g,{dur:.6,f:[420,360],q:.7,vol:.25});break;
   case'cricket':{const f=rnd(3100,5200),n=4+(Math.random()*9|0),r=rnd(.045,.075);const t=ac.currentTime+.01,o=ac.createOscillator(),q=ac.createGain();o.frequency.value=f;q.gain.setValueAtTime(0,t);for(let i=0;i<n;i++){q.gain.setValueAtTime(0,t+i*r);q.gain.linearRampToValueAtTime(.3,t+i*r+r*.25);q.gain.linearRampToValueAtTime(0,t+i*r+r*.7)}o.connect(q).connect(g);o.start(t);o.stop(t+n*r+.02);e=n*r}}
   setTimeout(()=>{small--;g.disconnect();p.disconnect()},(e||.5)*1000+500)}
