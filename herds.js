@@ -5,7 +5,7 @@
 // That plant-eating dinosaurs migrated is known from the chemistry of Camarasaurus teeth (Fricke and others 2011), some 60 million years later.
 // For the animals here it is a guess, from that, from their size and from what large plant-eaters do today where the rain is seasonal.
 const {hypot,min,max,abs,random,sin,cos,floor,PI}=Math,rnd=(a,b)=>a+random()*(b-a);
-import {TRAITS} from './traits.js?v=1798500000';
+import {TRAITS} from './traits.js?v=1798500600';
 export const RULES={  // who goes is in traits.js: migrates
   spread:25,       // days. Each region sets off up to this long before or after the season turns, so they don't all go at once
   kinds:2,         // days between the first kind to leave and the last, within a region

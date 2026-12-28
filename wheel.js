@@ -1,0 +1,53 @@
+// The one round button in Walk, and the round menu behind it. A tap uses whatever is in your hand. Holding it opens the menu: slide towards something and let go, or let go in the middle and tap.
+// Everything else that used to stand on the screen is reached from here, so the world stays in view. To add something, give it a place in spots() or in a sub-menu.
+// The old buttons are still in the page, unseen in Walk, and the menu presses them: what they do is decided where it always was.
+const $=i=>document.getElementById(i),{PI,cos,sin,hypot,atan2,round}=Math,NS='http://www.w3.org/2000/svg';
+const I={hand:'M8 12V5.500a1.500 1.500 0 0 1 3 0V11M11 10.500V4a1.500 1.500 0 0 1 3 0v6.500M14 11V5.500a1.500 1.500 0 0 1 3 0V14c0 4-2 6.500-5.500 6.500-3 0-4.300-1.500-5.700-4.300L4 12.800c-.6-1.500 1.300-2.500 2.300-1.200L8 14',
+  stick:'M5 20L18 4M11.500 12l5 1',stone:'M4 15l2.500-6L12 6l6 2.500 2 6-4 4H7z',knife:'M12 3l3.500 5-2 7h-3l-2-7zM10.500 15v6h3v-6',axe:'M7 21L15 5M10.500 5.500c3-3 7-2 9 1.500l-4.500 4.500z',spear:'M4 20L16.500 7.500M20.500 3.500l-1.500 6-4.500-4.500z',
+  torch:'M8 21l4-9M13 12c-3-1-3.500-4-1-6.500 0 1.500 1 2 1.500 1 .5-1.500 0-3 0-4 3 2 5 5 3.500 7.500-.8 1.500-2.300 2.300-4 2z',food:'M14.500 3.500a6 6 0 0 1 5 9.500c-2 2.800-5.500 3-8 2l-3 3a1.900 1.900 0 1 1-2.700 1.200A1.900 1.900 0 1 1 7 16.500l2.600-2.900c-1-2.600-.8-6 2-8.500a5.800 5.800 0 0 1 2.900-1.600z',
+  bag:'M5 9h14l-1.500 11h-11zM8.500 9a3.500 3.500 0 0 1 7 0',sneak:'M4 18h16M6 14c2-4 5-6 8-6l3 2M14 8a2 2 0 1 1 3.500-1.500',walk:'M8 21l3-6.500L10 9l4 1 3 2.500M10 9l-3 1.500-1 3M11 14.500l3.500 2L16 21M13 2.500a2 2 0 1 0 .1 0',loud:'M4 10v4h3l5 4V6L7 10zM15.500 9a4 4 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11',
+  sky:'M2 9c3.500-2.500 7-2 10 2.500C15 7 18.500 6.500 22 9M12 11.500c-.8 2-.8 4 0 6 .8-2 .8-4 0-6',menu:'M5 7h14M5 12h14M5 17h14',up:'M12 20V5M6 11l6-6 6 6',here:'M6 12h.1M12 12h.1M18 12h.1'};
+I.bonespear=I.tuskspear=I.hardspear=I.spear;
+// things that burn, and things to burn them with
+Object.assign(I,{made:'M7 21l5-10M9.500 9.500l5.500 2.700 2-4.500-5.300-2.500zM13 4c.5-1 .3-1.800 0-2.500 1.500.5 2.500 1.700 2.200 3',firesticks:'M12 3v13M4 18.500h16M9.500 18.500a2.500 2.500 0 0 1 5 0',tinder:'M12 5a7 7 0 1 0 7 7 5 5 0 1 0-5 5 3 3 0 1 0-3-3',kindling:'M5 18c0-6 6-6 6-1s-5 3-3-2 8-7 10-10M13 14c3-3 6-1 4 2',fibre:'M12 21V8M12 21C11 14 8 9 5 7M12 21c1-7 4-12 7-14M12 21C10 17 6 14 3.500 13.500M12 21c2-4 6-7 8.500-7.500',twigs:'M8 21l4-18M12 21L9 4M16 21L13 4M10 12l-4-4M13.500 10L18 6',bark:'M8 3c-2 6-2 12 0 18h8c-2-6-2-12 0-18zM11 7v4M12 13v5',log:'M4 9h12a3 4 0 0 1 0 8H4a3 4 0 0 1 0-8zM16 9a3 4 0 0 0 0 8',punk:'M5 16c-1-5 2-9 6-9 5-2 9 2 8 6 0 4-4 6-7 5-3 1-6 1-7-2zM10 12h.1M14 11h.1M13 15h.1',resin:'M12 3c4 5 6 8 6 11a6 6 0 0 1-12 0c0-3 2-6 6-11z',tallow:'M5 15c0-5 3-8 7-8s7 3 7 7-3 4-7 4-7 0-7-3zM9 12c1-1.500 2.500-2 4-2',embers:'M4 14a8 6 0 0 0 16 0zM9 11c0-2 2-2 2-4M14 11c0-2 2-2 2-4'});
+I.gum=I.resin;I.grease=I.oil=I.tallow;
+export const icon=k=>{const s=document.createElementNS(NS,'svg'),p=document.createElementNS(NS,'path');s.setAttribute('viewBox','0 0 24 24');s.setAttribute('aria-hidden','true');p.setAttribute('d',I[k]||I.here);s.append(p);return s};
+// how long a press is a hold, and how far to slide before it points at something, in pixels
+const HOLD=240,FAR=30;
+
+export function wheel({me,camp,stance}){
+  const B=$('held'),R=$('ring'),btn=(k,n,f,sub)=>({k,n,f,sub});let open=null,on=-1,press=null,skip=0;
+  const things=()=>[btn('hand','Empty hands',()=>camp().takeUp('')),...camp().holds().map(h=>btn(h.k,h.n,()=>camp().takeUp(h.k)))];
+  // eight places, always in the same spot so that your thumb can learn them. null leaves a gap. The first is straight up, then clockwise
+  const spots=()=>{const st=me().st,more=camp().acts;return[
+    more.length?btn('here','Do here',0,()=>camp().acts.map((o,i)=>btn('hand',o.n,()=>camp().pick(o.n)))):null,
+    camp().holds().length?btn(camp().data.held||'hand','Hold',0,things):null,
+    btn('bag','Bag',()=>$('pack').click()),
+    btn('loud',st==='loud'?'Calm down':'Be loud',()=>stance(st==='loud'?'walk':'loud')),
+    btn('menu','Menu',()=>$('menu').click()),
+    btn('up','Stop walking',()=>$('up').click()),
+    $('sky')&&!$('sky').hidden?btn('sky','Look from above',()=>$('sky').click()):null,
+    btn('sneak',st==='sneak'?'Stand up':'Sneak',()=>stance(st==='sneak'?'walk':'sneak'))]};
+  function point(i){if(i===on)return;on=i;[...R.children].forEach(b=>b.classList.toggle('on',+b.dataset.i===i));if(i>=0)try{navigator.vibrate?.(8)}catch{}}
+  function draw(L,list){open=L;on=-1;R.className=list?'list':'';
+    R.replaceChildren(...L.map((o,i)=>{if(!o)return'';const b=document.createElement('button'),s=document.createElement('span');b.dataset.i=i;s.textContent=o.n;if(!list||o.k!=='hand'||L.some(q=>q&&q.k!=='hand'))b.append(icon(o.k));b.append(s);if(!list){const a=i/L.length*2*PI;b.style.left=50+42*sin(a)+'%';b.style.top=50-42*cos(a)+'%'}b.onclick=()=>choose(i);return b}).filter(Boolean));
+    R.hidden=$('ringback').hidden=false;document.body.classList.add('ring');B.setAttribute('aria-expanded','true')}
+  function shut(){if(!open)return;open=null;on=-1;R.hidden=$('ringback').hidden=true;document.body.classList.remove('ring');B.setAttribute('aria-expanded','false')}
+  function choose(i){const o=open?.[i];if(!o)return shut();if(o.sub){const L=o.sub();if(!L.length)return shut();return draw(L,true)}shut();o.f()}
+  const show=()=>{if(!me()||me().dead||document.body.classList.contains('sky')||camp().busy())return false;draw(spots());try{navigator.vibrate?.(14)}catch{}return true};
+  const more=()=>{if(me()&&!me().dead)draw(camp().acts.map((o,i)=>btn('hand',o.n,()=>camp().pick(o.n))),true)};
+
+  B.setAttribute('aria-haspopup','true');B.setAttribute('aria-expanded','false');
+  B.addEventListener('contextmenu',e=>{e.preventDefault();if(!press&&!open)show()});
+  B.addEventListener('pointerdown',e=>{if(e.button)return;skip=0;if(open){shut();skip=1;return}try{B.setPointerCapture(e.pointerId)}catch{}press={id:e.pointerId,at:e.timeStamp,x:e.clientX,y:e.clientY,t:setTimeout(()=>{if(press&&show()){press.open=1;skip=1;aim()}},HOLD)}});
+  // which way the thumb has slid since it went down. It may already have moved before a slow frame let the menu open
+  const aim=()=>{const dx=press.dx||0,dy=press.dy||0;if(hypot(dx,dy)<FAR)return point(-1);const n=open.length,i=(round(atan2(dx,-dy)/(2*PI)*n)+n)%n;point(open[i]?i:-1)};
+  B.addEventListener('pointermove',e=>{if(!press||press.id!==e.pointerId)return;press.dx=e.clientX-press.x;press.dy=e.clientY-press.y;if(press.open&&open)aim()});
+  B.addEventListener('pointerup',e=>{if(!press||press.id!==e.pointerId)return;const p=press;press=null;clearTimeout(p.t);if(p.open){if(open&&on>=0)choose(on)}else if(e.timeStamp-p.at>HOLD&&show())skip=1}); // a slow frame can hold the timer up
+  B.addEventListener('pointercancel',()=>{if(press){clearTimeout(press.t);if(press.open)shut();press=null}});
+  // the click that ends a hold is not a tap
+  B.addEventListener('click',e=>{if(skip){skip=0;e.stopImmediatePropagation()}},true);
+  $('mood').onclick=()=>stance('walk');$('more').onclick=more;
+  $('ringback').addEventListener('pointerdown',shut);
+  addEventListener('keydown',e=>{if(!me()||e.repeat||e.ctrlKey||e.metaKey||e.altKey||!$('bag').hidden||camp().easel.isOpen)return;if(e.key.toLowerCase()==='r'){if(open)shut();else if(show())R.querySelector('button')?.focus()}else if(e.key==='Escape'&&open){e.stopImmediatePropagation();shut()}},true);
+  return{shut,show,more,get open(){return open}}}
