@@ -15,9 +15,9 @@
 //   Coelophysis does not come in two sexes by size. The differences are from growing at different rates: Griffin and Nesbitt 2016
 // Births, lifespans and home ranges go by size, as they do in living animals: small ones breed fast and die young, and hunters need more room than plant-eaters.
 // The times are squeezed. A real Plateosaurus took years to grow up; here it takes days of play, or nobody would ever see it happen. Every number for time is a guess in that sense.
-import {HUMANS} from './humans.js?v=1798492800';
-import {SENSES} from './senses.js?v=1798492800';
-import {toughness} from './toughness.js?v=1798492800';
+import {HUMANS} from './humans.js?v=1798496000';
+import {SENSES} from './senses.js?v=1798496000';
+import {toughness} from './toughness.js?v=1798496000';
 const {min,max,sqrt,round}=Math,r2=v=>+v.toPrecision(3),clamp=(v,a,b)=>min(b,max(a,v));
 export const SURE=['fossil','living','guess'],REALM=['land','shore','lake','sea','air','tree'];
 const n=(group,min,max,unit,what)=>({t:'number',group,min,max,unit,what}),y=(group,what)=>({t:'bool',group,what}),o=(group,of,what)=>({t:'choice',group,of,what});

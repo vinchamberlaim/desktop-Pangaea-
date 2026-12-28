@@ -8,7 +8,7 @@
 // Plants, bugs and small water life are only numbers, one for each region, where 1 is the usual amount. So are the animals nobody is near, as good as:
 // each is looked at about once a second, and a hunter's search for prey happens only when it's hungry.
 // Hunger: 0 is full, 1 is hungry and looking, 2 is dead. All times are in days of this world, and a day is about five minutes.
-import {TRAITS} from './traits.js?v=1798492800';
+import {TRAITS} from './traits.js?v=1798496000';
 const {hypot,min,max,abs,random,sin,cos,round,ceil,sqrt,exp,PI}=Math,rnd=(a,b)=>a+random()*(b-a),clamp=(v,a=0,b=1)=>min(b,max(a,v)),M=1/22;
 export const RULES={
   scale:1,          // every territory times this. The map is 136 m across, so they are far smaller than in life. Raise it when the world grows
@@ -64,6 +64,8 @@ export function foodweb(G){
       const e=hypot(o.x-b.x,o.z-b.z)*(1.4-min(.7,sheet(o).length/L))/k/b.airs(o);if(e<d){d=e;g=o}}return g}
   // how much hunger a carcass of this weight can take away, all told
   const mass=b=>sheet(b).weight*min(1,b.grow||1)**3,worth=(b,c)=>mass(c)/(mass(b)*RULES.meal);
+  // how hungry it is after eating something that weighs kg
+  const fill=(b,kg)=>max(RULES.gorge,b.hunger-kg/(mass(b)*RULES.meal));
   function chew(b,c,dt){const w=worth(b,c),n=min(.09*dt,w*c.meat,w*dt*.25,max(0,b.hunger-RULES.gorge));b.hunger-=n;c.meat-=n/w;return n>0&&b.hunger>RULES.gorge+.01}
   // fish and flyers: pick one out, go after it, and take it. Out of sight it is over at once
   function fishing(b,el){const s=sheet(b);if(b.quarry){const o=b.quarry,d=hypot(o.x-b.x,o.z-b.z);b.tries=(b.tries||0)+el;if(!alive(o)||b.tries>14){b.quarry=null;b.again=G.now()+rnd(20,50);return}
@@ -123,12 +125,12 @@ export function foodweb(G){
   function killed(b,by){note(by.id==='you'?'you':by.id==='fall'?'other':'eaten',b.id)}
 
   /* ---------------- keeping it between visits ---------------- */
-  const KEY='foodweb1',f2=v=>+v.toFixed(2);function state(){const n={};for(const r of BIG)n[r[0]]=[];for(const b of beasts)if(alive(b)&&n[b.id]&&b.home){const h=b.season?.home||b.home;n[b.id].push([f2(b.grow),f2(b.hunger),f2(h[0]),f2(h[1]),b.child?1:0])}return{v:1,green:Object.values(green).map(f2),fry:Object.values(fry).map(f2),bugs:BUGS.map(r=>Object.values(bugs[r[0]]).map(f2)),n}}
+  const KEY='foodweb1',f2=v=>+v.toFixed(2);function state(){const n={};for(const r of BIG)n[r[0]]=[];for(const b of beasts)if(alive(b)&&n[b.id]&&b.home){const h=b.season?.home||b.home;n[b.id].push([f2(b.grow),f2(b.hunger),f2(h[0]),f2(h[1]),b.child?1:0,b.no])}return{v:1,green:Object.values(green).map(f2),fry:Object.values(fry).map(f2),bugs:BUGS.map(r=>Object.values(bugs[r[0]]).map(f2)),n}}
   const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify(state()))}catch{}};
   let old=null;try{old=JSON.parse(localStorage.getItem(KEY));if(old?.v!==1)old=null}catch{}
   // who to put on the map when the game opens: [grow, hunger, home x, home z, still a child], one for each
   const cast=r=>old?.n[r[0]]||Array.from({length:r[4]},()=>null);
   function start(){if(old){Object.keys(green).forEach((k,i)=>green[k]=old.green[i]??1);Object.keys(fry).forEach((k,i)=>fry[k]=old.fry[i]??1);BUGS.forEach((r,i)=>Object.keys(bugs[r[0]]).forEach((k,j)=>bugs[r[0]][k]=old.bugs[i]?.[j]??1));tally()}
-    recount();for(const b of beasts){if(b.bad||b.dom==='march')continue;b.wt=G.now()-rnd(0,1);if(b.kept){const[g,h,x,z,c]=b.kept;b.grow=g;b.hunger=h;b.child=c;if(b.always(x,z)){b.home=[x,z,sheet(b).range*M];b.x=x;b.z=z}continue}
+    recount();for(const b of beasts){if(b.bad||b.dom==='march')continue;b.wt=G.now()-rnd(0,1);if(b.kept){const[g,h,x,z,c,no]=b.kept;b.was=no;b.grow=g;b.hunger=h;b.child=c;if(b.always(x,z)){b.home=[x,z,sheet(b).range*M];b.x=x;b.z=z}continue}
       b.hunger=rnd(.15,.95);if(sheet(b).apart>=.3&&b.dom!=='tree'&&b.dom!=='air'&&settle(b,1)){b.x=b.home[0];b.z=b.home[1]}else b.home[2]=max(.14,sheet(b).range*M*RULES.scale)}}
-  return{step,start,cast,prey,chew,worth,killed,leave,state,keep,log,count,recount,total,room,reach,living,green,fry,bugs,insects:r=>insects[r],water:r=>water[r],bold:b=>1+.6*want(b),hunts:b=>sheet(b).eatsMeat,scavenges:b=>sheet(b).eatsCarrion,many:(id,r)=>bugs[id]?.[r]??bugs[id]?.W??1,want}}
+  return{step,start,cast,fill,prey,chew,worth,killed,leave,state,keep,log,count,recount,total,room,reach,living,green,fry,bugs,insects:r=>insects[r],water:r=>water[r],bold:b=>1+.6*want(b),hunts:b=>sheet(b).eatsMeat,scavenges:b=>sheet(b).eatsCarrion,many:(id,r)=>bugs[id]?.[r]??bugs[id]?.W??1,want}}
