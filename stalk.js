@@ -135,4 +135,4 @@ export function stalk(G){
     if(e.st==='loud'){e.yell=(e.yell??.3)-dt;if(e.yell<=0){if(e.air>.14){e.air-=.085;e.yell=rnd(1.5,2.2);shout();if(wet)G.splash()}else e.yell=.8}}
     // you learn it by getting near things that don't know you're there
     if(e.st==='sneak'&&(sec+=dt)>1){sec=0;if(G.nearL().some(b=>!b.dead&&!b.bad&&!b.met&&!b.mine&&!b.sc&&!(b.tame>.3)&&b.pose!=='sleep'&&b.size>.02&&HUMANS[b.id]&&hypot(b.x-e.x,b.z-e.z)<HUMANS[b.id].at*M*1.15))G.practise()}}
-  return{learn,ease,odds,sour,haunt,remember,keep,recall,mind,mates,step,stride,cover,under,hidden,spook,fish,disturb,dart,drift,shout,drive,brink,tumble,cowed,regrow:()=>grid=null}}
+  return{crew,mates,learn,ease,odds,sour,haunt,remember,keep,recall,mind,step,stride,cover,under,hidden,spook,fish,disturb,dart,drift,shout,drive,brink,tumble,cowed,regrow:()=>grid=null}}
