@@ -1,0 +1,194 @@
+// Living off the land on foot: gathering, making, fire, food, walls and weapons. The numbers are in rules.js; this puts them in the world.
+// life.js calls camp() once with what it needs to know about the world, and then the functions at the bottom.
+import * as T from 'three';
+import {THINGS,HOLD,some,MAKE,lacking,HUNGER,FOODCAP,BASKETCAP,COOK,BURN,isGrub,age,fill,risk,stateOf,foodName,pieces,wound,CELL,looseAt} from './rules.js?v=1798491700';
+import {toughness} from './toughness.js?v=1798491700';
+const {sin,cos,PI,hypot,min,max,abs,random,floor,exp}=Math,U=22,M=1/U,clamp=(v,a=0,b=1)=>min(b,max(a,v)),rnd=(a,b)=>a+random()*(b-a),lerp=(a,b,t)=>a+(b-a)*t,$=i=>document.getElementById(i);
+const wrap=a=>Math.atan2(sin(a),cos(a)),el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e};
+// animals keep this far from a fire that is burning well: 7 metres
+const FEAR=.32,WARM=.1,WALL=2.2*M;
+
+/* ---------------- shapes, all in metres ---------------- */
+const paint=(g,c,k=.18)=>{g=g.index?g.toNonIndexed():g;const n=g.attributes.position.count,a=new Float32Array(n*3),q=new T.Color(c);let s=1;for(let i=0;i<n;i++){if(i%3===0)s=1+(random()-.5)*2*k;a.set([q.r*s,q.g*s,q.b*s],i*3)}g.setAttribute('color',new T.BufferAttribute(a,3));g.deleteAttribute('uv');return g};
+function fuse(L){const g=new T.BufferGeometry;for(const k of['position','normal','color']){const n=L.reduce((s,q)=>s+q.attributes[k].array.length,0),a=new Float32Array(n);let o=0;for(const q of L){a.set(q.attributes[k].array,o);o+=q.attributes[k].array.length}g.setAttribute(k,new T.BufferAttribute(a,3))}return g}
+const WOOD='#7a5a3c',PALE='#c9a878',GREY='#6b665f',FLINT='#55524d',GREEN='#8a9a4a',STRAW='#b39a5a';
+// a rough stick along y, thicker at the bottom
+function rod(l,r,c=WOOD){const g=new T.CylinderGeometry(r*.7,r,l,7,5),p=g.attributes.position;for(let i=0;i<p.count;i++){const y=p.getY(i)/l;p.setX(i,p.getX(i)+r*.7*sin(y*7));p.setZ(i,p.getZ(i)+r*.5*cos(y*5))}g.computeVertexNormals();return paint(g,c)}
+function lump(r,c,sq=.7,sharp=0){const g=new T.IcosahedronGeometry(r,sharp?0:1),p=g.attributes.position,m=new Map;for(let i=0;i<p.count;i++){const k=[p.getX(i),p.getY(i),p.getZ(i)].map(v=>v.toFixed(4)).join();if(!m.has(k))m.set(k,.78+.44*random());const s=m.get(k);p.setXYZ(i,p.getX(i)*s*1.15,p.getY(i)*s*sq,p.getZ(i)*s)}g.computeVertexNormals();return paint(g,c,.12)}
+function tuft(){const L=[];for(let i=0;i<13;i++){const a=i*2.4,h=rnd(.4,.68),g=new T.ConeGeometry(.016,h,3).translate(0,h/2,0).rotateZ(rnd(.1,.5)).rotateY(a);L.push(paint(g,i%3?GREEN:STRAW))}return fuse(L)}
+const flake=()=>{const g=new T.ConeGeometry(.034,.17,4,1).scale(1,1,.3);return paint(g,FLINT,.3)};
+const wrapOf=(y,r)=>paint(new T.CylinderGeometry(r,r,.07,7).translate(0,y,0),STRAW,.3);
+const flesh=(c,s=1)=>paint(new T.SphereGeometry(.085*s,9,7).scale(1.25,.8,.75),['#8e2622','#6b3f22','#1f1713'][c],.16);
+const SHAPE={stick:()=>fuse([rod(1.05,.022),rod(.26,.01).rotateZ(-.8).translate(.09,.22,0)]),stone:()=>lump(.075,GREY),flint:()=>lump(.07,FLINT,.6,1),fibre:tuft,
+  knife:()=>fuse([flake().translate(0,.14,0),wrapOf(0,.019),rod(.11,.017,PALE).translate(0,-.02,0)]),
+  axe:()=>fuse([rod(.62,.02),lump(.085,GREY,.6,1).scale(1.25,1,.55).translate(.05,.27,0),wrapOf(.26,.032)]),
+  spear:()=>fuse([rod(1.75,.014),paint(new T.ConeGeometry(.012,.2,7).translate(0,.96,0),PALE)]),
+  food0:()=>flesh(0),food1:()=>flesh(1),food2:()=>flesh(2),grub:()=>fuse([0,1,2].map(i=>paint(new T.CapsuleGeometry(.011,.035,3,6).rotateZ(1.4).translate(i*.012-.01,i*.018,(i%2)*.02),'#e4d3a8',.08))),
+  basket(){const L=[];for(let k=0;k<6;k++)L.push(paint(new T.TorusGeometry(.2+.05*sin(k/5*2.4),.028,5,16).rotateX(PI/2).translate(0,.03+k*.055,0),k%2?STRAW:'#94803f',.2));L.push(paint(new T.CylinderGeometry(.2,.2,.02,14).translate(0,.02,0),'#6b5a30'));return fuse(L)},
+  pile:()=>fuse([rod(.9,.022).rotateZ(1.5).translate(0,.04,0),rod(.8,.02).rotateZ(1.6).rotateY(.7).translate(0,.07,.03),lump(.08,GREY).translate(.15,.06,.12),lump(.07,FLINT,.6,1).translate(-.16,.05,.1),paint(new T.SphereGeometry(.17,9,6).scale(1,.55,.8).translate(0,.09,-.08),'#94803f')]),
+  hearth(){const L=[];for(let i=0;i<9;i++)L.push(lump(.11,GREY).rotateY(i).translate(cos(i*.698)*.42,.045,sin(i*.698)*.42));for(let i=0;i<7;i++)L.push(rod(.62,.028,i%2?'#33261c':WOOD).translate(0,.3,0).rotateZ(.62).rotateY(i*.9));L.push(paint(new T.CylinderGeometry(.33,.36,.03,12).translate(0,.015,0),'#241f1b',.2));return fuse(L)},
+  wall(){const L=[];for(let i=0;i<12;i++){const h=rnd(1.45,1.8);L.push(rod(h,.045,i%3?WOOD:'#6a4d33').rotateZ(rnd(-.05,.05)).translate(-1.03+i*.187,h/2-.12,rnd(-.02,.02)))}for(const y of[.5,1.15])L.push(rod(2.2,.03,'#8b6a48').rotateZ(PI/2).translate(0,y,.06),rod(2.2,.026,'#8b6a48').rotateZ(PI/2).translate(0,y+.05,-.06));for(let i=0;i<6;i++)L.push(paint(new T.TorusGeometry(.065,.014,4,7).rotateY(PI/2).translate(-.94+i*.374,.52,0),STRAW),paint(new T.TorusGeometry(.065,.014,4,7).rotateY(PI/2).translate(-.94+i*.374,1.17,0),STRAW));return fuse(L)},
+  hand(){const s='#a87350',L=[paint(new T.CylinderGeometry(.031,.045,.34,9).rotateX(PI/2).translate(0,-.012,.2),s,.05),paint(new T.SphereGeometry(.045,10,8).scale(.95,.85,1.1),s,.05)];for(let i=0;i<4;i++)L.push(paint(new T.CapsuleGeometry(.0115,.04,3,7).rotateZ(PI/2).translate(-.012,.026-i*.019,-.036),s,.05));L.push(paint(new T.CapsuleGeometry(.0125,.04,3,7).rotateX(1.1).translate(.03,.03,-.03),s,.05));return fuse(L)}};
+
+export function camp(G){
+  const {ht,hw,wl,trees,plants,beasts,solid,wor,HUMANS}=G,KEY='camp1';
+  const fresh=()=>({t:0,bag:{},food:[],belly:.8,held:'',fires:[],baskets:[],walls:[],piles:[],taken:{},extra:[],eaten:{},killed:{}});
+  let D=fresh();try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.bag)D={...D,...s}}catch{}
+  let dirty=0,saveT=0;const save=()=>{dirty=0;try{localStorage.setItem(KEY,JSON.stringify(D))}catch{}},touch=()=>{dirty=1;if(!$('bag').hidden)panel()};
+  addEventListener('visibilitychange',()=>{if(document.hidden&&dirty)save()});
+
+  /* ---------------- drawing ---------------- */
+  const mat=new T.MeshStandardMaterial({vertexColors:true,roughness:.9,clippingPlanes:G.clip,envMapIntensity:.4,side:T.DoubleSide}),handM=new T.MeshStandardMaterial({vertexColors:true,roughness:.75,envMapIntensity:.4}),
+    ghostM=new T.MeshBasicMaterial({color:'#8dff9a',transparent:true,opacity:.4,depthWrite:false}),geo={},shape=k=>geo[k]??=SHAPE[k]().scale(M,M,M);
+  const mesh=(k,x,z,a=0,m=mat)=>{const o=new T.Mesh(shape(k),m);o.position.set(x,ht(x,z),z);o.rotation.y=a;o.castShadow=o.receiveShadow=true;wor.add(o);return o};
+  const live=new Map; // what has a shape in the world, by the thing it stands for
+  const show=(o,k)=>{const m=mesh(k,o.x,o.z,o.a||0);live.set(o,m);return m},hide=o=>{const m=live.get(o);if(!m)return;wor.remove(m);live.delete(o);m.traverse(q=>{if(q.isPoints){q.geometry.dispose();q.material.dispose()}})};
+  const BLOCKK=['stick','stone','flint','fibre'],NL=90,loose={};for(const k of BLOCKK){const im=new T.InstancedMesh(shape(k),mat,NL);im.frustumCulled=false;im.castShadow=true;im.receiveShadow=true;im.count=0;wor.add(im);loose[k]=im}
+  // a slow glint over anything you could pick up, so it can be found among the ferns
+  const glintG=new T.BufferGeometry;glintG.setAttribute('position',new T.BufferAttribute(new Float32Array(NL*4*3),3));glintG.setDrawRange(0,0);
+  const EYE={value:new T.Vector3},glint=new T.Points(glintG,new T.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{PX:G.PX,tm:G.TIME,EYE},vertexShader:'uniform float PX,tm;uniform vec3 EYE;varying float a;void main(){float d=length(position-EYE),s=sin(position.x*913.+position.z*517.);a=smoothstep(.42,.2,d)*(.3+.7*pow(.5+.5*sin(tm*1.7+s*9.),4.));vec4 v=modelViewMatrix*vec4(position,1.);gl_Position=projectionMatrix*v;gl_PointSize=a<.01?0.:clamp(PX*length(modelMatrix[0].xyz)*.0042/-v.z,3.,26.);}',fragmentShader:'varying float a;void main(){vec2 p=abs(gl_PointCoord-.5);float s=smoothstep(.5,0.,p.x+p.y+7.*p.x*p.y*4.);gl_FragColor=vec4(1.,.93,.72,s*a*.9);}'}));glint.frustumCulled=false;glint.renderOrder=8;glint.visible=false;wor.add(glint);
+  const lamp=new T.PointLight('#ff9a45',0,1.4,2);wor.add(lamp);
+  function flames(){const n=34,p=new Float32Array(n*3),g=new T.BufferGeometry;for(let i=0;i<n;i++)p.set([random(),random(),i<22?0:1],i*3);g.setAttribute('position',new T.BufferAttribute(p,3));
+    const o=new T.Points(g,new T.ShaderMaterial({transparent:true,depthWrite:false,blending:T.CustomBlending,blendSrc:T.OneFactor,blendDst:T.OneMinusSrcAlphaFactor,uniforms:{PX:G.PX,tm:G.TIME,WD:G.WD,WX:G.WX,on:{value:1},lt:{value:G.light}},
+      vertexShader:`uniform float PX,tm,on;uniform vec2 WD;uniform vec4 WX;varying float a,s,t;void main(){s=position.z;t=fract(tm*(s<.5?1.25:.13)*(.75+.5*position.x)+position.y);float r=position.x*6.283*7.;vec3 p;float z;
+        if(s<.5){p=vec3(cos(r)*.011*(1.-t),.004+t*.034*on,sin(r)*.011*(1.-t));z=.0125*(1.-t*.7)*on;a=smoothstep(0.,.15,t)*(1.-t);p.xz+=WD*t*t*.012*(.3+WX.z);}
+        else{p=vec3(cos(r)*.007,.035+t*.3,sin(r)*.007);p.xz+=WD*t*(.05+.4*WX.z);z=.02+.075*t;a=smoothstep(0.,.12,t)*(1.-t)*.24*on;}
+        vec4 v=modelViewMatrix*vec4(p,1.);gl_Position=projectionMatrix*v;gl_PointSize=clamp(PX*length(modelMatrix[0].xyz)*z/-v.z,1.,260.);}`,
+      fragmentShader:'uniform vec3 lt;varying float a,s,t;void main(){vec2 q=gl_PointCoord-.5;float d=smoothstep(.5,.05,length(q));if(s<.5){vec3 c=mix(vec3(.75,.42,.12),vec3(.5,.09,.01),smoothstep(0.,.75,t));gl_FragColor=vec4(c*d*a*1.1,d*a*.25);}else{float k=d*a;gl_FragColor=vec4(lt*.5*k,k);}}'}));o.frustumCulled=false;o.renderOrder=8;return o}
+  function showFire(f){const m=show(f,'hearth');m.fl=flames();m.add(m.fl);m.bits=[];dress(f)}
+  // the pieces of meat propped over a fire
+  function dress(f){const m=live.get(f);if(!m)return;for(const b of m.bits)m.remove(b);m.bits=f.food.map((p,i)=>{const a=i*2.09+.5,o=new T.Mesh(shape(isGrub(p)?'grub':'food'+p.c),mat);o.position.set(cos(a)*.24*M,.38*M,sin(a)*.24*M);o.rotation.y=-a;o.castShadow=true;m.add(o);const s=new T.Mesh(shape('stick'),mat);s.scale.set(.7,.62,.7);s.position.set(cos(a)*.36*M,.26*M,sin(a)*.36*M);s.rotation.set(0,-a,.55,'YXZ');m.add(s);return[o,s]}).flat()}
+
+  /* ---------------- what is lying about ---------------- */
+  // things taken grow or turn up again after a while. Trees and logs are remembered the same way
+  const here=(x,z)=>{const h=ht(x,z);if(h<.004||h>.45||hw(x,z)<.001||abs(x)>2.05||abs(z)>2.05||G.slope(x,z)>.6||solid(x,z,.004,.02))return null;return{wood:clamp(G.woodAt(x,z)),wet:clamp(1-G.wetAt(x,z)/.12)}};
+  let near=[],cell='';const free=(key,back)=>!(D.t-D.taken[key]<back);
+  function scatter(x,z){const ci=floor(x/CELL),cj=floor(z/CELL);cell=ci+','+cj;near=[];for(let i=-4;i<=4;i++)for(let j=-4;j<=4;j++){const o=looseAt(ci+i,cj+j,here);if(o&&free(o.key,THINGS[o.k].back))near.push(o)}
+    for(const o of D.extra)if(hypot(o.x-x,o.z-z)<.6)near.push(o);const m=new T.Matrix4,q=new T.Quaternion,e=new T.Euler,p=new T.Vector3,s=new T.Vector3,n={};for(const k of BLOCKK)n[k]=0;let g=0;const A=glintG.attributes.position;
+    for(const o of near){if(n[o.k]>=NL)continue;const flat=o.k==='stick',h=ht(o.x,o.z);m.compose(p.set(o.x,h+(flat?.024:o.k==='fibre'?0:.03)*M,o.z),q.setFromEuler(e.set(0,o.a,flat?PI/2:0,'YXZ')),s.setScalar(o.s||1));loose[o.k].setMatrixAt(n[o.k]++,m);A.setXYZ(g++,o.x,h+(o.k==='fibre'?.35:.16)*M,o.z)}
+    for(const k of BLOCKK){loose[k].count=n[k];loose[k].instanceMatrix.needsUpdate=true}glintG.setDrawRange(0,g);A.needsUpdate=true}
+  const drop=(k,x,z)=>{D.extra.push({k,x:+x.toFixed(4),z:+z.toFixed(4),a:random()*6.3,s:1});if(D.extra.length>40)D.extra.shift();cell=''};
+
+  /* ---------------- telling you things ---------------- */
+  let gotT=0;const got=t=>{const g=$('got');g.textContent=t;g.style.opacity=1;gotT=1.8},snd=(k,v=1,m=1)=>{const e=G.me();if(e)G.sound(k,m,v,[e.x-sin(e.yaw)*.02,e.y+.05,e.z-cos(e.yaw)*.02])};
+  const cap=s=>s[0].toUpperCase()+s.slice(1);
+  function give(k,n=1){const c=THINGS[k].cap,h=D.bag[k]||0,a=min(n,c-h);if(a<=0){got('You can’t carry any more '+THINGS[k].many);return 0}D.bag[k]=h+a;if(!D.held&&HOLD.includes(k))D.held=k;got('+ '+some(k,a));touch();return a}
+  const use=(k,n=1)=>{D.bag[k]=max(0,(D.bag[k]||0)-n);if(!D.bag[k]&&D.held===k)D.held=HOLD.find(q=>D.bag[q])||'';touch()};
+  function next(){const b=D.bag,cut=b.knife,lit=D.fires.some(f=>f.fuel>0);if(!cut)return b.flint&&b.stone?'Make a stone knife.':'Look for flint and a stone to make a knife. Both turn up most near water. Things you can take have a glint over them.';
+    if(!b.spear)return'Sharpen a stick into a spear.';if(!lit)return'Make a campfire before dark. Most animals stay away from it.';if(!D.food.length)return'Find a carcass and cut some meat, once whatever killed it has gone. Grubs under logs will do until then.';return D.food.some(p=>!p.c&&!isGrub(p))?'Cook your meat at the fire.':'Fence your camp with stick walls, and keep spare food in a basket.'}
+
+  /* ---------------- fire and what fears it ---------------- */
+  const heat=f=>f.fuel<=0?0:FEAR*(.55+.45*clamp(f.fuel/60));
+  // the few that nothing on land frightens will come through if they are hungry enough
+  const brave=b=>b.hunger>.9&&HUMANS[b.id]?.awake[3]>=55;
+  function shuns(b,x,z){for(const f of D.fires)if(f.fuel>0&&hypot(x-f.x,z-f.z)<heat(f)&&!brave(b))return true;return false}
+  function scare(){for(const f of D.fires){if(f.fuel<=0)continue;const r=heat(f);for(const b of beasts)if(b.near&&!b.dead&&!b.bad&&!b.chaser&&!b.prey_&&(b.dom==='land'||b.dom==='amph')&&hypot(b.x-f.x,b.z-f.z)<r&&!brave(b)&&!b.q[0]?.hot){b.mine=null;b.trail=null;for(const k of[.12,.35,.6,-.1]){b.bolt(f,'Keeping away from the fire',1.6,r+k);if(b.q[0]?.go)break}if(b.q[0])b.q[0].hot=1}}}
+  function burn(dt){let bl=null,bd=1.6;const e=G.me(),x=e?e.x:G.OFF.x,z=e?e.z:G.OFF.z;for(const f of D.fires){const m=live.get(f);if(f.fuel>0){f.fuel=max(0,f.fuel-dt*(1+G.rain()*1.2));if(hw(f.x,f.z)<.0006)f.fuel=0;if(!f.fuel)dirty=1}
+      if(f.fuel>0)for(const p of f.food){p.k=(p.k||0)+dt;const c=p.k>BURN?2:p.k>COOK?1:0;if(c!==p.c&&!isGrub(p)){p.c=c;if(c===1)p.f=max(p.f,p.f>0?.75:0);dress(f);dirty=1}}
+      if(m){m.fl.visible=f.fuel>0;m.fl.material.uniforms.on.value=.45+.55*clamp(f.fuel/50)}const d=hypot(f.x-x,f.z-z);if(f.fuel>0&&d<bd){bd=d;bl=f}}
+    if(bl){const s=G.W.scale.x;lamp.position.set(bl.x,ht(bl.x,bl.z)+.03,bl.z);lamp.distance=1.1*s;lamp.intensity=(.004+.05*G.night())*(.8+.13*sin(G.TIME.value*11)+.1*sin(G.TIME.value*17.3))*(.5+.5*clamp(bl.fuel/50))*s*s;if(e&&bd<.5&&random()<dt*1.3)G.sound('crackle',1,1.1,[bl.x,ht(bl.x,bl.z)+.01,bl.z])}else lamp.intensity=0}
+
+  /* ---------------- thieves and wreckers ---------------- */
+  // how likely each kind is to come for food is rated in humans.js (night). It only happens while you are not standing over it, and nothing tells you: there is just less than you left
+  let raidT=0;const wants=(b,p)=>{const f=HUMANS[b.id]?.food||'';return isGrub(p)?/grub|insect|bug|anything/i.test(f):/meat|scrap|anything|carr/i.test(f)};
+  function raids(dt){for(const b of beasts){const q=b.q[0];if(!q?.raid||b.dead)continue;const k=q.raid;if(q.pose==='feed'&&hypot(b.x-k.x,b.z-k.z)<.05+b.size*.45){q.n=(q.n||0)+dt;if(q.n>2.5){q.n=0;const i=k.food.findIndex(p=>wants(b,p));if(i<0)q.t=0;else{k.food.splice(i,1);b.hunger=max(0,b.hunger-.4);dirty=1}}}}
+    if((raidT-=dt)>0)return;raidT=3;const e=G.me();for(const k of D.baskets){if(!k.food.length)continue;if(e&&hypot(e.x-k.x,e.z-k.z)<.14)continue;if(D.fires.some(f=>f.fuel>0&&hypot(f.x-k.x,f.z-k.z)<heat(f)))continue;
+      for(const b of beasts){const H=HUMANS[b.id];if(!H||!b.near||b.dead||b.bad||b.dom!=='land'||b.mine||b.met||b.prey_||b.chaser||b.with||b.q[0]?.cur||b.q[0]?.hunt||b.hunger<.35||b.pose==='sleep')continue;if(hypot(b.x-k.x,b.z-k.z)>.9||!k.food.some(p=>wants(b,p)))continue;
+        if(random()<H.night[0]/100*(G.night()>.5?.22:.06)){b.q=[{go:[k.x+rnd(-.01,.01),k.z+rnd(-.01,.01)],txt:'Following the smell of stored food',run:.9},{pose:'feed',t:rnd(5,9),txt:'Helping itself to your food',raid:k,face:[k.x,k.z]}];b.lk=0;break}}}}
+  // a wall is solid. Something big that wants you leans on it until it goes
+  const posts=w=>[-2,-1,0,1,2].map(i=>[w.x+cos(w.a)*i*WALL/5,w.z-sin(w.a)*i*WALL/5]);
+  function ram(dt){for(let i=D.walls.length;i--;){const w=D.walls[i];for(const b of G.nearL())if(b.mine&&!b.dead&&b.size>.1&&hypot(b.x-w.x,b.z-w.z)<b.size*.5+.06){w.hp-=dt*b.size*1.6;w.sh=1;if(random()<dt*2.5)G.sound('knock',b.row[2],1.3,[w.x,ht(w.x,w.z)+.04,w.z])}const m=live.get(w);if(m){w.sh=max(0,(w.sh||0)-dt*2);m.rotation.x=(1-w.hp/3)*.28+w.sh*.03*sin(G.TIME.value*40)}
+      if(w.hp<=0){G.sound('tear',4,2,[w.x,ht(w.x,w.z)+.04,w.z]);hide(w);D.walls.splice(i,1);G.blocked();drop('stick',w.x+.02,w.z);drop('stick',w.x-.02,w.z+.01);dirty=1}}}
+
+  /* ---------------- hitting and throwing ---------------- */
+  const tough=new Map,tuf=b=>{if(!tough.has(b.id))tough.set(b.id,toughness(b.row));return tough.get(b.id)};
+  function hit(b,k){const t=tuf(b),full=t.hp*max(.15,(b.grow||1)**1.8),dmg=wound(k,t.hide,random());b.hpl=min(b.hpl??full,full)-dmg;const y=b.y+b.size*.18,soft=t.hide<=THINGS[k].point;if(soft)G.splash(b.x,y,b.z,.3,8);G.sound(soft?'chomp':'knock',b.row[2],1.4,[b.x,y,b.z]);try{navigator.vibrate?.(25)}catch{}
+    if(b.hpl<=0){b.hpl=null;b.mine=b.trail=b.met=null;b.hush=0;G.call(b,'distress',.6);b.kill({id:'you'});b.txt='Killed by you';D.killed[b.id]=(D.killed[b.id]||0)+1;got('You killed '+(/^[AEIOU]/.test(b.id)?'an ':'a ')+b.id);touch();return}
+    if(!soft)got(k==='stone'?'It glanced off':'Barely a scratch');const H=HUMANS[b.id];if(!H)return;
+    if(b.mine){if(b.hpl<full*.45){b.mine=null;b.full=G.now()+45;b.met={w:'run',t:0,off:0,nx:G.now()+1.5};G.flee(b,H)}return}
+    const fight=(H.awake[2]+H.awake[3]+10)/110*(b.hpl<full*.45?.3:1);b.trail=null;b.met={w:'run',t:0,off:0,nx:G.now()+1.5};if(b.dom==='land'&&b.size>.06&&!b.prey_&&!b.chaser&&random()<fight){b.met.w=H.awake[3]>=20?'go':'warn';G.after(b,H.awake[3]>=20?0:1)}else G.flee(b,H)}
+  const fly=[];let swing=0,cool=0;const V3=new T.Vector3;
+  function strike(){const e=G.me();if(!e||e.dead||doing||placing||cool>0)return;const k=D.held;if(!k||k==='food'){if(k==='food'&&D.food.length)eat(best());return}swing=1;cool=k==='stone'?.7:.6;snd('whoosh',.8);
+    if(k==='stone'){const v=G.look(),o=mesh('stone',e.x,e.z);o.position.set(e.x+cos(e.yaw)*.008,e.y+1.55*M,e.z-sin(e.yaw)*.008);fly.push({o,v:v.clone().multiplyScalar(.74).add(V3.set(0,.055,0)),t:0});use('stone');return}
+    const v=G.look(),L=Math.atan2(v.x,v.z),r=THINGS[k].reach*M;let t=null,bs=9;for(const b of G.nearL()){if(b.dead||b.bad)continue;const dx=b.x-e.x,dz=b.z-e.z,d=max(0,hypot(dx,dz)-b.size*.34),a=abs(wrap(Math.atan2(dx,dz)-L));if(d>r||b.y-e.y>.13||a>.55+b.size*.5/max(.03,d+.03))continue;if(d+a*.03<bs){bs=d+a*.03;t=b}}if(t)hit(t,k)}
+  function flying(dt){for(let i=fly.length;i--;){const f=fly[i],p=f.o.position;f.t+=dt;f.v.y-=.445*dt;const n=3;let end=0;for(let s=0;s<n&&!end;s++){p.addScaledVector(f.v,dt/n);for(const b of G.nearL())if(!b.dead&&!b.bad&&hypot(p.x-b.x,p.y-b.y-b.size*.16,p.z-b.z)<b.size*.26+.006){hit(b,'stone');end=1;break}if(!end&&(p.y<ht(p.x,p.z)+.002||solid(p.x,p.z,.002,.3)&&p.y<ht(p.x,p.z)+.15))end=2}f.o.rotation.x+=dt*9;if(end||f.t>5){wor.remove(f.o);fly.splice(i,1);if(hw(p.x,p.z)>.001){if(end===2)G.sound('knock',1,.7,[p.x,p.y,p.z]);drop('stone',p.x,p.z)}else if(hw(p.x,p.z)<=0)G.sound('splash',1,1,[p.x,p.y,p.z]);dirty=1}}}
+
+  /* ---------------- eating ---------------- */
+  const best=()=>D.food.map((p,i)=>[risk(p)-(p.c===1?.3:0)+p.f*.05,i]).sort((a,b)=>a[0]-b[0])[0]?.[1]??-1;let ill=0,illIn=0;
+  function eat(i){const p=D.food[i];if(!p||doing)return;act('Eating',1.6,'eat',()=>{const j=D.food.indexOf(p);if(j<0)return;D.food.splice(j,1);D.belly=min(1,D.belly+fill(p));const n=isGrub(p)?'Grubs':p.from;D.eaten[n]=(D.eaten[n]||0)+1;if(random()<risk(p)&&!illIn)illIn=rnd(14,30);if(!D.food.length&&D.held==='food')D.held=HOLD.find(q=>D.bag[q])||'';got(D.belly>.95?'You’re full':'That’s better');touch()})}
+  function hunger(dt){const e=G.me();if(!e||e.dead)return;D.belly=max(0,D.belly-dt/HUNGER*(e.v>.09?1.8:1)*(ill>0?1.6:1));if(illIn>0&&(illIn-=dt)<=0){ill=80;G.tell('Your stomach cramps. Something you ate has made you ill.',6000)}if(ill>0)ill-=dt;if(D.belly<=0){e.hp-=dt*.006;if(e.hp<=0)G.die('Starved','You ran out of food.')}}
+
+  /* ---------------- doing things that take time ---------------- */
+  let doing=null,placing=null;
+  function act(txt,t,how,done){doing={txt,t,T:t,how,done,n:0}}
+  function make(r){if(doing||placing)return;const L=lacking(r,D.bag);if(L)return;$('bag').hidden=true;if(r.put){placing={r,o:null};return}act('Making '+some(r.k,1),r.t,r.how,()=>{if(lacking(r,D.bag))return;for(const k in r.need)use(k,r.need[k]);give(r.k);D.held=r.k;touch()})}
+  const TW={fire:2.4,basket:2,wall:2.4};
+  function ghost(e){const k=placing.r.k,d=TW[k]*M,x=e.x-sin(e.yaw)*d,z=e.z-cos(e.yaw)*d,o=placing.o??=(()=>{const m=mesh(k==='fire'?'hearth':k,x,z,0,ghostM.clone());m.castShadow=m.receiveShadow=false;return m})();o.position.set(x,ht(x,z)+.0005,z);o.rotation.y=e.yaw;const pts=k==='wall'?posts({x,z,a:e.yaw}):[[x,z]];
+    placing.ok=pts.every(p=>abs(p[0])<2.02&&abs(p[1])<2.02&&hw(...p)>.002&&G.slope(...p)<.6&&!solid(p[0],p[1],k==='wall'?.001:.012,.3))&&(k==='wall'||![...D.fires,...D.baskets,...D.piles].some(q=>hypot(q.x-x,q.z-z)<.035));o.material.color.set(placing.ok?'#8dff9a':'#ff7a5a');Object.assign(placing,{x,z,a:e.yaw})}
+  function cancel(){if(placing?.o){wor.remove(placing.o);placing.o.material.dispose()}placing=null}
+  function put(){const p=placing;if(!p?.ok)return;const o={x:p.x,z:p.z,a:p.a},r=p.r;cancel();act('Building '+(r.k==='fire'?'a fire':r.k==='wall'?'a wall':'a basket'),r.t,r.how,()=>{if(lacking(r,D.bag))return;for(const k in r.need)use(k,r.need[k]);
+      if(r.k==='fire'){Object.assign(o,{fuel:110,food:[]});D.fires.push(o);showFire(o);scare()}else if(r.k==='basket'){o.food=[];D.baskets.push(o);show(o,'basket')}else{o.hp=3;D.walls.push(o);show(o,'wall');G.blocked()}tread();touch();save()})}
+  // the ground stays trodden flat where you have built
+  function tread(){for(const f of D.fires)G.press(f.x,f.z,.05,1,.5);for(const k of D.baskets)G.press(k.x,k.z,.02,1,.2);for(const w of D.walls)for(const p of posts(w))G.press(...p,.016,1,.1)}
+
+  /* ---------------- what is in front of you, and what you can do with it ---------------- */
+  const takeFood=p=>{if(D.food.length>=FOODCAP){got('You can’t carry any more food');return 0}D.food.push(p);touch();return 1};
+  function options(o){const b=D.bag,opt=(n,f,off)=>({n,f,off});switch(o.what){
+    case'loose':return[opt('Pick up '+some(o.o.k,1),()=>act('',.45,'grab',()=>{if(!near.includes(o.o)||!give(o.o.k))return;if(o.o.key)D.taken[o.o.key]=D.t;else D.extra.splice(D.extra.indexOf(o.o),1);cell='';snd('dig',.5)}))];
+    case'pile':return[opt('Pick up your things',()=>act('',1,'grab',()=>{const p=o.o;for(const k in p.bag)D.bag[k]=min(THINGS[k].cap,(D.bag[k]||0)+p.bag[k]);D.food=[...D.food,...p.food].slice(0,FOODCAP);D.piles.splice(D.piles.indexOf(p),1);hide(p);D.held||=HOLD.find(q=>D.bag[q])||'';got('You have your things back');touch()}))];
+    case'tree':{const n=b.axe?3:1;return[opt(b.axe?'Chop off sticks':'Break off a stick',()=>act('',b.axe?1.8:1.4,'hit',()=>{const key=o.key,q=D.taken[key+'n']=(free(key,860)?0:D.taken[key+'n']||0)+1;if(q===1)D.taken[key]=D.t;if(q>=4)D.taken[key+'x']=D.t;give('stick',n)}))]}
+    case'log':return[opt('Look under the log',()=>act('',1.3,'grab',()=>{D.taken[o.key]=D.t;snd('dig');if(random()<.7){if(takeFood({from:'grub',diet:'bug',f:1,c:0}))got('Fat white grubs')}else{got('Nothing but damp earth');touch()}}))];
+    case'meat':{const c=o.o,small=c.row[2]*(c.grow||1)<.45;if(!b.knife&&!small)return[opt('Too tough to tear. You need a stone knife',null,1)];return[opt(small?'Take the '+c.id:'Cut meat off the '+c.id,()=>act('',small?.7:2.3,small?'grab':'cut',()=>{if(!c.dead||c.meat<=0)return got('There’s nothing left on it');const n=small?1:pieces(tuf(c).kg*max(.1,(c.grow||1)**3));if(takeFood({from:c.id,diet:c.P.diet,f:clamp(1-(c.dt||0)/480),c:0})){c.meat=max(0,c.meat-1/n);got('+ raw '+c.id+' meat')}}))]}
+    case'fire':{const f=o.o,L=[],done=f.food.find(p=>p.c),raw=D.food.find(p=>!p.c&&!isGrub(p));if(done)L.push(opt('Take the '+(done.c===2?'burnt':'cooked')+' meat',()=>{if(takeFood({from:done.from,diet:done.diet,f:done.f,c:done.c})){f.food.splice(f.food.indexOf(done),1);dress(f);swing=.6}}));
+      if(f.fuel<=0)L.push(opt(b.stick&&b.fibre?'Light it again':'To light it you need a stick and some fibre',()=>act('Lighting the fire',2.5,'whittle',()=>{if(!b.stick||!b.fibre)return;use('stick');use('fibre');f.fuel=70;scare()}),!(b.stick&&b.fibre)));
+      else{if(raw&&f.food.length<3)L.push(opt('Cook the '+raw.from+' meat',()=>{D.food.splice(D.food.indexOf(raw),1);raw.k=0;f.food.push(raw);dress(f);swing=.6;touch()}));if(b.stick&&f.fuel<240)L.push(opt('Add a stick',()=>{use('stick');f.fuel=min(300,f.fuel+45);swing=.6;snd('knock',.5)}));if(b.stick&&!b.spear)L.push(opt('Char a stick to a point',()=>act('Turning it in the embers',9,'whittle',()=>{if(!D.bag.stick)return;use('stick');give('spear');D.held='spear'})))}return L}
+    case'basket':{const k=o.o,L=[];if(D.food.length&&k.food.length<BASKETCAP)L.push(opt('Put your food in',()=>{while(D.food.length&&k.food.length<BASKETCAP)k.food.push(D.food.shift());if(!D.food.length&&D.held==='food')D.held=HOLD.find(q=>D.bag[q])||'';swing=.6;touch()}));if(k.food.length)L.push(opt('Take some food',()=>{const p=k.food.reduce((a,b)=>risk(b)<risk(a)?b:a);if(takeFood(p)){k.food.splice(k.food.indexOf(p),1);got('+ '+foodName(p).toLowerCase())}}));return L.length?L:[opt('An empty basket',null,1)]}
+    case'wall':return[opt('Take the wall down',()=>act('Taking it down',2.6,'hit',()=>{const i=D.walls.indexOf(o.o);if(i<0)return;D.walls.splice(i,1);hide(o.o);G.blocked();give('stick',3)}))]}return[]}
+  function find(e){const fx=-sin(e.yaw),fz=-cos(e.yaw);let b=null,bs=1e9;const go=(what,o,x,z,reach,r=0,w=0,key)=>{const dx=x-e.x,dz=z-e.z,d=hypot(dx,dz)-r;if(d>reach*M)return;const a=abs(wrap(Math.atan2(dx,dz)-Math.atan2(fx,fz)));if(a>1.15&&d>.5*M)return;const s=max(0,d)*U*(1+a*1.3)+a*.5+w;if(s<bs){bs=s;b={what,o,key}}};
+    for(const o of near)go('loose',o,o.x,o.z,2.5,0,-.3);for(const f of D.fires)go('fire',f,f.x,f.z,2.6,.012,-.5);for(const k of D.baskets)go('basket',k,k.x,k.z,2.4,.006,-.4);for(const p of D.piles)go('pile',p,p.x,p.z,2.5,0,-.8);
+    for(const c of G.nearL())if(c.dead&&!c.bn&&c.meat>0&&!c.P.swim)go('meat',c,c.x,c.z,1.7,c.size*.33,-.3);for(const w of D.walls)for(const p of posts(w))go('wall',w,...p,1.7,0,.7);
+    for(let i=0;i<trees.length;i++){const t=trees[i];if(abs(t.x-e.x)<.14&&abs(t.z-e.z)<.14&&(free('t'+i+'x',860)))go('tree',t,t.x,t.z,1.2,t.r,.5,'t'+i)}
+    const lg=plants.log?.list||[];for(let i=0;i<lg.length;i++){const l=lg[i];if(abs(l[0]-e.x)<.2&&abs(l[2]-e.z)<.2&&l[3]>.05&&free('l'+i,860))for(const q of[-.35,0,.35])go('log',l,l[0]+cos(l[4])*l[3]*q,l[2]-sin(l[4])*l[3]*q,1.3,l[3]*.06,.2,'l'+i)}return b}
+
+  /* ---------------- buttons ---------------- */
+  let acts=[],sig='',findT=0;const HK=['E','F','G'],keysOn=matchMedia('(hover:hover) and (pointer:fine)').matches;
+  function buttons(L){acts=L;const s=L.map(o=>o.n+(o.off?'-':'')).join('|');if(s===sig)return;sig=s;const A=$('acts');A.replaceChildren(...L.slice(0,3).map((o,i)=>{const b=el('button','do');if(keysOn&&!o.off)b.append(el('kbd','',HK[i]));b.append(el('span','',o.n));b.disabled=!!o.off;b.onclick=()=>run(i);return b}))}
+  const run=i=>{const o=acts[i],e=G.me();if(!o||o.off||doing||!e||e.dead)return;o.f();findT=0};
+  function hud(){const k=D.held,f=k==='food'?D.food[best()]:null,h=$('held'),t=f?'Eat':k?THINGS[k].verb:'Empty',n=f?foodName(f):k?cap(THINGS[k].n)+(k==='stone'||k==='stick'?' × '+D.bag[k]:''):'hands';if(h.dataset.k!==t+n){h.dataset.k=t+n;h.firstElementChild.textContent=t;h.lastElementChild.textContent=n;h.disabled=!k}$('swap').hidden=HOLD.filter(q=>D.bag[q]).length+(D.food.length?1:0)<2;const b=$('belly');b.firstElementChild.style.transform='scaleX('+D.belly.toFixed(2)+')';b.classList.toggle('low',D.belly<.2)}
+  function swap(){const L=HOLD.filter(q=>D.bag[q]);if(D.food.length)L.push('food');if(!L.length)return;D.held=L[(L.indexOf(D.held)+1)%L.length];swing=.4;touch()}
+  function panel(){const c=$('bagC');c.replaceChildren();c.append(el('p','next',next()));
+    c.append(el('h3','','You’re carrying'));const have=Object.keys(THINGS).filter(k=>D.bag[k]),l=el('div','chips');for(const k of have)l.append(el('span','',cap(D.bag[k]===1?THINGS[k].n:D.bag[k]+' '+THINGS[k].many)));if(!have.length)l.append(el('span','','Nothing yet'));c.append(l);
+    if(D.food.length){c.append(el('h3','','Food'));D.food.forEach((p,i)=>{const r=el('div','row'),b=el('button','','Eat');r.append(el('span','',foodName(p)+', '+stateOf(p)));b.onclick=()=>{$('bag').hidden=true;eat(i)};r.append(b);c.append(r)})}
+    c.append(el('h3','','Make'));for(const r of MAKE){if(r.without&&D.bag[r.without])continue;if(THINGS[r.k]?.cap===1&&D.bag[r.k])continue;const L=lacking(r,D.bag),b=el('button','mk');const need=Object.entries(r.need).map(([k,n])=>some(k,n)).join(', ')+(Object.keys(r.have).length?', using '+Object.keys(r.have).map(k=>some(k,1)).join(', '):'');b.append(el('b','',r.n),el('small','',r.say),el('small','need',L?'You still need '+L.map(([k,n])=>some(k,n)).join(' and ')+'.':'Takes '+need+'.'));b.disabled=!!L;b.onclick=()=>make(r);c.append(b)}}
+  $('pack').onclick=()=>{if($('bag').hidden){if(doing)return;cancel();panel();$('bag').hidden=false}else $('bag').hidden=true};$('bag').querySelector('.ok').onclick=()=>$('bag').hidden=true;$('swap').onclick=swap;$('held').onclick=strike;
+  addEventListener('keydown',e=>{if(!G.me()||e.ctrlKey||e.metaKey||e.altKey)return;const k=e.key.toLowerCase(),open=!$('bag').hidden;if(k==='escape'&&(open||placing)){e.stopImmediatePropagation();$('bag').hidden=true;cancel();return}if(k==='b'&&!e.repeat){$('pack').click();return}if(open)return;if(k===' '&&$('say').hidden){e.preventDefault();if(!e.repeat)strike()}else if(e.repeat)return;else if(k==='q')swap();else{const i=['e','f','g'].indexOf(k);if(i>=0)run(i)}},true);
+
+  /* ---------------- your hands ---------------- */
+  const HH=new T.Group,arm=new T.Mesh(shape('hand'),handM),arm2=new T.Mesh(shape('hand'),handM),item=new T.Mesh(shape('stick'),handM),item2=new T.Mesh(shape('stone'),handM);arm2.scale.x=-1;HH.add(arm,arm2);arm.add(item);arm2.add(item2);HH.visible=false;G.S.add(HH);for(const o of[arm,arm2,item,item2])o.frustumCulled=false;
+  // where the thing sits in the fist: how far along itself it is held, in metres, and a turn
+  const GRIP={stick:[[0,.22,0],[-.5,0,.12]],spear:[[0,.32,0],[-1.12,0,.05]],knife:[[0,.05,0],[-.55,0,0]],axe:[[0,.16,0],[-.35,-1.57,0]],stone:[[0,.045,-.03],[0,0,0]],food:[[0,.05,-.03],[0,.5,0]]};
+  function hands(dt,e){const d=doing;let k=D.held,two=false;if(d&&(d.how==='knap'||d.how==='whittle'))two=true;if(d?.how==='cut')k='knife';if(d?.how==='grab')k='';if(d?.how==='hit'&&D.bag.axe)k='axe';const f=k==='food'?D.food[best()]:null;if(k==='food'&&!f)k='';if(d?.how==='eat')k=k||'food';
+    HH.visible=!!(k||d)&&!e.dead;if(!HH.visible)return;G.eye(HH);const g=two?(d.how==='knap'?'stone':D.bag.knife?'knife':'stone'):k;item.visible=!!g;if(g){item.geometry=shape(g==='food'?(f?(isGrub(f)?'grub':'food'+f.c):'food0'):g);const q=GRIP[g];item.rotation.set(...q[1]);item.position.set(...q[0]).applyEuler(item.rotation).multiplyScalar(M);item.scale.setScalar(g==='food'?.5:g==='stone'?.75:1)}
+    arm2.visible=two;if(two)item2.geometry=shape(d.how==='knap'?'flint':'stick'),item2.position.set(0,.05*M,-.03*M),item2.rotation.set(d.how==='knap'?0:-.9,0,d.how==='knap'?0:.9),item2.scale.setScalar(d.how==='knap'?.65:1);
+    let x=.23,y=-.25,z=-.52,rx=.12,ry=.12,rz=0;const b=sin(e.step*2*PI)*min(1,e.v*10)*.012;y+=b;x+=b*.5;
+    if(swing>0){const s=1-swing,h=sin(s*PI);if(k==='spear'||k==='knife'){z-=.3*h;y+=.06*h;x-=.08*h}else if(k==='stone'||s>=0&&!k){z-=.2*h;y+=.22*h;rx-=.5*h}else{y+=.16*sin(min(1,s*1.6)*PI);z-=.2*h;rx+=.7*sin(min(1,s*2)*PI)*(s<.4?1:.3)-1.3*h*(s>.3?1:0);x-=.12*h}}
+    if(d){const p=d.T-d.t,w=sin(p*(d.how==='knap'?9:7));if(d.how==='knap'){x=.09+.05*max(0,w);y=-.13+.06*max(0,w);z=-.36;arm2.position.set(-.07*M,-.17*M,-.37*M);arm2.rotation.set(.3,-.35,0);ry=.4}else if(d.how==='whittle'){x=.06;y=-.13;z=-.4+.07*w;ry=.5;arm2.position.set(-.08*M,-.19*M,-.33*M);arm2.rotation.set(.3,-.45,0)}else if(d.how==='cut'){x=.05+.07*w;y=-.3;z=-.5;rx=-.5}else if(d.how==='hit'){const q=(p*1.5)%1,h=sin(q*PI);x=.12-.1*h;y=-.12+.12*sin(min(1,q*2)*PI);z=-.42-.16*h;rx=.6-1.4*q}else if(d.how==='eat'){x=.05;y=-.14+.02*w;z=-.24}else{const h=sin(clamp(p/d.T)*PI);x=.12;y=-.22-.2*h;z=-.45-.2*h;rx=-.5*h}}
+    x*=G.wide();arm2.position.x*=G.wide();arm.position.set(x*M,y*M,z*M);arm.rotation.set(rx,ry,rz)}
+
+  /* ---------------- called from life.js ---------------- */
+  for(const f of D.fires)showFire(f);for(const k of D.baskets)show(k,'basket');for(const w of D.walls)show(w,'wall');for(const p of D.piles)show(p,'pile');let scareT=0;
+  function step(dt){D.t+=dt;burn(dt);if((scareT-=dt)<0){scareT=.4;scare()}for(const p of D.food)age(p,dt);for(const p of D.piles)for(const q of p.food)age(q,dt);for(const f of D.fires)for(const p of f.food)if(!p.c)age(p,dt);for(const k of D.baskets){for(const p of k.food)age(p,dt,.65);if(k.food.length&&hw(k.x,k.z)<0){k.food=[];dirty=1}}raids(dt);ram(dt);flying(dt);if((saveT+=dt)>6){saveT=0;tread();for(const k in D.taken)if(k.endsWith('n')?!(k.slice(0,-1)in D.taken):D.t-D.taken[k]>3000)delete D.taken[k];if(dirty||G.me())save()}}
+  function walk(dt){const e=G.me();if(!e)return;hunger(dt);if(e.dead||!G.me())return;swing=max(0,swing-dt*2.1);cool-=dt;if(gotT>0&&(gotT-=dt)<=0)$('got').style.opacity=0;const c=floor(e.x/CELL)+','+floor(e.z/CELL);if(c!==cell)scatter(e.x,e.z);EYE.value.set(e.x,e.y,e.z);
+    if(doing){const d=doing;d.t-=dt;d.n-=dt;if(d.n<0&&d.how!=='grab'){d.n=d.how==='hit'?.66:d.how==='knap'?.7:d.how==='eat'?.8:.45;snd({hit:'knock',knap:'knap',whittle:'whittle',cut:'tear',eat:'munch'}[d.how],1,2)}if(e.v>.03&&d.T>.5||e.red>.9){doing=null;got(d.txt?'You stopped':'')}else if(d.t<=0){doing=null;d.done()}}
+    const pr=$('prog');pr.hidden=!doing||doing.T<1;if(!pr.hidden){pr.firstElementChild.style.transform='scaleX('+clamp(1-doing.t/doing.T).toFixed(3)+')';pr.lastElementChild.textContent=doing.txt}
+    if(placing){ghost(e);buttons([{n:placing.ok?'Put it here':'It won’t stand here',f:put,off:!placing.ok},{n:'Never mind',f:cancel}])}else if(doing)buttons([]);else if((findT-=dt)<0){findT=.12;const o=find(e);buttons(o?options(o):[])}hud();hands(dt,e)}
+  function enter(){for(const i of['acts','kit','belly','got'])$(i).hidden=false;glint.visible=true;cell='';sig='-';ill=illIn=0;cool=.3;doing=null;hud()}
+  function leave(){for(const i of['acts','kit','belly','got','bag','prog'])$(i).hidden=true;glint.visible=HH.visible=false;$('got').style.opacity=0;doing=null;cancel();save()}
+  // what you had on you stays where you fell. The camp is still there
+  function died(e){if(Object.values(D.bag).some(v=>v)||D.food.length){let x=e.x,z=e.z;if(hw(x,z)<.001){let bd=9;for(let i=0;i<200;i++){const a=rnd(0,6.3),r=rnd(0,.7),X=clamp(e.x+cos(a)*r,-2,2),Z=clamp(e.z+sin(a)*r,-2,2);if(r<bd&&hw(X,Z)>.006){bd=r;x=X;z=Z}}}const p={x,z,a:random()*6,bag:{...D.bag},food:D.food};D.piles.push(p);show(p,'pile');if(D.piles.length>3)hide(D.piles.shift())}D.bag={};D.food=[];D.held='';D.belly=.7;save()}
+  return{step,walk,enter,leave,died,shuns,strike,posts:()=>D.walls.flatMap(posts),busy:()=>!!doing||!!placing,
+    // how your state changes the way you walk, heal and smell
+    pace:()=>(ill>0?.72:1)*(D.belly<.12?.85:1),heal:()=>D.belly<=0?0:(ill>0?.15:1)*(D.belly<.2?.4:1),smell:()=>1+D.food.reduce((s,p)=>s+(p.f<=0?.7:p.c||isGrub(p)?.05:.3),0),
+    home:()=>D.fires.at(-1)||D.baskets.at(-1)||null,places:()=>[...D.fires,...D.piles],lost:()=>D.piles.length>0,next,
+    // for looking inside from the console and from tests
+    get data(){return D},reset(){for(const o of[...live.keys()])hide(o);D=fresh();cell='';G.blocked();save()},give,make,put,run,swap,eat,find,options,hit,brave,heat,panel,set ill(v){ill=v},get ill(){return ill},get doing(){return doing},get placing(){return placing},get near(){return near},get acts(){return acts},takeFood}}

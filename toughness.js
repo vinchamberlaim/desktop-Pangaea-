@@ -1,4 +1,4 @@
-// How tough each kind is and where it is weak, for when there are weapons. NOTHING IN THE GAME USES THIS YET.
+// How tough each kind is and where it is weak. Used by camp.js. The weak spots are not used yet.
 // Weight: worked out from length and build, so it is rough: read it as "about". Hit points come from the weight, with a person of 70 kg as 100.
 // Hide: 0 soft, a blunt stick hurts it. 1 thin skin. 2 tough skin: needs a sharp point. 3 thick hide or heavy scales: a sharp stick only scratches it, stone gets in.
 //       4 bony plates: stone glances off too, so go for a weak spot. 5 shell: nothing you can make by hand gets through.

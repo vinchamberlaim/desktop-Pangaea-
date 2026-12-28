@@ -7,7 +7,7 @@
 // at:    how close you get before it decides, in metres
 // how:   the way it gets away or stands its ground (see meets() in life.js)
 // pack:  how much likelier an attack gets for each of its own kind close by
-// night: for when sleeping is in the game. Out of 100 nights near your camp, how often it [comes for your food, goes for you]. Not used yet
+// night: Out of 100 nights near your camp, how often it [comes for your food, goes for you]. The first is used now, for food left in a basket (camp.js); the second waits for sleeping
 // food:  what it would take
 const RATED=[
 /* ---------------- hunters on land ---------------- */
