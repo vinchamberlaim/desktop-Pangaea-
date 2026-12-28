@@ -1,12 +1,12 @@
 import * as T from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
-import {BUGGROUP,RARITY} from './cast.js?v=1798492600';
-import {SCENES} from './scenes.js?v=1798492600';
-import {HUMANS,humanLine} from './humans.js?v=1798492600';
-import {wind as W1,TOP,blow,windWord,shed,drift,clearScent,cloud,whiff,scentAt,track,carry} from './scent.js?v=1798492600';
-import {rate,senseLine} from './senses.js?v=1798492600';
-import {camp} from './camp.js?v=1798492600';
-import {toggleSound,soundOn,listen,cry,mood,anchorBeds,foley,hasBank} from './sound.js?v=1798492600';
+import {BUGGROUP,RARITY} from './cast.js?v=1798492700';
+import {SCENES} from './scenes.js?v=1798492700';
+import {HUMANS,humanLine} from './humans.js?v=1798492700';
+import {wind as W1,TOP,blow,windWord,shed,drift,clearScent,cloud,whiff,scentAt,track,carry} from './scent.js?v=1798492700';
+import {rate,senseLine} from './senses.js?v=1798492700';
+import {camp} from './camp.js?v=1798492700';
+import {toggleSound,soundOn,listen,cry,mood,anchorBeds,foley,hasBank} from './sound.js?v=1798492700';
 // which moment to show: the part after # in the address
 const SC=SCENES.find(s=>s.key===decodeURIComponent(location.hash.slice(1)))||SCENES[0],{BIG,BUGS,LOOK}=SC,SENSES=rate([...BIG,...BUGS].filter(r=>HUMANS[r[0]]));
 const $=i=>document.getElementById(i),{sin,cos,PI,hypot,min,max,abs,random,sqrt,floor}=Math;
@@ -1003,7 +1003,7 @@ const lineTo=b=>{const d=hypot(b.x-ME.x,b.z-ME.z),n=Math.ceil(d/.035);for(let i=
 const M1=1/U,kinNear=(b,r)=>{let n=0;for(const o of nearL)if(o!==b&&o.id===b.id&&!o.dead&&!o.bad&&hypot(o.x-b.x,o.z-b.z)<r)n++;return n};
 // how near you get before it takes you seriously. Creep or stand still and it is less, run and it is more
 const wary=(b,H)=>H.at*M1*(ME.v>.08?1.35:ME.v<.01?.6:1)*(b.pose==='sleep'?.25:1)*(1-.8*(b.tame||0));
-function decide(b,H){let[run,stay,warn,go]=H.awake;const calm=1-(b.tame||0),n=H.pack?min(4,kinNear(b,.6)):0;
+function decide(b,H){let[run,stay,warn,go]=H.awake;if(go&&b.P.diet==='meat'&&CAMP)go*=CAMP.bold();const calm=1-(b.tame||0),n=H.pack?min(4,kinNear(b,.6)):0;
   // company makes a pack animal bold, an empty stomach makes any hunter bold, and a youngster close by makes its elders touchy
   if(go||n){go=(go+H.pack*n)*(.5+clamp(b.hunger));run*=max(.3,1-.2*n)}if(time<(b.full||0)||ME.t<15)go=0;
   if(b.grow>.8&&!H.pack&&warn&&nearL.some(o=>o.id===b.id&&o.grow<.7&&!o.dead&&hypot(o.x-b.x,o.z-b.z)<.35))warn*=1.7;if(b.grow<.7){run+=60;go*=.3;warn*=.3}
