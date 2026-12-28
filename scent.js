@@ -7,7 +7,9 @@ const hash=i=>{const s=sin(i*127.1+311.7)*43758.5453;return s-floor(s)},wob=(t,k
 /* ---------------- the wind ---------------- */
 // x, z: the way it is blowing. v: how hard, from 0 (dead calm) to 1 (about 12 metres a second, a strong wind)
 export const TOP=12,wind={x:1,z:0,a:0,v:.3};
-const from=random()*2*PI,salt=random()*500;
+let from=random()*2*PI,salt=random()*500;
+// the two numbers that make this wind this wind: phones that share a world share them
+export const windSeed=v=>{if(v)[from,salt]=v;return[from,salt]};
 // It is worked out from the clock alone. The direction wanders right round over ten minutes or so with small shifts on top,
 // and the strength rises and falls: a spell of a few minutes, and lulls inside it
 export function blow(t,rain=0){const a=from+5.5*(wob(t/310+salt,1)-.5)+.9*(wob(t/47+salt,2)-.5)+.3*(wob(t/8+salt,3)-.5),spell=smooth((wob(t/170+salt,4)-.12)/.8),lull=.45+.75*wob(t/29+salt,5);

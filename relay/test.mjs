@@ -1,0 +1,17 @@
+// Checks the relay's promises against a running copy: node test.mjs ws://localhost:8787 (npm run local, or npm run dev for the Cloudflare version)
+import WebSocket from 'ws';
+import assert from 'node:assert/strict';
+const base=process.argv[2]||'ws://localhost:8787',room='test-'+Date.now().toString(36)+'-aaaaaaaa',origin=process.argv[3]||'https://vinchamberlaim.github.io';
+const wait=(f,ms=4000)=>new Promise((ok,no)=>{const t=Date.now(),i=setInterval(()=>{if(f()){clearInterval(i);ok()}else if(Date.now()-t>ms){clearInterval(i);no(new Error('Waited too long for '+f))}},10)});
+async function come(id,r=room){const w=new WebSocket(base+'/r/'+r+'?id='+id,{headers:{Origin:origin}}),p={w,said:[],got:[],shut:0};w.on('message',(m,bin)=>bin?p.got.push([...m]):p.said.push(m.toString()==='.'?'.':JSON.parse(m)));w.on('close',c=>p.shut=c);w.on('error',()=>{});await wait(()=>p.said.length||p.shut);return p}
+const a=await come('aaaaaaaa1'),b=await come('bbbbbbbb1'),c=await come('cccccccc1');
+assert.deepEqual(a.said[0],{t:'hi',you:1,who:[]});assert.equal(c.said[0].you,3);assert.deepEqual(c.said[0].who.sort(),[1,2]);await wait(()=>a.said.length===3);
+a.w.send(Buffer.from([0,7,8]));await wait(()=>b.got.length&&c.got.length);assert.deepEqual(b.got[0],[1,7,8]);          // to everyone else, marked with who sent it
+b.w.send(Buffer.from([3,9]));await wait(()=>c.got.length===2);assert.deepEqual(c.got[1],[2,9]);assert.equal(a.got.length,0); // to one player only
+a.w.send('.');await wait(()=>a.said.at(-1)==='.');
+const b2=await come('bbbbbbbb1');await wait(()=>b.shut);assert.equal(b.shut,4001);assert.equal(b2.said[0].you,2);        // the same phone again takes its old place
+c.w.close();await wait(()=>a.said.some(m=>m.t==='out'&&m.n===3));
+const L=[];for(let i=0;i<6;i++)L.push(await come('dddddddd'+i));assert.equal(L.at(-1).said[0].you,8);const late=await come('eeeeeeee1');await wait(()=>late.shut);assert.equal(late.said[0].t,'full');assert.equal(late.shut,4002);
+const alone=await come('aaaaaaaa1',room+'x');assert.deepEqual(alone.said[0].who,[]);                                     // another room hears nothing of this one
+for(let i=0;i<300;i++)L[0].w.send(Buffer.from([0,1]));await wait(()=>L[0].shut);assert.equal(L[0].shut,4003);
+for(const p of[a,b2,alone,...L])p.w.close();console.log('The relay does what it should');process.exit(0);
