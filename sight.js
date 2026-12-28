@@ -43,7 +43,7 @@ export function sight(G){
   const keep=b=>lerp(...SIGHT.forget,clamp(b.size/.25)),name=b=>b.id+'#'+b.nth;
   function animals(V){for(const b of G.beasts){let s=false;if(!b.bad)for(const v of V)if(hypot(b.x-v.x,b.z-v.z)<SIGHT.day+b.size&&sees(v,b)){s=true;break}b.insight=s;
       // small ones aren't worth remembering, and a dead one stays where it is
-      if(!s||b.size<.04)continue;const k=name(b);if(b.dead){seen.delete(k);continue}seen.set(k,{id:b.id,n:b.nth,x:b.x,y:b.y,z:b.z,yaw:b.yaw,t:G.now(),b});dirty=1}
+      if(!s||b.size<.04)continue;const k=name(b);if(b.dead){seen.delete(k);continue}seen.set(k,{id:b.id,n:b.nth,x:b.x,y:b.y,z:b.z,yaw:b.yaw,t:G.now(),b,g:b.grow||1});dirty=1}
     // gone from where you last saw it, or too long ago
     for(const[k,m]of seen){if(G.now()-m.t>keep(m.b)){seen.delete(k);dirty=1}else if(!m.b.insight&&G.now()-m.t>1&&V.some(v=>sees(v,{x:m.x,y:m.y,z:m.z,size:m.b.size,P:m.b.P,dom:m.b.dom}))){seen.delete(k);dirty=1}}}
 
@@ -56,9 +56,9 @@ export function sight(G){
 
   // remembered between visits. The animals go back to their home ground when the game is opened, so where they were is still a fair guess
   function save(){if(!dirty)return;dirty=0;let s='';for(let k=0;k<NN;k+=8){let c=0;for(let j=0;j<8;j++)if(ever[k+j])c|=1<<j;s+=String.fromCharCode(c)}
-    const t=G.now(),r=v=>+v.toFixed(3),out=JSON.stringify({n:N,ground:btoa(s),seen:[...seen.values()].map(m=>[m.id,m.n,r(m.x),r(m.y),r(m.z),r(m.yaw),Math.round(t-m.t)])});if(out===last)return;last=out;try{localStorage.setItem(G.key,out)}catch{}}
+    const t=G.now(),r=v=>+v.toFixed(3),out=JSON.stringify({n:N,ground:btoa(s),seen:[...seen.values()].map(m=>[m.id,m.n,r(m.x),r(m.y),r(m.z),r(m.yaw),Math.round(t-m.t),r(m.g)])});if(out===last)return;last=out;try{localStorage.setItem(G.key,out)}catch{}}
   function load(){try{const D=JSON.parse(localStorage.getItem(G.key));if(!D||D.n!==N)return;const s=atob(D.ground);for(let k=0;k<NN;k++)if(s.charCodeAt(k>>3)>>(k&7)&1){ever[k]=1;known++}
-      const by=new Map(G.beasts.map(b=>[name(b),b]));for(const[id,n,x,y,z,yaw,ago]of D.seen){const b=by.get(id+'#'+n);if(b&&!b.bad)seen.set(id+'#'+n,{id,n,x,y,z,yaw,t:G.now()-ago,b})}}catch{}}
+      const by=new Map(G.beasts.map(b=>[name(b),b]));for(const[id,n,x,y,z,yaw,ago,g]of D.seen){const b=by.get(id+'#'+n);if(b&&!b.bad)seen.set(id+'#'+n,{id,n,x,y,z,yaw,t:G.now()-ago,b,g:g||b.grow||1})}}catch{}}
   load();
   return{step,paint,save,sees,far,tex,seen,now:(x,z)=>{const k=at(x,z);return k<0?0:now[k]},ever:(x,z)=>{const k=at(x,z);return k<0?0:ever[k]},
     fade:m=>clamp((G.now()-m.t)/keep(m.b)),reset(){ever.fill(0);now.fill(0);seen.clear();known=0;dirty=1;save()},get known(){return known/NN},get viewers(){return here},N,H,px}}

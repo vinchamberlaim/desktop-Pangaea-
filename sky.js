@@ -53,7 +53,7 @@ export function sky(G){
   function remember(){for(const[key,o]of ghosts)if(!sight.seen.has(key)){wor.remove(o);o.material.dispose();ghosts.delete(key)}
     for(const[key,m]of sight.seen){let o=ghosts.get(key);const show=!m.b.insight;if(!show){if(o)o.visible=false;continue}
       if(!o){o=new T.Mesh(G.body(m.b),new T.MeshBasicMaterial({transparent:true,fog:false,clippingPlanes:clip}));o.frustumCulled=false;o.renderOrder=6;wor.add(o);ghosts.set(key,o)}
-      o.visible=true;o.position.set(m.x,max(m.y,wl(m.x,m.z)-.004),m.z);o.rotation.y=m.yaw;o.scale.setScalar(m.b.k*(m.b.grow||1));o.material.color.copy(ochre).multiplyScalar(lerp(1,.4,G.night()));o.material.opacity=k*lerp(.8,.2,sight.fade(m))}}
+      o.visible=true;o.position.set(m.x,max(m.y,wl(m.x,m.z)-.004),m.z);o.rotation.y=m.yaw;o.scale.setScalar(m.b.k*m.g);o.material.color.copy(ochre).multiplyScalar(lerp(1,.4,G.night()));o.material.opacity=k*lerp(.8,.2,sight.fade(m))}}
 
   /* ---------------- going up and coming down ---------------- */
   function up(){const m=G.me();if(on||!m||m.dead||G.busy())return false;on=true;leaving=false;k=0;hp0=m.hp;saved={yaw:m.yaw,fov:cam.fov,fogs:G.fogs.map(o=>o.visible),near:S.fog.near,far:S.fog.far,bg:S.background};
