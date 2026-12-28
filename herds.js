@@ -5,13 +5,12 @@
 // That plant-eating dinosaurs migrated is known from the chemistry of Camarasaurus teeth (Fricke and others 2011), some 60 million years later.
 // For the animals here it is a guess, from that, from their size and from what large plant-eaters do today where the rain is seasonal.
 const {hypot,min,max,abs,random,sin,cos,floor,PI}=Math,rnd=(a,b)=>a+random()*(b-a);
-export const RULES={
-  size:2.5,        // metres long: plant-eaters smaller than this stay put
+import {TRAITS} from './traits.js?v=1798492800';
+export const RULES={  // who goes is in traits.js: migrates
   spread:25,       // days. Each region sets off up to this long before or after the season turns, so they don't all go at once
   kinds:2,         // days between the first kind to leave and the last, within a region
   behind:1.5,      // days that hunters hang back
   far:[1.4,3.2]};  // how far they go, along the way they walk. 1 is 22 m; everything here is squeezed to fit a desk
-const HERDS=['sauro','saurq','dicyno'],HUNTERS=['raui','rauiq','thero'];
 const hash=s=>{let h=2166136261;for(const c of s)h=Math.imul(h^c.charCodeAt(0),16777619);h=Math.imul(h^h>>>15,2246822507);return((h^h>>>13)>>>0)/4294967296};
 
 export function herds(G){
@@ -25,8 +24,8 @@ export function herds(G){
     const{D,P}=reach(s);let e=-1,es=-9;for(let k=0;k<N*N;k++){if(D[k]<RULES.far[0]||D[k]>RULES.far[1])continue;const x=co(k%N),z=co(k/N|0),w=wetAt(x,z);if(w<.3||coast(x,z)<.3||ht(x,z)>.34)continue;let room=0;for(let v=-3;v<=3;v++)for(let u=-3;u<=3;u++)room+=OPEN[k+v*N+u]||0;const other=min(9,...Object.keys(REG).filter(q=>q!==r).map(q=>hypot(REG[q].at[0]-x,REG[q].at[1]-z))),q=room/49+.5*min(1,w)+.3*min(1,other)+.6*D[k]/RULES.far[1];if(q>es){es=q;e=k}}
     if(e<0)continue;const way=[];for(let k=e;k>=0;k=P[k])way.push([co(k%N),co(k/N|0)]);way.reverse();const road=way.filter((p,i)=>i%2===0||i===way.length-1);ROADS[r]={road,dry:road[0],wet:road.at(-1)}}
 
-  const goes=b=>{if(b.dom!=='land'||b.bad)return 0;const k=b.row[1],r=ROADS[b.row[3]];if(!r)return 0;if(HERDS.includes(k)&&b.row[2]>=RULES.size)return 1;return HUNTERS.includes(k)&&b.row[2]>=4&&hash(b.id)<.5?2:0};
-  const list=[];for(const b of beasts){const g=goes(b);if(!g)continue;const r=b.row[3];b.season={g,r,home:[...b.home],off:(hash('road'+r)*2-1)*RULES.spread+(hash(b.id)-.5)*RULES.kinds+(g===2?RULES.behind:0),at:'dry'};list.push(b)}
+  const goes=b=>{const t=TRAITS[b.id];if(!t?.migrates||!ROADS[b.row[3]])return 0;return t.eatsMeat?2:1};
+  const list=[];const join=b=>{const g=goes(b);if(!g)return;const r=b.row[3];b.season={g,r,home:[...b.home],off:(hash('road'+r)*2-1)*RULES.spread+(hash(b.id)-.5)*RULES.kinds+(g===2?RULES.behind:0),at:'dry'};list.push(b)};for(const b of beasts)join(b);
   // where the calendar says it should be, and how many days ago that changed
   const due=(b,d)=>{const Y=G.year,t=((d-b.season.off)/Y-G.wettest+1.25)%1;return t<.5?{to:'wet',ago:t*Y}:{to:'dry',ago:(t-.5)*Y}};
   function settle(b,to){const s=b.season;s.at=to;b.trek=null;b.home=to==='wet'?[...ROADS[s.r].wet,.6]:[...s.home]}
@@ -49,4 +48,4 @@ export function herds(G){
     if(random()<.16)add(s.g===2?'sniff':'eat',rnd(3,6),s.g===2?'Checking the ground for scent':'A few mouthfuls on the way');return true}
   // put everything where the calendar has it, for when the game opens
   function start(){const d=G.today();for(const b of list)if(due(b,d).to!==b.season.at)place(b,due(b,d).to)}
-  return{step,walk,start,due,roads:ROADS,list}}
+  return{join,step,walk,start,due,roads:ROADS,list}}
