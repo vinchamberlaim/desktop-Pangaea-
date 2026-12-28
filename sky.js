@@ -53,7 +53,7 @@ export function sky(G){
   function remember(){for(const[key,o]of ghosts)if(!sight.seen.has(key)){wor.remove(o);o.material.dispose();ghosts.delete(key)}
     for(const[key,m]of sight.seen){let o=ghosts.get(key);const show=!m.b.insight;if(!show){if(o)o.visible=false;continue}
       if(!o){o=new T.Mesh(G.body(m.b),new T.MeshBasicMaterial({transparent:true,fog:false,clippingPlanes:clip}));o.frustumCulled=false;o.renderOrder=6;wor.add(o);ghosts.set(key,o)}
-      o.visible=true;o.position.set(m.x,max(m.y,wl(m.x,m.z)-.004),m.z);o.rotation.y=m.yaw;o.scale.setScalar(m.b.k*(m.b.grow||1));o.material.color.copy(ochre).multiplyScalar(lerp(1,.4,G.night()));o.material.opacity=k*lerp(.8,.2,sight.fade(m))}}
+      o.visible=true;o.position.set(m.x,max(m.y,wl(m.x,m.z)-.004),m.z);o.rotation.y=m.yaw;o.scale.setScalar(m.b.k*m.g);o.material.color.copy(ochre).multiplyScalar(lerp(1,.4,G.night()));o.material.opacity=k*lerp(.8,.2,sight.fade(m))}}
 
   /* ---------------- going up and coming down ---------------- */
   function up(){const m=G.me();if(on||!m||m.dead||G.busy())return false;on=true;leaving=false;k=0;hp0=m.hp;saved={yaw:m.yaw,fov:cam.fov,fogs:G.fogs.map(o=>o.visible),near:S.fog.near,far:S.fog.far,bg:S.background};
@@ -90,7 +90,7 @@ export function sky(G){
   // what is under your finger: an animal in sight, or the memory of one
   const ago=t=>t<50?'a moment ago':t<200?'a little while ago':t<300?'about a day ago':'days ago';
   function tap(x,y){let best=null,bs=34;const c=G.camera(),test=(o,px,py,pz,s)=>{v.set(px-OFF.x,py+s*.2,pz-OFF.z);if(max(abs(v.x),abs(v.z))>SKY.window)return;v.applyMatrix4(W.matrixWorld);const f=v.distanceTo(at0.setFromMatrixPosition(c.matrixWorld));v.project(c);if(v.z>1)return;const r=hypot((v.x+1)/2*innerWidth-x,(1-v.y)/2*innerHeight-y)-min(60,s*W.scale.x/f*innerHeight*.5);if(r<bs){bs=r;best=o}};
-    for(const b of G.beasts)if(b.insight&&b.root.visible)test({b},b.x,b.y,b.z,b.size);for(const m of sight.seen.values())if(!m.b.insight)test({m},m.x,m.y,m.z,m.b.size);
+    for(const b of[...G.beasts,...G.pals])if(b.insight&&b.root.visible)test({b},b.x,b.y,b.z,b.size);for(const m of sight.seen.values())if(!m.b.insight)test({m},m.x,m.y,m.z,m.b.size);
     if(best?.b){tapped=best.b;G.look(best.b);return}G.look(null);tapped=null;if(best){const m=best.m;G.tell((G.book[m.id]?m.id:'Something '+G.metre(m.b.row[2])+' long')+' was here '+ago(G.now()-m.t)+'.',4500)}}
 
   /* ---------------- every frame ---------------- */
