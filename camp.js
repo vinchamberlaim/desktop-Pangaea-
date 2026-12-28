@@ -1,9 +1,9 @@
 // Living off the land on foot: gathering, making, fire, food, walls and weapons. The numbers are in rules.js; this puts them in the world.
 // life.js calls camp() once with what it needs to know about the world, and then the functions at the bottom.
 import * as T from 'three';
-import {THINGS,HOLD,some,MAKE,lacking,HUNGER,FOODCAP,BASKETCAP,COOK,BURN,isGrub,age,fill,risk,stateOf,foodName,pieces,wound,CELL,looseAt,EMBERS,FEED,BRANCH,MUD,daunt,masked,boneYards,YARDR,BONEBACK,PAINTS,LUMP,SKILLS,level,RUB,rubbing,SOAK,DRY,TEND,LIGHTNING,DAY,CHILL,GREENS,eats,reach} from './rules.js?v=1798494700';
-import {easel,redraw,swatches,PW,PH} from './paint.js?v=1798494700';
-import {toughness} from './toughness.js?v=1798494700';
+import {THINGS,HOLD,some,MAKE,lacking,HUNGER,FOODCAP,BASKETCAP,COOK,BURN,isGrub,age,fill,risk,stateOf,foodName,pieces,wound,CELL,looseAt,EMBERS,FEED,BRANCH,MUD,daunt,masked,boneYards,YARDR,BONEBACK,PAINTS,LUMP,SKILLS,level,RUB,rubbing,SOAK,DRY,TEND,LIGHTNING,DAY,CHILL,GREENS,eats,reach} from './rules.js?v=1798495200';
+import {easel,redraw,swatches,PW,PH} from './paint.js?v=1798495200';
+import {toughness} from './toughness.js?v=1798495200';
 const {sin,cos,PI,hypot,min,max,abs,random,floor,exp}=Math,U=22,M=1/U,clamp=(v,a=0,b=1)=>min(b,max(a,v)),rnd=(a,b)=>a+random()*(b-a),lerp=(a,b,t)=>a+(b-a)*t,$=i=>document.getElementById(i);
 const wrap=a=>Math.atan2(sin(a),cos(a)),el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e};
 // animals keep this far from a fire that is burning well: 7 metres
@@ -46,7 +46,7 @@ export function camp(G){
   const {ht,hw,wl,trees,plants,beasts,solid,wor,HUMANS}=G,KEY='camp1';
   const fresh=()=>({t:0,bag:{},food:[],belly:.8,held:'',fires:[],baskets:[],walls:[],piles:[],ground:[],taken:{},extra:[],eaten:{},killed:{},ember:0,torch:0,mud:0,yards:{},told:{},used:{},skill:{},damp:0,struck:[],next:0,hadFire:0});
   let D=fresh();try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.bag)D={...D,...s}}catch{}
-  let dirty=0,saveT=0;const save=()=>{dirty=0;try{localStorage.setItem(KEY,JSON.stringify(D))}catch{}},touch=()=>{dirty=1;if(!$('bag').hidden)panel()};
+  let dirty=0,saveT=0;const save=()=>{dirty=0;try{D.mem=G.keep()||D.mem;localStorage.setItem(KEY,JSON.stringify(D))}catch{}},touch=()=>{dirty=1;if(!$('bag').hidden)panel()};
   addEventListener('visibilitychange',()=>{if(document.hidden&&dirty)save()});
 
   /* ---------------- drawing ---------------- */
@@ -129,7 +129,7 @@ export function camp(G){
   const lightBranch=()=>{D.torch=BRANCH;D.held='torch'},glow=()=>D.ember>EMBERS*.55?'glowing well':D.ember>EMBERS*.2?'glowing':'nearly out';
   // wave fire at whatever is in front of you. Most things leave. A hungry hunter may not, and may take it badly
   function wave(e){const v=G.look(),L=Math.atan2(v.x,v.z);D.torch-=2.5;cool=1.1;let any=0;for(const b of G.nearL()){if(b.dead||b.bad||b.dom!=='land'&&b.dom!=='amph')continue;const dx=b.x-e.x,dz=b.z-e.z,d=hypot(dx,dz)-b.size*.34;if(d>.25||abs(wrap(Math.atan2(dx,dz)-L))>1)continue;const H=HUMANS[b.id];if(!H||G.now()<(b.steady||0))continue;any=1;
-      if(random()<daunt(H.awake[3],b.hunger,b.size,G.night())){const c=b.q[0]?.c;if(c?.eater===b)c.eater=null;if(b.prey_){if(b.prey_.chaser===b)b.prey_.chaser=null;b.prey_=null}b.mine=b.trail=null;b.met={w:'stay',t:0,off:0,nx:G.now()+25};b.full=G.now()+rnd(25,45);b.hunger=min(b.hunger,.4);for(const k of[.55,.35,.8,.2]){b.bolt(e,c?'Driven off its kill by your fire':'Backing off from your fire',1.7,k);if(b.q[0]?.go)break}if(b.q[0])b.q[0].hot=1}
+      if(random()<daunt(H.awake[3],b.hunger,b.size,G.night())){G.learn(b,'cowed',e);const c=b.q[0]?.c;if(c?.eater===b)c.eater=null;if(b.prey_){if(b.prey_.chaser===b)b.prey_.chaser=null;b.prey_=null}b.mine=b.trail=null;b.met={w:'stay',t:0,off:0,nx:G.now()+25};b.full=G.now()+rnd(25,45);b.hunger=min(b.hunger,.4);for(const k of[.55,.35,.8,.2]){b.bolt(e,c?'Driven off its kill by your fire':'Backing off from your fire',1.7,k);if(b.q[0]?.go)break}if(b.q[0])b.q[0].hot=1}
       else{b.steady=G.now()+6;if(b.mine)continue;b.met={w:'warn',t:0,off:0,nx:G.now()+3};if(H.awake[3]>=20&&random()<.4){b.met.w='go';G.after(b,0)}else{b.hush=0;G.call(b,'display',.6);b.q.unshift({pose:'display',t:2.2,txt:'Standing its ground against your fire',face:[e.x,e.z],cur:1})}}}
     return any}
 
@@ -162,7 +162,7 @@ export function camp(G){
   /* ---------------- thieves and wreckers ---------------- */
   // how likely each kind is to come for food is rated in humans.js (night). It only happens while you are not standing over it, and nothing tells you: there is just less than you left
   let raidT=0;const wants=(b,p)=>eats(HUMANS[b.id]?.food,p);
-  function raids(dt){for(const b of beasts){const q=b.q[0];if(!q?.raid||b.dead)continue;const k=q.raid;if(q.pose==='feed'&&hypot(b.x-k.x,b.z-k.z)<.05+b.size*.45){q.n=(q.n||0)+dt;if(q.n>2.5){q.n=0;const i=k.food.findIndex(p=>wants(b,p));if(i<0)q.t=0;else{k.food.splice(i,1);b.hunger=max(0,b.hunger-(k.lie?.2:.4));dirty=1;if(k.lie&&!k.food.length){lift(k);q.t=min(q.t,.6)}}}}}
+  function raids(dt){for(const b of beasts){const q=b.q[0];if(!q?.raid||b.dead)continue;const k=q.raid;if((q.pose==='feed'||q.pose==='eat')&&hypot(b.x-k.x,b.z-k.z)<.05+b.size*.45){q.n=(q.n||0)+dt;if(q.n>2.5){q.n=0;const i=k.food.findIndex(p=>wants(b,p));if(i<0)q.t=0;else{k.food.splice(i,1);G.learn(b,'fed',k);b.hunger=max(0,b.hunger-(k.lie?.2:.4));dirty=1;if(k.lie&&!k.food.length){lift(k);q.t=min(q.t,.6)}}}}}
     if((raidT-=dt)>0)return;raidT=3;const e=G.me();for(const k of D.baskets){if(!k.food.length)continue;if(e&&hypot(e.x-k.x,e.z-k.z)<.14)continue;if(D.fires.some(f=>f.fuel>0&&hypot(f.x-k.x,f.z-k.z)<heat(f)))continue;
       for(const b of beasts){const H=HUMANS[b.id];if(!H||!b.near||b.dead||b.bad||b.dom!=='land'||b.mine||b.met||b.prey_||b.chaser||b.with||b.q[0]?.cur||b.q[0]?.hunt||b.hunger<.35||b.pose==='sleep')continue;if(hypot(b.x-k.x,b.z-k.z)>.9||!k.food.some(p=>wants(b,p)))continue;
         if(random()<H.night[0]/100*(G.night()>.5?.22:.06)){b.q=[{go:[k.x+rnd(-.01,.01),k.z+rnd(-.01,.01)],txt:'Following the smell of stored food',run:.9},{pose:'feed',t:rnd(5,9),txt:'Helping itself to your food',raid:k,face:[k.x,k.z]}];b.lk=0;break}}}}
@@ -181,7 +181,7 @@ export function camp(G){
 
   /* ---------------- hitting and throwing ---------------- */
   const tough=new Map,tuf=b=>{if(!tough.has(b.id))tough.set(b.id,toughness(b.row));return tough.get(b.id)};
-  function hit(b,k){const t=tuf(b),full=t.hp*max(.15,(b.grow||1)**1.8),dmg=wound(k,t.hide,random());b.hpl=min(b.hpl??full,full)-dmg;const y=b.y+b.size*.18,soft=t.hide<=THINGS[k].point;if(soft)G.splash(b.x,y,b.z,.3,8);G.sound(soft?'chomp':'knock',b.row[2],1.4,[b.x,y,b.z]);try{navigator.vibrate?.(25)}catch{}
+  function hit(b,k){const t=tuf(b),full=t.hp*max(.15,(b.grow||1)**1.8),dmg=wound(k,t.hide,random());b.hpl=min(b.hpl??full,full)-dmg;G.learn(b,'hurt');const y=b.y+b.size*.18,soft=t.hide<=THINGS[k].point;if(soft)G.splash(b.x,y,b.z,.3,8);G.sound(soft?'chomp':'knock',b.row[2],1.4,[b.x,y,b.z]);try{navigator.vibrate?.(25)}catch{}
     if(b.hpl<=0){b.hpl=null;b.mine=b.trail=b.met=null;b.hush=0;G.call(b,'distress',.6);b.kill({id:'you'});b.txt='Killed by you';D.killed[b.id]=(D.killed[b.id]||0)+1;got('You killed '+(/^[AEIOU]/.test(b.id)?'an ':'a ')+b.id);touch();return}
     if(!soft)got(k==='stone'?'It glanced off':'Barely a scratch');const H=HUMANS[b.id];if(!H)return;
     if(b.mine){if(b.hpl<full*.45){b.mine=null;b.full=G.now()+45;b.met={w:'run',t:0,off:0,nx:G.now()+1.5};G.flee(b,H)}return}
