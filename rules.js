@@ -18,13 +18,14 @@ export const THINGS={
   beetle:{n:'dark beetle',many:'dark beetles',cap:9},seed:{n:'fleshy seed',many:'fleshy seeds',cap:9,back:860},
   charcoal:{n:'lump of charcoal',many:'lumps of charcoal',cap:4},red:{n:'lump of red clay',many:'lumps of red clay',cap:4,back:860},yellow:{n:'lump of yellow clay',many:'lumps of yellow clay',cap:4,back:860},grey:{n:'lump of grey clay',many:'lumps of grey clay',cap:4,back:860},white:{n:'lump of white clay',many:'lumps of white clay',cap:4,back:860},
   blood:{n:'wad of blood',many:'wads of blood',cap:4},green:{n:'dab of leaf green',many:'dabs of leaf green',cap:4},orange:{n:'lump of burnt orange',many:'lumps of burnt orange',cap:4},bone_black:{n:'lump of bone black',many:'lumps of bone black',cap:4},crimson:{n:'dab of beetle red',many:'dabs of beetle red',cap:4},plum:{n:'dab of seed purple',many:'dabs of seed purple',cap:4},
+  firesticks:{n:'pair of fire sticks',many:'pairs of fire sticks',cap:1},tinder:{n:'bundle of tinder',many:'bundles of tinder',cap:3},kindling:{n:'handful of kindling',many:'handfuls of kindling',cap:3},
   torch:{n:'burning branch',many:'burning branches',cap:1,verb:'Wave'},
   embers:{n:'bundle of embers',many:'bundles of embers',cap:1}};
 export const HOLD=['tuskspear','bonespear','spear','torch','axe','knife','stick','stone'];
 export const some=(k,n)=>n===1?(/^[aeiou]/.test(THINGS[k].n)?'an ':'a ')+THINGS[k].n:n+' '+THINGS[k].many;
 
 /* ---------------- making things ---------------- */
-// need: used up. have: only has to be with you. without, with: only offered when you don't, or do, have that. dry: can't be done in the rain. t: how long it takes. put: you set it down in front of you
+// need: used up. have: only has to be with you. without, with: only offered when you don't, or do, have that. dry: can't be done in the rain. tend: how good a fire keeper you must be. t: how long it takes. put: you set it down in front of you
 export const MAKE=[
   {k:'knife',n:'Stone knife',need:{flint:1},have:{stone:1},t:4,how:'knap',say:'Strike flint with a stone until it has an edge. Cuts meat, and sharpens sticks quickly.'},
   {k:'spear',n:'Sharp spear',need:{stick:1},have:{knife:1},t:4,how:'whittle',say:'Whittle a stick to a point.'},
@@ -32,8 +33,10 @@ export const MAKE=[
   {k:'bonespear',n:'Bone-tipped spear',need:{stick:1,bone:1,fibre:1},have:{knife:1},t:6,how:'whittle',say:'A splinter of bone, worked to a point and lashed on. Gets through thick hide.'},
   {k:'tuskspear',n:'Tusk-tipped spear',need:{stick:1,tusk:1,fibre:2},have:{knife:1},t:7,how:'whittle',say:'Heavier and harder than bone. The best point you can make for now.'},
   {k:'axe',n:'Stone axe',need:{stick:1,stone:1,fibre:2},have:{},t:5,how:'knap',say:'Gets three sticks off a tree at a time instead of one.'},
-  {k:'fire',n:'Campfire',need:{stick:3,stone:3,fibre:1},have:{},without:'embers',t:18,dry:1,how:'whittle',put:1,say:'Cooks meat, and most animals won’t come near it. Starting one by rubbing sticks is slow, and won’t work in the rain. Embers from an old fire are far quicker.'},
-  {k:'fire',n:'Campfire, from your embers',need:{stick:3,stone:3,embers:1},have:{},with:'embers',t:4,how:'knap',put:1,say:'Tip the embers under the sticks and blow. Works in the rain.'},
+  {k:'fire',n:'Campfire',need:{stick:3,stone:3},have:{},t:4,how:'knap',put:1,say:'Laid ready, not lit. A burning branch or embers will light it.'},
+  {k:'firesticks',n:'Fire sticks',tend:1,need:{stick:2},have:{stone:1},t:12,how:'whittle',say:'A flat piece with a notch, and a straight one to spin in it. You can use them again and again.'},
+  {k:'tinder',n:'Tinder',tend:1,need:{fibre:4},have:{},t:7,dry:1,how:'whittle',say:'Dry fibre, teased out fine enough to catch from one tiny ember. Can’t be made in the rain.'},
+  {k:'kindling',n:'Kindling',tend:1,need:{stick:1},have:{knife:1},t:6,how:'whittle',say:'A stick shaved into thin curls. Gives you a better chance of lighting a fire, most of all in the damp.'},
   {k:'torch',n:'Burning branch',need:{stick:1},have:{embers:1},with:'embers',t:4,how:'whittle',say:'Lit from your embers. Wave it at a hunter to drive it off its kill. It might not go.'},
   {k:'basket',n:'Food basket',need:{stick:2,fibre:5},have:{},t:5,how:'whittle',put:1,say:'Woven, for storing food at camp. In the shade it keeps longer, and it isn’t on you, smelling.'},
   {k:'wall',n:'Stick wall',need:{stick:4,fibre:1},have:{},t:4,how:'whittle',put:1,say:'Two metres of fence. Keeps small things out for good and big ones out for a while.'},
@@ -49,7 +52,7 @@ export const MAKE=[
 // Clay, charcoal, blood, burnt bone and baked yellow ochre are all known from real rock art or old pigments. Leaf green would soon fade.
 // Guesses: that some beetle of the time gave a red (the insects people use for it today came much later), and that the flesh of some conifer seeds gave a purple, as a few do now
 export const PAINTS={
-  charcoal:{n:'Charcoal',col:'#2e2824',art:0,where:'Any lit campfire.'},
+  charcoal:{n:'Charcoal',col:'#2e2824',art:0,where:'Any lit campfire, or a smouldering tree.'},
   red:{n:'Red clay',col:'#8f2f1a',art:0,where:'Riverbanks away from the sea. Each stretch has its own colour, so follow the water.'},
   yellow:{n:'Yellow clay',col:'#c08a2c',art:0,where:'Riverbanks away from the sea, on different stretches from the red.'},
   grey:{n:'Grey clay',col:'#7d7a72',art:0,where:'The muddy edge of almost any fresh water.'},
@@ -65,10 +68,29 @@ export const LUMP=6000,DAB={finger:1,palm:2.2,stick:.5,point:.25,hand:500,print:
 
 /* ---------------- skills ---------------- */
 // Skills grow by doing the thing. steps: how much practice each level takes. Add others here as they come
-export const SKILLS={art:{n:'Artist',steps:[2500,8000,18000],learn:['You’ve worked out how to make green from leaves.','You’ve worked out how to make orange and a deep black, with fire.','You’ve worked out how to make paint from beetles and seeds.']}};
+export const SKILLS={fire:{n:'Fire keeper',steps:[9,40,90],learn:['You’ve worked out how to make fire yourself, with fire sticks and tinder. It’s hard work. Kindling helps.','You can feel when an ember is about to catch.','Damp doesn’t beat you as often now.']},art:{n:'Artist',steps:[2500,8000,18000],learn:['You’ve worked out how to make green from leaves.','You’ve worked out how to make orange and a deep black, with fire.','You’ve worked out how to make paint from beetles and seeds.']}};
 export const level=(k,done=0)=>SKILLS[k].steps.filter(s=>done>=s).length;
 // what is still missing, as [thing, how many more], or null if it can be made
 export function lacking(r,bag){const L=[];for(const k in r.need){const w=r.need[k]+(r.have[k]||0);if((bag[k]||0)<w)L.push([k,w-(bag[k]||0)])}for(const k in r.have)if(!r.need[k]&&(bag[k]||0)<r.have[k])L.push([k,r.have[k]-(bag[k]||0)]);return L.length?L:null}
+
+/* ---------------- lighting a fire with nothing but sticks ---------------- */
+// Slow for everyone. Skill mostly means fewer failed tries, above all in the damp, and it never gets quick.
+// from: the skill level you must reach before you can do it at all. 1 means a beginner has to find fire first, carry it home and tend it; 0 would let anyone try from the start
+export const RUB={from:1,secs:[45,40,35,30],odds:[.35,.5,.62,.72],kindling:.15};
+// how long one try takes and how likely it is to catch. damp and wind go from 0 to 1. Each try uses up a bundle of tinder, and the kindling if you have any and the skill to use it
+export function rubbing(lv,damp,wind,kindling){const k=kindling&&lv>0?RUB.kindling:0;return{secs:RUB.secs[lv]*(1+.5*damp),odds:Math.min(.9,Math.max(.04,(RUB.odds[lv]+k)*(1-damp*(.75-.12*lv-k))*(1-.35*wind)))}}
+// how fast everything outdoors gets soaked in full rain, and how long it takes to dry out again
+export const SOAK=20,DRY=170;
+// practice in keeping fire
+export const TEND={stick:1,cook:1,light:2,fail:3,rub:6};
+// Fire comes from lightning. The first one turns up on a random day of your first week, and after that it's rare, so losing your fire hurts. Times are in play seconds: nothing burns down or comes round while the game is shut.
+// smoulder: how long a struck tree goes on burning. again: the average wait for another. retry: days until the next one if you missed the first
+export const DAY=288,LIGHTNING={first:[1,6],smoulder:5*DAY,again:14*DAY,retry:[1,3]};
+
+/* ---------------- a night without fire ---------------- */
+// A guess: it was a warm world, but clear nights far inland can still turn chilly. It wears you down and never kills you by itself.
+// after: seconds of night without fire until you are fully chilled, warm: seconds by a fire to lose it. hunger, heal and pace are how much it changes each. bold: how much likelier hunters are to go for you in the dark with no fire near
+export const CHILL={after:80,warm:20,hunger:.35,heal:.8,pace:.1,bold:1.4};
 
 /* ---------------- fire you carry, and mud ---------------- */
 // how long a bundle of embers keeps glowing, what a handful of fibre adds to it, and how long a branch burns. Rain gets through both, and wading puts both out
@@ -84,10 +106,10 @@ export const HUNGER=900,FOODCAP=6,BASKETCAP=12,COOK=26,BURN=62;
 const LASTS=[600,1500,3000];
 export const isGrub=p=>p.from==='grub';
 export function age(p,dt,k=1){p.f=Math.max(0,p.f-dt*k/(isGrub(p)?500:LASTS[p.c]))}
-export const fill=p=>isGrub(p)?.13:[.28,.42,.16][p.c]*(p.f>0?1:.5);
-// the chance it makes you ill. Animals that eat other animals pick up their parasites; cooking right through kills most of them, but does little for rotten meat
+export const fill=p=>isGrub(p)?.16:[.28,.42,.16][p.c]*(p.f>0?1:.5);
+// the chance it makes you ill. Animals that eat other animals pick up their parasites; cooking right through kills most of them, but does little for rotten meat. Fresh grubs are always safe, because you may go days without a fire
 const RISK={plant:.1,root:.12,bug:.12,any:.25,meat:.5};
-export function risk(p){if(isGrub(p))return p.f>0?.02:.4;if(p.f<=0)return p.c?.75:.95;return Math.min(.95,(RISK[p.diet]??.25)*(1+1.6*(1-p.f))*[1,.05,.02][p.c])}
+export function risk(p){if(isGrub(p))return p.f>0?0:.4;if(p.f<=0)return p.c?.75:.95;return Math.min(.95,(RISK[p.diet]??.25)*(1+1.6*(1-p.f))*[1,.05,.02][p.c])}
 export const stateOf=p=>p.f<=0?'rotten':p.f<.3?'going off':p.f<.7?'a day or two old':'fresh';
 export const foodName=p=>isGrub(p)?'Grubs':['Raw ','Cooked ','Burnt '][p.c]+p.from+' meat';
 // how many pieces a carcass has in it when nobody has eaten any

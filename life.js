@@ -1,15 +1,15 @@
 import * as T from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
-import {BUGGROUP,RARITY} from './cast.js?v=1798492600';
-import {SCENES} from './scenes.js?v=1798492600';
-import {HUMANS,humanLine} from './humans.js?v=1798492600';
-import {wind as W1,TOP,blow,windWord,shed,drift,clearScent,cloud,whiff,scentAt,track,carry} from './scent.js?v=1798492600';
-import {rate,senseLine} from './senses.js?v=1798492600';
-import {camp} from './camp.js?v=1798492600';
-import {tracks as makeTracks} from './tracks.js?v=1798492600';
-import {herds} from './herds.js?v=1798492600';
-import {wildfire} from './wild.js?v=1798492600';
-import {toggleSound,soundOn,listen,cry,mood,anchorBeds,foley,hasBank} from './sound.js?v=1798492600';
+import {BUGGROUP,RARITY} from './cast.js?v=1798492800';
+import {SCENES} from './scenes.js?v=1798492800';
+import {HUMANS,humanLine} from './humans.js?v=1798492800';
+import {wind as W1,TOP,blow,windWord,shed,drift,clearScent,cloud,whiff,scentAt,track,carry} from './scent.js?v=1798492800';
+import {rate,senseLine} from './senses.js?v=1798492800';
+import {camp} from './camp.js?v=1798492800';
+import {tracks as makeTracks} from './tracks.js?v=1798492800';
+import {herds} from './herds.js?v=1798492800';
+import {wildfire} from './wild.js?v=1798492800';
+import {toggleSound,soundOn,listen,cry,mood,anchorBeds,foley,hasBank} from './sound.js?v=1798492800';
 // which moment to show: the part after # in the address
 const SC=SCENES.find(s=>s.key===decodeURIComponent(location.hash.slice(1)))||SCENES[0],{BIG,BUGS,LOOK}=SC,SENSES=rate([...BIG,...BUGS].filter(r=>HUMANS[r[0]]));
 const $=i=>document.getElementById(i),{sin,cos,PI,hypot,min,max,abs,random,sqrt,floor}=Math;
@@ -1005,7 +1005,7 @@ const lineTo=b=>{const d=hypot(b.x-ME.x,b.z-ME.z),n=Math.ceil(d/.035);for(let i=
 const M1=1/U,kinNear=(b,r)=>{let n=0;for(const o of nearL)if(o!==b&&o.id===b.id&&!o.dead&&!o.bad&&hypot(o.x-b.x,o.z-b.z)<r)n++;return n};
 // how near you get before it takes you seriously. Creep or stand still and it is less, run and it is more
 const wary=(b,H)=>H.at*M1*(ME.v>.08?1.35:ME.v<.01?.6:1)*(b.pose==='sleep'?.25:1)*(1-.8*(b.tame||0));
-function decide(b,H){let[run,stay,warn,go]=H.awake;const calm=1-(b.tame||0),n=H.pack?min(4,kinNear(b,.6)):0;
+function decide(b,H){let[run,stay,warn,go]=H.awake;if(go&&b.P.diet==='meat'&&CAMP)go*=CAMP.bold();const calm=1-(b.tame||0),n=H.pack?min(4,kinNear(b,.6)):0;
   // company makes a pack animal bold, an empty stomach makes any hunter bold, and a youngster close by makes its elders touchy
   if(go||n){go=(go+H.pack*n)*(.5+clamp(b.hunger));run*=max(.3,1-.2*n)}if(time<(b.full||0)||ME.t<15)go=0;
   if(b.grow>.8&&!H.pack&&warn&&nearL.some(o=>o.id===b.id&&o.grow<.7&&!o.dead&&hypot(o.x-b.x,o.z-b.z)<.35))warn*=1.7;if(b.grow<.7){run+=60;go*=.3;warn*=.3}
@@ -1156,6 +1156,6 @@ const bar=v=>$('load').querySelector('b').style.width=v*100+'%',tick=()=>new Pro
   if(SC.BUGS.length){HERDS=herds({beasts,REG,ht,slope,coast,solid,wetAt:(x,z)=>at(FR,x,z),felt:(x,z)=>at(TM,x,z),today,year:TIDE.year,wettest:TIDE.wettest});HERDS.start();
     const veg=(x,z)=>{const d=vTex.image.data,M=vTex.image.width,q=((clamp((z+HALF)/(2*HALF),0,.999)*M|0)*M+(clamp((x+HALF)/(2*HALF),0,.999)*M|0))*4,i=(clamp((z+HALF)/(2*HALF),0,.999)*N|0)*N+(clamp((x+HALF)/(2*HALF),0,.999)*N|0),lit=max(0,T.DataUtils.fromHalfFloat(hTex.image.data[i*2+1]));return d[q]/255*.95+d[q+1]/255*.25+lit*.6};
     WILD=wildfire({ht,hw,veg,salt:(x,z)=>coast(x,z)<.05,wetAt:(x,z)=>at(FR,x,z),worn:(x,z)=>TRF[((clamp((z+HALF)/(2*HALF),0,.999)*TN|0)*TN+(clamp((x+HALF)/(2*HALF),0,.999)*TN|0))*2+1],wetness:()=>WX.value.w,wetSeason:()=>wetSeason(today()),rising:()=>wetSeason(today()+1)>wetSeason(today()),daySecs:TIDE.daySecs,rain:()=>rainLv,night:()=>night,wind:W1,carry,beasts,me:()=>ME,OFF,wor,PX,TIME,WD,WX,uO,uS,light:mistCol,scale:()=>W.scale.x,die,
-      camp:()=>CAMP.data,dry:(x,z)=>hw(x,z)>-.025&&slope(x,z)<1,hadFire:()=>{const D=CAMP.data;return!!(D.hadFire||D.fires.some(f=>f.fuel>0)||D.bag.embers||D.bag.torch)},strikeTree:(x,z)=>CAMP.strike?.length===2&&CAMP.strike(x,z),
-      fires:()=>CAMP.data.fires,walls:()=>CAMP.data.walls,charred:()=>{charT=1},thunder,sound:(k,m,v,p)=>{if(soundOn()&&onT(p,1.05))foley(k,m,v,()=>toW(p))}});uF.value=WILD.tex;CAMP.sources?.push(WILD.sources)}
+      camp:()=>CAMP.data,dry:(x,z)=>hw(x,z)>-.025&&slope(x,z)<1,hadFire:()=>{const D=CAMP.data;return!!(D.hadFire||D.fires.some(f=>f.fuel>0)||D.bag.embers||D.bag.torch)},strikeTree:(x,z)=>CAMP.strike(x,z),
+      fires:()=>CAMP.data.fires,walls:()=>CAMP.data.walls,charred:()=>{charT=1},thunder,sound:(k,m,v,p)=>{if(soundOn()&&onT(p,1.05))foley(k,m,v,()=>toW(p))}});uF.value=WILD.tex;CAMP.sources.push(WILD.sources);CAMP.clock=false}
   window.P={CAMP,quietAt,omens,get prowlers(){return PROWLERS},danger,landing,tell,get day(){return day},get ME(){return ME},TIDE,TM,tideAt,tideTxt,today,wl,hw,get sea(){return SEA*U},get surge(){return surge},set tideShift(d){tideShift=d},get tideShift(){return tideShift},goDown,goUp,prowl,meets,noticed,aware,HUMANS,SENSES,clear,solid,BOOK,spot,openList,haunt,TRF,carpet,relics,TRACKS,HERDS,WILD,wetSeason,setQ,wor,holdFood,get food(){return food},feed,get time(){return time},voiceOf,gustAt,eyes,noses,tracks,noseOf,wind:W1,cloud,whiff,scentAt,WD,hasBank,call,setOnCall,WX,beasts,swarms,OFF,cam,ctl,goTo,look,sim,BIG,BUGS,ht,set day(v){day=v},W,R,S,frame,bodyGeo,get focus(){return focus}};$('load').remove();{let d=0;try{d=sessionStorage.getItem('desk');sessionStorage.removeItem('desk')}catch{}if(d){say(SC.title+' is ready','Point the phone at your desk again.');const o=$('say').children[2],f=o.onclick;o.textContent='Put it on my desk';o.onclick=()=>{o.textContent='OK';o.onclick=f;$('say').hidden=true;$('ar').click()}}}R.setAnimationLoop(frame)})().catch(e=>{$('load').firstElementChild.textContent='Something went wrong: '+e.message;console.error(e.stack||e)});

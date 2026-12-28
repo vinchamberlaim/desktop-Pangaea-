@@ -51,7 +51,7 @@ export function wildfire(G){
   // a spot with something dry to burn, near (x,z) if given
   function tinder(x,z,r){let b=-1,bs=.25;for(let i=0;i<60;i++){const k=x===undefined?random()*NN|0:at(x+rnd(-r,r),z+rnd(-r,r));if(k<0)continue;const s=ready(k);if(s>bs){bs=s;b=k}}return b}
   function start(x,z,r=.15){const k=tinder(x,z,r);spent=0;return k>=0&&light(k)?[cx(k),cz(k)]:null}
-  function strike(){const p=start();if(p)G.thunder(p);return p}
+  function strike(){const p=start();if(p){G.strikeTree(...p);G.thunder(p)}return p}
   const NEXT=[];for(let v=-1;v<=1;v++)for(let u=-1;u<=1;u++)if(u||v)NEXT.push([u,v,hypot(u,v)]);
   function creep(dt){const d=dryness(),rain=G.rain(),wind=G.wind,v=clamp(wind.v+.4*G.WX.value.z,0,1.1),tired=1-smooth((spent-FIRE.most*.6)/(FIRE.most*.4));
     for(const k of[...burning]){const i=k%N,j=k/N|0,h=ht(cx(k),cz(k));left[k]-=dt*(1+rain*3);if(left[k]<=0||hw(cx(k),cz(k))<0){out(k);continue}char[k]=max(char[k],.7);
@@ -69,7 +69,7 @@ export function wildfire(G){
   // The first fire anyone has is one they go and find: lightning strikes somewhere they can walk to, and it smokes for days.
   // Nothing says so, there is only the thunder and the smoke. If they never got to it, another comes within the next week
   const stay=new Map;let firstT=0;
-  function firstFire(){const e=G.me(),D=G.camp();if(!e||e.dead||!D)return;const F=D.first??={};if(F.done)return;if(G.hadFire()){F.done=1;return}if(stay.size)return;if(F.at===undefined||F.sent){F.at=D.t+rnd(.4,FIRE.first)*G.daySecs;F.sent=0;return}if(D.t<F.at)return;
+  function firstFire(){const e=G.me(),D=G.camp();if(!e||e.dead||!D)return;const F=D.first??={};if(F.done)return;if(G.hadFire()){F.done=1;return}if(stay.size||D.struck.length)return;if(F.at===undefined||F.sent){F.at=D.t+rnd(.4,FIRE.first)*G.daySecs;F.sent=0;return}if(D.t<F.at||G.rain()>.1)return;
     let k=-1;for(let i=0;i<500&&k<0;i++){const a=rnd(0,2*PI),r=rnd(.36,i<250?.8:1.3),x=e.x+cos(a)*r,z=e.z+sin(a)*r,q=at(x,z);if(q<0||abs(x)>2||abs(z)>2||fuel[q]<(i<350?.25:.12)||char[q]>.2)continue;let ok=true;for(let t=0;t<1&&ok;t+=.06)ok=G.dry(e.x+(x-e.x)*t,e.z+(z-e.z)*t);if(ok)k=q}
     if(k<0)return;const x=cx(k),z=cz(k);if(!light(k))return;spent=FIRE.most*.9;stay.set(k,FIRE.stay);F.sent=1;G.strikeTree(x,z);G.thunder([x,z])}
 
