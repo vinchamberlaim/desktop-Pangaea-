@@ -93,10 +93,10 @@ export function stalk(G){
   /* ---------------- over the edge ---------------- */
   // An animal in a panic, going flat out, can fail to stop at a drop. The heavier it is, and the more that push from behind, the less it can help it
   function brink(b,tx,tz,sp){const now=G.now();if(!(b.panic>now)||b.v<b.speed*1.2||now<(b.edge||0))return 0;const a=atan2(-(tz-b.z),tx-b.x);if(abs(wrap(a-b.yaw))>.7)return 0;const l=max(.045,b.size*.42+sp*.25)+.012,h0=ht(b.x,b.z);
-    let drop=0;for(const q of[.6,1,1.5]){const x=b.x+cos(a)*l*q,z=b.z-sin(a)*l*q;if(abs(x)>2.8||abs(z)>2.8)return 0;const h=h0-max(ht(x,z),G.wl(x,z)-.02);if(h>drop&&h/(l*q)>.72)drop=h}
+    let drop=0;for(const q of[.6,1,1.5]){const x=b.x+cos(a)*l*q,z=b.z-sin(a)*l*q;if(!G.inside(x,z,2.95))return 0;const h=h0-max(ht(x,z),G.wl(x,z)-.02);if(h>drop&&h/(l*q)>.72)drop=h}
     if(drop<max(.07,b.size*.12))return 0;b.edge=now+1.6;let push=0;for(const o of G.nearL())if(o!==b&&o.id===b.id&&o.panic>now&&hypot(o.x-b.x,o.z-b.z)<.3)push++;
     if(random()>clamp(.35+b.size*1.1+.12*min(3,push)))return 0;b.fall={a,h:h0,t:0};b.q=[];b.pose='';b.txt='Over the edge';return 1}
-  function tumble(b,dt){const f=b.fall;f.t+=dt;b.yaw+=clamp(wrap(f.a-b.yaw),-3*dt,3*dt);b.v=max(b.v,.13);const n=3;let end=f.t>2.2;for(let i=0;i<n&&!end;i++){const x=b.x+cos(f.a)*b.v*dt/n,z=b.z-sin(f.a)*b.v*dt/n;if(abs(x)>2.9||abs(z)>2.9||hw(x,z)<-.03||f.t>.35&&f.h-ht(b.x,b.z)>.03&&ht(b.x,b.z)-ht(x,z)<.35*b.v*dt/n){end=1;break}b.x=x;b.z=z}b.txt='Over the edge';if(!end)return;
+  function tumble(b,dt){const f=b.fall;f.t+=dt;b.yaw+=clamp(wrap(f.a-b.yaw),-3*dt,3*dt);b.v=max(b.v,.13);const n=3;let end=f.t>2.2;for(let i=0;i<n&&!end;i++){const x=b.x+cos(f.a)*b.v*dt/n,z=b.z-sin(f.a)*b.v*dt/n;if(!G.inside(x,z,3)||hw(x,z)<-.03||f.t>.35&&f.h-ht(b.x,b.z)>.03&&ht(b.x,b.z)-ht(x,z)<.35*b.v*dt/n){end=1;break}b.x=x;b.z=z}b.txt='Over the edge';if(!end)return;
     b.fall=null;b.v=0;b.lk=0;const h=(f.h-ht(b.x,b.z))*U,len=b.size*U*(b.grow||1),hurt=clamp(.085*(h-1)*max(.05,len)**.75,0,1.5)*(hw(b.x,b.z)<-.02?.4:1)*rnd(.8,1.2);b.panic=0;if(h>1){G.sound('thud',max(2,b.row[2]),1.8,[b.x,b.y,b.z]);G.press(b.x,b.z,b.size*.2,.5,.6)}
     if(hurt<.04){b.q=[{pose:'look',t:2,txt:'Shaken, but on its feet'}];return}if(G.harm(b,hurt)){b.txt='Killed by the fall';return}b.lame=G.now()+70*hurt;b.met={w:'run',t:0,off:0,nx:G.now()+3};b.q=[{pose:'look',t:2+5*hurt,txt:hurt>.35?'Badly hurt by the fall':'Hurt by the fall'}]}
 

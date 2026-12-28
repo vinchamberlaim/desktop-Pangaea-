@@ -6,7 +6,7 @@
 // the one the game had before the world grew. That land is still here, unchanged, as a headland on the coast of the Tethys.
 // The country follows what is thought of the Late Triassic: monsoon rain off the Tethys to the east, wetter to the north, dry to the south,
 // and a rain shadow behind the mountains. How far apart things are is not real: a few kilometres stand for a continent.
-import {RIVERS,LAKES} from './map.js?v=1798500000';
+import {RIVERS,LAKES} from './map.js?v=1798600000';
 const {hypot,min,max,abs,sqrt,floor,exp,sin,round}=Math;
 const lerp=(a,b,t)=>a+(b-a)*t,clamp=(v,a=0,b=1)=>min(b,max(a,v)),smooth=t=>{t=clamp(t);return t*t*(3-2*t)};
 
@@ -127,3 +127,5 @@ export function tile(a,b,beach){
     if(wd>.6&&q>.962&&q<.968&&lush>.3&&h<tl)put('conifer',.03+r()*.06);else if(wd>.5&&q>.952&&q<.962&&lush>.2&&h<tl)put('log',.03+r()*.07);else if(q<.03*(lush+.2)&&h<tl)put('cycad',.055+r()*.06);else if(q<.045*lush&&fr<.35)put('treefern',.1+r()*.11);else if(q<.55*lush*(1-.7*high))put('fern',.016+r()*.026);else if(q<.62*lush&&fr<.09)put('horsetail',.035+r()*.05);else if(q>.985-.03*high)put('rock',.008+r()**4*.07);else if(q>.983&&lush>.2&&h<tl)put('log',.12+r()*.22)}
   for(let k=0;k<32;k++){const x=X(0)+r()*TW,z=Z(0)+r()*TW,h=ht(x,z),d=at(Q,x,z),t=lies(x,z,d);if(h>-.012&&h<.006&&at(F,x,z)<.06&&d>.05&&!(t>=.02&&h<beach*t)&&fbm(x*6,z*6,2)>.45)(plants.horsetail??=[]).push([x,h,z,.05+r()*.05,r()*6.3,1])}
   return{a,b,h:h_,fr:fr_,co,tm,tm8,half,cd,veg,plants,trees}}
+// every tree has a number of its own, the same on every phone, and the number says which tile it stands in
+export const treeId=(a,b,i)=>((a+1024)*2048+b+1024)*64+i,treeAt=id=>{const t=Math.floor(id/64);return[(Math.floor(t/2048)-1024+.5)*TILE-HALF,(t%2048-1024+.5)*TILE-HALF]};

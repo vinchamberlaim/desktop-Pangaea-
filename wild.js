@@ -4,9 +4,10 @@
 // lived and grew over the wound (Byers and others 2014 and 2020). So here the ferns burn and most trees are left standing, blackened.
 // Guesses: how often fires came, what set them off (lightning, as today), how fast they moved, and how soon the ferns came back.
 import * as T from 'three';
+import {HALF,PERIOD,TILES} from './land.js?v=1798600000';
 const {sin,cos,PI,hypot,min,max,abs,random,floor,exp,ceil}=Math,clamp=(v,a=0,b=1)=>min(b,max(a,v)),smooth=t=>{t=clamp(t);return t*t*(3-2*t)},rnd=(a,b)=>a+random()*(b-a);
 export const FIRE={
-  cell:.05,          // one patch of ground, about a metre across
+  cell:PERIOD/120,         // one patch of ground, about a metre across
   perDay:[.01,.06],  // chance of a lightning fire each day in the middle of the dry season, and in the storms that end it. None in the wet season
   first:7,           // days: someone who has never had fire finds their first one some time within this long, on a day picked at random. After that there is no help
   stay:1440,         // seconds that first one smoulders for, whatever the weather: about five days
@@ -18,16 +19,21 @@ export const FIRE={
   most:600};         // patches one fire can burn before it dies down by itself
 
 export function wildfire(G){
-  const {ht,hw}=G,H=2.95,C=FIRE.cell,N=ceil(2*H/C),NN=N*N,at=(x,z)=>{const i=floor((x+H)/C),j=floor((z+H)/C);return i<0||j<0||i>=N||j>=N?-1:j*N+i},cx=k=>-H+(k%N+.5)*C,cz=k=>-H+((k/N|0)+.5)*C;
+  const {ht,hw,GR}=G,C=FIRE.cell,N=120,NN=N*N,PT=N/TILES,mod=(v,n)=>((v%n)+n)%n;
+  // The patches cover the ground the phone holds and wrap round as it moves along (see ground.js). I0 and J0: the patch in its north-west corner, counted from where the first map begins
+  let I0=GR.A*PT,J0=GR.B*PT;const col=k=>I0+mod(k%N-I0,N),row=k=>J0+mod((k/N|0)-J0,N),cell=(i,j)=>i<I0||j<J0||i>=I0+N||j>=J0+N?-1:mod(j,N)*N+mod(i,N);
+  const at=(x,z)=>cell(floor((x+HALF)/C),floor((z+HALF)/C)),cx=k=>-HALF+(col(k)+.5)*C,cz=k=>-HALF+(row(k)+.5)*C;
+  // the same number for the same patch on every phone, wherever it is
+  const name=k=>(col(k)+8192)*16384+row(k)+8192,named=g=>cell(floor(g/16384)-8192,g%16384-8192);
   const fuel=new Float32Array(NN),left=new Float32Array(NN),glow=new Float32Array(NN),char=new Float32Array(NN),burning=new Set,embers=new Set;let spent=0,T0=0,dirty=true,rowT=0,scareT=0,lightT=0,seenT=0;
-  for(let k=0;k<NN;k++){const x=cx(k),z=cz(k),h=ht(x,z);fuel[k]=h<.006||G.salt(x,z)?0:clamp(G.veg(x,z))*(1-smooth((.05-G.wetAt(x,z))/.04))}
+  const grow=k=>{const x=cx(k),z=cz(k),h=ht(x,z);fuel[k]=h<.006||G.salt(x,z)?0:clamp(G.veg(x,z))*(1-smooth((.05-G.wetAt(x,z))/.04))};for(let k=0;k<NN;k++)grow(k)
   // how ready everything is to burn, 0 to 1. A shower wets it for a while, and in the wet season it never really dries
   const dryness=()=>clamp(1.15*(1-G.wetSeason())+.1)*(1-.9*G.wetness());
   // trodden and worn ground has little left on it to burn, so paths and camps hold a fire up
   const ready=k=>fuel[k]*(1-smooth(char[k]*1.6))*(1-.95*smooth((G.worn(cx(k),cz(k))-.12)/.4));
 
   /* ---------------- what you see ---------------- */
-  const map=new Uint8Array(NN*2),tex=new T.DataTexture(map,N,N,T.RGFormat,T.UnsignedByteType);tex.magFilter=tex.minFilter=T.LinearFilter;tex.unpackAlignment=1;tex.needsUpdate=true;
+  const map=new Uint8Array(NN*2),tex=new T.DataTexture(map,N,N,T.RGFormat,T.UnsignedByteType);tex.wrapS=tex.wrapT=T.RepeatWrapping;tex.magFilter=tex.minFilter=T.LinearFilter;tex.unpackAlignment=1;tex.needsUpdate=true;
   const mark=k=>{map[k*2]=255*char[k];map[k*2+1]=255*(burning.has(k)?.75:.45*clamp(glow[k]/FIRE.glow));dirty=true};
   const PER=7,SLOTS=260,F=SLOTS*PER,pos=new Float32Array(F*3),how=new Float32Array(F*3),free=[],slot=new Map;for(let i=SLOTS;i--;)free.push(i);
   const g=new T.BufferGeometry;g.setAttribute('position',new T.BufferAttribute(pos,3));g.setAttribute('q',new T.BufferAttribute(how,3)); // q: seed, strength, 1 for smoke
@@ -47,8 +53,8 @@ export function wildfire(G){
 
   /* ---------------- burning ---------------- */
   // news: patches lit here that friends' phones haven't been told about
-  const news=[],leads=()=>!G.leading||G.leading();
-  function light(k,told){if(k<0||burning.has(k)||fuel[k]<.12)return false;if(!told&&G.friends?.())news.push(k);if(!burning.size&&!embers.size)spent=0;spent++;burning.add(k);left[k]=FIRE.burn[0]+(FIRE.burn[1]-FIRE.burn[0])*fuel[k]*rnd(.8,1.2);show(k);mark(k);return true}
+  const news=[],tends=(x,z)=>!G.tends||G.tends(x,z);
+  function light(k,told){if(k<0||burning.has(k)||fuel[k]<.12)return false;if(!told&&G.friends?.())news.push(name(k));if(!burning.size&&!embers.size)spent=0;spent++;burning.add(k);left[k]=FIRE.burn[0]+(FIRE.burn[1]-FIRE.burn[0])*fuel[k]*rnd(.8,1.2);show(k);mark(k);return true}
   function out(k){burning.delete(k);if(stay.has(k)){for(const s of[slot.get(k),...plume(k)])if(s!==undefined){for(let i=0;i<PER;i++){const j=(s*PER+i)*3;how[j]=(i+random())/PER;how[j+1]=i<1?.4:2;how[j+2]=i<1?0:1}g.attributes.q.needsUpdate=true}}else hide(k);glow[k]=FIRE.glow*rnd(.4,1)*(.3+.7*fuel[k]);embers.add(k);char[k]=1;mark(k);G.charred()}
   // a spot with something dry to burn, near (x,z) if given
   function tinder(x,z,r){let b=-1,bs=.25;for(let i=0;i<60;i++){const k=x===undefined?random()*NN|0:at(x+rnd(-r,r),z+rnd(-r,r));if(k<0)continue;const s=ready(k);if(s>bs){bs=s;b=k}}return b}
@@ -56,8 +62,8 @@ export function wildfire(G){
   function strike(){const p=start();if(p){G.strikeTree(...p);G.thunder(p)}return p}
   const NEXT=[];for(let v=-1;v<=1;v++)for(let u=-1;u<=1;u++)if(u||v)NEXT.push([u,v,hypot(u,v)]);
   function creep(dt){const d=dryness(),rain=G.rain(),wind=G.wind,v=clamp(wind.v+.4*G.WX.value.z,0,1.1),tired=1-smooth((spent-FIRE.most*.6)/(FIRE.most*.4));
-    for(const k of[...burning]){const i=k%N,j=k/N|0,h=ht(cx(k),cz(k));left[k]-=dt*(1+rain*3);if(left[k]<=0||hw(cx(k),cz(k))<0){out(k);continue}char[k]=max(char[k],.7);if(!leads())continue;
-      for(const[u,w,l]of NEXT){const a=i+u,b=j+w;if(a<0||b<0||a>=N||b>=N)continue;const q=b*N+a;if(burning.has(q)||fuel[q]<.12)continue;const f=ready(q);if(f<.1)continue;const with_=(u*wind.x+w*wind.z)/l,up=(ht(cx(q),cz(q))-h)/(C*l),p=FIRE.spread*f*d*tired*(1-.93*rain)*exp(FIRE.wind*v*with_-(with_<0?.5*v:0)+FIRE.slope*clamp(up,-.6,.6))/l;if(random()<p*dt)light(q)}
+    for(const k of[...burning]){const i=col(k),j=row(k),h=ht(cx(k),cz(k));left[k]-=dt*(1+rain*3);if(left[k]<=0||hw(cx(k),cz(k))<0){out(k);continue}char[k]=max(char[k],.7);if(!tends(cx(k),cz(k)))continue;
+      for(const[u,w,l]of NEXT){const q=cell(i+u,j+w);if(q<0||burning.has(q)||fuel[q]<.12)continue;const f=ready(q);if(f<.1)continue;const with_=(u*wind.x+w*wind.z)/l,up=(ht(cx(q),cz(q))-h)/(C*l),p=FIRE.spread*f*d*tired*(1-.93*rain)*exp(FIRE.wind*v*with_-(with_<0?.5*v:0)+FIRE.slope*clamp(up,-.6,.6))/l;if(random()<p*dt)light(q)}
       // in a strong wind burning scraps blow ahead of it and start new fires, across a river now and then
       if(v>.5&&random()<dt*.012*v*d*tired*(1-rain)){const r=rnd(.1,.34),q=at(cx(k)+wind.x*r+rnd(-.05,.05),cz(k)+wind.z*r+rnd(-.05,.05));if(q>=0&&ready(q)>.35)light(q)}}
     for(const k of embers){const s=stay.get(k);if(s>0&&!burning.has(k)){stay.set(k,s-dt);glow[k]=max(glow[k],FIRE.glow*.8);mark(k);continue}if(s!==undefined&&!burning.has(k)){stay.delete(k);hide(k)}glow[k]-=dt*(1+rain*8);if(glow[k]<=0||burning.has(k)){glow[k]=0;embers.delete(k)}mark(k)}}
@@ -66,14 +72,14 @@ export function wildfire(G){
   /* ---------------- what starts one ---------------- */
   // Dry lightning, mostly in the first storms at the end of the dry season; and sparks from a campfire nobody is minding, in a strong wind with dry ferns close by
   const chance=()=>{const w=G.wetSeason(),turn=G.rising()?smooth((w-.12)/.2)*(1-smooth((w-.6)/.2)):0;return(FIRE.perDay[0]*smooth((.5-w)/.3)+FIRE.perDay[1]*turn)/G.daySecs};
-  function sparks(dt){if(!leads()||burning.size||G.rain()>.05)return;if(random()<chance()*dt)strike();const d=dryness(),wind=G.wind,e=G.me();if(d<.55||wind.v<.6)return;for(const f of G.fires())if(f.fuel>40&&!(e&&hypot(e.x-f.x,e.z-f.z)<.2)&&random()<dt*.0012){const r=rnd(.07,.2),k=at(f.x+wind.x*r,f.z+wind.z*r);if(k>=0&&ready(k)>.3)light(k)}}
+  function sparks(dt){const o=G.me()||G.OFF;if(!tends(o.x,o.z)||burning.size||G.rain()>.05)return;if(random()<chance()*dt)strike();const d=dryness(),wind=G.wind,e=G.me();if(d<.55||wind.v<.6)return;for(const f of G.fires())if(f.fuel>40&&!(e&&hypot(e.x-f.x,e.z-f.z)<.2)&&random()<dt*.0012){const r=rnd(.07,.2),k=at(f.x+wind.x*r,f.z+wind.z*r);if(k>=0&&ready(k)>.3)light(k)}}
 
   // The first fire anyone has is one they go and find: lightning strikes somewhere they can walk to, and it smokes for days.
   // Nothing says so, there is only the thunder and the smoke. If they never got to it, another comes within the next week
   const stay=new Map;let firstT=0;
   function firstFire(){const e=G.me(),D=G.camp();if(!e||e.dead||!D)return;const F=D.first??={};if(F.done)return;if(G.hadFire()){F.done=1;return}if(stay.size||D.struck.length)return;if(F.at===undefined||F.sent){F.at=D.t+rnd(.4,FIRE.first)*G.daySecs;F.sent=0;return}if(D.t<F.at||G.rain()>.1)return;
-    let k=-1;for(let i=0;i<500&&k<0;i++){const a=rnd(0,2*PI),r=rnd(.36,i<250?.8:1.3),x=e.x+cos(a)*r,z=e.z+sin(a)*r,q=at(x,z);if(q<0||abs(x)>2||abs(z)>2||fuel[q]<(i<350?.25:.12)||char[q]>.2)continue;let ok=true;for(let t=0;t<1&&ok;t+=.06)ok=G.dry(e.x+(x-e.x)*t,e.z+(z-e.z)*t);if(ok)k=q}
-    if(k<0)return;const x=cx(k),z=cz(k);if(!light(k))return;spent=FIRE.most*.9;stay.set(k,FIRE.stay);F.sent=1;G.kept?.(k,FIRE.stay);G.strikeTree(x,z);G.thunder([x,z])}
+    let k=-1;for(let i=0;i<500&&k<0;i++){const a=rnd(0,2*PI),r=rnd(.36,i<250?.8:1.3),x=e.x+cos(a)*r,z=e.z+sin(a)*r,q=at(x,z);if(q<0||!GR.inside(x,z,2)||fuel[q]<(i<350?.25:.12)||char[q]>.2)continue;let ok=true;for(let t=0;t<1&&ok;t+=.06)ok=G.dry(e.x+(x-e.x)*t,e.z+(z-e.z)*t);if(ok)k=q}
+    if(k<0)return;const x=cx(k),z=cz(k);if(!light(k))return;spent=FIRE.most*.9;stay.set(k,FIRE.stay);F.sent=1;G.kept?.(name(k),FIRE.stay);G.strikeTree(x,z);G.thunder([x,z])}
 
   /* ---------------- what runs from it ---------------- */
   const hot=(x,z)=>{const k=at(x,z);return k>=0&&burning.has(k)};
@@ -90,11 +96,17 @@ export function wildfire(G){
     if(e&&!e.dead&&f&&f.d<.045){e.hp-=dt*(f.d<.028?.3:.09);e.red=max(e.red||0,.55);if(e.hp<=0)G.die('Burnt','The fire caught you.')}}
   // spots near you that are still alight or glowing, nearest first, for camp.js to take fire from
   const sources=()=>{const e=G.me();if(!e||!burning.size&&!embers.size)return[];const L=[];for(const s of[burning,embers])for(const k of s){const x=cx(k),z=cz(k),d=hypot(x-e.x,z-e.z);if(d<.14)L.push({x,z,d})}return L.sort((a,b)=>a.d-b.d).slice(0,12)};
-  const reset=()=>{for(const k of[...slot.keys()])hide(k);stay.clear();burning.clear();embers.clear();glow.fill(0);char.fill(0);map.fill(0);tex.needsUpdate=true;G.charred()};
+  // the ground has moved along. What was burnt in the strip left behind is remembered, and comes back with it, regrown by as much as it would have
+  const past=new Map;
+  function drop(k,g,t){const s=stay.get(k);if(char[k]>.05||s||glow[k])past.set(g,[char[k],t,s||0,glow[k]]);if(slot.has(k)||more.has(k))hide(k);stay.delete(k);burning.delete(k);embers.delete(k);glow[k]=char[k]=0}
+  function pick(k,t){grow(k);const g=name(k),p=past.get(g);if(p){past.delete(g);const d=t-p[1];char[k]=max(0,p[0]-d*.5/FIRE.back*2);if(p[2]>d){stay.set(k,p[2]-d);show(k);out(k)}else if(p[3]>d){glow[k]=p[3]-d;embers.add(k)}}mark(k)}
+  function moved(m){const t=G.TIME.value,ALL=[];if(m)for(const q of m.tiles)for(let j=0;j<PT;j++)for(let i=0;i<PT;i++)ALL.push(mod(q.b*PT+j,N)*N+mod(q.a*PT+i,N));else for(let k=0;k<NN;k++)ALL.push(k);
+    for(const k of ALL)drop(k,name(k),t);I0=GR.A*PT;J0=GR.B*PT;for(const k of ALL)pick(k,t);if(past.size>20000)for(const g of past.keys()){past.delete(g);if(past.size<=15000)break}tex.needsUpdate=true}
+  const reset=()=>{past.clear();for(const k of[...slot.keys()])hide(k);stay.clear();burning.clear();embers.clear();glow.fill(0);char.fill(0);map.fill(0);tex.needsUpdate=true;G.charred()};
   /* ---------------- shared with friends ---------------- */
-  const cellOk=k=>Number.isInteger(k)&&k>=0&&k<NN,n1=v=>Math.round(v*100)/100;
+  const cellOk=k=>Number.isInteger(k)&&k>=0&&named(k)>=0,n1=v=>Math.round(v*100)/100;
   const changes=()=>news.length?{lit:news.splice(0,600)}:null;
-  const all=()=>{news.length=0;const C=[];for(let k=0;k<NN;k++)if(char[k]>.05)C.push(k,n1(char[k]));return{lit:[...burning],left:[...burning].map(k=>n1(left[k])),glow:[...embers].flatMap(k=>[k,Math.round(glow[k])]),char:C.slice(0,12000),stay:[...stay].flat(),spent}};
-  function apply(o){if(!o||typeof o!=='object')return;const L=(a,f)=>{if(Array.isArray(a))for(let i=0;i+1<a.length;i+=2)if(cellOk(a[i])&&a[i+1]>0&&a[i+1]<1e5)f(a[i],a[i+1])};if(Array.isArray(o.lit))o.lit.slice(0,4000).forEach((k,i)=>{if(cellOk(k)&&light(k,1)&&o.left?.[i]>0)left[k]=min(60,o.left[i])});
+  const all=()=>{news.length=0;const C=[];for(let k=0;k<NN;k++)if(char[k]>.05)C.push(name(k),n1(char[k]));return{lit:[...burning].map(name),left:[...burning].map(k=>n1(left[k])),glow:[...embers].flatMap(k=>[name(k),Math.round(glow[k])]),char:C.slice(0,12000),stay:[...stay].flatMap(([k,s])=>[name(k),s]),spent}};
+  function apply(o){if(!o||typeof o!=='object')return;const L=(a,f)=>{if(Array.isArray(a))for(let i=0;i+1<a.length;i+=2)if(cellOk(a[i])&&a[i+1]>0&&a[i+1]<1e5)f(named(a[i]),a[i+1])};if(Array.isArray(o.lit))o.lit.slice(0,4000).forEach((k,i)=>{const q=cellOk(k)?named(k):-1;if(q>=0&&light(q,1)&&o.left?.[i]>0)left[q]=min(60,o.left[i])});
     L(o.stay,(k,s)=>{stay.set(k,s);if(!burning.has(k)){show(k);out(k)}});L(o.glow,(k,g)=>{glow[k]=min(FIRE.glow,g);embers.add(k);mark(k)});L(o.char,(k,c)=>{char[k]=min(1,c);mark(k)});if(o.spent>0)spent=min(1e4,o.spent);if(o.char)G.charred()}
-  return{changes,all,apply,step,hot,stay,firstFire,light:(x,z)=>light(at(x,z)),start,strike,sources,smoky,nearest,dryness,chance,reset,tex,burning,embers,charAt:(x,z)=>{const k=at(x,z);return k<0?0:char[k]},fuelAt:(x,z)=>{const k=at(x,z);return k<0?0:fuel[k]},readyAt:(x,z)=>{const k=at(x,z);return k<0?0:ready(k)},get spent(){return spent},cells:NN,at,cx,cz}}
+  return{moved,changes,all,apply,step,hot,stay,firstFire,light:(x,z)=>light(at(x,z)),start,strike,sources,smoky,nearest,dryness,chance,reset,tex,burning,embers,charAt:(x,z)=>{const k=at(x,z);return k<0?0:char[k]},fuelAt:(x,z)=>{const k=at(x,z);return k<0?0:fuel[k]},readyAt:(x,z)=>{const k=at(x,z);return k<0?0:ready(k)},get spent(){return spent},cells:NN,at,cx,cz}}
