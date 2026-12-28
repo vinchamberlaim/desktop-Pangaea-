@@ -77,7 +77,7 @@ export function country(x,z,fr=fresh(x,z),d=coast(x,z)){
   let left=1;const take=(k,s)=>{s=clamp(s)*left;c[k]+=s;left-=s},m=rainy(x,z),u=climb(uplift(x,z)*smooth(d/5),fr)*beyond(x,z);
   take(isLake(x,z)?'lake':'river',smooth((.04-fr)/.08));take('coast',1-smooth((d-.15)/.8));take('wetland',(1-smooth((fr-.08)/(.25+1.1*m*m)))*(.45+.55*m));
   take('alpine',smooth((u-1.55)/.8));take('upland',smooth((u-.45)/.9));take('dry',1-smooth((m-.3)/.17));take('forest',smooth((m-.58+1.3*(fbm(x*.13+20,z*.13+44,3)-.5))/.2));c.fern+=left;return c}
-const NAMED=[['alpine','High rock','bare mountain, above the last of the trees'],['upland','Wooded hills','the foothills of the mountains'],['coast','Tethys shore','the edge of the warm sea to the east'],['wetland','River swamp','wet ground along a river or a lake'],['dry','Red badlands','dry country, a long way from the rain'],['forest','Conifer forest','tall woods of conifers and their kin'],['fern','Fern plains','open country of ferns and low plants, long before there was any grass'],['lake','Lake','still, fresh water'],['river','River','running water'],['sea','Tethys sea','the warm sea that later became the Alps']];
+export const NAMED=[['alpine','High rock','bare mountain, above the last of the trees'],['upland','Wooded hills','the foothills of the mountains'],['coast','Tethys shore','the edge of the warm sea to the east'],['wetland','River swamp','wet ground along a river or a lake'],['dry','Red badlands','dry country, a long way from the rain'],['forest','Conifer forest','tall woods of conifers and their kin'],['fern','Fern plains','open country of ferns and low plants, long before there was any grass'],['lake','Lake','still, fresh water'],['river','River','running water'],['sea','Tethys sea','the warm sea that later became the Alps']];
 // the name to put to a place: the first map's own places near there, and the sort of country elsewhere
 export function region(x,z){let b='U',d=9e9;for(const k in REG){const q=hypot(x-REG[k].at[0],z-REG[k].at[1]);if(q<d){d=q;b=k}}return first(x,z)<-.05&&coast(x,z)<-.05?'W':b}
 export function place(x,z){if(hypot(x,z)<3.2)return REG[region(x,z)];const c=country(x,z);let b=NAMED[0];for(const n of NAMED)if(c[n[0]]>c[b[0]])b=n;return{n:b[1],s:b[2],at:[x,z]}}
@@ -129,3 +129,6 @@ export function tile(a,b,beach){
   return{a,b,h:h_,fr:fr_,co,tm,tm8,half,cd,veg,plants,trees}}
 // every tree has a number of its own, the same on every phone, and the number says which tile it stands in
 export const treeId=(a,b,i)=>((a+1024)*2048+b+1024)*64+i,treeAt=id=>{const t=Math.floor(id/64);return[(Math.floor(t/2048)-1024+.5)*TILE-HALF,(t%2048-1024+.5)*TILE-HALF]};
+// the kinds of country worth going to see, and the nearest good stretch of one to (x,z) that isn't where you already are
+export const WILDS=['fern','forest','dry','wetland','upland','alpine'];
+export function nearest(k,x,z){let g=[0,0],bs=-1;for(let n=1;n<2600;n++){const a=n*2.39996,d=3+2*Math.sqrt(n),X=x+Math.cos(a)*d,Z=z+Math.sin(a)*d;if(abs(X)>WORLD-8||abs(Z)>WORLD-8||coast(X,Z)<1)continue;const v=country(X,Z)[k]-d*.002;if(v>bs){bs=v;g=[X,Z]}if(v>.86-d*.002&&v>bs-.02&&bs>.8)break}return g}
