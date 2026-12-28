@@ -28,7 +28,7 @@ export const RULES={
   crowd:115,        // most animals to a patch, when it is first lived in
   choosy:1.7,       // how much more a kind is found in the country that suits it best than in country that suits it half as well
   near:2.94,far:3.25, // map units from the middle: animals come out of the notes within the first, and go back into them beyond the second
-  kept:220,         // patches remembered between visits
+  kept:120,         // patches remembered between visits
   save:15};         // seconds between saves
 const PS=3.1,GRID=10; // a patch, in map units, and how many spots along each side of it are looked at
 
