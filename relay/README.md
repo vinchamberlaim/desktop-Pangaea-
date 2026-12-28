@@ -2,7 +2,18 @@
 
 The game is a set of plain files, so two phones need somewhere to meet. This is that place: it passes messages between the phones in one world, and keeps nothing.
 
-## Put it on Cloudflare
+There are two ways to run it. Pick one.
+
+## On your own server
+
+It needs Node 18 or newer, and a web address with https, because the game's page is on https and phones refuse a plain connection from there.
+
+1. Copy this folder to the server and run `npm install --omit=dev`.
+2. Start it with `ORIGINS=https://vinchamberlaim.github.io PORT=8787 node local.mjs`, and keep it running with whatever you use for that, such as systemd.
+3. Point your web server's https address at that port, with WebSockets passed through. In Caddy the whole of it is `pangaea.example.com { reverse_proxy localhost:8787 }`, spread over three lines.
+4. Put `wss://` and that address in `relay.js`, one folder up, and publish the game.
+
+## On Cloudflare
 
 1. Make a free Cloudflare account.
 2. In this folder, run `npm install`, `npx wrangler login` and `npm run deploy`. It prints an address ending in `workers.dev`.
@@ -10,7 +21,7 @@ The game is a set of plain files, so two phones need somewhere to meet. This is 
 
 If the game moves to another web address, add it to `ORIGINS` in `wrangler.jsonc`. Only pages from those addresses can connect.
 
-## What it costs
+## What Cloudflare costs
 
 At five messages a second for each player, one person playing for an hour uses about 900 of the 100,000 requests that [Cloudflare's free plan](https://developers.cloudflare.com/durable-objects/platform/pricing) allows each day. Past the limit, playing together stops until midnight UTC, and the game carries on alone.
 
