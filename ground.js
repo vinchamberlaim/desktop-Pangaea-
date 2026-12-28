@@ -37,7 +37,9 @@ export function ground({moving,beach,HM,FR,TM,CM}){
   // only the strip that changed goes to the graphics chip
   const patch=new Map,box=new T.Box2,to=new T.Vector2;
   function send(R,L,col){for(const s of SETS){const[tex,A,,n,w,p]=s,W=col?w:n,H=col?n:w,k=n+'/'+p+col+A.BYTES_PER_ELEMENT;let q=patch.get(k);if(!q){q=new T.DataTexture(new A.constructor(W*H*p),W,H,tex.format,tex.type);q.unpackAlignment=1;patch.set(k,q)}
-      const s0=mod(L,TILES)*w,d=q.image.data;for(let j=0;j<H;j++){const o=col?(j*n+s0)*p:((s0+j)*n)*p;d.set(A.subarray(o,o+W*p),j*W*p)}q.needsUpdate=true;box.min.set(0,0);box.max.set(W,H);to.set(col?s0:0,col?0:s0);R.copyTextureToTexture(q,tex,box,to)}}
+      const s0=mod(L,TILES)*w,d=q.image.data;for(let j=0;j<H;j++){const o=col?(j*n+s0)*p:((s0+j)*n)*p;d.set(A.subarray(o,o+W*p),j*W*p)}q.needsUpdate=true;box.min.set(0,0);box.max.set(W,H);to.set(col?s0:0,col?0:s0);
+      // three.js r180 copies into whichever texture unit was used last if this texture is already in the first one, so pick the first one here
+      R.state.activeTexture(R.getContext().TEXTURE0);R.copyTextureToTexture(q,tex,box,to)}}
   function stock(){G.held=[];for(let b=0;b<TILES;b++)for(let a=0;a<TILES;a++)G.held.push(done.get(key(G.A+a,G.B+b)))}
   const LIM=floor((WORLD+HALF)/TILE)-TILES,aim=x=>max(-floor((WORLD-HALF)/TILE)-0,min(LIM,round((x-(PERIOD-STEP)/2+HALF)/TILE)));
 

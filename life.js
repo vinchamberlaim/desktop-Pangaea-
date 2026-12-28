@@ -4,6 +4,7 @@ import {BUGGROUP,RARITY} from './cast.js?v=1798600000';
 import {SCENES} from './scenes.js?v=1798600000';
 import * as LAND from './land.js?v=1798600000';
 import {ground as makeGround} from './ground.js?v=1798600000';
+import {far as makeFar} from './far.js?v=1798600000';
 import {HUMANS,humanLine} from './humans.js?v=1798600000';
 import {windSeed,wind as W1,TOP,blow,windWord,shed,drift,clearScent,cloud,whiff,scentAt,track,carry} from './scent.js?v=1798600000';
 import {rate,senseLine} from './senses.js?v=1798600000';
@@ -820,11 +821,11 @@ function onTable(){const v=[];for(const r of BIG){const b=beasts.find(b=>b.row==
 const chips=()=>{};
 // not seen yet: you get taken to its patch, and finding it is up to you
 // go and look somewhere else. If it's further off than the ground held here, the new ground has to be laid first
-let going=false;async function travel(x,z){if(going)return false;x=clamp(x,-WORLD+3,WORLD-3);z=clamp(z,-WORLD+3,WORLD-3);if(!BIGLAND||inside(x,z,REACH)){OFF.x=kx(x);OFF.z=kz(z);return true}going=true;const L=$('load');if(L){L.hidden=false;L.firstElementChild.textContent='Crossing the land…'}
+let miniDue=false,going=false;async function travel(x,z){if(going)return false;x=clamp(x,-WORLD+3,WORLD-3);z=clamp(z,-WORLD+3,WORLD-3);if(!BIGLAND||inside(x,z,REACH)){OFF.x=kx(x);OFF.z=kz(z);return true}going=true;const L=$('load');if(L){L.hidden=false;L.firstElementChild.textContent='Crossing the land…'}
   try{await GR.load(x,z,v=>{if(L)L.querySelector('b').style.width=v*100+'%'});OFF.x=x;OFF.z=z;floorUp(0);WEB?.arrived();last=performance.now()}finally{going=false;if(L)L.hidden=true}return true}
 // the ground held here has moved along: m is the strip that is new, or null if all of it is
 function groundMoved(m){if(m)for(const t of m.tiles){const w=TN/LAND.TILES,a=wrapN(t.a,LAND.TILES)*w,b=wrapN(t.b,LAND.TILES)*w;for(let j=0;j<w;j++)for(let i=0;i<w;i++){const n=((b+j)*TN+a+i)*2;TRF[n]=TRF[n+1]=TRB[n]=TRB[n+1]=0}}else{TRF.fill(0);TRB.fill(0)}trDirty=true;
-  stockPlants();leaves();drawMini();WILD?.moved(m);SIGHT?.moved?.(m);chipT=0}
+  stockPlants();leaves();if(m)miniDue=true;else drawMini();WILD?.moved(m);SIGHT?.moved?.(m);chipT=0}
 // which of the friends near a spot looks after what happens to the ground there: the one with the lowest number who has that ground
 const byThem=(p,x,z)=>max(abs((p.walk?p.x:p.ox)-x),abs((p.walk?p.z:p.oz)-z)),lowest=(x,z,m)=>{if(!NET?.on)return true;if(!NET.ready)return false;for(const p of NET.awake())if(p.n<NET.n&&byThem(p,x,z)<m)return false;return true};
 const tends=(x,z)=>{if(!NET?.on)return true;if(!inside(x,z,2.95))return false;for(const p of NET.awake())if(p.n<NET.n&&max(abs((p.walk?p.x:p.ox)-x),abs((p.walk?p.z:p.oz)-z))<2.7)return false;return true};
@@ -999,14 +1000,14 @@ const dome=new T.Mesh(new T.SphereGeometry(12,32,20),new T.ShaderMaterial({side:
    gl_FragColor=vec4(q,1.);
    #include <tonemapping_fragment>
    #include <colorspace_fragment>
-  }`}));dome.renderOrder=1;dome.frustumCulled=false;
+  }`}));dome.renderOrder=1;dome.frustumCulled=false;const FAR=BIGLAND?makeFar(dome):null;
 const skA=C('#000'),skB=C('#000'),skG=C('#000');
 function skyNow(fwd){const e=sin((day-.25)*2*PI),lo=clamp(1-abs(e)*1.9)*(1-night),wet=WX.value.y,U2=dome.material.uniforms,br=lerp(1,.6,wet);
   skA.set('#c6d6dc').lerp(va3.set('#eba36a'),lo*.62).lerp(va3.set('#8f9a9c'),wet*.8).multiplyScalar(.72*br).lerp(va3.set('#1a2947'),night);
   skB.set('#3f7fbd').lerp(va3.set('#56699a'),lo*.6).lerp(va3.set('#737f84'),wet*.85).multiplyScalar(.7*br).lerp(va3.set('#080c18'),night);skG.set('#ffe2b4').lerp(va3.set('#ff8a3c'),lo*.7).lerp(va3.set('#a9c0ec'),night).multiplyScalar(lerp(1,.4,night));
   U2.a.value.copy(skA);U2.b.value.copy(skB);U2.gl.value.copy(skG);U2.sd.value.copy(sunDir);U2.k.value.set(night,clamp(WX.value.x*.8+wet*.5),wet);U2.n.value=dTex;
   // looking towards the sun, the haze between the trees picks up its light
-  const c=max(0,fwd.dot(sunDir));S.fog.color.copy(skA).lerp(skG,c**4*.24*(1-wet*.8))}
+  const c=max(0,fwd.dot(sunDir));S.fog.color.copy(skA).lerp(skG,c**4*.24*(1-wet*.8));if(ME)FAR?.step(OFF.x+E3.x,E3.y,OFF.z+E3.z,S.fog.color,sunDir,night,wet)}
 const mmss=t=>(t>=60?floor(t/60)+' min ':'')+floor(t%60)+' s';
 const PP=new T.Vector3,PQ=new T.Quaternion,pF=new T.Vector3,pU=new T.Vector3,Yx=new T.Vector3(0,1,0),Xx=new T.Vector3(1,0,0),Zx=new T.Vector3(0,0,1),E3=new T.Vector3,qA=new T.Quaternion;
 // which way a phone held at q is pointing round the horizon, even when it is tipped right up or down
@@ -1018,7 +1019,7 @@ function tiltOn(){TLT.ok=0;if(!matchMedia('(pointer:coarse)').matches||typeof De
 const SAFE=.6,danger=(x,z)=>{let d=9;for(const o of beasts)if(!o.dead&&!o.bad&&o.P.diet==='meat'&&(o.dom==='land'||o.dom==='amph')&&(o.kind()==='bighunter'||o.size>.1))d=min(d,hypot(o.x-x,o.z-z)-o.size*.4);return d};
 function landing(){const c=CAMP?.home();if(c&&abs(c.x-OFF.x)<1&&abs(c.z-OFF.z)<1&&danger(c.x,c.z)>SAFE*.8)for(let i=0;i<40;i++){const a=rnd(0,6.3),x=c.x+cos(a)*.08,z=c.z+sin(a)*.08;if(hw(x,z)>.004&&!solid(x,z,.02,.3))return[x,z]}
   const p=land(.7);if(p&&danger(...p)>SAFE)return p;const q=land(9);return q&&(!p||danger(...q)>danger(...p))?q:p}
-function land(w){let b=null,bs=-9;for(let i=0;i<(w>1?900:260);i++){const x=kx(OFF.x+rnd(-w,w)),z=kz(OFF.z+rnd(-w,w)),h=ht(x,z);if(h-HIGHT*at(TM,x,z)<.01||h>.3||slope(x,z)>.45||solid(x,z,.05,.3)||CAMP?.yards.some(y=>hypot(y.x-x,y.z-z)<.5))continue;let d=min(.9,danger(x,z)),open=w>1?-.12*hypot(x-OFF.x,z-OFF.z):0;for(let a=0;a<6;a++)if(!solid(x+cos(a)*.1,z+sin(a)*.1,.02,.3))open+=.03;open-=h*.8;if(w>1&&d+open+.3>bs){let n=0;for(const o of beasts)if(!o.dead&&o.dom==='land'&&hypot(o.x-x,o.z-z)<1)n++;open+=.025*min(12,n)}if(d+open>bs){bs=d+open;b=[x,z]}}return b} // somewhere safe, but not somewhere empty
+function land(w){let b=null,bs=-9;for(let i=0;i<(w>1?900:260);i++){const x=kx(OFF.x+rnd(-w,w)),z=kz(OFF.z+rnd(-w,w)),h=ht(x,z);if(h-HIGHT*at(TM,x,z)<.01||h>(LAND.beyond(x,z)>.5?9:.3)||slope(x,z)>.45||solid(x,z,.05,.3)||CAMP?.yards.some(y=>hypot(y.x-x,y.z-z)<.5))continue;let d=min(.9,danger(x,z)),open=w>1?-.12*hypot(x-OFF.x,z-OFF.z):0;for(let a=0;a<6;a++)if(!solid(x+cos(a)*.1,z+sin(a)*.1,.02,.3))open+=.03;open-=min(h,.3)*.8;if(w>1&&d+open+.3>bs){let n=0;for(const o of beasts)if(!o.dead&&o.dom==='land'&&hypot(o.x-x,o.z-z)<1)n++;open+=.025*min(12,n)}if(d+open>bs){bs=d+open;b=[x,z]}}return b} // somewhere safe, but not somewhere empty
 function goDown(){const p=landing();if(!p)return say('No room to stand here','Slide the land to somewhere drier and try again.');feed(null);menu(false);for(const o of beasts)if(o.q[0]?.cur){o.q=[];o.mind=0}let a=0,bd=9;for(const o of beasts)if(!o.dead&&o.near&&o.dom==='land'&&o.size>.12){const d=hypot(o.x-p[0],o.z-p[1]);if(d<bd&&d>.12){bd=d;a=Math.atan2(-(o.x-p[0]),-(o.z-p[1]))}}
   look(null);auto=0;ME={x:p[0],z:p[1],y:max(wl(...p),ht(...p)),yaw:a,pit:-.04,v:0,vx:0,vz:0,hp:1,air:1,st:'walk',t:0,step:0,mx:0,my:0};ctl.enabled=false;const k=inAR?U:1;if(inAR){ME.vr=1;ME.win=[uS.value.x,uS.value.y];fitWin(1,1);plantAt=null;W.scale.setScalar(U);frameM.visible=ret.visible=false;$('dot').hidden=$('pad').hidden=true;showTools(false);$('corners').hidden=$('down').hidden=true;cam.near=.1;cam.far=600}else{cam.fov=innerWidth>innerHeight?62:74;fit();tiltOn()}S.fog=new T.Fog('#aab',.3*k,1*k);dome.scale.setScalar(k);S.add(dome);plinth.visible=false;document.body.classList.add('walk');$('walk').hidden=$('up').hidden=$('puff').hidden=$('wind').hidden=false;$('sky').hidden=!VIEW;SIGHT?.step(0,true);CAMP?.enter();stance('walk');clearScent();$('top').classList.add('gone');eP=null;news=performance.now()+6500;hold='\0';roll.hidden=true;$('msg').hidden=false;$('msg').textContent=matchMedia('(pointer:coarse)').matches?'Turn the phone to look round. Left thumb walks, push further to run. The bird looks down from above.':'W A S D to walk, Shift to run, C to sneak, X to be loud, drag to look. Space uses what you’re holding, B opens your bag, V looks down from above.';if(CAMP)setTimeout(()=>{if(ME&&!ME.dead)tell(CAMP.lost()?'What you were carrying is still lying where you fell. '+CAMP.next():CAMP.next(),8000)},7000)}
 const stance=s=>{if(!ME||ME.dead)return;ME.st=s;for(const b of $('stance').children)b.setAttribute('aria-pressed',b.dataset.s===s)};for(const b of $('stance').children)b.onclick=()=>stance(b.dataset.s);
@@ -1190,7 +1191,7 @@ function connect(){NET=net({inside,moves:()=>GR.moves,treeAt:LAND.treeAt,land:[L
 const CREW=crew({$,on:!!SC.BUGS.length,tell:(t,ms)=>tell(t,ms),metres:d=>Math.round(d*U),me:()=>ME,menu:v=>menu(v)});
 // In high country the slab under the table comes up with the land, so that you look at the ground and not at a tower of rock. Only from above: on foot, high is high
 let BASE=0;function floorUp(dt){if(!BIGLAND)return;let h=0;if(!ME)for(let i=0;i<9;i++)h+=max(0,ht(OFF.x+(i%3-1)*.8,OFF.z+((i/3|0)-1)*.8))/9;const t=ME?0:max(0,h-.3),b=ME||dt===0?t:abs(t-BASE)<1e-4?t:lerp(BASE,t,min(1,dt*3)),d=b-BASE;BASE=b;uB.value=b-(inAR?LIFT:DEEP);plinth.position.y=b-DEEP-.015;if(!ME&&!inAR&&d){cam.position.y+=d;ctl.target.y+=d}}
-const shM=new T.Matrix4;let shW=null;function frame(ms,xf){const raw=(ms-last)/1000||.016,dt=min(.05,raw);last=ms;if(going)return;GR.follow(R,ME?ME.x:OFF.x,ME?ME.z:OFF.z);floorUp(dt);light();
+const shM=new T.Matrix4;let shW=null;function frame(ms,xf){const raw=(ms-last)/1000||.016,dt=min(.05,raw);last=ms;if(going)return;if(miniDue){miniDue=false;drawMini()}else GR.follow(R,ME?ME.x:OFF.x,ME?ME.z:OFF.z);floorUp(dt);light();
   if(inAR&&xf){const rs=R.xr.getReferenceSpace();if(!placed&&hits){const h=xf.getHitTestResults(hits)[0],p=h?.getPose(rs);lastHit=null;ret.visible=false;if(p){ret.matrix.fromArray(p.transform.matrix);if(vc.set(0,1,0).transformDirection(ret.matrix).y>.94){lastHit=h;ret.visible=true;const y=p.transform.position.y;seen.push(y);if(seen.length>24)seen.shift();
       // only settle once the phone agrees with itself about how high the desk is
       const ok=seen.length>=24&&max(...seen)-min(...seen)<.012;ret.material.color.set(ok?'#8dff9a':'#ffd9b8');const y0=p.transform.position.y;if(marks){if(want&&ok){want=0;const m=p.transform.position;if(!marks.some(q=>hypot(q[0]-m.x,q[1]-m.z)<.08))marks.push([m.x,m.z,m.y]);if(marks.length===4){const b=boxOf(marks);b.y=marks.reduce((a,q)=>a+q[2],0)/4;put(xf,rs,b)}else hint()}if(marks)outline(marks,y0,false)}else{if(arN%6===0){desk=findDesk(xf,rs)||(desk&&hypot(desk.x-p.transform.position.x,desk.z-p.transform.position.z)<1.5?desk:null);if(desk)outline(cornersOf(desk),desk.y+.002,true);else frameM.visible=false}if(want&&(ok||desk)){want=0;seen=[];put(xf,rs,desk)}}}else seen.length=0}else seen.length=0}
