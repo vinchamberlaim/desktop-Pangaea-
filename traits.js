@@ -80,12 +80,12 @@ lizard:F(.1,.85,0,.05,.06,.35,'living','Small sharp teeth like a living lizard�
 drep:F(0,1,0,0,0,0,'living','Picked insects off bark, as chameleons do.'),
 glider:F(0,1,0,0,0,0,'living','Small pointed teeth, and a life among the trees. Insects.'),
 turtle:F(.9,.05,.05,0,0,0,'living','A beak and small teeth on the roof of its mouth. Low plants.'),
-ptero:F(0,.35,.35,.3,.04,.35,'living','Spiky teeth at the front, many-pointed ones behind. Fish and insects.'),
+ptero:F(0,.4,.45,.15,.04,.35,'living','Spiky teeth at the front, many-pointed ones behind. Fish and insects.'),
 dicyno:F(1,0,0,0,0,0,'living','A horny beak that sheared plants, and a belly to brew them in.'),
 cyno:F(0,1,0,0,0,0,'living','Shrew-sized with sharp cheek teeth. Insects and other small crawlers.'),
 amph:F(0,0,.45,.55,.06,.6,'living','Lay on the bottom with its mouth ready. Fish, and small things at the water’s edge.'),
-ichthy:F(0,0,.6,.4,.02,.35,'living','Squid and fish, by its teeth and by what later ones had eaten.'),
-plesio:F(0,0,.55,.45,.05,.35,'living','A long neck and needle teeth, for fish and squid.'),
+ichthy:F(0,0,.75,.25,.02,.35,'living','Squid and fish, by its teeth and by what later ones had eaten.'),
+plesio:F(0,0,.7,.3,.05,.35,'living','A long neck and needle teeth, for fish and squid.'),
 placod:F(0,0,1,0,0,0,'living','Flat crushing teeth. It broke open shellfish.'),
 fish:F(.2,0,.8,0,0,0,'guess','Little is known of how it fed. Taken to pick small life out of the water.')};
 // kinds that eat something else, with why
@@ -122,7 +122,7 @@ const OWN={
 'Pachystropheus':F(0,0,.6,.4,.05,.3,'living','A slim swimmer with small sharp teeth. Fish and shrimps.'),
 'Endennasaurus':F(0,0,1,0,0,0,'living','No teeth and a narrow snout. Shrimps and fry.'),
 'Skybalonyx Unguinychus Ancistronychus Drepanosaurus':F(0,1,0,0,0,0,'living','Great claws for tearing bark or soil open to get at grubs.'),
-'Eudimorphodon':F(0,.1,.45,.45,.04,.35,'fossil','Fish scales were found inside it.'),
+'Eudimorphodon':F(0,.1,.7,.2,.04,.35,'fossil','Fish scales were found inside it.'),
 'Caviramus Raeticodactylus':F(.15,.35,.35,.15,.04,.3,'fossil','Heavily worn, ridged teeth. Something tough and gritty.'),
 'Peteinosaurus Preondactylus Arcticodactylus Bergamodactylus':F(0,.7,.3,0,0,0,'living','Small and light. Insects on the wing, with a few fry.'),
 'Scalenodontoides Siriusgnathus Boreogomphodon':F(1,0,0,0,0,0,'living','Wide grinding cheek teeth. Plants and roots.'),
@@ -137,7 +137,7 @@ const OWN={
 'Rileymillerus':F(0,.7,.3,0,0,0,'living','Tiny. Insects and shrimps.'),
 'Himalayasaurus':F(0,0,.2,.8,.05,.5,'fossil','Teeth with cutting edges. It took large animals.'),
 'Shonisaurus Ichthyotitan':F(0,0,.75,.25,.01,.25,'guess','What it ate is argued over. Squid and fish in huge amounts.'),
-'Birgeria Saurichthys Gyrolepis Gabanellia Hybodus Pseudodalatias Synechodus Nemacanthus Polyacrodus Heterolepidotus':F(0,0,.45,.55,.05,.6,'living','Pointed teeth and a wide gape, or a shark’s jaws. Other fish.'),
+'Birgeria Saurichthys Gyrolepis Gabanellia Hybodus Pseudodalatias Synechodus Nemacanthus Polyacrodus Heterolepidotus':F(0,0,.7,.3,.05,.6,'living','Pointed teeth and a wide gape, or a shark’s jaws. Other fish.'),
 'Chinlea Diplurus Mooreodontus Turseodus Lonchidion':F(0,0,.55,.45,.05,.5,'living','Pointed teeth. Smaller fish, and whatever moved.'),
 'Sargodon Paralepidotus Colobodus Dapedium Acrodus Lissodus Reticulodus Agkistracanthus Endennia Brembodus Eomesodon Gibbodon Dandya':F(0,0,1,0,0,0,'living','Pebble-like crushing teeth, for shells.'),
 'Ptychoceratodus':F(.1,0,.6,.3,.05,.3,'fossil','Droppings thought to be from this lungfish hold fish and shells.'),
@@ -213,7 +213,7 @@ function sheet(r,bug){const id=r[0],k=r[1],H=HUMANS[id],S=SENSES[id],t=toughness
   Object.assign(s,{eatsPlants:f.p>0,eatsInsects:f.i>0,eatsFish:f.w>0,eatsMeat:!bug&&f.a>0&&/land|shore/.test(realm),eatsCarrion:!bug&&f.a>=.5&&/land|shore/.test(realm)||bug&&/^(fly|roach|cray)$/.test(k)&&realm!=='lake'||id==='Enoploclytia',plants:f.p,insects:f.i,waterlife:f.w,prey:f.a,preyMin:f.lo,preyMax:f.hi});
   const B=LIFE[k],hunts=f.a+(f.w+f.i)*.3>.4;
   if(bug)Object.assign(s,{hungry:.5,starve:clamp(r2(20*L0**.5),.5,8),young:f.young,grown:r2(clamp(60/f.young,.5,6)),life:r2(clamp(300/f.young,2,40)),most:8});
-  else Object.assign(s,{hungry:r2(clamp(1.9*L0**.35/B.burn,.3,12)),starve:r2(clamp(3.4*L0**.5/B.burn**.7,.5,40)),young:r2(clamp(11*L0**-.6*B.brood,.8,60)),grown:r2(clamp(4.5*L0**.5/B.brood,.8,30)),life:r2(clamp(26*L0**.4*B.long,5,400)),most:L0<.6?r[4]*3:L0<2?r[4]*2+1:L0<5?r[4]*2:r[4]+1});
+  else Object.assign(s,{hungry:r2(clamp(1.9*L0**.35/B.burn,.3,12)),starve:r2(clamp(3.4*L0**.5/B.burn**.7,.5,40)),young:r2(clamp(14*L0**-.5*B.brood,.8,60)),grown:r2(clamp(4.5*L0**.5/B.brood,.8,30)),life:r2(clamp(26*L0**.4*B.long,5,400)),most:L0<.6?r[4]*4:L0<2?r[4]*2+1:L0<5?r[4]*2:r[4]+1});
   if(bug){const[bigger,rivals,guards,fights]=id!=='Triasacarus'&&BUGWAYS[k]||['female','none',0,0];Object.assign(s,{range:5,roams:1.2,apart:(k==='spider'&&id!=='Triasacarus')||k==='dragon'?.5:0,territorial:(k==='spider'&&id!=='Triasacarus')||k==='dragon',groups:/^(fly|leafbug|roach|shell|ammo)$/.test(k)||id==='Triassothrips',migrates:false,season:.6,fights,fightsMates:fights>=.3,bigger,rivals,guards})}
   else{const w=ways[id]||WAYS[k];Object.assign(s,{range:r2(clamp((hunts?9.5:6.5)*L0**.35*w.range,1.6,40)),roams:hunts?1.7:1.35,apart:w.apart,territorial:w.apart>=.4,groups:!!w.groups,migrates:realm==='land'&&(GOES.test(k)&&L0>=2.5||FOLLOWS.test(k)&&L0>=4&&hash(id)<.5),season:w.season,fights:w.fights,fightsMates:w.fights>=.3,bigger:w.bigger,rivals:w.fights>=.1?w.rivals:'none',guards:w.guards})}
   Object.assign(s,{see:S?.see,hear:S?.hear,smell:S?.smell,tracks:S?.track,nocturnal:S?S.active!=='day':undefined,daytime:S?S.active!=='night':undefined,runs:H?.awake[0],ignores:H?.awake[1],warns:H?.awake[2],attacks:H?.awake[3],notices:H?.at});
