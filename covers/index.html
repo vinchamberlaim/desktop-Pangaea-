@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><title>Cover spotter</title>
 <meta name="robots" content="noindex">
-<!-- The browser enforces this: the page can load its own files, and the only other addresses it can contact are the two book databases used to look up a scanned ISBN. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' blob:; worker-src blob:; connect-src 'self' data: blob: https://openlibrary.org https://www.googleapis.com; img-src data: blob:; media-src blob:; style-src 'unsafe-inline'; form-action 'none'; base-uri 'none'">
+<!-- The browser enforces this: the page can only load its own files. It cannot contact any other address. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' blob:; worker-src blob:; connect-src 'self' data: blob:; img-src data: blob:; media-src blob:; style-src 'unsafe-inline'; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#10152b);--ink:light-dark(#121838,#f1f3ff);--soft:light-dark(#525a7d,#b4bbdc);--line:light-dark(#cfd4e8,#343c63);--blue:#2338a8;--hit:#ffd91a}
@@ -23,7 +23,6 @@ body[data-s] #view,body[data-s] header{background:var(--c);color:var(--t)}
 #sign p{margin:0;background:var(--c);color:var(--t);padding:10px 8px 2px;text-align:center;font:700 38px/1.05 system-ui,sans-serif}#sign small{display:block;font:600 17px/1.4 system-ui,sans-serif}
 [data-s=ready]{--c:#fff;--t:#121838}[data-s=hold]{--c:#ff8a1f;--t:#1d1000}[data-s=got]{--c:#0b8f4a;--t:#fff}[data-s=add]{--c:#2338a8;--t:#fff}[data-s=match]{--c:#d3121f;--t:#fff}
 #adding{background:#2338a8;color:#fff;padding:16px}#adding p{margin:0 0 12px;font-weight:600}#adding button{background:#fff;color:#2338a8;border-color:#fff}#adding .btn{color:#fff;border-color:#fff}
-#misses{background:#6a2aa3;color:#fff;padding:16px}#misses p{margin:6px 0 12px}#missRow{display:flex;gap:10px;overflow-x:auto;margin-bottom:12px}#missRow figure{margin:0;flex:none;width:150px;font-size:14px}#missRow img{display:block;width:150px;height:110px;object-fit:cover;border-radius:4px}#misses button{color:#fff;border-color:#fff}#misses a{color:#fff;font-weight:600;font-size:16px;display:inline-block;padding:12px 0}
 #hit canvas{display:block;width:100%;max-height:190px;object-fit:contain;background:#0b0f22;margin-bottom:12px}
 #hit{background:#d3121f;color:#fff;padding:16px}#hit .big{font-size:34px;margin:2px 0 6px}#hit p{margin:0 0 12px}
 #isbn{font-weight:600;margin:0 0 8px}#status{margin:12px 0;min-height:1.45em}#seen{color:var(--soft);font-size:15px;margin:0;overflow-wrap:anywhere}
@@ -45,14 +44,13 @@ textarea{width:100%;font:16px/1.4 system-ui,sans-serif;padding:10px;border:2px s
 <div id="view"><p id="idle">Point the camera at any striped barcode on the cover: the MOD job number or the ISBN. It stops when one is on your list.</p><video id="video" playsinline muted hidden></video><canvas id="still" hidden></canvas><div id="sign" data-s="ready" role="status" hidden><p><span id="signText"></span><small id="signSub"></small></p></div></div>
 <div id="hit" hidden role="alert"><span id="why"></span><p class="big" id="hitTitle"></p><p id="hitNote"></p><p id="back" style="font-weight:600"></p><div class="row"><button id="yes">Got it</button><button id="more" class="alt">Got it, look for more</button><button id="no" class="alt">Not that one</button></div></div>
 <div id="adding" hidden><p id="addText"></p><div class="row"><button id="addDone">Done adding</button></div></div>
-<div id="misses" hidden><h2>Check these by eye</h2><p id="missText"></p><div id="missRow"></div><div class="row"><button id="missCopy" class="alt">Copy these ISBNs</button><button id="missClear" class="alt">Checked them all</button></div></div>
 <section><div class="row"><button id="cam">Start camera</button><button id="torch" class="alt" hidden>Light</button><label class="btn alt">Take a photo<input id="photo" type="file" accept="image/*" capture="environment"></label></div>
 <p id="status" role="status"></p><p id="isbn" role="status"></p><p id="seen"></p></section>
-</div><section><h2>Looking for</h2><div class="row" style="margin-top:12px"><button id="find">Find ISBNs</button><button id="scanAdd" class="alt">Add by barcode</button><button id="wipe" class="alt">Clear list</button></div><ul id="list"></ul>
+</div><section><h2>Looking for</h2><div class="row" style="margin-top:12px"><button id="scanAdd" class="alt">Add by barcode</button><button id="wipe" class="alt">Clear list</button></div><ul id="list"></ul>
 <label for="add">Add titles, job numbers or ISBNs, one per line</label><textarea id="add" rows="3"></textarea>
 <div class="row"><button id="addBtn">Add</button><button id="clear" class="alt">Remove found</button></div>
-<label style="display:flex;gap:12px;align-items:center;margin-top:16px"><input id="online" type="checkbox" checked style="width:24px;height:24px;flex:none">Look up titles online from the ISBN</label>
-<p class="note">Your list, job numbers and camera pictures stay on this phone. What gets sent out is the ISBN of a scanned cover, and, only when you tap “Find ISBNs”, the titles on your list. Both go to Open Library and Google Books. The “Amazon” link searches Amazon for the hardcover of that title. “Find on Amazon” opens an Amazon search for that ISBN. Untick “Look up titles online” to stop scanned ISBNs being sent.</p></section></main>
+<p class="note">Your list, job numbers, scanned barcodes and camera pictures stay on this device. The page looks nothing up online. If you tap a book’s “Amazon” link, its title goes to Amazon as a search.</p></section></main>
+<script src="job-source.js"></script>
 <script>
 {
 const $=i=>document.getElementById(i),KEY='cover-spotter-1';
@@ -67,7 +65,7 @@ function draw(){
   $('list').replaceChildren(...items.map((it,n)=>{
     const li=document.createElement('li'),l=document.createElement('label'),c=document.createElement('input'),d=document.createElement('span'),b=document.createElement('b'),s=document.createElement('small'),x=document.createElement('button');
     c.type='checkbox';c.checked=it.done;c.onchange=()=>{it.done=c.checked;save();draw()};
-    b.textContent=it.title;s.textContent=[it.id,it.isbn?.length&&it.isbn.map(name).join(' or '),!it.isbn?.length&&(it.maybe?.length?'Watching for '+it.maybe.length+(it.maybe.length===1?' possible ISBN':' possible ISBNs'):'No ISBN yet'),it.more&&it.more+' picked so far'].filter(Boolean).join(' · ');d.append(b,s);l.append(c,d);
+    b.textContent=it.title;s.textContent=[it.shortlist,it.id,it.isbn?.length&&it.isbn.map(name).join(' or '),!it.isbn?.length&&(it.maybe?.length?'Watching for '+it.maybe.length+(it.maybe.length===1?' possible ISBN':' possible ISBNs'):'No ISBN yet'),it.more&&it.more+' picked so far'].filter(Boolean).join(' · ');d.append(b,s);l.append(c,d);
     const f=document.createElement('span');f.className='find';if(!it.done&&!it.isbn?.length&&!/^Job MOD/.test(it.title)){const a=document.createElement('a'),p=document.createElement('button');a.href='https://www.amazon.co.uk/s?i=stripbooks&k='+encodeURIComponent(it.title+' hardcover');a.target='_blank';a.rel='noopener noreferrer';a.textContent='Amazon';a.ariaLabel='Find the hardcover of '+it.title+' on Amazon';p.textContent='Add ISBN';p.ariaLabel='Add the ISBN for '+it.title;p.onclick=()=>addIsbn(it);f.append(a,p)}
     x.textContent='×';x.ariaLabel='Remove '+it.title;x.onclick=()=>{items.splice(n,1);save();draw()};
     li.className=it.done?'done':'';li.append(l,f,x);return li}));
@@ -80,7 +78,7 @@ function addItems(a){let n=0;for(const i of a){let title=String(i.title||'').tri
   const mod=title.match(/\bM[O0]D ?(\d{8,})\b/i);if(mod){id='MOD'+mod[1];title=title.replace(mod[0],'').replace(/^[\s,;:|]+|[\s,;:|]+$/g,'')||'Job '+id}
   const isbn=isbns(title+' '+(i.isbn||'')+' '+id);title=title.replace(/[\d-]{13,17}|\bB0[A-Z0-9]{8}\b/gi,m=>isbns(m).length?'':m).replace(/^[\s,;:|]+|[\s,;:|]+$/g,'')||(isbn[0]&&name(isbn[0]))||'';
   const old=items.find(o=>o.title.toLowerCase()===title.toLowerCase()&&(!id||!o.id||o.id===id));if(old&&isbn.length){old.isbn=[...new Set([...(old.isbn||[]),...isbn])];n++;continue}
-  if(!title||items.some(o=>id?o.id===id:o.title.toLowerCase()===title.toLowerCase()))continue;items.push({title,id,isbn,done:false});n++}
+  if(!title||items.some(o=>id?o.id===id:o.title.toLowerCase()===title.toLowerCase()))continue;items.push({title,id,isbn,shortlist:i.shortlist,done:false});n++}
   if(n&&before){before=null;$('wipe').textContent='Clear list'}
   save();draw();return n}
 $('addBtn').onclick=()=>{const n=addItems($('add').value.split('\n').map(title=>({title})));$('add').value='';save();say(n+(n===1?' title added.':' titles added.'))};
@@ -94,19 +92,8 @@ $('wipe').onclick=()=>{const b=$('wipe');
   arm=0;before=items;items=[];queue=[];if(current)next();save();draw();b.textContent='Undo clear';say('List cleared.')};
 $('clear').onclick=()=>{items=items.filter(i=>!i.done);save();draw()};
 
-// ---- from a title to its ISBNs. Only runs when the button is tapped, and only the title is sent
+// ---- adding a hardcover ISBN by hand
 function addIsbn(it){const t=prompt('Paste or type the hardcover ISBN-13 for “'+it.title+'”. On Amazon, pick Hardcover, then look under Product details.');if(t===null)return;const n=isbns(t);if(!n.length)return say('That is not a full 13-digit ISBN, or a digit is wrong. Nothing added.');it.isbn=[...new Set([...(it.isbn||[]),...n])];save();draw();say('ISBN added to '+it.title+'.')}
-const plain=t=>words(String(t).replace(/\([^)]*\)/g,' ')).filter(w=>!STOP.has(w)).join(' ');
-// the same book: the whole title agrees, with or without the subtitle
-const sameBook=(want,title,sub)=>{const w=plain(want);return!!w&&(w===plain(title)||w===plain(title+' '+(sub||''))||plain(want.split(':')[0])===plain(title)&&!sub)};
-async function byTitle(title){const q=title.replace(/\([^)]*\)/g,' ').replace(/["\s]+/g,' ').trim(),out=new Set(),add=(t,s,a)=>{if(sameBook(title,t,s))for(const i of isbns((a||[]).join(' ')))out.add(i)};
-  const done=await Promise.allSettled([ask('https://openlibrary.org/search.json?limit=20&fields=title,subtitle,isbn&title='+encodeURIComponent(q)).then(j=>(j.docs||[]).forEach(d=>add(d.title,d.subtitle,d.isbn))),
-    ask('https://www.googleapis.com/books/v1/volumes?maxResults=40&q='+encodeURIComponent('intitle:"'+q+'"')).then(j=>(j.items||[]).forEach(({volumeInfo:b})=>add(b.title,b.subtitle,(b.industryIdentifiers||[]).map(i=>i.identifier))))]);
-  return{isbns:[...out].slice(0,400),ok:done.some(d=>d.status==='fulfilled')}}
-$('find').onclick=async()=>{const todo=items.filter(i=>!i.done&&!i.isbn?.length&&!/^Job MOD/.test(i.title));if(!todo.length)return say(items.length?'Every book on the list already has an ISBN.':'Add some titles first.');
-  const b=$('find');b.disabled=true;let got=0,off=0;for(const[n,it]of todo.entries()){say('Looking up '+(n+1)+' of '+todo.length+': '+it.title);const r=await byTitle(it.title);if(!r.ok)off++;if(r.isbns.length){it.maybe=r.isbns;got++}save();draw()}
-  b.disabled=false;say(got+' of '+todo.length+' found.'+(off?' '+off+' could not be checked, try again in a minute.':'')+(got<todo.length?' For the rest, tap Amazon, pick Hardcover, then Add ISBN.':''))};
-
 // ---- matching: compare words, allowing for misread letters
 const STOP=new Set('a an the of by and with me to in on for from at is it my your or'.split(' '));
 const words=s=>s.normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/['’]/g,'').match(/[\p{L}\p{N}]+/gu)||[];
@@ -191,7 +178,7 @@ async function look(src,w,h,[deg,max,neg,kind],n=0,so=[]){
 let checked=0;
 function sign(s,sub){const T={add:'ADDING',ready:'READY',hold:'SHOW BARCODE',got:'GOT IT, NEXT',match:'THAT\'S THE ONE'};
   $('sign').hidden=!stream;document.body.dataset.s=$('sign').dataset.s=s;if($('signText').textContent!==T[s])$('signText').textContent=T[s];
-  const t=sub||(s==='ready'?'Show the first cover':checked+' scanned'+(shots.length?', '+shots.length+(shots.length===1?' title':' titles')+' being read':'')+(misses.length?', '+misses.length+' to check':''));if($('signSub').textContent!==t)$('signSub').textContent=t}
+  const t=sub||(s==='ready'?'Show the first cover':checked+' scanned'+(shots.length?', '+shots.length+(shots.length===1?' title':' titles')+' being read':''));if($('signSub').textContent!==t)$('signSub').textContent=t}
 // ---- a hit
 let matchAt=0,current=null,skip=new Map(),audio;
 function show(c,m){current=m;
@@ -216,31 +203,6 @@ $('yes').onclick=()=>{learn();current.it.done=true;save();draw();next()};
 $('more').onclick=()=>{learn();current.it.more=(current.it.more||0)+1;skip.set(current.it,Date.now()+2500);save();draw();next()};
 $('no').onclick=()=>{skip.set(current.it,Date.now()+8000);next()};
 
-// ---- finding a title from an ISBN. Only the ISBN itself is sent.
-let books={},misses=[],asking=new Map();try{books=JSON.parse(localStorage.getItem(KEY+'-titles'))||{}}catch{}
-try{$('online').checked=localStorage.getItem(KEY+'-online')!=='no'}catch{}
-$('online').onchange=()=>{try{localStorage.setItem(KEY+'-online',$('online').checked?'yes':'no')}catch{}};
-const ask=async u=>{const r=await fetch(u,{credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(8000)});if(!r.ok)throw Error(r.status);return r.json()};
-const join=b=>b?.title?[b.title,b.subtitle].filter(Boolean).join(': '):'';
-// gives the title, '' when neither database has the book, or null when they could not be reached
-async function titleOf(isbn){if(books[isbn])return books[isbn];if(asking.has(isbn))return asking.get(isbn);
-  const job=(async()=>{const tries=[ask('https://openlibrary.org/api/books?bibkeys=ISBN:'+isbn+'&format=json&jscmd=data').then(j=>join(j['ISBN:'+isbn])),
-      ask('https://www.googleapis.com/books/v1/volumes?q=isbn:'+isbn).then(j=>join(j.items?.[0]?.volumeInfo))];
-    const t=await Promise.any(tries.map(p=>p.then(t=>t||Promise.reject()))).catch(()=>'');
-    if(t){books[isbn]=t;try{localStorage.setItem(KEY+'-titles',JSON.stringify(books))}catch{}return t}
-    return(await Promise.allSettled(tries)).every(r=>r.status==='fulfilled')?'':null})();
-  asking.set(isbn,job);const t=await job;if(!t)setTimeout(()=>asking.delete(isbn),20000);return t}
-async function lookup(q,at){if(!$('online').checked||!/^97[89]\d{10}$/.test(q.isbn||'')||!items.some(i=>!i.done))return;
-  const t=await titleOf(q.isbn);
-  if(t){if(q.isbn===lastIsbn)$('isbn').textContent=t+' (ISBN '+q.isbn+')';
-    const m=match([{text:t,bbox:{}}]);if(m){m.boxes=[];m.isbn=q.isbn;m.why='The title for this ISBN matches';m.note='This barcode is “'+t+'”.'+(m.note?' Check the edition.':'');hit(q.c,m,at)}
-    return}
-  if(misses.some(x=>x.isbn===q.isbn))return;
-  misses.push({isbn:q.isbn,at,why:t===null?'No connection':'No title found',pic:grab(q.c,q.c.width,q.c.height,0,420).toDataURL('image/jpeg',.7)});if(misses.length>80)misses.shift();drawMisses()}
-function drawMisses(){$('misses').hidden=!misses.length;$('missText').textContent=misses.length+(misses.length===1?' cover':' covers')+' I could not get a title for. They could be on your list.';
-  $('missRow').replaceChildren(...[...misses].reverse().map(x=>{const f=document.createElement('figure'),i=document.createElement('img'),c=document.createElement('figcaption');i.src=x.pic;i.alt='';c.textContent='Cover '+x.at+' of this run. '+x.why+'. '+x.isbn;const a=document.createElement('a');a.href='https://www.amazon.co.uk/s?k='+x.isbn;a.target='_blank';a.rel='noopener noreferrer';a.textContent='Find on Amazon';f.append(i,c,a);return f}))}
-$('missCopy').onclick=async()=>{const t=misses.map(x=>x.isbn).join('\n');try{await navigator.clipboard.writeText(t);$('missText').textContent=misses.length+' copied.'}catch{$('missText').textContent=t}};
-$('missClear').onclick=()=>{misses=[];drawMisses()};
 // ---- adding books by scanning their barcodes
 let adding=false,added=0;
 function addNote(x){if(!adding)return;$('addText').textContent='Scan the barcode of each book you want on the list. '+added+' added.'+(x?' Last one: '+x:'');sign('add',added+' added')}
@@ -272,7 +234,7 @@ async function codeLoop(){if(running)return;running=true;let prev,last,moved=0,t
     if(change>7){moved||=t;movedSince=true}
     if(q.isbn){
       // a new cover: a different number, or the same number again after the last one was moved away
-      if(q.isbn!==isbn||(movedSince&&t-readAt>350)){flow++;checked++;last=now;moved=0;taken=t;if(!wanted(q.m)){navigator.vibrate?.(70);shoot(q);lookup(q,flow)}}
+      if(q.isbn!==isbn||(movedSince&&t-readAt>350)){flow++;checked++;last=now;moved=0;taken=t;if(!wanted(q.m)){navigator.vibrate?.(70);shoot(q)}}
       isbn=q.isbn;readAt=t;movedSince=false;state='got'}
     else if(movedSince&&t-readAt>350)state='hold';
     // no barcode in view: still take a picture once it settles, so the title gets read
@@ -305,16 +267,15 @@ async function openCamera(){
 // ---- photos
 const pic=async f=>{const b=await createImageBitmap(f);return{src:b,w:b.width,h:b.height}};
 $('photo').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
-  try{const p=await pic(f),q=await quick(p.src,p.w,p.h,2200);if(q.m)return show(q.c,q.m);if(q.isbn)await lookup(q,flow);if(current)return;
+  try{const p=await pic(f),q=await quick(p.src,p.w,p.h,2200);if(q.m)return show(q.c,q.m);
     busy=true;const so=[];for(const pass of PASSES){say('Reading the photo…');const{c,m}=await look(p.src,p.w,p.h,[...pass],0,so);if(m){busy=false;return show(c,m)}}
     say('None of your titles in that picture.')}catch{say('That photo could not be read. Try another.')}
   busy=false;loop()};
-// a list can arrive in the link, after the #. Browsers never send that part to the server.
-function fromLink(){const h=(location.hash.match(/^#list=([\w-]+)/)||[])[1];if(!h)return;
-  try{const a=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(h.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0))));
-    const n=addItems(a.map(([title,id,isbn])=>({title,id,isbn})));say(n?n+(n===1?' book':' books')+' added from your link.':'')}catch{say('The list in that link could not be read.')}
-  history.replaceState(null,'',location.pathname)}
-draw();fromLink();addEventListener('hashchange',fromLink);
-draw();
+// ---- the job list. job-source.js decides where it comes from
+async function loadJobs(){
+  try{const jobs=await jobSource().load();if(!jobs.length)return;
+    const n=addItems(jobs.map(j=>{const codes=[].concat(j.code||[]);return{title:j.title||codes.join(' '),id:codes.find(c=>/^MOD/.test(c)),isbn:codes.join(' '),shortlist:j.shortlist}}));say(n?n+(n===1?' book':' books')+' loaded.':'Your list is up to date.')}
+  catch(e){say('The job list could not be loaded. '+e.message)}}
+draw();loadJobs();addEventListener('hashchange',loadJobs);
 }
 </script></body></html>
