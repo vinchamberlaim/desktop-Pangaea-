@@ -2,6 +2,7 @@
 // Nothing in here draws anything, so it can be run and changed on its own. Distances are in the game's units (1 unit = 22 m), times in seconds.
 // A day in this world is about 288 seconds.
 
+import {SEEDS,isNut,kernelOf} from './grove.js?v=1798700000';
 /* ---------------- things ---------------- */
 // cap: the most you can carry. reach in metres. power: hit points a good hit takes off (a person has 100). point: the toughest hide it gets through (see toughness.js)
 export const THINGS={
@@ -15,13 +16,15 @@ export const THINGS={
   bonespear:{n:'bone-tipped spear',many:'bone-tipped spears',cap:1,reach:2.4,power:29,point:3,verb:'Stab'},
   tuskspear:{n:'tusk-tipped spear',many:'tusk-tipped spears',cap:1,reach:2.4,power:35,point:3,verb:'Stab'},
   bone:{n:'bone',many:'bones',cap:8},tusk:{n:'tusk',many:'tusks',cap:4},
-  beetle:{n:'dark beetle',many:'dark beetles',cap:9},seed:{n:'fleshy seed',many:'fleshy seeds',cap:9,back:860},shoot:{n:'young fern shoot',many:'young fern shoots',cap:9,back:860},
+  beetle:{n:'dark beetle',many:'dark beetles',cap:9},seed:{n:'fleshy seed',many:'fleshy seeds',cap:9,back:860,verb:'Eat'},shoot:{n:'young fern shoot',many:'young fern shoots',cap:9,back:860},
+  // what each of these is, and what has to be done to it before it's safe, is for people to find out
+  redseed:{n:'big red seed',many:'big red seeds',cap:9,verb:'Eat'},yellowseed:{n:'smelly yellow seed',many:'smelly yellow seeds',cap:9,verb:'Eat'},nut:{n:'long brown seed',many:'long brown seeds',cap:12,verb:'Eat'},soakseed:{n:'pale soaked seed',many:'pale soaked seeds',cap:9,verb:'Eat'},
   charcoal:{n:'lump of charcoal',many:'lumps of charcoal',cap:4},red:{n:'lump of red clay',many:'lumps of red clay',cap:4,back:860},yellow:{n:'lump of yellow clay',many:'lumps of yellow clay',cap:4,back:860},grey:{n:'lump of grey clay',many:'lumps of grey clay',cap:4,back:860},white:{n:'lump of white clay',many:'lumps of white clay',cap:4,back:860},
-  blood:{n:'wad of blood',many:'wads of blood',cap:4},green:{n:'dab of leaf green',many:'dabs of leaf green',cap:4},orange:{n:'lump of burnt orange',many:'lumps of burnt orange',cap:4},bone_black:{n:'lump of bone black',many:'lumps of bone black',cap:4},crimson:{n:'dab of beetle red',many:'dabs of beetle red',cap:4},plum:{n:'dab of seed purple',many:'dabs of seed purple',cap:4},
+  blood:{n:'wad of blood',many:'wads of blood',cap:4,verb:'Hold'},green:{n:'dab of leaf green',many:'dabs of leaf green',cap:4},orange:{n:'lump of burnt orange',many:'lumps of burnt orange',cap:4},bone_black:{n:'lump of bone black',many:'lumps of bone black',cap:4},crimson:{n:'dab of beetle red',many:'dabs of beetle red',cap:4},plum:{n:'dab of seed purple',many:'dabs of seed purple',cap:4},
   firesticks:{n:'pair of fire sticks',many:'pairs of fire sticks',cap:1},tinder:{n:'bundle of tinder',many:'bundles of tinder',cap:3},kindling:{n:'handful of kindling',many:'handfuls of kindling',cap:3},
   torch:{n:'burning branch',many:'burning branches',cap:1,verb:'Wave'},
   embers:{n:'bundle of embers',many:'bundles of embers',cap:1}};
-export const HOLD=['tuskspear','bonespear','spear','torch','axe','knife','stick','stone'];
+export const HOLD=['tuskspear','bonespear','spear','torch','axe','knife','stick','stone',...Object.keys(SEEDS),'soakseed','blood'];
 export const some=(k,n)=>n===1?(/^[aeiou]/.test(THINGS[k].n)?'an ':'a ')+THINGS[k].n:n+' '+THINGS[k].many;
 
 /* ---------------- making things ---------------- */
@@ -68,7 +71,7 @@ export const LUMP=6000,DAB={finger:1,palm:2.2,stick:.5,point:.25,hand:500,print:
 
 /* ---------------- skills ---------------- */
 // Skills grow by doing the thing. steps: how much practice each level takes. Add others here as they come
-export const SKILLS={stalk:{n:'Stalker',steps:[90,360,1080],learn:['Your feet have started to find the quiet places by themselves.','You keep lower now, and it doesn’t slow you down as much.','You can move through a wood like something that lives there.']},fire:{n:'Fire keeper',steps:[9,40,90],learn:['You’ve worked out how to make fire yourself, with fire sticks and tinder. It’s hard work. Kindling helps.','You can feel when an ember is about to catch.','Damp doesn’t beat you as often now.']},art:{n:'Artist',steps:[2500,8000,18000],learn:['You’ve worked out how to make green from leaves.','You’ve worked out how to make orange and a deep black, with fire.','You’ve worked out how to make paint from beetles and seeds.']}};
+export const SKILLS={stalk:{n:'Stalker',steps:[90,360,1080],learn:['Your feet have started to find the quiet places by themselves.','You keep lower now, and it doesn’t slow you down as much.','You can move through a wood like something that lives there.']},grow:{n:'Plant growing',steps:[10,40,110],learn:['You’ve started to notice where things come up, and where they don’t.','Things come up best where something has died. You could help that along.','You know which seeds are worth stooping for.']},fire:{n:'Fire keeper',steps:[9,40,90],learn:['You’ve worked out how to make fire yourself, with fire sticks and tinder. It’s hard work. Kindling helps.','You can feel when an ember is about to catch.','Damp doesn’t beat you as often now.']},art:{n:'Artist',steps:[2500,8000,18000],learn:['You’ve worked out how to make green from leaves.','You’ve worked out how to make orange and a deep black, with fire.','You’ve worked out how to make paint from beetles and seeds.']}};
 export const level=(k,done=0)=>SKILLS[k].steps.filter(s=>done>=s).length;
 // what is still missing, as [thing, how many more], or null if it can be made
 export function lacking(r,bag){const L=[];for(const k in r.need){const w=r.need[k]+(r.have[k]||0);if((bag[k]||0)<w)L.push([k,w-(bag[k]||0)])}for(const k in r.have)if(!r.need[k]&&(bag[k]||0)<r.have[k])L.push([k,r.have[k]-(bag[k]||0)]);return L.length?L:null}
@@ -105,20 +108,21 @@ export const MUD=240,masked=m=>1-.83*Math.sqrt(m);
 export const HUNGER=900,FOODCAP=6,BASKETCAP=12,COOK=26,BURN=62;
 const LASTS=[600,1500,3000];
 export const isGrub=p=>p.from==='grub';
-export function age(p,dt,k=1){p.f=Math.max(0,p.f-dt*k/(isGrub(p)?500:LASTS[p.c]))}
-export const fill=p=>isGrub(p)?.16:[.28,.42,.16][p.c]*(p.f>0?1:.5);
+export function age(p,dt,k=1){p.f=Math.max(0,p.f-dt*k/(isGrub(p)?500:isNut(p)?6000:LASTS[p.c]))}
+export const fill=p=>isNut(p)?kernelOf(p.from).kernel*(p.f>0?1:.5):isGrub(p)?.16:[.28,.42,.16][p.c]*(p.f>0?1:.5);
 // the chance it makes you ill. Animals that eat other animals pick up their parasites; cooking right through kills most of them, but does little for rotten meat. Fresh grubs are always safe, because you may go days without a fire
 const RISK={plant:.1,root:.12,bug:.12,any:.25,meat:.5};
-export function risk(p){if(isGrub(p))return p.f>0?0:.4;if(p.f<=0)return p.c?.75:.95;return Math.min(.95,(RISK[p.diet]??.25)*(1+1.6*(1-p.f))*[1,.05,.02][p.c])}
+export function risk(p){if(isNut(p))return p.f>0?kernelOf(p.from).kbad:.6;if(isGrub(p))return p.f>0?0:.4;if(p.f<=0)return p.c?.75:.95;return Math.min(.95,(RISK[p.diet]??.25)*(1+1.6*(1-p.f))*[1,.05,.02][p.c])}
 export const stateOf=p=>p.f<=0?'rotten':p.f<.3?'going off':p.f<.7?'a day or two old':'fresh';
-export const foodName=p=>isGrub(p)?'Grubs':['Raw ','Cooked ','Burnt '][p.c]+p.from+' meat';
+export const foodName=p=>isNut(p)?'Roasted '+THINGS[p.from].n:isGrub(p)?'Grubs':['Raw ','Cooked ','Burnt '][p.c]+p.from+' meat';
 // how many pieces a carcass has in it when nobody has eaten any
 /* ---------------- food lying on the ground ---------------- */
 // What each kind eats is in humans.js. Seeds and shoots are found by eye from close by. Meat is found by smell, further off the older it is and the better the nose.
 // The distances are guesses, in metres. Living scavengers find a carcass from far further, but the smell of a piece this size soon thins out
-export const GREENS=['seed','shoot','fibre'];
-export const eats=(food='',p)=>p.k?p.k==='seed'?/seed|anything/.test(food):/plant|anything/.test(food):isGrub(p)?/grub|insect|bug|anything/.test(food):/meat|scrap|anything|carr/.test(food);
-export const reach=(p,nose=.3)=>p.k?p.k==='seed'?9:7:isGrub(p)?5:(8+30*nose*nose)*(1+1.2*(1-p.f))*(p.c?.8:1);
+export const GREENS=[...Object.keys(SEEDS),'soakseed','shoot','fibre'];
+const seedy=k=>k in SEEDS||k==='soakseed';
+export const eats=(food='',p)=>isNut(p)?/seed|anything/.test(food):p.k?seedy(p.k)?/seed|anything/.test(food):/plant|anything/.test(food):isGrub(p)?/grub|insect|bug|anything/.test(food):/meat|scrap|anything|carr/.test(food);
+export const reach=(p,nose=.3)=>isNut(p)?9:p.k?seedy(p.k)?9:7:isGrub(p)?5:(8+30*nose*nose)*(1+1.2*(1-p.f))*(p.c?.8:1);
 export const pieces=kg=>Math.round(Math.min(30,Math.max(1,kg*.35)));
 
 /* ---------------- weapons ---------------- */

@@ -7,6 +7,7 @@ const I={hand:'M8 12V5.500a1.500 1.500 0 0 1 3 0V11M11 10.500V4a1.500 1.500 0 0 
   torch:'M8 21l4-9M13 12c-3-1-3.500-4-1-6.500 0 1.500 1 2 1.500 1 .5-1.500 0-3 0-4 3 2 5 5 3.500 7.500-.8 1.500-2.300 2.300-4 2z',food:'M14.500 3.500a6 6 0 0 1 5 9.500c-2 2.800-5.500 3-8 2l-3 3a1.900 1.900 0 1 1-2.700 1.200A1.900 1.900 0 1 1 7 16.500l2.600-2.900c-1-2.600-.8-6 2-8.500a5.800 5.800 0 0 1 2.900-1.600z',
   bag:'M5 9h14l-1.500 11h-11zM8.500 9a3.500 3.500 0 0 1 7 0',sneak:'M4 18h16M6 14c2-4 5-6 8-6l3 2M14 8a2 2 0 1 1 3.500-1.500',walk:'M8 21l3-6.500L10 9l4 1 3 2.500M10 9l-3 1.500-1 3M11 14.500l3.500 2L16 21M13 2.500a2 2 0 1 0 .1 0',loud:'M4 10v4h3l5 4V6L7 10zM15.500 9a4 4 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11',
   sky:'M2 9c3.500-2.500 7-2 10 2.500C15 7 18.500 6.500 22 9M12 11.500c-.8 2-.8 4 0 6 .8-2 .8-4 0-6',menu:'M5 7h14M5 12h14M5 17h14',up:'M12 20V5M6 11l6-6 6 6',here:'M6 12h.1M12 12h.1M18 12h.1'};
+I.redseed=I.soakseed=I.yellowseed=I.seed='M12 6a6 5.500 0 1 0 .1 0M12 6l2-3';I.nut='M5 18c0-6 6-13 13-14 1 7-6 13-13 14z';I.blood='M12 3c4 5 6 8 6 11a6 6 0 0 1-12 0c0-3 2-6 6-11z';
 I.bonespear=I.tuskspear=I.spear;
 export const icon=k=>{const s=document.createElementNS(NS,'svg'),p=document.createElementNS(NS,'path');s.setAttribute('viewBox','0 0 24 24');s.setAttribute('aria-hidden','true');p.setAttribute('d',I[k]||I.here);s.append(p);return s};
 // how long a press is a hold, and how far to slide before it points at something, in pixels

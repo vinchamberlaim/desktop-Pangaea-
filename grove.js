@@ -28,15 +28,17 @@ export const AGAIN=5*DAY,SINK=150,MOST=220;
 export const FEED={blood:.4,fish:.6,meat:.4,grub:.12,charcoal:.1,plant:.05},DIG=2; // DIG: the level of Plant growing at which you think of digging things in
 export const FADE=25*DAY,PATCH=.07,RICH=1.3; // half of it is gone after FADE. A patch is a metre and a half across
 // practice at growing
-export const GROW={gather:1,plant:1,up:3,own:3,feed:3};
+export const GROW={gather:1,up:3,own:3,feed:3};
+// a seed or a kernel that has been roasted, as a piece of food
+export const isNut=p=>p.from in SEEDS||p.from in SOAKED,kernelOf=k=>SEEDS[k]||SOAKED[k];
 
 const hash=(s,k)=>{let h=2166136261^k*7919;for(const c of s)h=Math.imul(h^c.charCodeAt(0),16777619);h=Math.imul(h^h>>>15,2246822507);return((h^h>>>13)>>>0)/4294967296};
 // how fast something grows, 1 on fair ground. wet: how near water, 0 to 1. season: 1 at the height of the rains
 export const speed=(K,wet,season,rich)=>{const m=clamp(.2+.5*wet+.5*season);return(m+(1-m)*K.tough*.8)*(.85+.95*min(1,rich))*1.4};
 // the chance that a seed comes up at all
 export const luck=(K,wet,rich)=>clamp(.22+.22*wet+.1*K.tough+.35*min(1,rich),0,.85);
-// is this wild plant one that bears? About half of all cycads and ginkgos are male
-export const bears=(k,x,z,size)=>k==='cycad'?size>.07&&hash(round(x*1e3)+','+round(z*1e3),5)<.5:k==='ginkgo'?size>.24&&hash(round(x*1e3)+','+round(z*1e3),5)<.5:k==='araucaria'&&size>.28;
+// is this wild plant one that bears? About half of all cycads and ginkgos are male, and not everything bears in the same year
+export const bears=(k,x,z,size)=>k==='cycad'?size>.07&&hash(round(x*1e3)+','+round(z*1e3),5)<.35:k==='ginkgo'?size>.24&&hash(round(x*1e3)+','+round(z*1e3),5)<.5:k==='araucaria'&&size>.28&&hash(round(x*1e3)+','+round(z*1e3),5)<.4;
 
 export function grove(G){
   // D() gives the camp's own data, where both lists are kept: D().grove [{id,x,z,a,k,g}] and D().soil [{id,x,z,n}]
@@ -94,4 +96,5 @@ export function grove(G){
         if(taken||!fits(p.x,p.z)||hash(p.id,1)>luck(K,w,r)){lose(p);continue}if(p.mine)G.practise(GROW.up)}
       if(was<TRUNK&&p.g>=TRUNK)G.blocked();draw(p)}
     visit()}
-  return{add,feed,rich,step,stock,draw,gone,gather,ripe,ate,size,smells,posts:()=>D().grove.filter(p=>p.g>=TRUNK).map(p=>[p.x,p.z])}}
+  const clear=()=>{for(const p of[...drawn.keys()])undraw(p)};
+  return{add,feed,rich,clear,step,stock,draw,gone,gather,ripe,ate,size,smells,posts:()=>D().grove.filter(p=>p.g>=TRUNK).map(p=>[p.x,p.z])}}
