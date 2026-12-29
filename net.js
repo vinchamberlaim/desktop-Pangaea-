@@ -13,7 +13,7 @@ const PROTO=2,EVERY=.2,HEAD=42,REC=22,CHUNK=60000,ASLEEP=6,WAIT=4;
 const SEEN=1.25;
 // how far from the middle of its ground a keeper takes animals on. It has a little more than that
 const HELD=2.7;
-const POSES=['','eat','sniff','feed','shake','drink','dig','high','look','nuzzle','groom','spar','display','snap','rub','mired','heave','wallow','sleep','bask','curious','talk','nuzzle2','study','nod','chew','bite','stalk','hunker','lurk'],STANCES=['walk','sneak','loud','crawl','lie','lame'];
+const POSES=['','eat','sniff','feed','shake','drink','dig','high','look','nuzzle','groom','spar','display','snap','rub','mired','heave','wallow','sleep','bask','curious','talk','nuzzle2','study','nod','chew','bite','stalk','hunker','lurk','lift'],STANCES=['walk','sneak','loud','crawl','lie','lame'];
 const CALLS=['roar','bellow','contact','alarm','distress','display','chirp','trumpet','snort','shout','talk','reply'];
 // what goes with an animal when it changes hands, besides where it is. Numbers only; times are on the shared clock
 // Each is kept between its limits, whatever a friend's phone says
@@ -26,7 +26,7 @@ export const cleanName=s=>txt(s,40).replace(/[^\p{L}\p{N} '’.-]/gu,'').replace
 
 export function net(G){
   const {beasts,trees}=G,peers=new Map,secs=()=>performance.now()/1000;
-  let ws=null,on=false,ready=false,n=0,room='',id='',url='',state='off',retry=0,timer=0,joinT=0,owed=0,turn=0,slow=0,slot=0,out=[],shut=false;
+  let ws=null,on=false,ready=false,n=0,room='',id='',url='',state='off',retry=0,timer=0,joinT=0,owed=0,turn=0,slow=0,slot=0,out=[],shut=false,pass='',few=false,fewT=0; // few: the relay sends only what is near (relay/near.js)
   // trees come and go as the land moves with you, so they go by the number they are given in land.js
   let byId=new Map,moves=-1;const tree=id=>{if(moves!==G.moves()){moves=G.moves();byId=new Map(trees.map(t=>[t.id,t]))}return byId.get(id)};
   // the same list of animals and the same land, or it isn't the same world
@@ -44,14 +44,14 @@ export function net(G){
   function join(code,address,who){leave();room=code;url=address;id=who;shut=false;retry=0;open()}
   function open(){clearTimeout(timer);set(state==='on'||state==='lost'?'lost':'connecting');let w;try{w=new WebSocket(url.replace(/\/+$/,'')+'/r/'+room+'?id='+id)}catch{again();return}ws=w;w.binaryType='arraybuffer';
     w.onmessage=e=>{if(ws!==w)return;try{typeof e.data==='string'?desk(e.data):frame(e.data)}catch(x){console.error(x)}};w.onclose=e=>{if(ws!==w)return;ws=null;gone(e.code)};w.onerror=()=>{}}
-  function gone(code){const w=ws;ws=null;try{w?.close()}catch{}for(const p of[...peers.values()])away(p);if(shut)return;if(code===4002){alone();set('full');return}if(code===4001){alone();set('elsewhere');return}
+  function gone(code){pass='';const w=ws;ws=null;try{w?.close()}catch{}for(const p of[...peers.values()])away(p);if(shut)return;if(code===4002){alone();set('full');return}if(code===4001){alone();set('elsewhere');return}
     // carry on alone until the line is back
     for(const b of beasts)if(!mine(b))adopt(b);on=false;ready=false;set('lost');again()}
   const again=()=>{clearTimeout(timer);timer=setTimeout(open,min(20000,1000*1.7**retry++))};
   function alone(){for(const b of beasts)if(!mine(b))adopt(b);on=false;ready=false;n=0;out=[]}
   function leave(){shut=true;clearTimeout(timer);const w=ws;ws=null;try{w?.close(1000)}catch{}for(const p of[...peers.values()])away(p);if(on)alone();set('off')}
   const seatOk=k=>Number.isInteger(k)&&k>0&&k<17;
-  function desk(s){if(s==='.')return;const m=JSON.parse(s);if((m.t==='in'||m.t==='out')&&!seatOk(m.n)||m.t==='hi'&&(!seatOk(m.you)||!Array.isArray(m.who)||!m.who.every(seatOk)))return;if(m.t==='hi'){setCap(G.time());n=m.you;on=true;retry=0;out=[];owed=0;joinT=secs();
+  function desk(s){if(s==='.')return;const m=JSON.parse(s);if((m.t==='in'||m.t==='out')&&!seatOk(m.n)||m.t==='hi'&&(!seatOk(m.you)||!Array.isArray(m.who)||!m.who.every(seatOk)))return;if(m.t==='near'){few=!!m.on;if(!few)for(const b of beasts)if(b.hid)b.hid=b.bad=0;return}if(m.t==='hi'){pass=txt(m.pass,40);few=false;for(const b of beasts)if(b.hid)b.hid=b.bad=0;setCap(G.time());n=m.you;on=true;retry=0;out=[];owed=0;joinT=secs();
       // someone is here already: the world is theirs, so nothing is mine until they hand it over
       ready=!m.who.length;for(const b of beasts){b.own=ready?n:0;b.ep=0;b.hold=0;b.sent='';if(!ready)shed(b)}G.camp?.begin(ready);if(!ready)G.web?.forget();for(const k of m.who)meet(k);set(ready?'on':'joining');hello(0,1)}
     else if(m.t==='in'){meet(m.n);hello(m.n)}else if(m.t==='out'){const p=peers.get(m.n);if(p)away(p)}else if(m.t==='full')gone(4002)}
@@ -67,7 +67,7 @@ export function net(G){
   // someone else runs it from now on: let go of everything that ties it to the animals and people here
   function shed(b){b.keep=secs()+5;if(b.with?.with===b)b.with.with=null;if(b.prey_?.chaser===b)b.prey_.chaser=null;b.with=b.prey_=b.chaser=b.mine=b.trail=b.met=b.sc=b.fall=b.quarry=null;b.panic=0;b.q=[];b.nt=0;b.lock=0;b.was=''}
   // it is run here from now on, starting from what was last seen of it
-  function adopt(b){b.own=n;b.with=b.prey_=b.chaser=b.mine=b.trail=null;b.q=b.next?[b.next]:[];b.next=null;b.to=null;b.lk=0;b.stuck=0;b.lock=0;b.sent='';b.hold=secs()+4;if(b.dom==='tree')b.t=2}
+  function adopt(b){b.own=n;if(b.hid)b.hid=b.bad=0;b.with=b.prey_=b.chaser=b.mine=b.trail=null;b.q=b.next?[b.next]:[];b.next=null;b.to=null;b.lk=0;b.stuck=0;b.lock=0;b.sent='';b.hold=secs()+4;if(b.dom==='tree')b.t=2}
   // take an animal over because something here has just happened to it. force: even if it is busy with somebody else
   function take(b,force){if(!on||b.own===n)return true;if(!ready||!force&&(b.lock||secs()<(b.keep||0)))return false;b.ep++;adopt(b);b.hold=secs()+7;full(b);return true}
   const at=p=>p.walk?[p.x,p.z]:[p.ox,p.oz],me=()=>{const m=G.me(),o=G.view();return m?[m.x,m.z,1]:[o.x,o.z,0]};
@@ -86,7 +86,7 @@ export function net(G){
     v.setFloat32(20,o.x);v.setFloat32(24,o.z);v.setFloat64(28,G.time());v.setFloat32(36,G.day())}
   function send(to,L,ev=[]){if(ws?.readyState!==1)return;const j=ev.length?E.encode(JSON.stringify(ev)):null,a=new Uint8Array(HEAD+L.length*REC+(j?j.length:0)),v=new DataView(a.buffer);v.setUint8(0,to);head(v);v.setUint16(40,L.length);L.forEach((i,k)=>rec(v,HEAD+k*REC,beasts[i],i));if(j)a.set(j,HEAD+L.length*REC);ws.send(a)}
   const R3=v=>+v.toFixed(4);
-  function facts(b){const o={i:b.no,e:b.ep,o:b.own,x:R3(b.x),z:R3(b.z)};if(b.away)return{...o,away:1,bad:1}; // an empty place, kept for one of its kind
+  function facts(b){const o={i:b.no,...(b.dom==='tree'?{tr:1}:{}),e:b.ep,o:b.own,x:R3(b.x),z:R3(b.z)};if(b.away)return{...o,away:1,bad:1}; // an empty place, kept for one of its kind
     for(const k of FIELDS)if(typeof b[k]==='number'&&isFinite(b[k]))o[k]=R3(b[k]);o.home=b.home.map(R3);if(b.mem)o.mem=[b.mem.use,b.mem.fear,b.mem.bold,b.mem.pl.map(p=>[R3(p.x),R3(p.z),R3(p.v)])];if(b.dead)o.dead=1;if(b.bad)o.bad=1;if(b.quiet)o.quiet=1;if(b.season){o.s=b.season.at;if(b.season.home)o.sh=b.season.home.map(R3)}o.txt=b.txt;
     const s=b.q[0];if(s?.go)o.go=[R3(s.go[0]),R3(s.go[1]),R3(s.run||1),s.txt||''];else if(s?.pose&&s.t>0)o.do=[s.pose,R3(min(60,s.t)),s.txt||''];return G.more?{...o,m:G.more(b)}:o}
   const full=b=>tell('f',facts(b));
@@ -103,18 +103,18 @@ export function net(G){
 
   /* ---------------- receiving ---------------- */
   // is what p says about this animal newer than what is known here? If so it is theirs
-  function newer(b,p,ep,own){if(ready&&(ep>b.ep+300||own!==p.n&&b.own!==p.n&&b.own))return false; // you can take an animal, or hand over one of yours, but not somebody else's
+  function newer(b,p,ep,own){if(ready&&(ep>b.ep+300&&!keeper(p.n)||own!==p.n&&b.own!==p.n&&b.own))return false; // you can take an animal, or hand over one of yours, but not somebody else's
     if(ep<b.ep||ep===b.ep&&b.own!==own&&b.own&&b.own<own&&(b.own===n||peers.has(b.own)))return false;if(b.own===n&&own!==n)shed(b);else if(own===n&&b.own!==n){b.ep=ep;return'mine'}b.own=own;b.ep=ep;return true}
   function frame(buf){const v=new DataView(buf),k=v.getUint8(0),p=peers.get(k);if(!p||buf.byteLength<HEAD||v.getUint8(1)!==PROTO)return;const t=secs(),L=v.getUint16(40);if(HEAD+L*REC>buf.byteLength)return;p.t=t;p.awake=true;
-    const f=v.getUint8(2),was=p.walk;p.walk=!!(f&1)&&!(f&2);p.up=!!(f&4);p.flesh=f>>3?((f>>3)-1)/30*2.5:1;p.st=STANCES[v.getUint8(3)]||'walk';const X=v.getFloat32(4),Z=v.getFloat32(8),Y=v.getFloat32(12),OX=v.getFloat32(20),OZ=v.getFloat32(24);if(!ok(X,Z,Y,OX,OZ))return;const gap=t-(p.at||0);p.at=t;p.vx=gap>.02&&gap<.6?clamp((X-p.x)/gap,-.3,.3):0;p.vz=gap>.02&&gap<.6?clamp((Z-p.z)/gap,-.3,.3):0;p.x=X;p.z=Z;p.y=Y;p.yaw=v.getUint16(16)/65535*TAU;p.v=v.getUint8(18)/400;p.held=v.getUint8(19);p.ox=OX;p.oz=OZ;if(p.walk&&!was)p.fresh=1;
+    const f=v.getUint8(2),was=p.walk;p.walk=!!(f&1)&&!(f&2);p.dead=!!(f&2);p.up=!!(f&4);p.flesh=f>>3?((f>>3)-1)/30*2.5:1;p.st=STANCES[v.getUint8(3)&127]||'walk';p.hid=!!(v.getUint8(3)&128);const X=v.getFloat32(4),Z=v.getFloat32(8),Y=v.getFloat32(12),OX=v.getFloat32(20),OZ=v.getFloat32(24);if(!ok(X,Z,Y,OX,OZ))return;const gap=t-(p.at||0);p.at=t;p.vx=gap>.02&&gap<.6?clamp((X-p.x)/gap,-.3,.3):0;p.vz=gap>.02&&gap<.6?clamp((Z-p.z)/gap,-.3,.3):0;p.x=X;p.z=Z;p.y=Y;p.yaw=v.getUint16(16)/65535*TAU;p.v=v.getUint8(18)/400;p.held=v.getUint8(19);p.ox=OX;p.oz=OZ;if(p.hid){p.walk=p.up=false;p.x=p.z=p.ox=p.oz=999}if(p.walk&&!was)p.fresh=1; // too far off to be any business of ours
     const ck=v.getFloat64(28),day=v.getFloat32(36);if(p.ok&&isFinite(ck)&&ck>=0&&ck<1e8){const own=G.time();if(own>clockCap()||!ready&&p.n===lead())setCap(max(own,ck))}if(p.ok&&isFinite(ck)&&ck>=0&&ck<=clockCap())G.clock(ck,p.n===lead()&&day>=0&&day<=1?day:null);
     if(p.ok)for(let i=0;i<L;i++)seen(p,v,HEAD+i*REC,t);if(HEAD+L*REC<buf.byteLength){const ev=JSON.parse(D.decode(new Uint8Array(buf,HEAD+L*REC)));if(Array.isArray(ev))for(const e of ev)if(Array.isArray(e))try{hear(p,e)}catch(x){console.error(x)}}}
   function seen(p,v,o,t){const b=beasts[v.getUint16(o)],own=v.getUint8(o+21),T=b?.dom==='tree';if(!b||own!==p.n||!T&&!ok(v.getFloat32(o+4),v.getFloat32(o+8),v.getFloat32(o+12))||newer(b,p,v.getUint16(o+2),own)!==true)return;const a=T?v.getUint32(o+4):v.getFloat32(o+4),c=T?v.getUint32(o+8):v.getFloat32(o+8),e=v.getFloat32(o+12),y=v.getUint16(o+16)/65535*TAU,f=v.getUint8(o+20);
-    b.bad=f&2?1:0;b.lock=f&4;b.pose=POSES[v.getUint8(o+19)]||'';b.den=b.pose==='sleep'&&G.wintering?.(b)?1:0;b.nv=v.getUint8(o+18)/400;b.nyaw=y;b.nh=(f&8?1:0)|(f&16?2:0);b.stress=f&64?.7:min(b.stress||0,.4);
+    b.hid=0;b.bad=f&2?1:0;b.lock=f&4;b.pose=POSES[v.getUint8(o+19)]||'';b.den=b.pose==='sleep'&&G.wintering?.(b)?1:0;b.nv=v.getUint8(o+18)/400;b.nyaw=y;b.nh=(f&8?1:0)|(f&16?2:0);b.stress=f&64?.7:min(b.stress||0,.4);
     if(T){const w=G.treeAt(a);if(!ok(...w))return;[b.x,b.z]=w;b.nair=f&32?[a,c,clamp(e)]:null;b.ntr=a;b.nhh=c/60000}else{b.nx_=a;b.nz_=c;b.ny=e}
     b.nt=t;if(!!(f&1)!==!!b.dead){if(f&1){G.died(b,!(f&128));b.quiet=f&128?1:0}else G.born(b)}}
   function learn(p,o){if(!o||typeof o!=='object')return;const b=beasts[o.i];if(!b||!num(o.e,0,65535)||!Number.isInteger(o.e)||!seatOk(o.o))return;const r=newer(b,p,o.e,o.o);if(!r)return;if(b.away&&!o.away)G.fresh?.(b);
-    if(!!o.dead!==!!b.dead){if(o.dead){G.died(b,(o.dt||0)<3&&!o.quiet);b.quiet=o.quiet?1:0}else G.born(b)}for(const k of FIELDS)if(num(o[k],-1e9,1e9))b[k]=clamp(o[k],...LIMIT[k]);if(o.hpl===undefined)b.hpl=undefined;if(Array.isArray(o.home)&&o.home.length===3&&o.home.every(v=>num(v,-EDGE,EDGE)))b.home=[o.home[0],o.home[1],clamp(o.home[2],.05,4)];if(b.dom!=='tree'&&num(o.x,-EDGE,EDGE)&&num(o.z,-EDGE,EDGE)&&hypot(o.x-b.x,o.z-b.z)>.5){b.x=b.nx_=o.x;b.z=b.nz_=o.z}b.bad=o.bad?1:0;b.txt=txt(o.txt,120);
+    if(!!o.dead!==!!b.dead){if(o.dead){G.died(b,(o.dt||0)<3&&!o.quiet);b.quiet=o.quiet?1:0}else G.born(b)}for(const k of FIELDS)if(num(o[k],-1e9,1e9))b[k]=clamp(o[k],...LIMIT[k]);if(o.hpl===undefined)b.hpl=undefined;if(Array.isArray(o.home)&&o.home.length===3&&o.home.every(v=>num(v,-EDGE,EDGE)))b.home=[o.home[0],o.home[1],clamp(o.home[2],.05,4)];if(b.dom!=='tree'&&num(o.x,-EDGE,EDGE)&&num(o.z,-EDGE,EDGE)&&hypot(o.x-b.x,o.z-b.z)>.5){b.x=b.nx_=o.x;b.z=b.nz_=o.z}b.hid=0;b.bad=o.bad?1:0;b.txt=txt(o.txt,120);
     if(Array.isArray(o.mem)&&Array.isArray(o.mem[3]))b.mem={use:clamp(+o.mem[0]||0),fear:clamp(+o.mem[1]||0),bold:clamp(+o.mem[2]||0),pl:o.mem[3].slice(0,4).filter(a=>Array.isArray(a)&&a.length>2&&a.every(v=>num(v,-EDGE,EDGE))).map(([x,z,v])=>({x,z,v}))};else b.mem=null;
     if(b.season&&(o.s==='wet'||o.s==='dry'))b.season.at=o.s;if(b.season&&Array.isArray(o.sh)&&o.sh.length===3&&o.sh.every(v=>num(v,-4,4)))b.season.home=o.sh;if(o.m)G.less?.(b,o.m);
     if(r==='mine'){b.next=null;if(Array.isArray(o.go)&&num(o.go[0],-EDGE,EDGE)&&num(o.go[1],-EDGE,EDGE))b.next={go:[o.go[0],o.go[1]],run:clamp(+o.go[2]||1,.2,4),txt:txt(o.go[3],120)};else if(Array.isArray(o.do)&&POSES.includes(o.do[0])&&o.do[0]!=='feed'&&o.do[0]!=='bite')b.next={pose:o.do[0],t:clamp(+o.do[1]||1,0,60),txt:txt(o.do[2],120)};
@@ -128,7 +128,9 @@ export function net(G){
   function begin(){ready=true;G.camp?.begin(true);set('on')}
 
   /* ---------------- every frame ---------------- */
-  function step(dt){if(!on)return;const t=secs();for(const p of peers.values())if(p.awake&&t-p.t>ASLEEP){p.awake=false;p.walk=false}
+  // An animal nothing has been heard of for a while has gone out of range. It is somewhere, but not here
+  function lose(t){fewT=t;for(const b of beasts)if(b.own!==n&&!b.away&&!b.hid&&!(t-b.nt<6)){b.hid=b.bad=1}}
+  function step(dt){if(!on)return;const t=secs();if(few&&ready&&t-fewT>.5)lose(t);for(const p of peers.values())if(p.awake&&t-p.t>ASLEEP){p.awake=false;p.walk=false}
     if(!ready&&t-joinT>WAIT&&(t-joinT>WAIT*3||!all().length))begin();if((owed+=dt)<EVERY)return;owed=min(owed-EVERY,EVERY);if(ready)tick();else send(0,[],[])}
   // move an animal that someone else is running. Returns false if nothing has been heard of it yet
   const STUB=new WeakMap,stub=b=>{let s=STUB.get(b);if(!s)STUB.set(b,s={dead:0,id:'',chaser:null,size:b.size,x:0,y:0,z:0});return s};
@@ -140,4 +142,4 @@ export function net(G){
   // the phone is being put away: give everything up at once, while there is still time to say so
   function sleep(){if(!on||!ready||!peers.size)return;const L=all();if(L.length){const g=L.reduce((a,p)=>order(p.n)<order(a.n)?p:a);beasts.forEach(b=>{if(b.own===n){b.ep++;b.own=g.n;full(b);shed(b)}})}tell('away');flush([])}
   function wake(){if(state==='lost'){retry=0;open()}else if(on&&ws){hello(0,1);if(!all().length)joinT=secs()}}
-  return{join,leave,step,full,rename:()=>hello(0),show,mine,take,tell,busy,sleep,wake,peers,awake,all,before,lead,leading,cleanName,get on(){return on},get ready(){return ready},get n(){return n},get state(){return state},get room(){return room},get sig(){return sig},CALLS}}
+  return{join,leave,step,full,rename:()=>hello(0),show,mine,take,tell,busy,sleep,wake,peers,awake,all,before,lead,leading,cleanName,get on(){return on},get ready(){return ready},get n(){return n},get pass(){return pass},get few(){return few},get state(){return state},get room(){return room},get sig(){return sig},CALLS}}

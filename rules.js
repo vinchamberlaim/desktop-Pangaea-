@@ -2,8 +2,8 @@
 // Nothing in here draws anything, so it can be run and changed on its own. Distances are in the game's units (1 unit = 22 m), times in seconds.
 // A day in this world is about 288 seconds.
 
-import {SEEDS,isNut,kernelOf} from './grove.js?v=1813300000';
-import {SMOKE} from './winter.js?v=1813300000';
+import {SEEDS,isNut,kernelOf} from './grove.js?v=1815300000';
+import {SMOKE} from './winter.js?v=1815300000';
 /* ---------------- things ---------------- */
 // cap: the most you can carry. reach in metres. power: hit points a good hit takes off (a person has 100). point: the toughest hide it gets through (see toughness.js)
 export const THINGS={
@@ -294,3 +294,16 @@ export const LIVES={camp:10,people:6,hunter:1,table:4,found:.7,out:[12,24],
 // what doesn't last on a body: soft food, fat and anything wet. Stone, bone, clay and wood are still there when the rest has gone
 export const SOFT=['beetle','seed','shoot','redseed','yellowseed','nut','soakseed','blood','green','crimson','plum','tallow','grease','oil','jelly','embers','torch'];
 export const remains=p=>p.meat>.6?'fallen':p.meat>.02?'gnawed':'bones';
+/* Being picked up. A hunter heavy enough, with a jaw broad enough, held high enough, lifts you off your feet with the killing bite and shakes you, as crocodiles and big dogs do.
+   That these animals shook what they caught is a guess from how they are built. The rest pull you down where you stand */
+export const GRAB={
+  kg:2.4,         // how many times your weight it has to be
+  jaw:.19,        // metres across the back of its jaws
+  head:1.1,       // metres up it carries its head
+  room:3,         // metres of clear height it needs over you
+  you:64,         // kilograms of you with nothing on you, for an ordinary build
+  rise:.5,shake:.75,toss:2.3,land:3.05, // seconds from the bite until you are off the ground, being shaken, let go of, and down
+  beats:1.9,      // shakes a second
+  dark:[2.6,3.05],end:3.5, // when it goes dark, and when you rise into the sky view
+  calm:{dark:[1.1,2],end:2.5}}; // the same with motion turned down on the phone, or in AR: a slow lift and no shaking
+export const heave=(kg,jaw,head,you)=>kg>=you*GRAB.kg&&jaw>=GRAB.jaw&&head>=GRAB.head;
