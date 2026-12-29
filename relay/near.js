@@ -34,7 +34,7 @@ export function nearby({keeper,knows,send,now=()=>Date.now()/1000}){
         if(a&&a.own===p.n&&t-(S.get(i)??-99)>AGAIN)ev.push(fact(i,p.n));S.set(i,t);return true});
       for(const{e,i,was,news}of got.ev){const k=e[0],a=A[k==='f'?i:e[1]];
         if(k==='f'){if(!news&&e[1].o!==q.n&&was!==q.n&&!sees(P,e[1].x,e[1].z))continue}
-        else if((k==='t'||k==='c')&&a){if(!sees(P,a.x,a.z))continue}else if(k==='shout'&&hide)continue;ev.push(e)}
+        else if((k==='t'||k==='c')&&a){if(!sees(P,a.x,a.z))continue}else if((k==='shout'||k==='face')&&hide)continue;ev.push(e)}
       // nothing to say but that they are still here: once a second will do
       if(!R.length&&!ev.length&&hide){const H=q.heard??={};if(t-(H[p.n]||0)<1)continue;H[p.n]=t}
       send(q,pack(p.head,m,R,ev,hide))}}
