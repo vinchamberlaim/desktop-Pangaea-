@@ -3,7 +3,7 @@
 // Who runs which animal is in net.js, and what friends look like in the world is in life.js.
 import {RELAY} from './relay.js?v=1812300000';
 import {drawQR} from './qr.js?v=1812300000';
-import {cleanName} from './net.js?v=1812300000';
+import {cleanName,keeper} from './net.js?v=1812300000';
 import {friends,madeUp} from './friends.js?v=1812300000';
 // one colour each, for the name over a friend's head, the dot on the map and the mark on the compass
 export const COLOURS=['#ffb079','#8fd3ff','#c8e87a','#ffd76a','#e3a8ff','#7fe6c4','#ff9db0','#cfd6e6'];
@@ -24,8 +24,9 @@ export function crew({$,on:here,tell,metres,me,menu}){
   const btn=(x,f,c='wide')=>{const b=el('button',x,c);b.onclick=f;return b};
   function naming(){const l=el('label','Your name'),i=el('input');i.maxLength=16;i.autocomplete='nickname';i.value=name;i.onchange=()=>{name=i.value=cleanName(i.value)||madeUp();save('pangaea-name',name);if(NET?.on)NET.rename();folk?.me()};l.append(i);return l}
   async function share(u,b){try{if(navigator.share){await navigator.share({title:'Desktop Pangaea',text:'Come and join me in the Triassic',url:u});return}}catch(e){if(e.name==='AbortError')return}try{await navigator.clipboard.writeText(u);b.textContent='Link copied'}catch{const p=el('p',u);p.style.overflowWrap='anywhere';b.replaceWith(p)}}
+  const players=()=>[...NET.peers.values()].filter(p=>!keeper(p.n));
   const STATE={off:'',connecting:'Connecting…',joining:'Coming into the world…',on:'',lost:'The connection dropped. You can carry on, and it will keep trying.',full:'This world is full. Eight can play at once.',elsewhere:'You opened this world again somewhere else, so it stopped here.'};
-  function list(){const u=el('ul');u.id='crewL';const add=(t,c,s,p)=>{const l=el('li'),d=el('i');d.style.background=c;l.append(d,el('b',t),el('small',s));if(p?.line)l.append(folk.asker('Add friend','friend',p.line,p.line));u.append(l)};add(name+' (you)',COLOURS[max(1,NET.n)-1],me()?'On foot':'Looking down from above');const m=me();for(const p of NET.peers.values())if(p.ok)add(p.name,COLOURS[p.n-1],!p.awake?'Away':!knows(p)?'':p.walk?m?metres(hypot(p.x-m.x,p.z-m.z))+' m from you':'On foot':'Looking down from above',knows(p)?null:p);return u}
+  function list(){const u=el('ul');u.id='crewL';const add=(t,c,s,p)=>{const l=el('li'),d=el('i');d.style.background=c;l.append(d,el('b',t),el('small',s));if(p?.line)l.append(folk.asker('Add friend','friend',p.line,p.line));u.append(l)};add(name+' (you)',COLOURS[max(1,NET.n)-1],me()?'On foot':'Looking down from above');const m=me();for(const p of players())if(p.ok)add(p.name,COLOURS[p.n-1],!p.awake?'Away':!knows(p)?'':p.walk?m?metres(hypot(p.x-m.x,p.z-m.z))+' m from you':'On foot':'Looking down from above',knows(p)?null:p);return u}
   // where somebody is shows only to their friends and team: on the map, the compass, the sky view and the list of places
   const knows=p=>!!folk?.knows(p.n);
   function draw(){if(!on)return;const T=$('crewT'),B=[],st=NET?.state||'off',live=NET&&st!=='off';shown=key();
@@ -33,11 +34,11 @@ export function crew({$,on:here,tell,metres,me,menu}){
     else if(page==='friends'){T.textContent='Friends';B.push(folk.view(),naming(),btn('Invite with a code or link',()=>{page='invite';draw()},'wide plain'))}
     else{T.textContent=guest?'Playing together':'Invite a friend';const u=link(guest?asked:own);if(!live){B.push(el('p','Your friend scans a code and comes into your world, wherever they are. They can do everything you can, so only share it with people you trust.'),naming(),btn('Show the code',()=>{enter(own);draw()}))}
       else{if(STATE[st])B.push(el('p',STATE[st],'state'));if(st==='on'||st==='joining'||st==='lost'||st==='connecting'){const c=el('canvas');c.id='qr';c.hidden=true;c.setAttribute('role','img');c.setAttribute('aria-label','QR code. Scan it with a phone’s camera to join this world.');drawQR(c,u);B.push(c);const b=btn(navigator.share?'Send the link':'Copy the link',()=>share(u,b));B.push(b)}
-        if(st==='on'){B.push(el('h3','Here now'),list());if([...NET.peers.values()].some(p=>p.ok&&!knows(p)))B.push(el('p','The map and compass show only friends and your team.','hint'))}B.push(naming());if(st==='full'||st==='elsewhere')B.push(btn('Try again',()=>enter(guest?asked:own)));
+        if(st==='on'){B.push(el('h3','Here now'),list());if(players().some(p=>p.ok&&!knows(p)))B.push(el('p','The map and compass show only friends and your team.','hint'))}B.push(naming());if(st==='full'||st==='elsewhere')B.push(btn('Try again',()=>enter(guest?asked:own)));
         B.push(btn(guest?'Leave this world':'Stop playing together',()=>{NET.leave();stay('');if(guest)location.href=location.pathname+(test?'?relay='+encodeURIComponent(test):'');else draw()},'wide plain'));
         if(!guest)B.push(btn('Make a new code',()=>{NET.leave();save('pangaea-own',own=code());enter(own);draw()},'wide plain'),el('p','A new code stops the old one letting anyone in.','hint'))}}
     if(page!=='friends'&&(!guest||live))B.push(btn('Friends and who’s online',()=>{page='friends';draw()},'wide plain'));body.replaceChildren(...B);folk?.show()}
-  const key=()=>[NET?.state,NET?.n,...(NET?[...NET.peers.values()].map(p=>p.name+p.ok+p.awake+p.walk+p.line+knows(p)):[])].join();
+  const key=()=>[NET?.state,NET?.n,...(NET?players().map(p=>p.name+p.ok+p.awake+p.walk+p.line+knows(p)):[])].join();
   function enter(c){if(guest)try{sessionStorage.setItem('pangaea-in',c)}catch{}stay(c);NET.join(c,relay,id)}
   if(on){for(const b of['invite','friends']){$(b).hidden=false;$(b).onclick=()=>open(b)}$('crewX').onclick=shut;
     const F=$('friends').lastElementChild;folk=friends({relay,name:()=>name,room:()=>NET&&NET.state!=='off'?NET.room:'',seat:()=>NET?.n||0,line:k=>{line=k;if(NET?.on)NET.rename()},host:()=>{if(!NET.on&&!['connecting','joining','lost'].includes(NET.state))enter(guest?asked:own);return NET.room},go:c=>{if(NET?.on&&NET.room===c)return;if(c===own&&!guest){enter(own);return}try{sessionStorage.setItem('pangaea-in',c)}catch{}location.href=link(c)},tell,code,read,save,el,btn,asked:n=>{F.textContent=n?'Add friends ('+n+')':'Add friends'}});setInterval(()=>{if(!box.hidden&&page!=='friends'&&NET&&key()!==shown&&!body.contains(document.activeElement?.closest?.('input')))draw()},1000)}

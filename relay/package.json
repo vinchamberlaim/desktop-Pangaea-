@@ -6,12 +6,14 @@
     "local": "GAME=1 node local.mjs",
     "dev": "wrangler dev",
     "deploy": "wrangler deploy",
-    "test": "node test.mjs && node test-lobby.mjs"
+    "test": "node test.mjs && node test-lobby.mjs",
+    "keeper": "node keeper/keeper.mjs"
   },
   "devDependencies": {
     "wrangler": "^4.0.0"
   },
   "dependencies": {
-    "ws": "^8.18.0"
+    "ws": "^8.18.0",
+    "three": "0.180.0"
   }
 }
