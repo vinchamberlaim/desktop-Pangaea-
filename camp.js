@@ -236,7 +236,7 @@ export function camp(G){
     if(D.mud>0){D.mud-=dt/MUD*(1+r*4)+(w?dt*.25:0);if(D.mud<=0){D.mud=0;got('The mud has come off. You smell like you again')}}handM.color.copy(CLEAN).lerp(MUDDY,min(1,D.mud*1.6))}
   // how strongly the thing in your hand is flaming, 0 to about 1, and how much heat it can give something it touches. A glowing end or a bundle of embers only does it while you blow
   let blowT=0;const flaming=()=>{const h=D.hand;return h&&h.t>0?h.hot*(.3+.7*(h.t/h.T)**.7):0},lvF=()=>level('fire',D.skill.fire),
-    touchHeat=()=>{const h=D.hand;return h?h.t>0?h.hot*(.32+.3*h.t/h.T):.15+.14*h.g/h.G+.015*lvF():0},emberHeat=()=>.16+.12*D.ember/EMBERS[D.emberK]+.015*lvF();
+    touchHeat=()=>{const h=D.hand;return h?h.t>0?h.hot*(.5+.2*h.t/h.T):.15+.14*h.g/h.G+.015*lvF():0},emberHeat=()=>.16+.12*D.ember/EMBERS[D.emberK]+.015*lvF();
   function hold(k,mix){const q=mix?torchOf(mix.on,mix.w):{flame:HAND[k][0],glow:HAND[k][1],hot:BURNS[k].hot,wind:BURNS[k].wind,damp:BURNS[k].damp};D.hand={k,t:q.flame,T:q.flame,g:q.glow,G:max(1,q.glow),hot:q.hot,wind:q.wind,damp:q.damp};D.bag.torch=1;D.held='torch';gotFire();swing=.6;snd('crackle',1);touch()}
   const CLEAN=new T.Color('#ffffff'),MUDDY=new T.Color('#5a4636');
   // wind at a fire, less behind a wall, a rock or a trunk on the side it blows from
