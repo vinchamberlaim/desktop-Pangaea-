@@ -2,8 +2,8 @@
 FROM node:24-alpine
 WORKDIR /game/relay
 COPY relay/package.json relay/package-lock.json ./
-RUN npm ci --omit=dev --ignore-scripts
-COPY relay/local.mjs relay/room.js relay/lobby.js ./
+RUN npm ci --omit=dev --omit=optional --ignore-scripts
+COPY relay/local.mjs relay/room.js relay/lobby.js relay/near.js ./
 COPY *.js *.html *.webmanifest *.mp3 CREDITS.txt ../
 COPY icons ../icons
 ENV TRIAL=1 PORT=8787

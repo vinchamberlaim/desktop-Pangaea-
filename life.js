@@ -1,31 +1,31 @@
 import * as T from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
-import {BUGGROUP,RARITY} from './cast.js?v=1814300000';
-import {SCENES} from './scenes.js?v=1814300000';
-import * as LAND from './land.js?v=1814300000';
-import {den,CAVES} from './caves.js?v=1814300000';
-import {caveView,CUTGL,cutUniforms} from './cave-view.js?v=1814300000';
-import {ground as makeGround} from './ground.js?v=1814300000';
-import {far as makeFar} from './far.js?v=1814300000';
-import {HUMANS,humanLine} from './humans.js?v=1814300000';
-import {windSeed,wind as W1,TOP,blow,windWord,shed,drift,clearScent,cloud,whiff,scentAt,track,carry} from './scent.js?v=1814300000';
-import {rate,senseLine} from './senses.js?v=1814300000';
-import {camp} from './camp.js?v=1814300000';import {wheel} from './wheel.js?v=1814300000';
-import {tracks as makeTracks,heading} from './tracks.js?v=1814300000';
-import {sheets,TRAITS} from './traits.js?v=1814300000';
-import {foodweb} from './foodweb.js?v=1814300000';
-import {winterOf,turning,snowOf,SNOWGL,SNOW,stormy,sleeps,asleep} from './winter.js?v=1814300000';
-import {herds} from './herds.js?v=1814300000';
-import {wildfire} from './wild.js?v=1814300000';
-import {stalk,WADE,STANCE} from './stalk.js?v=1814300000';
-import {SPRAIN,spring,knack,slips,catches,rockNeed,trunkNeed,HANDHOLD,LIMBS,BREATH,pull,hang,LIVES,GRAB} from './rules.js?v=1814300000';
-import {sight as makeSight} from './sight.js?v=1814300000';
-import {seen as makeSeen} from './seen.js?v=1814300000';
-import {grab as makeGrab} from './grab.js?v=1814300000';
-import {sky as makeSky,veil} from './sky.js?v=1814300000';
-import {net} from './net.js?v=1814300000';
-import {crew,COLOURS} from './crew.js?v=1814300000';
-import {toggleSound,soundOn,listen,cry,mood,anchorBeds,foley,hasBank} from './sound.js?v=1814300000';
+import {BUGGROUP,RARITY} from './cast.js?v=1815300000';
+import {SCENES} from './scenes.js?v=1815300000';
+import * as LAND from './land.js?v=1815300000';
+import {den,CAVES} from './caves.js?v=1815300000';
+import {caveView,CUTGL,cutUniforms} from './cave-view.js?v=1815300000';
+import {ground as makeGround} from './ground.js?v=1815300000';
+import {far as makeFar} from './far.js?v=1815300000';
+import {HUMANS,humanLine} from './humans.js?v=1815300000';
+import {windSeed,wind as W1,TOP,blow,windWord,shed,drift,clearScent,cloud,whiff,scentAt,track,carry} from './scent.js?v=1815300000';
+import {rate,senseLine} from './senses.js?v=1815300000';
+import {camp} from './camp.js?v=1815300000';import {wheel} from './wheel.js?v=1815300000';
+import {tracks as makeTracks,heading} from './tracks.js?v=1815300000';
+import {sheets,TRAITS} from './traits.js?v=1815300000';
+import {foodweb} from './foodweb.js?v=1815300000';
+import {winterOf,turning,snowOf,SNOWGL,SNOW,stormy,sleeps,asleep} from './winter.js?v=1815300000';
+import {herds} from './herds.js?v=1815300000';
+import {wildfire} from './wild.js?v=1815300000';
+import {stalk,WADE,STANCE} from './stalk.js?v=1815300000';
+import {SPRAIN,spring,knack,slips,catches,rockNeed,trunkNeed,HANDHOLD,LIMBS,BREATH,pull,hang,LIVES,GRAB} from './rules.js?v=1815300000';
+import {sight as makeSight} from './sight.js?v=1815300000';
+import {seen as makeSeen} from './seen.js?v=1815300000';
+import {grab as makeGrab} from './grab.js?v=1815300000';
+import {sky as makeSky,veil} from './sky.js?v=1815300000';
+import {net} from './net.js?v=1815300000';
+import {crew,COLOURS} from './crew.js?v=1815300000';
+import {toggleSound,soundOn,listen,cry,mood,anchorBeds,foley,hasBank} from './sound.js?v=1815300000';
 // which moment to show: the part after # in the address
 const SC=SCENES.find(s=>s.key===decodeURIComponent(location.hash.slice(1)))||SCENES[0],{BIG,BUGS,LOOK}=SC,SENSES=rate([...BIG,...BUGS].filter(r=>HUMANS[r[0]]));
 const $=i=>document.getElementById(i),{sin,cos,PI,hypot,min,max,abs,random,sqrt,floor}=Math;
@@ -902,7 +902,7 @@ $('full').hidden=!document.documentElement.requestFullscreen;$('full').onclick=(
 $('all').onclick=openList;$('list').querySelector('h2').textContent='Who’s here';if(BUGS.length)lab('all','My book');setTimeout(()=>{const f=()=>$('top').classList.add('gone');$('invite').hidden?f():setTimeout(f,16000)},9000);
 // the other parts of this world
 $('places').onclick=()=>{const b=$('pb');b.replaceChildren();const now=reg(OFF.x,OFF.z);for(const k in REG){const r=REG[k],q=el('button','mo');q.append(el('span','',r.n),el('small','',r.s[0].toUpperCase()+r.s.slice(1)));q.setAttribute('aria-pressed',k===now);q.onclick=()=>{$('placesD').hidden=true;look(null);travel(...r.at);cardFor=''};b.append(q)}
-  if(BIGLAND){const add=(n,s,p)=>{const q=el('button','mo');q.append(el('span','',n),el('small','',s));q.onclick=()=>{$('placesD').hidden=true;look(null);travel(...p());cardFor=''};b.append(q)};for(const p of NET?.on?NET.awake().filter(CREW.knows):[])add(p.name,'Where your friend is',()=>p.walk?[p.x,p.z]:[p.ox,p.oz]);const c=CAMP?.home();if(c)add('Your camp','Where you last made a fire or put down a basket',()=>[c.x,c.z]);
+  if(BIGLAND){const add=(n,s,p)=>{const q=el('button','mo');q.append(el('span','',n),el('small','',s));q.onclick=()=>{$('placesD').hidden=true;look(null);travel(...p());cardFor=''};b.append(q)};for(const p of NET?.on?NET.awake().filter(p=>!p.hid&&CREW.knows(p)):[])add(p.name,'Where your friend is',()=>p.walk?[p.x,p.z]:[p.ox,p.oz]);const c=CAMP?.home();if(c)add('Your camp','Where you last made a fire or put down a basket',()=>[c.x,c.z]);
     b.append(el('h3','','Further off'));for(const[k,n,s]of LAND.NAMED)if(LAND.WILDS.includes(k))add(n,s[0].toUpperCase()+s.slice(1),()=>LAND.nearest(k,OFF.x,OFF.z))}$('pn').textContent=inAR?'You can also drag the box on the little map, or slide the land with two fingers.':ME?'Where you are now, you could also just walk.':'You can also drag the box on the little map.';$('placesD').hidden=false};$('placesD').querySelector('.ok').onclick=()=>$('placesD').hidden=true;
 $('how').onclick=()=>say('How do we know?','Known: '+SC.known+' Guesswork: '+SC.guess+' The big voices are mixed from slowed-down recordings of cattle, pigs, crows, dogs and snoring.');
 $('clock').onclick=()=>{day=night>.5?.36:.9;NET?.tell('day',day)};
@@ -990,7 +990,7 @@ let sniffed=null,breathT=0,gloom=0;function inCave(dt){const x=ME?ME.x:OFF.x,z=M
   if(big&&d<.4&&(breathT-=dt)<0){breathT=big.pose==='sleep'?rnd(3.4,4.2):rnd(7,12);fol('sniff',big.row[2],big.pose==='sleep'?.9:.6,big.x,big.y+.02,big.z)}}
 // between lives you see animals right across the view, not only round where you stand
 // on a server nobody is looking at the middle of the ground, so relay/keeper says which animals are near somebody
-const KEEP=globalThis.PANGAEA_KEEPER;let nearL=[];function sim(dt){const rg=ME?.seek?1.9:1.05;nearL=beasts.filter(b=>b.near);time+=dt;TIME.value=time;day=(day+dt*(day>.8||day<.22?.42/48:.58/DAY))%1;fr++;weather(dt);tide(dt);for(let i=0;i<beasts.length;i++){const b=beasts[i];if(b.away){if(b.near||b.root.parent===wor){b.near=false;b.root.visible=false;wor.remove(b.root)}continue}if(BIGLAND&&!inside(b.x,b.z,2.95)&&(!NET?.on||NET.mine(b))){b.near=false;b.root.visible=false;if(b.root.parent===wor)wor.remove(b.root);continue}const nr=KEEP?KEEP(b):abs(b.x-OFF.x)<rg+b.size*.5&&abs(b.z-OFF.z)<rg+b.size*.5;b.near=nr;const vis=nr||VIEW?.on&&NET?.on&&byPal(b);try{if(NET?.on&&!NET.mine(b)){const ox=b.x,oz=b.z;if(vis||(fr+i)%12===0){puppet(b,vis?dt:min(.5,dt*12),vis);if(!nr)TRACKS?.far(b,ox,oz)}}else if(vis){if((b.px??99)<(inAR?26:16)&&b!==focus){b.owed=(b.owed||0)+dt;if((fr+i)%3===0){b.step(min(.1,b.owed),true);b.owed=0}}else{b.step(dt+(b.owed||0),true);b.owed=0}}else if((fr+i)%12===0){const ox=b.x,oz=b.z;b.step(min(.5,dt*12),false);TRACKS?.far(b,ox,oz)}}catch(e){slip(b,e)}{const v=vis&&!b.bn&&!b.bad;b.root.visible=v;if(v!==(b.root.parent===wor))v?wor.add(b.root):wor.remove(b.root)}}stepBugs(dt);if(CAVE)inCave(dt);if(SC.BUGS.length)omens(dt);CAMP?.step(dt);STALK?.remember(dt);TRACKS?.step(dt);HERDS?.step(dt);WEB?.step(dt);WILD?.step(dt);wildNow(dt);together(dt);
+const KEEP=globalThis.PANGAEA_KEEPER;let nearL=[];function sim(dt){const rg=ME?.seek?1.9:1.05;nearL=beasts.filter(b=>b.near);time+=dt;TIME.value=time;day=(day+dt*(day>.8||day<.22?.42/48:.58/DAY))%1;fr++;weather(dt);tide(dt);for(let i=0;i<beasts.length;i++){const b=beasts[i];if(b.away||b.hid){if(b.near||b.root.parent===wor){b.near=false;b.root.visible=false;wor.remove(b.root)}continue}if(BIGLAND&&!inside(b.x,b.z,2.95)&&(!NET?.on||NET.mine(b))){b.near=false;b.root.visible=false;if(b.root.parent===wor)wor.remove(b.root);continue}const nr=KEEP?KEEP(b):abs(b.x-OFF.x)<rg+b.size*.5&&abs(b.z-OFF.z)<rg+b.size*.5;b.near=nr;const vis=nr||VIEW?.on&&NET?.on&&byPal(b);try{if(NET?.on&&!NET.mine(b)){const ox=b.x,oz=b.z;if(vis||(fr+i)%12===0){puppet(b,vis?dt:min(.5,dt*12),vis);if(!nr)TRACKS?.far(b,ox,oz)}}else if(vis){if((b.px??99)<(inAR?26:16)&&b!==focus){b.owed=(b.owed||0)+dt;if((fr+i)%3===0){b.step(min(.1,b.owed),true);b.owed=0}}else{b.step(dt+(b.owed||0),true);b.owed=0}}else if((fr+i)%12===0){const ox=b.x,oz=b.z;b.step(min(.5,dt*12),false);TRACKS?.far(b,ox,oz)}}catch(e){slip(b,e)}{const v=vis&&!b.bn&&!b.bad;b.root.visible=v;if(v!==(b.root.parent===wor))v?wor.add(b.root):wor.remove(b.root)}}stepBugs(dt);if(CAVE)inCave(dt);if(SC.BUGS.length)omens(dt);CAMP?.step(dt);STALK?.remember(dt);TRACKS?.step(dt);HERDS?.step(dt);WEB?.step(dt);WILD?.step(dt);wildNow(dt);together(dt);
   for(const p of pools){p.t+=dt;p.m.alphaTest=max(.16,.95-p.t*.05);if(p.t>150)p.m.opacity=max(0,1-(p.t-150)/60)}let q=spray.geometry.attributes.position;drops.forEach((d,i)=>{if(d.t>0){d.t-=dt;d.vy-=.95*dt;d.x+=d.vx*dt;d.y+=d.vy*dt;d.z+=d.vz*dt;const g=ht(d.x,d.z);if(d.w&&d.vy<0&&d.y<wl(d.x,d.z))d.t=0;if(d.y<g+.001){d.y=g+.001;d.vx=d.vz=0;d.vy=0}q.setXYZ(i,d.x,d.y,d.z)}else q.setXYZ(i,0,-9,0)});q.needsUpdate=true}
 const lF=new T.Vector3;function lods(cp){const s=W.scale.x,all=PALS.length?[...beasts,...PALS]:beasts;W.updateWorldMatrix(true,false);(inAR?R.xr.getCamera():cam).getWorldDirection(lF);let made=0;for(const b of all){if(!b.root.visible)continue;va.set(b.x-OFF.x,b.y,b.z-OFF.z).applyMatrix4(W.matrixWorld);const d=max(.02,va.distanceTo(cp)),px=b.size*s/d*(inAR?1500*[1,.75,.55,.4][Q]:innerHeight*1.3);let l=px>200?0:px>44?1:2;if(b.lod===0&&px>165)l=0;if(l!==b.lod){if(!geoCache[b.id+l]){if(made||inAR&&time<lodT)continue;made=1;lodT=time+.35}b.mesh.geometry=bodyGeo(b.row,l,b.vr);b.lod=l}b.px=px;b.mesh.castShadow=px>[14,24,40,60][Q];b.mesh.visible=px>(inAR?5:4)*[1,1.6,2.6,4][Q]&&(d<b.size*s*1.6+.05||va.sub(cp).dot(lF)>d*.5)}
   for(const w of swarms){const d=max(.05,inAR?vb.setFromMatrixPosition(W.matrixWorld).distanceTo(cp)-.5*s:cp.distanceTo(ctl.target));w.im.visible=w.size*s/d*innerHeight>1.1}}
@@ -1407,7 +1407,7 @@ let met=0;function connect(){NET=net({flesh:()=>CAMP?CAMP.flesh():1,wintering:b=
     clock:(t,d)=>{const e=t-time;if(e>1.5)time=t;else if(e>.02)time+=e*.15;if(d!==null){const q=((d-day+1.5)%1)-.5;if(abs(q)>.004)day=(day+(abs(q)>.03?q:q*.15)+1)%1}},
     sky:windSeed,held:()=>max(0,CAMP.HOLDS.indexOf(CAMP.holding())),name:()=>CREW.name,line:()=>CREW.line,mend:(p,q)=>CAMP.mended(p,q),camp:CAMP,wild:WILD,died,born:b=>b.revive(),fresh:b=>b.anew(b.x,b.z,b.home,.45),web:WEB,
     called:(b,type,loud,mean)=>{b.voc=time+(type==='chirp'?.35:type==='talk'?1.4:.9);spread(b,loud,mean,0);voiceOf(b,type,loud)},bolt:thunder,
-    came:p=>{tell(p.name+' is here',5000);CREW.came(p);if(CREW.guest&&!met&&!NET.ready){met=1;if(!ME)travel(p.walk?p.x:p.ox,p.walk?p.z:p.oz)}},left:p=>{CREW.left(p);if(p.ok)tell(p.name+' has gone',5000)},differs:p=>CREW.differs(p),changed:s=>CREW.changed(s)});CREW.start(NET)}
+    came:p=>{tell(p.name+' is here',5000);CREW.came(p);if(CREW.guest&&!met&&!NET.ready&&!p.hid){met=1;if(!ME)travel(p.walk?p.x:p.ox,p.walk?p.z:p.oz)}},left:p=>{CREW.left(p);if(p.ok)tell(p.name+' has gone',5000)},differs:p=>CREW.differs(p),changed:s=>CREW.changed(s)});CREW.start(NET)}
 const CREW=crew({$,on:!!SC.BUGS.length,tell:(t,ms)=>tell(t,ms),metres:d=>Math.round(d*U),me:()=>ME,menu:v=>menu(v)});
 // In high country the slab under the table comes up with the land, so that you look at the ground and not at a tower of rock. Only from above: on foot, high is high
 let BASE=0;function floorUp(dt){if(!BIGLAND)return;let h=0;if(!ME)for(let i=0;i<9;i++)h+=max(0,ht(OFF.x+(i%3-1)*.8,OFF.z+((i/3|0)-1)*.8))/9;const t=ME?0:max(0,h-.3),b=ME||dt===0?t:abs(t-BASE)<1e-4?t:lerp(BASE,t,min(1,dt*3)),d=b-BASE;BASE=b;uB.value=b-(inAR?LIFT:DEEP);plinth.position.y=b-DEEP-.015;if(!ME&&!inAR&&d){cam.position.y+=d;ctl.target.y+=d}}

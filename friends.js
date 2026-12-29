@@ -1,6 +1,6 @@
 // Who is online, your friends and your one team. Talks to the lobby in the relay folder (lobby.js there has the rules), and draws the Friends page of the panel in crew.js.
 // Your friends and team are kept on this phone and nowhere else. The relay only tells people who have both said yes about each other.
-import {cleanName} from './net.js?v=1814300000';
+import {cleanName} from './net.js?v=1815300000';
 const {min,max,random,floor}=Math,CODE=/^[a-z0-9-]{12,48}$/,KEY=/^[a-z0-9]{20}$/,PUB=/^[\w-]{16}$/,TEAM=8,DAYS=864e5;
 // a name to start with, so that nobody has to give their own
 export const madeUp=()=>{const p=L=>L[floor(random()*L.length)];return p(['Mossy','Quiet','Swift','Dusty','Bold','Sleepy','Muddy','Lucky','Brave','Stormy','Sunny','Windy'])+' '+p(['Fern','Cycad','Ginkgo','Ember','Flint','Pebble','Reed','River','Cliff','Cone','Moss','Cloud'])+' '+(10+floor(random()*90))};
@@ -8,7 +8,7 @@ export const madeUp=()=>{const p=L=>L[floor(random()*L.length)];return p(['Mossy
 const mark=s=>{if(!s)return'';let h=2166136261;for(const c of s)h=Math.imul(h^c.charCodeAt(0),16777619);return(h>>>0).toString(16).padStart(8,'0')};
 const ASK={friend:n=>n+' wants to be friends',team:n=>n+' wants you in their team',come:n=>n+' wants you to come and play in their world',join:n=>n+' wants to come into your world'};
 
-// o: relay, name(), room() the world you share now or '', seat() your number in it, line(k) your number on the open list has changed, host() opens your world and gives its code, go(code), tell(text,ms), code() makes a key, read, save, el, btn, asked(n) how many are waiting for an answer
+// o: relay, name(), room() the world you share now or '', seat() your number in it, pass() what the relay calls this connection to it, line(k) your number on the open list has changed, host() opens your world and gives its code, go(code), tell(text,ms), code() makes a key, read, save, el, btn, asked(n) how many are waiting for an answer
 export function friends(o){
   const {el,btn,tell}=o,parse=(k,d)=>{try{return JSON.parse(o.read(k))||d}catch{return d}},pairs=L=>Array.isArray(L)?L.filter(e=>Array.isArray(e)&&PUB.test(e[0])).map(e=>[e[0],cleanName(e[1])||'Player']):[];
   let key=o.read('pangaea-key');if(!KEY.test(key))o.save('pangaea-key',key=o.code());
@@ -18,7 +18,7 @@ export function friends(o){
   const bar=document.getElementById('ask');
   const keep=()=>{o.save('pangaea-friends',JSON.stringify([...F]));o.save('pangaea-no',JSON.stringify([...no]));o.save('pangaea-hide',hide?'1':'');o.save('pangaea-team',team?JSON.stringify({code:team,L:rows()}):'')};
   const rows=()=>[...roll].map(([i,e])=>[i,...e]),mates=()=>[...roll].filter(([i,e])=>e[2]&&i!==id),say=(t,m)=>{if(ws?.readyState!==1)return false;ws.send(JSON.stringify({t,...m}));return true};
-  const me=()=>say('me',{key,name:o.name(),show:!hide,friends:[...F.keys()],no:[...no.keys()],team,world:mark(o.room())+(o.room()&&o.seat()||'')});
+  const me=()=>say('me',{key,name:o.name(),show:!hide,friends:[...F.keys()],no:[...no.keys()],team,pass:o.pass(),world:mark(o.room())+(o.room()&&o.seat()||'')});
   // Is the player with this number, in the world you share, a friend or in your team? Their own phone says which number they are, and the relay
   // passes that only to people they have said yes to. While the line to the relay is down, whoever was known stays known
   const spot=n=>mark(o.room())+n,knows=n=>{if(!n||!o.room())return false;const w=spot(n);return state==='on'?[...near.values()].some(c=>c.world===w):kept.has(w)};
