@@ -29,7 +29,7 @@ export function mob(G){
     if(L.length+1<MOB.least)return false;t=fear=bitten=0;met=0;lastLeap=0;if(!add(b))return false;G.call(b,'chirp',.6,'contact');for(const o of L)if(gang.size<MOB.most)add(o);return true}
   // let go, and stagger back from you
   function off(b,back=.09){const m=b.mob;if(!m)return;const was=m.on;m.on=m.fly=0;m.wait=rnd(1.4,2.8);if(!was)return;const e=me(),a=atan2(b.z-e.z,b.x-e.x);for(const q of[back,back*.6,back*.3]){const x=e.x+cos(a)*(m.r+q),z=e.z+sin(a)*(m.r+q);if(b.ok(x,z)){m.push=[x,z,.25];break}}b.q=[{pose:'look',t:.8,txt:'Knocked off its feet',cur:1}]}
-  function leave(b,txt,k=rnd(60,120)){const m=b.mob;b.mob=null;gang.delete(b);if(!b.mine?.mob)return;b.mine=null;if(b.dead)return;b.full=G.now()+k;b.met={w:'stay',t:0,off:0,nx:G.now()+20};b.q=[];const e=me();if(e)b.bolt(e,txt,1.7,.5);if(m?.scared)G.learn(b,'cowed')}
+  function leave(b,txt,k=rnd(60,120)){const m=b.mob;b.mob=null;gang.delete(b);if(!b.mine?.mob)return;b.mine=null;if(b.dead)return;b.full=G.now()+k;b.met={w:'stay',t:0,off:0,nx:G.now()+20};b.q=[];const e=me();if(e)b.bolt(e,txt,1.7,.5);if(m?.scared)G.learn(b,'cowed');G.tell(b)}
   function clear(){for(const b of gang){b.mob=null;if(b.mine?.mob)b.mine=null}gang.clear();down=downT=0;yaw0=null}
   // somebody else has seen to it: killed, driven off by fire or shouting, or taken over by a friend's phone
   function prune(){for(const b of[...gang])if(b.dead||b.bad||!b.mine?.mob||!G.mine(b)){gang.delete(b);b.mob=null;const k=b.dead?.3:.12;fear+=b.dead?.22:.07;for(const o of gang)o.mob.nerve-=k}}
@@ -83,7 +83,7 @@ export function mob(G){
   function shove(){const e=me();let g=null,s=9;for(const b of gang)if(b.mob.on){const v=b.mob.grip+.35*(1-cos(wrap(atan2(-(b.x-e.x),-(b.z-e.z))-e.yaw)));if(v<s){s=v;g=b}}if(!g)return false;g.mob.grip-=rnd(.45,.85)*min(1.8,G.strong())*(down?.65:1);if(g.mob.grip<=0)thrown(g);return true}
   // it has been hit with something
   function struck(b){const m=b.mob;if(!m)return;m.nerve-=.6;fear+=.07;for(const o of gang)if(o!==b)o.mob.nerve-=.12;if(m.on||m.fly)off(b,.11)}
-  function feast(e){const L=[...gang];down=0;if(!L.length)return;L.sort((a,b)=>hypot(a.x-e.x,a.z-e.z)-hypot(b.x-e.x,b.z-e.z));L.forEach((b,i)=>{b.mob=null;if(!b.mine?.mob)return;b.mine=null;b.met=null;b.full=G.now()+rnd(60,90);b.shy=G.now()+20;b.wary=0;b.blood=70;G.learn(b,'fed');G.eat(b,G.person*.9/L.length);const a=i/L.length*2*PI,x=e.x+cos(a)*.06,z=e.z+sin(a)*.06,f={pose:'feed',t:rnd(12,18),txt:'Eating you',face:[e.x,e.z],...(i?{}:G.meal())};b.q=i>5&&b.ok(x,z)?[{go:[x,z],txt:'Pushing in for a share',run:1.6},f]:[f]});gang.clear()}
+  function feast(e){const L=[...gang];down=0;if(!L.length)return;L.sort((a,b)=>hypot(a.x-e.x,a.z-e.z)-hypot(b.x-e.x,b.z-e.z));L.forEach((b,i)=>{b.mob=null;if(!b.mine?.mob)return;b.mine=null;b.met=null;b.full=G.now()+rnd(60,90);b.shy=G.now()+20;b.wary=0;b.blood=70;G.learn(b,'fed');G.eat(b,G.person*.9/L.length);const a=i/L.length*2*PI,x=e.x+cos(a)*.06,z=e.z+sin(a)*.06,f={pose:'feed',t:rnd(12,18),txt:'Eating you',face:[e.x,e.z],...(i?{}:G.meal())};b.q=i>5&&b.ok(x,z)?[{go:[x,z],txt:'Pushing in for a share',run:1.6},f]:[f];G.tell(b)});gang.clear()}
   return{start,step,frame,shove,struck,clear,gang,
     // how much of your pace is left, whether you're down, how many have hold of you, and how hard you're being pulled about: -1 to 1
     drag:()=>{let w=0;for(const b of gang)if(b.mob?.on)w+=kg(b)/G.person;return clamp(1-w*.95/G.strong(),.12,1)},get down(){return down},get on(){return on()},get tug(){return jolt*jolt*joltA},get fear(){return fear}}}
