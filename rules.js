@@ -2,8 +2,8 @@
 // Nothing in here draws anything, so it can be run and changed on its own. Distances are in the game's units (1 unit = 22 m), times in seconds.
 // A day in this world is about 288 seconds.
 
-import {SEEDS,isNut,kernelOf} from './grove.js?v=1827300000';
-import {SMOKE} from './winter.js?v=1827300000';
+import {SEEDS,isNut,kernelOf} from './grove.js?v=1828300000';
+import {SMOKE} from './winter.js?v=1828300000';
 /* ---------------- things ---------------- */
 // cap: the most you can carry. reach in metres. power: hit points a good hit takes off (a person has 100). point: the toughest hide it gets through (see toughness.js)
 export const THINGS={
@@ -313,7 +313,17 @@ export const HARDEN=[6,13];
    A character dies for good. The world goes on without them: their camp, their body and what was on it stay where they are */
 // camp: nobody new starts within this of an old camp or body. people: nor of another player. table: coming down from the table is kept off an old camp too, until it has been found on foot.
 // found: how near you have to walk to know it again. out: how far off the next one is offered a start, at first. All in the game's units (22 m)
-export const LIVES={camp:10,people:6,hunter:1,table:4,found:.7,out:[12,24],
+/* ---------------- breathing space ----------------
+   Vin's rule: a hunter that catches you eats you, but there mustn't be one round every corner, and there has to be some respite. So all of this is about how many there are and how often they try, never about how hard they bite.
+   few: how many of the animals that would take on a person there are, as a share of the numbers in cast.js, on land and in or beside fresh water. Every kind of hunter ever found was put in, so between them they filled the rivers.
+        A piece of country feeds few big hunters: in living parks they are a small part of the weight of what they eat (Hatton and others 2015). Crocodiles can be thick on a river, so that one is for the sake of the game
+   counts: an animal that attacks this many times out of 100 meetings (humans.js) is one of the lesser ones, which go by some, or one of the big ones, which go by few
+   strange: something new and upright is not on any hunter's menu yet. For so many seconds none sets out after somebody new, then they do so more and more, from a share of the usual to all of it. Living hunters are wary of what they have never seen; how long for is a guess
+   gap: seconds after one gives up on you before another starts, and before the same one does. again: seconds a plant eater leaves you be once it has knocked you away. warned: seconds you have to back off in
+   water: everybody starts with water they can drink this near, in map units (22 metres each), if there is any to be had, and looking at it */
+export const RESPITE={few:{land:.45,shore:.2},some:{land:.6,shore:.5},counts:[4,15],strange:{none:90,from:.15,all:3*DAY},gap:[45,90],same:[120,220],again:90,warned:4,water:.5};
+export const daring=alive=>{const s=RESPITE.strange;return alive<s.none?0:s.from+(1-s.from)*Math.min(1,(alive-s.none)/(s.all-s.none))};
+export const LIVES={camp:10,people:6,hunter:1.6,table:4,found:.7,out:[12,24],
   flesh:2.5*DAY,  // seconds until a body nothing has been at is down to bones. About right for a small body in the heat, with insects at it; a guess
   bodies:40};     // how many are kept
 // what doesn't last on a body: soft food, fat and anything wet. Stone, bone, clay and wood are still there when the rest has gone
