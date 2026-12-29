@@ -252,7 +252,8 @@ export const MUD=240,masked=m=>1-.83*Math.sqrt(m);
 
 /* ---------------- food ---------------- */
 // a piece of food: {from: which animal, diet: what that animal ate, f: 1 fresh to 0 rotten, c: 0 raw, 1 cooked, 2 burnt}
-export const HUNGER=900,FOODCAP=6,BASKETCAP=12,COOK=26,BURN=62;
+// HUNGER: seconds a full stomach lasts, doing nothing much. STARVE: share of your hit points a second once it is empty. Going without food must always take clearly longer to kill than going without water, as it does in life, even running all day
+export const HUNGER=2400,STARVE=.0008,FOODCAP=6,BASKETCAP=12,COOK=26,BURN=62;
 const LASTS=[600,1500,3000];
 export const isGrub=p=>p.from==='grub';
 export function age(p,dt,k=1){p.f=Math.max(0,p.f-dt*k/(isGrub(p)?500:isNut(p)?6000:LASTS[p.c]*(p.s?SMOKE.keeps:1)))}
