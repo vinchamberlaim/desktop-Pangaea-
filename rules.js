@@ -2,7 +2,7 @@
 // Nothing in here draws anything, so it can be run and changed on its own. Distances are in the game's units (1 unit = 22 m), times in seconds.
 // A day in this world is about 288 seconds.
 
-import {SEEDS,isNut,kernelOf} from './grove.js?v=1799100000';
+import {SEEDS,isNut,kernelOf} from './grove.js?v=1800200000';
 /* ---------------- things ---------------- */
 // cap: the most you can carry. reach in metres. power: hit points a good hit takes off (a person has 100). point: the toughest hide it gets through (see toughness.js)
 export const THINGS={
@@ -26,6 +26,7 @@ export const THINGS={
   twigs:{n:'handful of twigs',many:'handfuls of twigs',cap:8},bark:{n:'strip of dry bark',many:'strips of dry bark',cap:6},log:{n:'log',many:'logs',cap:2},punk:{n:'lump of crumbly rotten wood',many:'lumps of crumbly rotten wood',cap:4},
   crust:{n:'piece of pale leathery fungus',many:'pieces of pale leathery fungus',cap:4},knob:{n:'lump of hard black fungus',many:'lumps of hard black fungus',cap:3},jelly:{n:'handful of soft orange fungus',many:'handfuls of soft orange fungus',cap:4},
   resin:{n:'lump of pale resin',many:'lumps of pale resin',cap:4},gum:{n:'lump of dark resin',many:'lumps of dark resin',cap:4},tallow:{n:'lump of hard white fat',many:'lumps of hard white fat',cap:4},grease:{n:'lump of soft yellow fat',many:'lumps of soft yellow fat',cap:4},oil:{n:'lump of oily fat',many:'lumps of oily fat',cap:4},
+  rope:{n:'rope',many:'ropes',cap:1},
   made:{n:'torch',many:'torches',cap:3},
   torch:{n:'something burning',many:'burning things',cap:1,verb:'Wave'},
   embers:{n:'bundle of embers',many:'bundles of embers',cap:1,verb:'Blow'}};
@@ -46,6 +47,7 @@ export const MAKE=[
   {k:'twigs',n:'Twigs',need:{stick:1},have:{},t:2,how:'whittle',say:'A stick, snapped up small.'},
   {k:'firesticks',n:'Fire sticks',tend:1,need:{stick:2},have:{stone:1},t:12,how:'whittle',say:'A flat piece with a notch, and a straight one to spin in it. You can use them again and again.'},
   {k:'tinder',n:'Tinder',tend:1,need:{fibre:4},have:{},t:7,dry:1,how:'whittle',say:'Dry fibre, teased out fine enough to catch from one tiny ember. Can’t be made in the rain.'},
+  {k:'rope',n:'Rope',need:{fibre:8},have:{},t:12,how:'whittle',say:'Plant fibre, twisted and doubled back on itself until it holds your weight.'},
   {k:'kindling',n:'Kindling',tend:1,need:{stick:1},have:{knife:1},t:6,how:'whittle',say:'A stick shaved into thin curls.'},
   {k:'basket',n:'Food basket',need:{stick:2,fibre:5},have:{},t:5,how:'whittle',put:1,say:'Woven, for storing food at camp. In the shade it keeps longer, and it isn’t on you, smelling.'},
   // paints. art: how good an artist you must be. fire: only beside a lit fire
@@ -76,8 +78,26 @@ export const LUMP=6000,DAB={finger:1,palm:2.2,stick:.5,point:.25,hand:500,print:
 
 /* ---------------- skills ---------------- */
 // Skills grow by doing the thing. steps: how much practice each level takes. Add others here as they come
-export const SKILLS={build:{n:'Builder',steps:[4,18,50],learn:['You can see now how sticks could carry a floor, and how to leave a way in.','Your joints are tighter. What you put up stands more.','People could live in what you build.']},stalk:{n:'Stalker',steps:[90,360,1080],learn:['Your feet have started to find the quiet places by themselves.','You keep lower now, and it doesn’t slow you down as much.','You can move through a wood like something that lives there.']},grow:{n:'Plant growing',steps:[10,40,110],learn:['You’ve started to notice where things come up, and where they don’t.','Things come up best where something has died. You could help that along.','You know which seeds are worth stooping for.']},fire:{n:'Fire keeper',steps:[9,40,90],learn:['You’ve been round fire long enough to think you could make it yourself. It’ll be hard work.','You can feel when an ember is about to catch, and you have ideas about how to make a stick burn for longer.','Damp doesn’t beat you as often now.']},art:{n:'Artist',steps:[2500,8000,18000],learn:['You’ve worked out how to make green from leaves.','You’ve worked out how to make orange and a deep black, with fire.','You’ve worked out how to make paint from beetles and seeds.']}};
-export const level=(k,done=0)=>SKILLS[k].steps.filter(s=>done>=s).length;
+export const SKILLS={build:{n:'Builder',steps:[4,18,50],learn:['You can see now how sticks could carry a floor, and how to leave a way in.','Your joints are tighter. What you put up stands more.','People could live in what you build.']},stalk:{n:'Stalker',steps:[90,360,1080],learn:['Your feet have started to find the quiet places by themselves.','You keep lower now, and it doesn’t slow you down as much.','You can move through a wood like something that lives there.']},grow:{n:'Plant growing',steps:[10,40,110],learn:['You’ve started to notice where things come up, and where they don’t.','Things come up best where something has died. You could help that along.','You know which seeds are worth stooping for.']},fire:{n:'Fire keeper',steps:[9,40,90],learn:['You’ve been round fire long enough to think you could make it yourself. It’ll be hard work.','You can feel when an ember is about to catch, and you have ideas about how to make a stick burn for longer.','Damp doesn’t beat you as often now.']},jump:{n:'Jumper',A:12,learn:{3:'You land softer than you did.',10:'Logs hardly slow you down now.',25:'You look at a gap and know.'}},climb:{n:'Climber',A:8,learn:{2:'Your fingers find the cracks by themselves.',5:'You’ve started to see a way up most things.',15:'You trust your feet on rock you’d once have walked away from.'}},mend:{n:'Healer',A:12,learn:{1:'You keep looking from the sticks to your leg.',5:'Your knots hold.'}},art:{n:'Artist',steps:[2500,8000,18000],learn:['You’ve worked out how to make green from leaves.','You’ve worked out how to make orange and a deep black, with fire.','You’ve worked out how to make paint from beetles and seeds.']}};
+// Skills with an A have no top level. The first takes A of practice and each one after a tenth more, so you never stop getting better, only slower at it. skilled() is the level with its fraction, for anything that grows bit by bit
+export const skilled=(k,done=0)=>Math.log(1+done*.1/SKILLS[k].A)/Math.log(1.1);
+export const level=(k,done=0)=>SKILLS[k].A?Math.floor(skilled(k,done)+1e-9):SKILLS[k].steps.filter(s=>done>=s).length;
+// for chances: 0 for a beginner, half way at level 25, and never quite 1
+export const knack=l=>l/(l+25);
+// What your body can do, in metres, going by your jumping level: how high a thing you clear at a run, how wide a gap, and how far you can drop before it hurts, may break a leg, surely breaks one, or kills. All guesses
+export const spring=l=>({hop:.35*(1+l/25),gap:1.6*(1+l/25),safe:2.2*(1+l/60),leg:3.2*(1+l/60),sure:9*(1+l/80),dead:16*(1+l/200)});
+// Climbing. need: how hard the next handhold is. steep: metres up for each metre along. hold: 0 for smooth rock, 1 for cracks everywhere. bare trunks are like smooth rock, branches like a ladder, and a loop of rope does most of the work on a bare one
+export const HANDHOLD=.7;
+export const rockNeed=(steep,hold)=>.5*Math.min(1,Math.max(0,(steep-1.7)/4))+.5*(1-hold);
+export const trunkNeed=(bare,loop)=>bare?loop?.14:.6:.09;
+export const slips=(need,l,tired,wet)=>Math.min(.9,.5*(need+.22*wet+.35*tired)**1.5*(1-knack(l)));
+export const catches=(l,tired)=>(.55+.35*knack(l))*(1-.5*tired);
+// how high the first branches start, as a share of the tree, and the tallest bare trunk you'd try without a rope, in metres. ROPE_AT is the climbing level at which a rope and a trunk give you the idea
+export const LIMBS={conifer:.34,araucaria:.55,ginkgo:.5,snag:.3},shin=l=>1.8*(1+l/20),ROPE_AT=5;
+// what a treetop has on it. Seed-bearing conifers and ginkgo kin are known from the Late Triassic. That these seeds were good to eat is a guess. The names go with the food plants
+export const TREETOP={conifer:'seed',ginkgo:'yellowseed',araucaria:'nut'};
+// A broken leg, in seconds spent on foot. A guess, and far quicker than a real one. rest: how much slower it knits while you walk on it. bent: how long you go on feeling one that knit crooked
+export const BREAK={secs:6*288,walking:.6,pace:.35,tied:.62,bent:20*288,crooked:.6,learn:60,stick:2,fibre:2};
 // what is still missing, as [thing, how many more], or null if it can be made
 export function lacking(r,bag){const L=[];for(const k in r.need){const w=r.need[k]+(r.have[k]||0);if((bag[k]||0)<w)L.push([k,w-(bag[k]||0)])}for(const k in r.have)if(!r.need[k]&&(bag[k]||0)<r.have[k])L.push([k,r.have[k]-(bag[k]||0)]);return L.length?L:null}
 
