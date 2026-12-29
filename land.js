@@ -6,7 +6,7 @@
 // the one the game had before the world grew. That land is still here, unchanged, as a headland on the coast of the Tethys.
 // The country follows what is thought of the Late Triassic: monsoon rain off the Tethys to the east, wetter to the north, dry to the south,
 // and a rain shadow behind the mountains. How far apart things are is not real: a few kilometres stand for a continent.
-import {RIVERS,LAKES} from './map.js?v=1798710000';
+import {RIVERS,LAKES} from './map.js?v=1798720000';
 const {hypot,min,max,abs,sqrt,floor,exp,sin,round}=Math;
 const lerp=(a,b,t)=>a+(b-a)*t,clamp=(v,a=0,b=1)=>min(b,max(a,v)),smooth=t=>{t=clamp(t);return t*t*(3-2*t)};
 
@@ -123,7 +123,7 @@ export function tile(a,b,beach){
   const plants={},trees=[];let s=hash(a,b,3)%2147483646+1;const r=()=>(s=(s*16807)%2147483647)/2147483647,TW=TILE;for(let i=0;i<4;i++)r();
   for(let k=0;k<258;k++){const u=r(),v=r(),x=X(0)+u*TW,z=Z(0)+v*TW,q=r(),h=ht(x,z);if(h<.0035||slope(x,z)>.7)continue;const d=at(Q,x,z),t=lies(x,z,d),wet=t>=.02&&h<beach*t,fr=at(F,x,z),far=beyond(x,z),ct=far>0?blend(u*TC,v*TC):null,g=far>0&&hash(k,a^b,9)%1000<far*1000?null:region(x,z),lush=smooth(1-fr/.5)*.8+lushness(x,z,ct,far)*.7+(fbm(x*3+9,z*3,3)-.5)*1.1,tl=treeline(x,z),high=smooth((h-tl+.7)/.7)*far;
     const put=(t,sz)=>{if(!wet||t==='rock'||t==='log')(plants[t]??=[]).push([x,h,z,sz,r()*6.3,1])},wd=wood(x,z,ct,far),thick=far>0?lerp(lush,max(lush,.75*ct.forest+.5*ct.upland),far):lush;
-    if(q<.07*thick*wd&&fr>.02&&h<tl){if(wet||min(u,v,1-u,1-v)<.045||trees.some(t=>hypot(t.x-x,t.z-z)<.036))continue;const dryish=g?g==='S':r()<ct.dry+.3*ct.fern,green=g?g==='G':r()<ct.wetland+.4*ct.forest,sz=(.17+r()**1.7*.33)*(1-.68*high),t1=green?(r()<.45?'ginkgo':'conifer'):dryish?(r()<.5?'ginkgo':'conifer'):'conifer',t2=t1==='conifer'&&sz>.24&&fbm(x*1.7+70,z*1.7,2)>.47?'araucaria':t1,snag=r()<.045+.2*high&&sz>.1;put(snag?'snag':t2,sz);trees.push([x,z,h,snag?sz*.55:sz,sz*.03]);continue}
+    if(q<.07*thick*wd&&fr>.02&&h<tl){if(wet||min(u,v,1-u,1-v)<.045||trees.some(t=>hypot(t.x-x,t.z-z)<.036))continue;const dryish=g?g==='S':r()<ct.dry+.3*ct.fern,green=g?g==='G':r()<ct.wetland+.4*ct.forest,sz=(.17+r()**1.7*.33)*(1-.68*high),t1=green?(r()<.45?'ginkgo':'conifer'):dryish?(r()<.5?'ginkgo':'conifer'):'conifer',t2=t1==='conifer'&&sz>.24&&fbm(x*1.7+70,z*1.7,2)>.47?'araucaria':t1,snag=r()<.045+.2*high&&sz>.1;put(snag?'snag':t2,sz);trees.push([x,z,h,snag?sz*.55:sz,sz*.03,snag?'snag':t2]);continue}
     if(wd>.6&&q>.962&&q<.968&&lush>.3&&h<tl)put('conifer',.03+r()*.06);else if(wd>.5&&q>.952&&q<.962&&lush>.2&&h<tl)put('log',.03+r()*.07);else if(q<.03*(lush+.2)&&h<tl)put('cycad',.055+r()*.06);else if(q<.045*lush&&fr<.35)put('treefern',.1+r()*.11);else if(q<.55*lush*(1-.7*high))put('fern',.016+r()*.026);else if(q<.62*lush&&fr<.09)put('horsetail',.035+r()*.05);else if(q>.985-.03*high)put('rock',.008+r()**4*.07);else if(q>.983&&lush>.2&&h<tl)put('log',.12+r()*.22)}
   for(let k=0;k<32;k++){const x=X(0)+r()*TW,z=Z(0)+r()*TW,h=ht(x,z),d=at(Q,x,z),t=lies(x,z,d);if(h>-.012&&h<.006&&at(F,x,z)<.06&&d>.05&&!(t>=.02&&h<beach*t)&&fbm(x*6,z*6,2)>.45)(plants.horsetail??=[]).push([x,h,z,.05+r()*.05,r()*6.3,1])}
   return{a,b,h:h_,fr:fr_,co,tm,tm8,half,cd,veg,plants,trees}}
