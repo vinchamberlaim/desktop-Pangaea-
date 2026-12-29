@@ -3,8 +3,8 @@
 // ground you have left is dim, with the animals drawn in ochre where you last saw them, and smoke stands up through all of it.
 // The world carries on. Your body can be found and bitten while you are up here, and being hurt drops you back into it.
 import * as T from 'three';
-import {wide,RIM} from './wide.js?v=1828300000';
-import {WORLD} from './land.js?v=1828300000';
+import {wide,RIM} from './wide.js?v=1829300000';
+import {WORLD} from './land.js?v=1829300000';
 const {sin,cos,tan,PI,hypot,min,max,abs}=Math,clamp=(v,a=0,b=1)=>min(b,max(a,v)),lerp=(a,b,t)=>a+(b-a)*t,smooth=t=>{t=clamp(t);return t*t*(3-2*t)},$=i=>document.getElementById(i);
 export const SKY={
   window:2.2,        // how much of the land is laid out at once: a circle reaching 48 m from the middle
@@ -91,7 +91,7 @@ export function sky(G){
   function down(now){if(!on||G.me()?.seek)return;if(now||G.me()?.vr)return off();leaving=true}
   // the choice is made: glide down into whoever is standing there
   function land(){const m=G.me();if(!on||!m)return;for(const o of you.children)o.visible=true;document.body.classList.remove('seek');$('up').hidden=true;label(true);hp0=0;G.look(null);tapped=null;if(m.vr)return off();q0.setFromEuler(new T.Euler(m.pit,m.yaw,0,'YXZ'));saved.yaw=m.yaw;you.position.set(m.x,ht(m.x,m.z),m.z);you.rotation.y=m.yaw;set.x=OFF.x;set.z=OFF.z;k=1;leaving=true}
-  function off(){if(!on)return;on=leaving=false;const m=G.me();for(const o of you.children)o.visible=true;document.body.classList.remove('seek');G.look(null);G.fit();world=false;glide=0;if(whole)whole.mesh.visible=false;VEIL.fwW.value.x=-1;win.visible=wor.visible=true;cam.near=near0;cam.far=far0;G.fogs.forEach((o,i)=>o.visible=saved.fogs[i]);S.fog.near=saved.near;S.fog.far=saved.far;S.background=saved.bg;G.dome.visible=true;VEIL.fwC.value.w=0;you.visible=false;for(const o of ghosts.values())o.visible=false;
+  function off(){if(!on)return;on=leaving=false;const m=G.me();for(const o of you.children)o.visible=true;document.body.classList.remove('seek');G.look(null);G.fit();world=false;glide=0;if(whole)whole.mesh.visible=false;VEIL.fwW.value.x=-1;win.visible=wor.visible=true;G.carpet(true);cam.near=near0;cam.far=far0;G.fogs.forEach((o,i)=>o.visible=saved.fogs[i]);S.fog.near=saved.near;S.fog.far=saved.far;S.background=saved.bg;G.dome.visible=true;VEIL.fwC.value.w=0;you.visible=false;for(const o of ghosts.values())o.visible=false;
     document.body.classList.remove('sky');$('skypad').hidden=true;label(false);if(m){$('up').hidden=false;OFF.x=G.kx(m.x);OFF.z=G.kz(m.z);m.yaw=saved.yaw;m.tq=null;m.p0=null;if(!m.vr){cam.fov=G.walkFov();cam.updateProjectionMatrix()}}
     vr=null;G.shown();G.replant();sight.save()}
 
@@ -144,7 +144,7 @@ export function sky(G){
     // the cloud takes the colour of the light on it
     const c=VEIL.fwC.value,l=G.light;c.x=lerp(clamp(l.x*.92),.1,n*.55);c.y=lerp(clamp(l.y*.95),.13,n*.55);c.z=lerp(clamp(l.z*.97),.2,n*.55);c.w=smooth(k*1.6);
     G.aim(gy);if(!m.vr){cloud.setRGB(c.x,c.y,c.z,T.SRGBColorSpace);S.background=cloud}
-    if(whole){whole.mesh.visible=world;VEIL.fwW.value.x=-1;if(world){const[a,b]=SKY.seek.detail,r=SKY.seek.window*(1-smooth((d-a)/(b-a))),show=r>.05;VEIL.fwW.value.x=show?r:0;win.visible=wor.visible=show;whole.ring.position.y=gy+d*.002;whole.ring.scale.setScalar(d*.036);you.visible=false;whole.step(OFF.x,OFF.z,d,clamp(l.x),n,cloud)}}
+    if(whole){whole.mesh.visible=world;VEIL.fwW.value.x=-1;if(world){const[a,b]=SKY.seek.detail,r=SKY.seek.window*(1-smooth((d-a)/(b-a))),show=r>.05;VEIL.fwW.value.x=show?r:0;win.visible=wor.visible=show;G.carpet(d<5);whole.ring.position.y=gy+d*.002;whole.ring.scale.setScalar(d*.036);you.visible=false;whole.step(OFF.x,OFF.z,d,clamp(l.x),n,cloud)}}
     if(!m.seek)rest(m);you.ring.material.opacity=.45+.3*sin(G.now()*2.4);you.ring.scale.setScalar(max(1,d*.9));sight.paint(dt);remember()}
   // the last thing before drawing: where the table has ended up
   function place(){if(!on)return;W.updateWorldMatrix(true,false);VEIL.fwM.value.elements.set(mt.copy(W.matrixWorld).invert().elements);const o=VEIL.fwO.value;o.x=OFF.x;o.y=OFF.z;o.z=o.w=world?SKY.seek.window:SKY.window;const s=VEIL.fwS.value;s.x=G.now();s.y=sight.H;s.z=G.GR.x;s.w=G.GR.z;const m=G.me(),b=VEIL.fwB.value;if(m){b.x=m.x;b.y=m.z}}
