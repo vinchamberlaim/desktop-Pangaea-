@@ -23,6 +23,8 @@ GAME=1 npm run local                                 # in one terminal
 ROOM=<the world's name, after ?with= in the link> npm run keeper    # in another, with the same KEEP
 ```
 
+`SAVE=/some/folder` keeps the world there: camps, fires, paintings, and what lives where. It is written every 20 seconds and when the keeper is told to stop, and opened again at the next start. Only one keeper writes at a time, so on one machine they can share the folder. If the file can't be read, the keeper stops and leaves it alone; the one from the start before is beside it, ending in `.old`. Without `SAVE`, the world is forgotten when the last keeper and player have gone.
+
 `RELAY` is where the relay is, `ws://localhost:8787` if not given. `STATS=1` prints how hard it is working every ten seconds. The keeper only makes a connection out to the relay and listens for nothing. The Cloudflare version of the relay (`worker.js`) has no seats for keepers.
 
 `player.mjs` is a pretend player for testing: `ROOM=... AT=30,20 node keeper/player.mjs`.
@@ -32,5 +34,6 @@ ROOM=<the world's name, after ?with= in the link> npm run keeper    # in another
 - Camps, fires and paintings are still sent to everybody, wherever they are, so what a phone has to remember grows with the number of players.
 - 200 is how many the relay has been tried with, using stand-ins that only walk. At most ten have run the whole game at once.
 - With more than eight groups of players far apart, there aren't enough keepers to go round, and the phones of the rest run their own animals.
-- The world is forgotten when the last keeper and player have gone: nothing is saved.
+- The save is one copy on one disk. Backups are up to whoever runs the server.
+- The game allows 400 pieces of wall, 80 fires and so on, for the whole world and not for each player. That is far too few for 200 people.
 - A phone can still take an animal over whenever it likes. The server doesn't yet check that it had reason to.
