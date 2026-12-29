@@ -1,14 +1,14 @@
 // Living off the land on foot: gathering, making, fire, food, walls and weapons. The numbers are in rules.js; this puts them in the world.
 // life.js calls camp() once with what it needs to know about the world, and then the functions at the bottom.
 import * as T from 'three';
-import {swelter,felt,exposure,soaking,burning,missing,SMOKE,SNOW,WINTER} from './winter.js?v=1801300000';
-import {skilled,knack,shin,LIMBS,ROPE_AT,TREETOP,BREAK,SPRAIN,THINGS,HOLD,some,MAKE,lacking,HUNGER,FOODCAP,BASKETCAP,COOK,BURN,isGrub,age,fill,risk,stateOf,foodName,pieces,wound,CELL,looseAt,EMBERS,BURNS,FUELS,burnStep,flame,coalHeat,unlit,HAND,OILS,WICKS,torchOf,fatOf,HARDEN,MUD,daunt,masked,boneYards,YARDR,BONEBACK,PAINTS,LUMP,SKILLS,DAB,level,RUB,rubbing,SOAK,DRY,TEND,LIGHTNING,DAY,CHILL,GREENS,eats,reach,emberSecs,fungusAt,spotLuck,spotId,GRATE,FLESH,fleshStep,tough as hardy,wane,bones,laden,strain,winded,tank,swift,padded,stifled} from './rules.js?v=1801300000';
-import {grove,SEEDS,SOAKED,SOAKING,SINK,FEED as RICHER,DIG,GROW,AGAIN,bears,isNut} from './grove.js?v=1801300000';
-import {build,shapes,hearthShape,PIECES,P as PC,strength} from './build.js?v=1801300000';
-import {easel,redraw,swatches,PW,PH} from './paint.js?v=1801300000';
-import {icon} from './wheel.js?v=1801300000';
-import {THIRST,drying,slowed,germs,ROT,reaches,BOIL,heated,cool as settle,DIRT,WOUND,newWound,wash as treat,fester,worst} from './water.js?v=1801300000';
-import {toughness} from './toughness.js?v=1801300000';
+import {swelter,felt,exposure,soaking,burning,missing,SMOKE,SNOW,WINTER} from './winter.js?v=1802300000';
+import {skilled,knack,shin,LIMBS,ROPE_AT,TREETOP,BREAK,SPRAIN,THINGS,HOLD,some,MAKE,lacking,HUNGER,FOODCAP,BASKETCAP,COOK,BURN,isGrub,age,fill,risk,stateOf,foodName,pieces,wound,CELL,looseAt,EMBERS,BURNS,FUELS,burnStep,flame,coalHeat,unlit,HAND,OILS,WICKS,torchOf,fatOf,HARDEN,MUD,daunt,masked,boneYards,YARDR,BONEBACK,PAINTS,LUMP,SKILLS,DAB,level,RUB,rubbing,SOAK,DRY,TEND,LIGHTNING,DAY,CHILL,GREENS,eats,reach,emberSecs,fungusAt,spotLuck,spotId,GRATE,FLESH,fleshStep,tough as hardy,wane,bones,laden,strain,winded,tank,swift,padded,stifled} from './rules.js?v=1802300000';
+import {grove,SEEDS,SOAKED,SOAKING,SINK,FEED as RICHER,DIG,GROW,AGAIN,bears,isNut} from './grove.js?v=1802300000';
+import {build,shapes,hearthShape,PIECES,P as PC,strength} from './build.js?v=1802300000';
+import {easel,redraw,swatches,PW,PH} from './paint.js?v=1802300000';
+import {icon} from './wheel.js?v=1802300000';
+import {THIRST,drying,slowed,germs,ROT,reaches,BOIL,heated,cool as settle,DIRT,WOUND,newWound,wash as treat,fester,worst} from './water.js?v=1802300000';
+import {toughness} from './toughness.js?v=1802300000';
 const {sin,cos,PI,hypot,min,max,abs,random,floor,exp}=Math,U=22,M=1/U,clamp=(v,a=0,b=1)=>min(b,max(a,v)),rnd=(a,b)=>a+random()*(b-a),lerp=(a,b,t)=>a+(b-a)*t,$=i=>document.getElementById(i);
 const wrap=a=>Math.atan2(sin(a),cos(a)),el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e};
 // animals keep this far from a fire that is burning well: 7 metres
@@ -371,7 +371,7 @@ export function camp(G){
     if(cold>1&&e.hp>WINTER.floor)e.hp=max(WINTER.floor,e.hp-dt*WINTER.harm*(cold-1)/.4);
     if(cold>.5&&!D.told.cold){D.told.cold=1;G.tell('You can’t stop shivering.',5000)}}
   // your weight, your strength and what you're carrying, for everything on foot that goes by them. went: every ten metres counts as practice, at running, at swimming, and at hauling if you have a real load
-  const lv=k=>skilled(k,D.skill[k]),load=()=>(laden(D.bag,D.food.length)+(D.bag.bowl?(D.bowl?.w||0)*1.2:0));let went=0;
+  const lv=k=>skilled(k,D.skill[k]),load=()=>laden(D.bag,D.food.length);let went=0;
   // how fast you're burning food: 1 at rest. Your stomach and your weight both go by it
   const effort=()=>{const e=G.me();return e?burning({run:e.v>.09,going:e.v>.02?min(1,e.v/.12):0,still,winter:max(bite(),G.snowAt(e.x,e.z)*.8),cold,snug:cold<.25})*(ill>0?1.6:1)*(1+lv('strong')/150):1};
   const body={effort,tough:()=>hardy(D.flesh),load:()=>bones(D.flesh,load()),strain:()=>strain(D.flesh,load(),lv('strong')),winded:()=>winded(body.strain(),D.flesh,lv('fit'))*body.stifled(),stifled:()=>stifled(D.flesh,hot_),tank:()=>tank(lv('fit')),swift:()=>swift(body.strain(),lv('fit')),flesh:()=>D.flesh,
@@ -388,7 +388,7 @@ export function camp(G){
   function waterAt(x,z){if(G.salt(x,z))return{g:GERM_SEA,salt:1};const at=G.stream(x,z);let v=0;for(const q of rot.values())v=max(v,reaches(q.at,at,hypot(q.x-x,q.z-z))*(1-q.t/ROT.lasts[q.at.l>=0?'lake':'river']));return{g:germs(at.l>=0||at.r<0,v),salt:0}}
   const GERM_SEA=.05;
   // water within reach of your hands, as [x, z]
-  function shore(e){for(const s of[0,.6,1.2]){const x=e.x-sin(e.yaw)*s*M,z=e.z-cos(e.yaw)*s*M;if(hw(x,z)<-.0008&&!G.iced(x,z))return[x,z]}return null}
+  function shore(e){for(const s of[0,.6,1.2]){const x=e.x-sin(e.yaw)*s*M,z=e.z-cos(e.yaw)*s*M;if(hw(x,z)<-.0008)return[x,z]}return null}
   const open_=()=>D.cuts.some(c=>D.t-c.w>WOUND.again),bathe=q=>{for(const c of D.cuts)if(D.t-c.w>WOUND.again)treat(c,q,D.t);snd('splash',.5);touch()};
   function gulp(q,n){D.water=clamp(q.salt?D.water-.12:D.water+n);if(q.salt)got('Salt');else{if(random()<q.g*(.5+n)&&!illIn&&!(ill>0))illIn=rnd(20,45);if(D.water>.97)got('That’s enough')}touch()}
   const sip=o=>{if(doing||!o||!(o.w>0))return;act('Drinking',1.5,'sip',()=>{const n=min(o.w,.5);if(!(n>0)||D.bowl!==o)return;o.w-=n;gulp(o,n*2*THIRST.drink)})};
