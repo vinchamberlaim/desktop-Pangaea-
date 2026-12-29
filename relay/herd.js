@@ -9,6 +9,7 @@
 //    What somebody out of sight has built or set alight still goes to everyone, as text: {t:'e',n:whose,L:[events]}
 //  - Where a player is goes only to those near enough to see them, and to their friends and team. Everybody else is told that they are here, and no more.
 // The messages are those of net.js: a head of 42 bytes, 22 for each animal, and then a list of events in JSON. What this file has to say itself goes as text: {t:'f',L:[facts]}. {t:'in',n} and {t:'out',n} say who is in sight, with by:1 when they were in the world all along.
+import {camps} from './camps.js';
 const HEAD=42,REC=22,E=new TextEncoder,D=new TextDecoder,{abs,max,min,floor,hypot}=Math,num=v=>typeof v==='number'&&isFinite(v);
 // how near an animal has to be to go into a player's list and into a keeper's, and how much further away it has to get to leave again
 const SEE=2,KEEP=3.4,OUT=.4,
@@ -21,7 +22,8 @@ const cell=(x,z)=>floor(x/CELL)*4096+floor(z/CELL),far=(a,x,z)=>max(abs(a[0]-x),
 // knows(a,b): are these two connections friends, or in the same team? send(q,bytes), say(q,object)
 export function herd({keeper,knows,send,say,now=()=>Date.now()/1000}){
   const L=[],cells=new Map;const count={full:0,born:0,dropped:0};let kinds=null,kindOf=null,first=null,ids=0; // kinds: how many places the game's list has for each kind, in order
-  const stats=()=>({animals:[...cells.values()].reduce((n,s)=>n+s.size,0),cells:cells.size,...count});
+  const things=camps({say,eyes:q=>eyes(q),people:()=>L,now});
+  const stats=()=>({things:things.size,animals:[...cells.values()].reduce((n,s)=>n+s.size,0),cells:cells.size,...count});
 
   /* ---------------- animals, and their places in people's lists ---------------- */
   function put(g){const c=cell(g.x,g.z);if(c===g.c)return;lift(g);let s=cells.get(c);if(!s)cells.set(c,s=new Set);s.add(g);g.c=c}
@@ -81,6 +83,7 @@ export function herd({keeper,knows,send,say,now=()=>Date.now()/1000}){
       if(k==='kinds'){if(!p.list&&Array.isArray(e[1])&&e[1].length<400&&e[1].every(c=>Number.isInteger(c)&&c>=0&&c<500)){const s=e[1].join();if(!kinds){kinds=e[1];kindOf=[];first=[];kinds.forEach((c,k)=>{first.push(kindOf.length);for(let i=0;i<c;i++)kindOf.push(k)})}if(kinds.join()===s&&kindOf.length<=BIGGEST){p.list=Array(kindOf.length).fill(null)}}}
       else if(k==='f'){const g=hear(p,e[1]);if(g)changed.add(g)}
       else if(k==='t'||k==='c'){const g=p.list?.[e[1]];if(!g||g.own!==p)continue;if(k==='t')g.f.txt=e[2];for(const q of g.seen)if(q!==p)out.get(q)?.ev.push([k,q.place.get(g),...e.slice(2)])}
+      else if(k==='camp'&&things.hear(p,e[1]))continue;
       else rest.push(e)}
     for(let k=0;k<n;k++){const o=HEAD+k*REC,g=p.list?.[v.getUint16(o)];if(!g||g.own!==p)continue;const f=v.getUint8(o+20);if(!g.f.tr){const x=v.getFloat32(o+4),z=v.getFloat32(o+8);if(!num(x)||!num(z)||abs(x)>200||abs(z)>200)continue;g.x=+x.toFixed(4);g.z=+z.toFixed(4);put(g)}if(f&1)g.f.dead=1;else delete g.f.dead;if(f&2)g.f.bad=1;else delete g.f.bad;
       for(const q of g.seen)if(q!==p)out.get(q)?.R.push([q.place.get(g),g.ep,o])}
@@ -92,9 +95,10 @@ export function herd({keeper,knows,send,say,now=()=>Date.now()/1000}){
       if(!O.R.length&&!O.ev.length){if(to&&q.n!==to)continue;if(h){const H=q.heard??={};if(t-(H[p.n]||0)<1)continue;H[p.n]=t}}
       const j=O.ev.length?E.encode(JSON.stringify(O.ev)):null,b=Buffer.alloc(HEAD+O.R.length*REC+(j?j.length:0));m.copy(b,0,0,HEAD);if(h){b[3]|=128;b[2]&=~4;b.fill(0,4,16);b.fill(0,20,28)}b.writeUInt16BE(O.R.length,40);
       O.R.forEach(([i,ep,o],k)=>{const at=HEAD+k*REC;m.copy(b,at,o,o+REC);b.writeUInt16BE(i,at);b.writeUInt16BE(ep&65535,at+2);b[at+21]=p.n});if(j)b.set(j,HEAD+O.R.length*REC);flush(q);send(q,b)}
-    if(!was||t-(p.looked||0)>1||far(was,...p.at)>1){p.looked=t;look(p);sight(p)}else flush(p)}
+    for(const q of L)if(q!==p&&q.post)things.flush(q);
+    if(!was||t-(p.looked||0)>1||far(was,...p.at)>1){p.looked=t;look(p);sight(p);things.look(p)}else{flush(p);things.flush(p)}}
   // returns the numbers of those they hear of from the start
-  function join(q){q.place=new Map;q.list=null;q.vis=new Set;const small=L.reduce((n,p)=>n+!keeper(p),keeper(q)?0:1)<=SMALL;L.push(q);const f=first_();for(const p of L)if(p!==q&&(small||keeper(q)||keeper(p)||p===f)){q.vis.add(p);p.vis.add(q);say(p,{t:'in',n:q.n})}return[...q.vis].map(p=>p.n)}
+  function join(q){q.place=new Map;q.list=null;q.vis=new Set;things.join(q);const small=L.reduce((n,p)=>n+!keeper(p),keeper(q)?0:1)<=SMALL;L.push(q);const f=first_();for(const p of L)if(p!==q&&(small||keeper(q)||keeper(p)||p===f)){q.vis.add(p);p.vis.add(q);say(p,{t:'in',n:q.n})}return[...q.vis].map(p=>p.n)}
   // their animals go to others, and they are told of no more
-  function leave(q){const i=L.indexOf(q);if(i<0)return;L.splice(i,1);for(const g of[...q.place.keys()]){hide(q,g,1);if(g.own===q)heir(g,q)}for(const o of L)flush(o);for(const p of q.vis){p.vis.delete(q);say(p,{t:'out',n:q.n})}q.vis.clear();const f=first_();if(f)for(const p of L)if(p!==f)meet(f,p,{by:1})}
-  return{join,leave,pass,stats,L,cells}}
+  function leave(q){const i=L.indexOf(q);if(i<0)return;L.splice(i,1);things.leave(q);for(const g of[...q.place.keys()]){hide(q,g,1);if(g.own===q)heir(g,q)}for(const o of L)flush(o);for(const p of q.vis){p.vis.delete(q);say(p,{t:'out',n:q.n})}q.vis.clear();const f=first_();if(f)for(const p of L)if(p!==f)meet(f,p,{by:1})}
+  return{join,leave,pass,stats,things,L,cells}}

@@ -1,5 +1,5 @@
 // A pretend player for trying a keeper out: the game with nothing drawn, somebody on foot at AT=x,z, and a line of what they see every few seconds.
-// RELAY and ROOM as for keeper.mjs. TO=x,z: walk there, at 3 metres a second. SECS: how long to stay. BUILD=1: put up a fire, a bed and a wall. CAMP=1: say at the end how many of each there are
+// RELAY and ROOM as for keeper.mjs. TO=x,z: walk there, at 3 metres a second. EXACT=1: stand on that very spot, and not where there is a good place to land near it. SECS: how long to stay. BUILD=1: put up a fire, a bed and a wall. CAMP=1: say at the end how many of each there are
 import {register} from 'node:module';
 import WS from 'ws';
 const {RELAY='ws://localhost:8787',ROOM='',AT='-1,0.05',SECS='40',NAME='Ann',TO=''}=process.env,to=TO&&TO.split(',').map(Number),[x,z]=AT.split(',').map(Number),wait=ms=>new Promise(f=>setTimeout(f,ms));
@@ -9,6 +9,7 @@ const err=console.error;let errs=0;console.error=(...a)=>{if(/Worker/.test(Strin
 await import('../../life.js');while(!globalThis.P)await wait(50);const G=globalThis.P,N=G.NET;
 N.join(ROOM,RELAY,(await import('node:crypto')).randomBytes(10).toString('hex'));
 await G.travel(x,z);globalThis.__loop(performance.now());G.goDown();
+if(process.env.EXACT&&G.ME){G.ME.x=G.OFF.x=x;G.ME.z=G.OFF.z=z}
 const end=performance.now()+SECS*1000;let built=!process.env.BUILD;let next=performance.now()+5000,was=new Map;
 while(performance.now()<end){const t=performance.now();globalThis.__loop(t);
   if(G.ME){G.ME.hp=1;G.ME.dead=0}
