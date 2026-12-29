@@ -1,0 +1,30 @@
+# A trial of playing together, on your own server, at a throwaway web address. See README.md
+name: pangaea-trial
+services:
+  game:
+    build: {context: ../.., dockerfile: relay/trial/Dockerfile}
+    networks: [inside]        # no way out: not to the internet, nor to your other machines at home
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    cpus: 4
+    mem_limit: 2g
+    memswap_limit: 2g
+    pids_limit: 100
+    init: true
+    logging: {driver: json-file, options: {max-size: 10m, max-file: "2"}}
+  door:                       # the only part that talks to the internet. It calls out to Cloudflare, so nothing is opened on your router
+    image: cloudflare/cloudflared:latest
+    command: tunnel --no-autoupdate --url http://game:8787
+    depends_on: [game]
+    networks: [inside, outside]
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    cpus: 2
+    mem_limit: 512m
+    pids_limit: 100
+    logging: {driver: json-file, options: {max-size: 10m, max-file: "2"}}
+networks:
+  inside: {internal: true}
+  outside: {}

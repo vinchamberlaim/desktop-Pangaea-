@@ -27,6 +27,10 @@ If the game moves to another web address, add it to `ORIGINS` in `wrangler.jsonc
 
 At five messages a second for each player, one person playing for an hour uses about 900 of the 100,000 requests that [Cloudflare's free plan](https://developers.cloudflare.com/durable-objects/platform/pricing) allows each day. Each look at the list of who is online costs little: with the page left open all hour, about 40 more. Past the limit, playing together stops until midnight UTC, and the game carries on alone.
 
+## Try it with real phones
+
+To try it from your own Ubuntu server at a throwaway address, without touching the live game, follow [trial/README.md](trial/README.md).
+
 ## Try it at home
 
 `npm install`, then `npm run local`, and open http://localhost:8787/?relay=ws://localhost:8787 in two browser windows. The `relay` part of the address only works on localhost.

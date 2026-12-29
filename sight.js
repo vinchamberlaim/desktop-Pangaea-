@@ -3,7 +3,7 @@
 // It takes any number of viewers. Each one is {x, z, eye}: where they stand, and how high their eyes are above the middle of the tide.
 // The ground everyone in the list can see is added together, so friends share what they see. Distances are in the game's units (1 unit = 22 m).
 import {DataTexture,RGFormat,UnsignedByteType,LinearFilter,RepeatWrapping} from 'three';
-import {HALF,PERIOD} from './land.js?v=1806300000';
+import {HALF,PERIOD} from './land.js?v=1808300000';
 const {sin,cos,PI,hypot,min,max,floor,ceil}=Math,clamp=(v,a=0,b=1)=>min(b,max(a,v)),lerp=(a,b,t)=>a+(b-a)*t;
 export const SIGHT={
   day:1,           // how far a person makes out a big animal or the lie of the land by day: 22 m, as far as you can see on foot in this small world
@@ -60,11 +60,13 @@ export function sight(G){
     for(const[k,m]of seen){if(G.now()-m.t>keep(m.b)){seen.delete(k);dirty=1}else if(!m.b.insight&&G.now()-m.t>1&&V.some(v=>sees(v,{x:m.x,y:m.y,z:m.z,size:m.b.size,P:m.b.P,dom:m.b.dom}))){seen.delete(k);dirty=1}}}
 
   // call every frame. soon: look again straight away
-  function step(dt,soon){if((T-=dt)>0&&!soon)return;T=SIGHT.every;here=G.viewers();
+  // open: between lives there is no cloud, and every animal can be seen. None of it is remembered
+  let open=false;
+  function step(dt,soon){if((T-=dt)>0&&!soon)return;T=SIGHT.every;if(open){now.fill(1);here=[];for(const b of G.beasts)b.insight=!b.bad;stood='';return}here=G.viewers();
     // nobody has moved: the ground looks the same, so only check it now and then, for the light and the tide
     const sig=here.map(v=>[v.x,v.z,v.eye].map(q=>Math.round(q*150))).join();if(sig===stood&&!soon&&++idle<8)return animals(here);stood=sig;idle=0;now.fill(0);for(const v of here)sweep(v);let n=0;for(let k=0;k<NN;k++)if(now[k]&&!ever[k]){ever[k]=1;note(k);n++}if(n){known+=n;dirty=1;mend()}animals(here)}
   // the picture for the graphics chip, eased so that ground clears and clouds over gently
-  function paint(dt,snap){const a=snap?1:min(1,dt*3.5);let ch=0;for(let k=0;k<NN;k++){const i=k*2,u=shown[i]+(now[k]-shown[i])*a,w=shown[i+1]+(ever[k]-shown[i+1])*a;shown[i]=u;shown[i+1]=w;const p=u*255+.5|0,q=w*255+.5|0;if(p!==px[i]||q!==px[i+1]){px[i]=p;px[i+1]=q;ch=1}}if(ch)tex.needsUpdate=true}
+  function paint(dt,snap){const a=snap?1:min(1,dt*3.5);let ch=0;for(let k=0;k<NN;k++){const i=k*2,u=shown[i]+(now[k]-shown[i])*a,w=shown[i+1]+((open?1:ever[k])-shown[i+1])*a;shown[i]=u;shown[i+1]=w;const p=u*255+.5|0,q=w*255+.5|0;if(p!==px[i]||q!==px[i+1]){px[i]=p;px[i+1]=q;ch=1}}if(ch)tex.needsUpdate=true}
 
   // remembered between visits. The animals go back to their home ground when the game is opened, so where they were is still a fair guess
   function save(){if(!dirty)return;dirty=0;const land={};for(const[q,B]of book)land[q]=btoa(String.fromCharCode(...B));
@@ -74,5 +76,5 @@ export function sight(G){
       else if(D.n===124&&D.ground){const s=atob(D.ground);for(let k=0;k<NN;k++)if(s.charCodeAt(k>>3)>>(k&7)&1){const i=k%N,j=k/N|0,q=ck(i,j),b=mod(j,CH)*CH+mod(i,CH);if(!book.has(q))book.set(q,new Uint8Array(CH*CH/8));book.get(q)[b>>3]|=1<<(b&7)}}
       const by=new Map(G.beasts.map(b=>[name(b),b]));for(const[id,n,x,y,z,yaw,ago,g]of D.seen){const b=by.get(id+'#'+n);if(b&&!b.bad)seen.set(id+'#'+n,{id,n,x,y,z,yaw,t:G.now()-ago,b,g:g||b.grow||1})}}catch{}}
   load();moved();
-  return{step,paint,save,sees,moved,far,tex,seen,now:(x,z)=>{const k=at(x,z);return k<0?0:now[k]},ever:(x,z)=>{const k=at(x,z);return k<0?0:ever[k]},
+  return{step,paint,save,sees,moved,far,tex,seen,now:(x,z)=>{const k=at(x,z);return k<0?0:now[k]},ever:(x,z)=>{const k=at(x,z);return k<0?0:open||ever[k]},get open(){return open},set open(v){if(v!==open){open=v;stood='';now.fill(0);T=0}},
     fade:m=>clamp((G.now()-m.t)/keep(m.b)),reset(){book.clear();ever.fill(0);now.fill(0);seen.clear();known=0;dirty=1;save()},get known(){return known/NN},get viewers(){return here},N,H,px}}
