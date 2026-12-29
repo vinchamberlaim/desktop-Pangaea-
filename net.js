@@ -13,7 +13,7 @@ const PROTO=2,EVERY=.2,HEAD=42,REC=22,CHUNK=60000,ASLEEP=6,WAIT=4;
 const SEEN=1.25;
 // how far from the middle of its ground a keeper takes animals on. It has a little more than that
 const HELD=2.7;
-const POSES=['','eat','sniff','feed','shake','drink','dig','high','look','nuzzle','groom','spar','display','snap','rub','mired','heave','wallow','sleep','bask','curious','talk','nuzzle2','study','nod','chew','bite','stalk','hunker','lurk','lift','leap','cling'],STANCES=['walk','sneak','loud','crawl','lie','lame'];
+const POSES=['','eat','sniff','feed','shake','drink','dig','high','look','nuzzle','groom','spar','display','snap','rub','mired','heave','wallow','sleep','bask','curious','talk','nuzzle2','study','nod','chew','bite','stalk','hunker','lurk','lift','leap','cling'],STANCES=['walk','sneak','loud','crawl','lie','lame','limp','held'];
 const CALLS=['roar','bellow','contact','alarm','distress','display','chirp','trumpet','snort','shout','talk','reply'];
 // what goes with an animal when it changes hands, besides where it is. Numbers only; times are on the shared clock
 // Each is kept between its limits, whatever a friend's phone says
@@ -34,7 +34,7 @@ export function net(G){
   const tell=(...a)=>{if(on&&peers.size)out.push(a)};
   const all=()=>[...peers.values()].filter(p=>p.awake&&p.ok),awake=()=>all().filter(p=>!keeper(p.n)),before=p=>order(p.n)<order(n),lead=()=>{let l=99,o=99;if(ready){l=n;o=order(n)}for(const p of all())if(order(p.n)<o){l=p.n;o=order(l)}return l},leading=()=>!on||ready&&lead()===n;
   // How often a friend's phone may do the things that make a noise, draw something or ask for a lot. The rest is dropped. [a second, saved up at most]
-  const FEW={c:[15,30],bolt:[.5,3],shout:[1,3],day:[.5,3],hello:[.3,4],wild:[4,20],sky:[1,2],away:[1,5],world:[.2,2],face:[6,14]};
+  const FEW={c:[15,30],bolt:[.5,3],shout:[1,3],day:[.5,3],hello:[.3,4],wild:[4,20],sky:[1,2],away:[1,5],world:[.2,2],face:[6,14],maim:[2,8],aid:[6,16]};
   function spare(p,k){const f=FEW[k];if(!f)return true;const t=secs(),B=p.few??={},b=B[k]??={n:f[1],t};b.n=min(f[1],b.n+(t-b.t)*f[0]);b.t=t;if(b.n<1)return false;b.n--;return true}
   // Nobody's clock can have run faster than real time. A phone that says otherwise is wrong or up to something, so it is not followed
   let ck0=0,cw0=0;const wall=()=>Date.now()/1000,clockCap=()=>ck0+max(0,wall()-cw0)*1.02+3,setCap=t=>{ck0=t;cw0=wall()};
@@ -82,7 +82,7 @@ export function net(G){
   function rec(v,o,b,i){const T=b.dom==='tree',air=T&&b.air;v.setUint16(o,i);v.setUint16(o+2,b.ep);if(T){v.setUint32(o+4,b.tr.id);v.setUint32(o+8,air?b.nx.id:round(clamp(b.hh)*60000));v.setFloat32(o+12,air?clamp(b.air/b.dur):0)}else{v.setFloat32(o+4,b.x);v.setFloat32(o+8,b.z);v.setFloat32(o+12,b.y||0)}
     v.setUint16(o+16,ang(T?b.a:b.yaw));v.setUint8(o+18,min(255,round((b.dom==='air'?.2:max(0,b.v))*400)));v.setUint8(o+19,max(0,POSES.indexOf(b.pose)));
     v.setUint8(o+20,(b.dead?1:0)|(b.bad?2:0)|(busy(b)?4:0)|(b.prey_?8:0)|(b.chaser?16:0)|(air?32:0)|(b.stress>.5?64:0)|(b.quiet?128:0));v.setUint8(o+21,b.own)}
-  function head(v){const m=G.me(),o=G.view();v.setUint8(1,PROTO);v.setUint8(2,(m?1:0)|(m?.dead?2:0)|(m&&G.above()?4:0)|(m?1+round(clamp(G.flesh()/2.5)*30):0)<<3);v.setUint8(3,max(0,STANCES.indexOf(m?.lie?m.st==='crawl'?'lame':'lie':m?.st)));v.setFloat32(4,m?m.x:o.x);v.setFloat32(8,m?m.z:o.z);v.setFloat32(12,m?m.y:0);v.setUint16(16,ang(m?m.lie?m.lie.yaw:m.yaw:0));v.setUint8(18,m?min(255,round(m.v*400)):0);v.setUint8(19,m?G.held():0);
+  function head(v){const m=G.me(),o=G.view();v.setUint8(1,PROTO);v.setUint8(2,(m?1:0)|(m?.dead?2:0)|(m&&G.above()?4:0)|(m?1+round(clamp(G.flesh()/2.5)*30):0)<<3);v.setUint8(3,max(0,STANCES.indexOf(m?.lie?m.st==='crawl'||m.st==='limp'?'lame':'lie':m?.st)));v.setFloat32(4,m?m.x:o.x);v.setFloat32(8,m?m.z:o.z);v.setFloat32(12,m?m.y:0);v.setUint16(16,ang(m?m.lie?m.lie.yaw:m.st==='limp'?m.by??m.yaw:m.yaw:0));v.setUint8(18,m?min(255,round(m.v*400)):0);v.setUint8(19,m?G.held():0);
     v.setFloat32(20,o.x);v.setFloat32(24,o.z);v.setFloat64(28,G.time());v.setFloat32(36,G.day())}
   function send(to,L,ev=[]){if(ws?.readyState!==1)return;const j=ev.length?E.encode(JSON.stringify(ev)):null,a=new Uint8Array(HEAD+L.length*REC+(j?j.length:0)),v=new DataView(a.buffer);v.setUint8(0,to);head(v);v.setUint16(40,L.length);L.forEach((i,k)=>rec(v,HEAD+k*REC,beasts[i],i));if(j)a.set(j,HEAD+L.length*REC);ws.send(a)}
   const R3=v=>+v.toFixed(4);
@@ -122,7 +122,7 @@ export function net(G){
   function hear(p,e){const[k,a,c]=e;if(typeof k!=='string'||!spare(p,k))return;if(k==='hello'){if(a!==PROTO||c!==sig){G.differs?.(p);return}p.name=keeper(p.n)?'':cleanName(e[3])||'Player '+p.n;p.line=Number.isSafeInteger(e[5])&&e[5]>0?e[5]:0;const first=!p.ok;p.ok=true;if(first&&!keeper(p.n))G.came?.(p);if(e[4]&&ready&&spare(p,'world'))world(p.n);return}if(!p.ok)return;
     if(k==='f')learn(p,a);else if(k==='t'){const b=beasts[a];if(b&&b.own===p.n)b.txt=txt(c,120)}
     else if(k==='c'){const b=beasts[a];if(b&&b.own===p.n&&CALLS.includes(c)&&num(e[3],0,2))G.called(b,c,e[3],CALLS.includes(e[4])?e[4]:c)}
-    else if(k==='camp')G.camp?.apply(a,p);else if(k==='wild')G.wild?.apply(a);else if(k==='mend'){if(a===n&&num(c,0,2))G.mend?.(p,c)}else if(k==='web')G.web?.hear(a);else if(k==='bolt'){if(num(a,-EDGE,EDGE)&&num(c,-EDGE,EDGE))G.bolt([a,c])}else if(k==='shout')G.shout?.(p);else if(k==='face')G.face?.(p,a);
+    else if(k==='camp')G.camp?.apply(a,p);else if(k==='wild')G.wild?.apply(a);else if(k==='mend'){if(a===n&&num(c,0,2))G.mend?.(p,c)}else if(k==='maim')G.maim?.(p,a);else if(k==='aid'){if(a===n&&typeof c==='string')G.aid?.(p,c,e[3],e[4],e[5])}else if(k==='web')G.web?.hear(a);else if(k==='bolt'){if(num(a,-EDGE,EDGE)&&num(c,-EDGE,EDGE))G.bolt([a,c])}else if(k==='shout')G.shout?.(p);else if(k==='face')G.face?.(p,a);
     else if(k==='day'){if(num(a,0,1))G.setDay(a)}else if(k==='sky'){if(!ready&&Array.isArray(a)&&a.length===2&&a.every(v=>num(v,0,1000)))G.sky(a)}
     else if(k==='away'){p.awake=false;p.walk=false}else if(k==='end'){p.end=1;if(!ready&&[...peers.values()].every(p=>!p.ok||p.end))begin()}}
   function begin(){ready=true;G.camp?.begin(true);set('on')}
