@@ -13,12 +13,12 @@ const {sin,cos,PI,hypot,min,max,abs,random,atan2}=Math,U=22,M=1/U,clamp=(v,a=0,b
 // new: seconds a new character is left alone. hold: how many can hang on at once, standing and on the ground. leap: from how far it jumps, in metres, and how long it's in the air
 export const MOB={pack:10,kg:45,least:4,most:10,call:26,new:240,hold:[4,6],leap:[4.6,.4],ring:[8.5,3.4],patience:35,harm:.022};
 // what each thing does to its nerve
-export const NERVE={start:-.55,each:.13,hungry:.35,hurt:.4,behind:.28,running:.2,dark:.18,first:.38,down:.35,torch:.95,friend:.24,loud:.4,wounded:.7,fear:.5,bold:.3};
+export const NERVE={start:-.55,each:.13,hungry:.35,hurt:.4,behind:.28,running:.2,dark:.18,first:.38,down:.35,torch:.95,friend:.24,loud:.4,wounded:.7,fear:.5,bold:.3,mood:.12};
 // how much nerve it takes to jump: each animal has its own, and keeps it
 const grit=b=>.36+.34*((b.seed*7.31)%1);
 
 export function mob(G){
-  const gang=new Set;let t=0,fear=0,downT=0,down=0,upT=0,lastLeap=0,jolt=0,joltA=0,yaw0=null,bitten=0;
+  const gang=new Set;let t=0,fear=0,downT=0,down=0,upT=0,lastLeap=0,jolt=0,joltA=0,yaw0=null,bitten=0,met=0;
   const me=()=>G.me(),kg=b=>G.kg(b)*max(.2,(b.grow||1)**3),fits=b=>{const H=G.HUMANS[b.id];return!!H&&H.pack>=MOB.pack&&b.dom==='land'&&G.kg(b)<=MOB.kg};
   const free=b=>!b.dead&&!b.bad&&!b.mine&&!b.prey_&&!b.chaser&&!b.fall&&!b.child&&(b.grow||1)>.7&&b.pose!=='sleep'&&G.now()>=(b.full||0)&&!((b.tame||0)>.5);
   const on=()=>{let n=0;for(const b of gang)if(b.mob.on)n++;return n},busy_=()=>{let n=0;for(const b of gang)if(b.mob.on||b.mob.fly)n++;return n};
@@ -26,7 +26,7 @@ export function mob(G){
   // b has made up its mind to go for you. True if there are enough of them for it to be done this way
   function start(b){if(!fits(b)||!free(b))return false;if(gang.size){if([...gang][0].id!==b.id||gang.size>=MOB.most)return false;return add(b)}
     if(G.age()<MOB.new)return false;const L=G.nearL().filter(o=>o!==b&&o.id===b.id&&free(o)&&hypot(o.x-b.x,o.z-b.z)<MOB.call*M).sort((p,q)=>hypot(p.x-b.x,p.z-b.z)-hypot(q.x-b.x,q.z-b.z));
-    if(L.length+1<MOB.least)return false;t=fear=bitten=0;lastLeap=0;if(!add(b))return false;G.call(b,'chirp',.6,'contact');for(const o of L)if(gang.size<MOB.most)add(o);return true}
+    if(L.length+1<MOB.least)return false;t=fear=bitten=0;met=0;lastLeap=0;if(!add(b))return false;G.call(b,'chirp',.6,'contact');for(const o of L)if(gang.size<MOB.most)add(o);return true}
   // let go, and stagger back from you
   function off(b,back=.09){const m=b.mob;if(!m)return;const was=m.on;m.on=m.fly=0;m.wait=rnd(1.4,2.8);if(!was)return;const e=me(),a=atan2(b.z-e.z,b.x-e.x);for(const q of[back,back*.6,back*.3]){const x=e.x+cos(a)*(m.r+q),z=e.z+sin(a)*(m.r+q);if(b.ok(x,z)){m.push=[x,z,.25];break}}b.q=[{pose:'look',t:.8,txt:'Knocked off its feet',cur:1}]}
   function leave(b,txt,k=rnd(60,120)){const m=b.mob;b.mob=null;gang.delete(b);if(!b.mine?.mob)return;b.mine=null;if(b.dead)return;b.full=G.now()+k;b.met={w:'stay',t:0,off:0,nx:G.now()+20};b.q=[];const e=me();if(e)b.bolt(e,txt,1.7,.5);if(m?.scared)G.learn(b,'cowed')}
@@ -37,10 +37,10 @@ export function mob(G){
   /* ---------------- making up its mind, a few times a second ---------------- */
   function step(dt){prune();const e=me();if(!gang.size||!e||e.dead)return;t+=dt;const N=NERVE,now=G.now(),n=on(),L=[...gang],mates=G.mates().filter(p=>hypot(p.x-e.x,p.z-e.z)<4*M).length,running=e.v>.08,torch=G.torch(),fx=-sin(e.yaw),fz=-cos(e.yaw),deep=G.hw(e.x,e.z)<-.03;
     // it wears off if nobody ever gets hold of you
-    if(!n&&!bitten&&t>MOB.patience)fear+=dt*.03;if(gang.size<2)for(const b of L)b.mob.scared=1;
+    if(n)bitten=t;else if(t-bitten>MOB.patience)fear+=dt*.03;if(gang.size<2)for(const b of L)b.mob.scared=1;
     for(const b of L){const m=b.mob,d=hypot(b.x-e.x,b.z-e.z),H=G.HUMANS[b.id],high=G.aloft(b),lost=G.hides(b)&&d>.1;m.t+=dt;m.wait-=dt;m.gone=lost?(m.gone||0)+dt:0;if(m.fly)continue;
       const back=(fx*(b.x-e.x)+fz*(b.z-e.z))/(d||1)<-.1,pals=L.filter(o=>o!==b&&hypot(o.x-b.x,o.z-b.z)<.8).length;
-      let want=N.start+N.each*min(8,pals)+N.hungry*clamp(b.hunger)+N.hurt*(1-e.hp)+(back?N.behind:0)+(running?N.running:0)+N.dark*G.night()+N.first*min(3,n-(m.on?1:0))+(down?N.down:0)-(torch?back?N.torch*.65:N.torch:0)-N.friend*mates-(e.st==='loud'?N.loud:0)-N.wounded*(1-clamp((b.hpl??1e9)/G.full(b)))-N.fear*(b.mem?.fear||0)+N.bold*(b.mem?.bold||0)-fear;
+      let want=N.start+N.each*min(8,pals)+N.hungry*clamp(b.hunger)+N.hurt*(1-e.hp)+(back?N.behind:0)+(running?N.running:0)+N.dark*G.night()+N.first*min(3,n-(m.on?1:0))+(down?N.down:0)-(torch?back?N.torch*.65:N.torch:0)-N.friend*mates-(e.st==='loud'?N.loud:0)-N.wounded*(1-clamp((b.hpl??1e9)/G.full(b)))-N.fear*(b.mem?.fear||0)+N.bold*(b.mem?.bold||0)-fear+N.mood*sin(now*.23+b.seed);
       if(high||deep)want=min(want,-.4);m.nerve=min(1,m.nerve+clamp(want-m.nerve,-.6*dt,(n?.9:.07)*dt*(.7+.6*((b.seed*1.93)%1))));
       // one that has hold of you keeps it until it has really had enough
       if(m.on){if(m.nerve<-.15)off(b);continue}m.low=m.nerve<-.1&&want<.05?m.low+dt:max(0,m.low-dt*.5);
@@ -62,7 +62,7 @@ export function mob(G){
   function land(b,e){const m=b.mob,r=reach(b);let a=atan2(b.z-e.z,b.x-e.x);if(hypot(b.x-e.x,b.z-e.z)>r+.034||G.aloft(b)){m.fly=0;m.wait=rnd(.8,1.8);m.nerve-=.12;b.v=b.speed*1.5;b.q=[{pose:'look',t:.7,txt:'Missed you',cur:1}];return}
     // not where another already is
     const A=[...gang].filter(o=>o!==b&&o.mob.on).map(o=>o.mob.a),gap=PI/3.2;for(let i=1;i<12&&A.some(q=>abs(wrap(q-a))<gap);i++)a+=(i%2?1:-1)*i*gap*.5;
-    Object.assign(m,{fly:0,on:1,a,r,grip:1,rip:rnd(.15,.4)});b.q=[{pose:'cling',t:9,txt:'Hanging on to you',cur:1}];if(!bitten){bitten=1;G.call(b,'display',.6,'reply')}}
+    Object.assign(m,{fly:0,on:1,a,r,grip:1,rip:rnd(.15,.4)});b.q=[{pose:'cling',t:9,txt:'Hanging on to you',cur:1}];if(!met){met=1;G.call(b,'display',.6,'reply')}}
   function frame(dt){if(!gang.size&&!down)return;const e=me();if(!e)return clear();if(e.dead)return feast(e);
     const dy=yaw0===null?0:abs(wrap(e.yaw-yaw0));yaw0=e.yaw;jolt=max(0,jolt-dt*3.2);let load=0;
     for(const b of[...gang]){const m=b.mob;if(!m||!b.mine?.mob)continue;

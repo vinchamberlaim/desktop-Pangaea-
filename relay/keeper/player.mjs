@@ -1,0 +1,19 @@
+// A pretend player for trying a keeper out: the game with nothing drawn, somebody on foot at AT=x,z, and a line of what they see every few seconds.
+// RELAY and ROOM as for keeper.mjs. SECS: how long to stay
+import {register} from 'node:module';
+import WS from 'ws';
+const {RELAY='ws://localhost:8787',ROOM='',AT='-1,0.05',SECS='40',NAME='Ann'}=process.env,[x,z]=AT.split(',').map(Number),wait=ms=>new Promise(f=>setTimeout(f,ms));
+register('./hooks.mjs',import.meta.url);await import('./page.mjs');
+let down=0,up=0;const origin=RELAY.replace(/^ws/,'http');globalThis.WebSocket=class extends WS{constructor(u){super(u,{origin});this.on('message',m=>down+=m.byteLength||m.length)}send(m){up+=m.byteLength||m.length;super.send(m)}};globalThis.Worker=undefined;
+const err=console.error;let errs=0;console.error=(...a)=>{if(/Worker/.test(String(a[0]?.message)))return;errs++;err(NAME,...a)};
+await import('../../life.js');while(!globalThis.P)await wait(50);const G=globalThis.P,N=G.NET;
+N.join(ROOM,RELAY,(await import('node:crypto')).randomBytes(10).toString('hex'));
+await G.travel(x,z);globalThis.__loop(performance.now());G.goDown();
+const end=performance.now()+SECS*1000;let next=performance.now()+5000,was=new Map;
+while(performance.now()<end){const t=performance.now();globalThis.__loop(t);
+  if(G.ME){G.ME.hp=1;G.ME.dead=0}
+  if(t>next){next+=5000;const near=G.beasts.filter(b=>b.near&&!b.away&&!b.dead),by={};let moved=0;for(const b of G.beasts)if(!b.away)by[b.own]=(by[b.own]||0)+1;const nb={};for(const b of near){nb[b.own]=(nb[b.own]||0)+1;const w=was.get(b);if(w&&Math.hypot(w[0]-b.x,w[1]-b.z)>.004)moved++}was=new Map(near.map(b=>[b,[b.x,b.z]]));
+    console.log(JSON.stringify({NAME,seat:N.n,state:N.state,t:+G.time.toFixed(1),at:G.ME&&[+G.ME.x.toFixed(1),+G.ME.z.toFixed(1)],players:N.awake().length+1,keepers:N.all().length-N.awake().length,alive:by,near:nb,moved,downKB:+(down/5e3).toFixed(1),upKB:+(up/5e3).toFixed(1),errs}));down=up=0;
+    if(process.env.SNAP)console.log('SNAP'+JSON.stringify([NAME,near.map(b=>[b.no,+b.x.toFixed(2),+b.z.toFixed(2)])]))}
+  await wait(Math.max(1,50-(performance.now()-t)))}
+N.leave();process.exit(errs?1:0);
