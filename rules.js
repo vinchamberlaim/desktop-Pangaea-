@@ -2,8 +2,8 @@
 // Nothing in here draws anything, so it can be run and changed on its own. Distances are in the game's units (1 unit = 22 m), times in seconds.
 // A day in this world is about 288 seconds.
 
-import {SEEDS,isNut,kernelOf} from './grove.js?v=1819300000';
-import {SMOKE} from './winter.js?v=1819300000';
+import {SEEDS,isNut,kernelOf} from './grove.js?v=1820300000';
+import {SMOKE} from './winter.js?v=1820300000';
 /* ---------------- things ---------------- */
 // cap: the most you can carry. reach in metres. power: hit points a good hit takes off (a person has 100). point: the toughest hide it gets through (see toughness.js)
 export const THINGS={
@@ -17,6 +17,11 @@ export const THINGS={
   hardspear:{n:'hardened spear',many:'hardened spears',cap:1,reach:2.4,power:27,point:2,snap:.05,verb:'Stab'},
   bonespear:{n:'bone-tipped spear',many:'bone-tipped spears',cap:1,reach:2.4,power:29,point:3,verb:'Stab'},
   tuskspear:{n:'tusk-tipped spear',many:'tusk-tipped spears',cap:1,reach:2.4,power:35,point:3,verb:'Stab'},
+  // slow: seconds between blows. It takes breath as well
+  bigspear:{n:'heavy spear',many:'heavy spears',cap:1,reach:2.9,power:54,point:3,slow:1.3,verb:'Stab'},
+  // fresh and dried hide, thin and thick, and what you can wear. How they come about is in clothes.js. on: where it is worn
+  hide:{n:'fresh hide',many:'fresh hides',cap:5},bighide:{n:'fresh thick hide',many:'fresh thick hides',cap:3},rawhide:{n:'dried hide',many:'dried hides',cap:6},bigrawhide:{n:'dried thick hide',many:'dried thick hides',cap:4},
+  cape:{n:'fibre cape',many:'fibre capes',cap:1,on:'body'},cloak:{n:'hide cloak',many:'hide cloaks',cap:1,on:'body'},coat:{n:'set of thick hides',many:'sets of thick hides',cap:1,on:'body'},
   bone:{n:'bone',many:'bones',cap:8},tusk:{n:'tusk',many:'tusks',cap:4},
   beetle:{n:'dark beetle',many:'dark beetles',cap:9},seed:{n:'fleshy seed',many:'fleshy seeds',cap:9,back:860,verb:'Eat'},shoot:{n:'young fern shoot',many:'young fern shoots',cap:9,back:860},
   // what each of these is, and what has to be done to it before it's safe, is for people to find out
@@ -32,7 +37,7 @@ export const THINGS={
   made:{n:'torch',many:'torches',cap:3},
   torch:{n:'something burning',many:'burning things',cap:1,verb:'Wave'},
   embers:{n:'bundle of embers',many:'bundles of embers',cap:1,verb:'Blow'}};
-export const HOLD=['tuskspear','bonespear','hardspear','spear','torch','embers','axe','knife','stick','stone','made','firesticks','tinder','kindling','fibre','twigs','bark','log','punk','crust','knob','jelly','resin','gum','tallow','grease','oil',...Object.keys(SEEDS),'soakseed','blood','bowl'];
+export const HOLD=['bigspear','tuskspear','bonespear','hardspear','spear','torch','embers','axe','knife','stick','stone','made','firesticks','tinder','kindling','fibre','twigs','bark','log','punk','crust','knob','jelly','resin','gum','tallow','grease','oil',...Object.keys(SEEDS),'soakseed','blood','bowl','hide','bighide','rawhide','bigrawhide','cape','cloak','coat'];
 export const some=(k,n)=>n===1?(/^[aeiou]/.test(THINGS[k].n)?'an ':'a ')+THINGS[k].n:n+' '+THINGS[k].many;
 
 /* ---------------- making things ---------------- */
@@ -43,6 +48,13 @@ export const MAKE=[
   {k:'spear',n:'Sharp spear, the slow way',need:{stick:1},have:{stone:1},without:'knife',t:22,how:'whittle',say:'No knife? Rub the end of a stick on a stone. It takes ages. Charring it in a fire is quicker.'},
   {k:'bonespear',n:'Bone-tipped spear',need:{stick:1,bone:1,fibre:1},have:{knife:1},t:6,how:'whittle',say:'A splinter of bone, worked to a point and lashed on. Gets through thick hide.'},
   {k:'tuskspear',n:'Tusk-tipped spear',need:{stick:1,tusk:1,fibre:2},have:{knife:1},t:7,how:'whittle',say:'Heavier and harder than bone. The best point you can make for now.'},
+  {k:'bigspear',n:'Heavy spear',need:{log:1,tusk:1,fibre:3},have:{axe:1,knife:1},t:16,how:'whittle',say:'A split trunk, thinned to a shaft as thick as your wrist, with a whole tusk for a point.'},
+  // do: what the option says, when it isn't "Make a ..."
+  {k:'rack0',n:'Stretch a hide out to dry',do:'Stretch the hide out on sticks',need:{hide:1,stick:4,fibre:2},have:{},t:6,how:'whittle',put:1,say:'Laced into a frame, off the ground.'},
+  {k:'rack1',n:'Stretch a thick hide out to dry',do:'Stretch the thick hide out on sticks',need:{bighide:1,stick:4,fibre:2},have:{},t:8,how:'whittle',put:1,say:'Laced into a frame, off the ground.'},
+  {k:'cape',n:'Fibre cape',need:{fibre:12},have:{},t:12,how:'whittle',say:'Bunches of fibre, tied side by side and hung from the shoulders.'},
+  {k:'cloak',n:'Hide cloak',need:{rawhide:2,fibre:2},have:{knife:1},t:10,how:'whittle',say:'Two hides, tied at the neck.'},
+  {k:'coat',n:'Thick hides to wear',do:'Tie the thick hides on in layers',skill:{clothes:1},need:{bigrawhide:3,fibre:5},have:{knife:1},t:18,how:'whittle',say:'Thick hide, laid over itself and tied down.'},
   {k:'axe',n:'Stone axe',need:{stick:1,stone:1,fibre:2},have:{},t:5,how:'knap',say:'Gets three sticks off a tree at a time instead of one.'},
   {k:'fire',n:'Campfire',need:{stick:3,stone:3},have:{},t:4,how:'knap',put:1,say:'Sticks inside a ring of stones, which keeps some of the wind off. It isn’t lit.'},
   {k:'heap',n:'Small fire',need:{stick:1,twigs:1},have:{},t:2.5,how:'knap',put:1,say:'A little heap on the bare ground, with nothing round it. It isn’t lit.'},
@@ -82,7 +94,7 @@ export const LUMP=6000,DAB={finger:1,palm:2.2,stick:.5,point:.25,hand:500,print:
 
 /* ---------------- skills ---------------- */
 // Skills grow by doing the thing. steps: how much practice each level takes. Add others here as they come
-export const SKILLS={build:{n:'Builder',steps:[4,18,50],learn:['You can see now how sticks could carry a floor, and how to leave a way in.','Your joints are tighter. What you put up stands more. You’ve started to notice which stones would sit well on each other.','People could live in what you build.']},stalk:{n:'Stalker',steps:[90,360,1080],learn:['Your feet have started to find the quiet places by themselves.','You keep lower now, and it doesn’t slow you down as much.','You can move through a wood like something that lives there.']},grow:{n:'Plant growing',steps:[10,40,110],learn:['You’ve started to notice where things come up, and where they don’t.','Things come up best where something has died. You could help that along.','You know which seeds are worth stooping for.']},fire:{n:'Fire keeper',steps:[9,40,90],learn:['You’ve been round fire long enough to think you could make it yourself. It’ll be hard work.','You can feel when an ember is about to catch, and you have ideas about how to make a stick burn for longer.','Damp doesn’t beat you as often now.']},jump:{n:'Jumper',A:12,learn:{3:'You land softer than you did.',10:'Logs hardly slow you down now.',25:'You look at a gap and know.'}},climb:{n:'Climber',A:8,learn:{2:'Your fingers find the cracks by themselves.',5:'You’ve started to see a way up most things.',15:'You trust your feet on rock you’d once have walked away from.'}},strong:{n:'Strength',A:50,learn:{5:'Your arms don’t shake the way they did.',20:'You lift things without thinking about it now.'}},fit:{n:'Fitness',A:50,learn:{5:'You get your breath back sooner than you did.',20:'You could keep this pace up all day.'}},mend:{n:'Healer',A:12,learn:{1:'You keep looking from the sticks to your leg.',5:'Your knots hold.',6:'You know now where you would cut, if you had to.'}},art:{n:'Artist',steps:[2500,8000,18000],learn:['You’ve worked out how to make green from leaves.','You’ve worked out how to make orange and a deep black, with fire.','You’ve worked out how to make paint from beetles and seeds.']}};
+export const SKILLS={clothes:{n:'Clothing',steps:[8,30,80],learn:['You’ve handled enough hide to see how it could lie in layers.','You waste less of a hide, and it dries flat.','What you tie together stays together.']},build:{n:'Builder',steps:[4,18,50],learn:['You can see now how sticks could carry a floor, and how to leave a way in.','Your joints are tighter. What you put up stands more. You’ve started to notice which stones would sit well on each other.','People could live in what you build.']},stalk:{n:'Stalker',steps:[90,360,1080],learn:['Your feet have started to find the quiet places by themselves.','You keep lower now, and it doesn’t slow you down as much.','You can move through a wood like something that lives there.']},grow:{n:'Plant growing',steps:[10,40,110],learn:['You’ve started to notice where things come up, and where they don’t.','Things come up best where something has died. You could help that along.','You know which seeds are worth stooping for.']},fire:{n:'Fire keeper',steps:[9,40,90],learn:['You’ve been round fire long enough to think you could make it yourself. It’ll be hard work.','You can feel when an ember is about to catch, and you have ideas about how to make a stick burn for longer.','Damp doesn’t beat you as often now.']},jump:{n:'Jumper',A:12,learn:{3:'You land softer than you did.',10:'Logs hardly slow you down now.',25:'You look at a gap and know.'}},climb:{n:'Climber',A:8,learn:{2:'Your fingers find the cracks by themselves.',5:'You’ve started to see a way up most things.',15:'You trust your feet on rock you’d once have walked away from.'}},strong:{n:'Strength',A:50,learn:{5:'Your arms don’t shake the way they did.',20:'You lift things without thinking about it now.'}},fit:{n:'Fitness',A:50,learn:{5:'You get your breath back sooner than you did.',20:'You could keep this pace up all day.'}},mend:{n:'Healer',A:12,learn:{1:'You keep looking from the sticks to your leg.',5:'Your knots hold.',6:'You know now where you would cut, if you had to.'}},art:{n:'Artist',steps:[2500,8000,18000],learn:['You’ve worked out how to make green from leaves.','You’ve worked out how to make orange and a deep black, with fire.','You’ve worked out how to make paint from beetles and seeds.']}};
 // Skills with an A have no top level. The first takes A of practice and each one after a tenth more, so you never stop getting better, only slower at it. skilled() is the level with its fraction, for anything that grows bit by bit
 export const skilled=(k,done=0)=>Math.log(1+done*.1/SKILLS[k].A)/Math.log(1.1);
 export const level=(k,done=0)=>SKILLS[k].A?Math.floor(skilled(k,done)+1e-9):SKILLS[k].steps.filter(s=>done>=s).length;
@@ -120,7 +132,7 @@ export const tough=w=>1+.25*over(w)-.2*thin(w),wane=w=>(1+.8*thin(w))/(1+1.5*ove
 // padded: how much longer you take to get cold. stifled: how much faster work wears you out in the heat, heat being 0 to 1. Fat keeps warmth in, which is good at night and bad at noon
 export const padded=w=>1+.5*over(w)-.3*thin(w),stifled=(w,heat)=>1+.4*over(w)*heat;
 // What you carry, in kilos each. Anything not named here is .15, a piece of food .8
-export const KILOS={stick:.6,stone:1.1,flint:.4,fibre:.1,knife:.3,axe:1.4,spear:1.2,hardspear:1.2,bonespear:1.3,tuskspear:1.6,bone:.8,tusk:1.5,log:9,rope:1.5,made:.9,torch:.7,red:.7,yellow:.7,grey:.7,white:.7,kindling:.4,twigs:.3,firesticks:.6,nut:.1,bowl:.2};
+export const KILOS={stick:.6,stone:1.1,flint:.4,fibre:.1,knife:.3,axe:1.4,spear:1.2,hardspear:1.2,bonespear:1.3,tuskspear:1.6,bigspear:4.2,hide:3.5,bighide:8,rawhide:1.3,bigrawhide:3.6,cape:1.6,cloak:3.2,coat:13,bone:.8,tusk:1.5,log:9,rope:1.5,made:.9,torch:.7,red:.7,yellow:.7,grey:.7,white:.7,kindling:.4,twigs:.3,firesticks:.6,nut:.1,bowl:.2};
 export const laden=(bag,food)=>{let k=food*.8;for(const q in bag)k+=(bag[q]||0)*(KILOS[q]??.15);return k};
 // Strength and fitness have no top level. strain is the one sum behind it all: your weight and your load against your strength, 1 for an ordinary beginner with empty hands. Twice the weight at the same strength is twice the strain
 // bones: how much harder all of that comes down on your legs in a fall
@@ -292,7 +304,7 @@ export const LIVES={camp:10,people:6,hunter:1,table:4,found:.7,out:[12,24],
   flesh:2.5*DAY,  // seconds until a body nothing has been at is down to bones. About right for a small body in the heat, with insects at it; a guess
   bodies:40};     // how many are kept
 // what doesn't last on a body: soft food, fat and anything wet. Stone, bone, clay and wood are still there when the rest has gone
-export const SOFT=['beetle','seed','shoot','redseed','yellowseed','nut','soakseed','blood','green','crimson','plum','tallow','grease','oil','jelly','embers','torch'];
+export const SOFT=['beetle','seed','shoot','redseed','yellowseed','nut','soakseed','blood','green','crimson','plum','tallow','grease','oil','jelly','embers','torch','hide','bighide'];
 export const remains=p=>p.meat>.6?'fallen':p.meat>.02?'gnawed':'bones';
 /* Being picked up. A hunter heavy enough, with a jaw broad enough, held high enough, lifts you off your feet with the killing bite and shakes you, as crocodiles and big dogs do.
    That these animals shook what they caught is a guess from how they are built. The rest pull you down where you stand */

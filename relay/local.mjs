@@ -2,9 +2,11 @@
 // With GAME=1, which npm run local sets, it also serves the game at http://localhost:8787, from the folder above this one. Leave that off on a server. ORIGINS limits which web addresses may connect, and PORT changes the port
 // With TRIAL=1 it serves the game with playing together switched on, to whatever address it is reached at, and lets in only pages from that same address. See trial/README.md
 // With KEEP set to a long secret, whoever connects with that secret in an x-pangaea-keep header may run the animals: see keeper/README.md
+// With SAVE set to a folder, what has been built in a world that a keeper looks after is kept there, and is still there after a restart
 import {createServer} from 'node:http';
 import {timingSafeEqual,createHash,randomBytes} from 'node:crypto';
 import {readFile} from 'node:fs/promises';
+import {existsSync,mkdirSync,readFileSync,copyFileSync,openSync,writeFileSync,fsyncSync,closeSync,renameSync} from 'node:fs';
 import {join,normalize,extname,sep} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {WebSocketServer} from 'ws';
@@ -24,9 +26,14 @@ const MANY=2000, // connections at once
 const post=(w,m)=>{if(w.bufferedAmount>2e7)w.terminate();else w.send(m)};
 const rooms=new Map,wss=new WebSocketServer({noServer:true,maxPayload:BIGGEST});
 http.on('upgrade',(q,s,h)=>{const{path,id}=read(q.url),m=ROOM.exec(path);s.on('error',()=>{});if(path!==LOBBY&&(!m||!ID.test(id))||wss.clients.size>=MANY||q.headers['x-pangaea-keep']&&!keeps(q)||!(keeps(q)||(TRIAL?home(q):allowed(q.headers.origin,process.env.ORIGINS)))){s.destroy();return}if(!m){wss.handleUpgrade(q,s,h,enter);return}wss.handleUpgrade(q,s,h,w=>join_(w,m[1],id,keeps(q)))});
-function join_(w,room,id,keep){const L=rooms.get(room)||[];rooms.set(room,L);L.herd??=herd({keeper:q=>q.keep,knows,send:(q,m)=>post(q.w,m),say:(q,o)=>post(q.w,JSON.stringify(o))});const out=q=>{const i=L.indexOf(q);if(i<0)return;L.splice(i,1);L.herd.leave(q);if(q.keep)L.kept=Date.now();if(!L.length&&rooms.get(room)===L)rooms.delete(room)};
+// What has been built in a world, on disk. Only worlds that a keeper has been in, or anybody could fill the disk by making up names
+const SAVE=process.env.SAVE||'',file=room=>join(SAVE,room+'.camps.json');if(SAVE)mkdirSync(SAVE,{recursive:true,mode:0o700});
+function open(L,room){L.room=room;if(!SAVE||!existsSync(file(room)))return;try{L.herd.things.load(JSON.parse(readFileSync(file(room),'utf8')));copyFileSync(file(room),file(room)+'.old');L.ours=1}catch(e){L.broken=1;console.error('What was built in '+file(room)+' can’t be read, so the file has been left alone and nothing new will be saved: '+e.message)}}
+function store(L){if(!SAVE||L.broken||!L.ours||L.saved===L.herd.things.changed)return;const f=file(L.room);try{const d=openSync(f+'.new','w',0o600);try{writeFileSync(d,JSON.stringify(L.herd.things.dump()));fsyncSync(d)}finally{closeSync(d)}renameSync(f+'.new',f);L.saved=L.herd.things.changed}catch(e){console.error('Could not save what was built: '+e.message)}}
+if(SAVE){setInterval(()=>{for(const L of rooms.values())store(L)},20000);for(const s of['SIGINT','SIGTERM'])process.on(s,()=>{for(const L of rooms.values())store(L);process.exit(0)})}
+function join_(w,room,id,keep){const L=rooms.get(room)||[];rooms.set(room,L);const first=!L.herd;L.herd??=herd({keeper:q=>q.keep,knows,send:(q,m)=>post(q.w,m),say:(q,o)=>post(q.w,JSON.stringify(o))});if(first)open(L,room);if(keep)L.ours=1;const out=q=>{const i=L.indexOf(q);if(i<0)return;L.splice(i,1);L.herd.leave(q);if(q.keep)L.kept=Date.now();if(!L.length&&rooms.get(room)===L){store(L);rooms.delete(room)}};
   for(const q of[...L])if(q.id===id){out(q);q.w.close(4001,'Joined again')}rooms.set(room,L);const most=L.some(q=>q.keep)||Date.now()-(L.kept||0)<RESTING?CROWD:MOST,n=seat(L.map(q=>q.n),keep,most);if(!n){w.send(JSON.stringify({t:'full',most}));w.close(4002,'Full');return}
-  const me={w,n,id,keep,pass:randomBytes(16).toString('hex')};L.push(me);w.send(JSON.stringify({t:'hi',you:n,few:1,pass:me.pass,who:L.herd.join(me)}));let s=0,c=0;const f={};w.live=1;w.on('pong',()=>w.live=1);
+  const me={w,n,id,keep,mine:createHash('sha256').update('camp '+id).digest('base64url').slice(0,16),pass:randomBytes(16).toString('hex')};L.push(me);w.send(JSON.stringify({t:'hi',you:n,few:1,pass:me.pass,who:L.herd.join(me)}));let s=0,c=0;const f={};w.live=1;w.on('pong',()=>w.live=1);
   w.on('message',(m,bin)=>{if(!bin){if(m.toString()==='.')w.send('.');return}if(!L.includes(me)||m.length<2)return;const t=Date.now()/1000|0;if(t!==s){s=t;c=0}if(!keep&&(++c>RATE||!flow(f,m.length))){out(me);w.close(4003,'Too much');return}const to=m[0];m[0]=n;L.herd.pass(me,m,to)});w.on('close',()=>out(me));w.on('error',()=>out(me))}
 // who is online: the rules are in lobby.js
 const crowd=new Set,LOB=lobby(()=>[...crowd]);

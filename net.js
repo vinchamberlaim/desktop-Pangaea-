@@ -36,7 +36,7 @@ export function net(G){
   const tell=(...a)=>{if(on&&(few||peers.size))out.push(a)};
   const all=()=>[...peers.values()].filter(p=>p.awake&&p.ok),awake=()=>all().filter(p=>!keeper(p.n)),before=p=>order(p.n)<order(n),lead=()=>{let l=999,o=999;if(ready){l=n;o=order(n)}for(const p of all())if(order(p.n)<o){l=p.n;o=order(l)}return l},leading=()=>!on||ready&&lead()===n;
   // How often a friend's phone may do the things that make a noise, draw something or ask for a lot. The rest is dropped. [a second, saved up at most]
-  const FEW={c:[15,30],bolt:[.5,3],shout:[1,3],day:[.5,3],hello:[.3,4],wild:[4,20],sky:[1,2],away:[1,5],world:[.2,2],face:[6,14],maim:[2,8],aid:[6,16]};
+  const FEW={c:[15,30],bolt:[.5,3],shout:[1,3],day:[.5,3],hello:[.3,4],wild:[4,20],sky:[1,2],away:[1,5],world:[.2,2],face:[6,14],maim:[2,8],aid:[6,16],wear:[2,8]};
   function spare(p,k){const f=FEW[k];if(!f)return true;const t=secs(),B=p.few??={},b=B[k]??={n:f[1],t};b.n=min(f[1],b.n+(t-b.t)*f[0]);b.t=t;if(b.n<1)return false;b.n--;return true}
   // Nobody's clock can have run faster than real time. A phone that says otherwise is wrong or up to something, so it is not followed
   let ck0=0,cw0=0;const wall=()=>Date.now()/1000,clockCap=()=>ck0+max(0,wall()-cw0)*1.02+3,setCap=t=>{ck0=t;cw0=wall()};
@@ -57,6 +57,8 @@ export function net(G){
       // someone is here already: the world is theirs, so nothing is mine until they hand it over
       ready=!m.who.length;for(const b of beasts){b.own=ready?n:0;b.ep=0;b.hold=0;b.sent='';if(!ready)shed(b)}if(few){tell('kinds',G.kinds());for(const b of beasts)if(!ready)empty(b);else if(!b.away)tell('f',{...facts(b),nb:1})}G.camp?.begin(ready);if(!ready)G.web?.forget();far.clear();for(const k of m.who)meet(k,0,0);set(ready?'on':'joining');hello(0,1)}
     else if(m.t==='in'){meet(m.n,m.by?1:0);greet=1}else if(m.t==='out'){const p=peers.get(m.n);if(p){p.by=m.by?1:0;away(p)}}
+    // what has been built near here, from the relay's own list (relay/camps.js), and what is too far off now to keep
+    else if(m.t==='camp'){if(few){if(Array.isArray(m.off))G.camp?.off(m.off);if(Array.isArray(m.L))for(const o of m.L)try{G.camp?.apply(o)}catch(x){console.error(x)}}}
     // from somebody too far off to be told of
     else if(m.t==='e'){if(few&&seatOk(m.n)&&!peers.has(m.n)&&Array.isArray(m.L)){let p=far.get(m.n);if(!p)far.set(m.n,p={n:m.n,ok:true});for(const e of m.L)if(Array.isArray(e)&&WIDE.includes(e[0]))try{hear(p,e)}catch(x){console.error(x)}}}else if(m.t==='full')gone(4002)}
   // by: they were here all along, and have only come into sight. Whoever comes after us has nothing to tell us of the world
@@ -99,7 +101,7 @@ export function net(G){
   function flush(L){let ev=[],size=0;const all=out;out=[];for(const e of all){const l=JSON.stringify(e).length*1.1;if(l>CHUNK*3)continue;if(size+l>CHUNK&&ev.length){send(0,L,ev);L=[];ev=[];size=0}ev.push(e);size+=l}send(0,L,ev)}
   // everything a newcomer has to know. The lead sends the camp and the fires, and everyone sends the animals they run
   function world(to){let L=[],ev=[],size=0;const go=()=>{if(L.length||ev.length)send(to,L,ev);L=[];ev=[];size=0},add=e=>{const l=JSON.stringify(e).length*1.1;if(l>CHUNK*3)return;if(size+l>CHUNK)go();ev.push(e);size+=l};
-    if(leading()){add(['sky',G.sky()]);for(const e of G.camp?.all()||[])add(['camp',e]);const w=G.wild?.all();if(w)add(['wild',w]);for(const e of G.web?.everything()||[])add(['web',e])}if(!few)beasts.forEach((b,i)=>{if(b.own!==n)return;L.push(i);add(['f',facts(b)])});add(['end']);go()}
+    if(leading()){add(['sky',G.sky()]);for(const e of G.camp?.all()||[])if(!few||!e.k)add(['camp',e]);const w=G.wild?.all();if(w)add(['wild',w]);for(const e of G.web?.everything()||[])add(['web',e])}if(!few)beasts.forEach((b,i)=>{if(b.own!==n)return;L.push(i);add(['f',facts(b)])});add(['end']);go()}
   function tick(){const L=[],who=awake(),m=G.me(),eyes=who.some(p=>p.up)?[...(m?[[m.x,m.z]]:[]),...who.filter(p=>p.walk).map(at)]:[];turn++;share(); // someone looking down from the sky sees what is round everybody on foot
     if(!all().length&&!out.length&&!few){if(turn%10===0)send(0,[]);return}
     beasts.forEach((b,i)=>{if(b.own!==n)return;const by=(x,z)=>abs(b.x-x)<SEEN+b.size&&abs(b.z-z)<SEEN+b.size,near=who.some(p=>by(...at(p)))||eyes.some(e=>by(...e)),s=(turn+i)%10===0;if(!near&&!s)return;
@@ -132,7 +134,7 @@ export function net(G){
   function hear(p,e){const[k,a,c]=e;if(typeof k!=='string'||!spare(p,k))return;if(k==='hello'){if(a!==PROTO||c!==sig){G.differs?.(p);return}p.name=keeper(p.n)?'':cleanName(e[3])||'Player '+p.n;p.line=Number.isSafeInteger(e[5])&&e[5]>0?e[5]:0;const first=!p.ok;p.ok=true;if(first&&!keeper(p.n))G.came?.(p);if(e[4]&&ready&&spare(p,'world')){hello(p.n);world(p.n)}return}if(!p.ok)return;
     if(k==='f')learn(p,a);else if(k==='t'){const b=beasts[a];if(b&&b.own===p.n)b.txt=txt(c,120)}
     else if(k==='c'){const b=beasts[a];if(b&&b.own===p.n&&CALLS.includes(c)&&num(e[3],0,2))G.called(b,c,e[3],CALLS.includes(e[4])?e[4]:c)}
-    else if(k==='camp')G.camp?.apply(a,p);else if(k==='wild')G.wild?.apply(a);else if(k==='mend'){if(a===n&&num(c,0,2))G.mend?.(p,c)}else if(k==='maim')G.maim?.(p,a);else if(k==='aid'){if(a===n&&typeof c==='string')G.aid?.(p,c,e[3],e[4],e[5])}else if(k==='web')G.web?.hear(a);else if(k==='bolt'){if(num(a,-EDGE,EDGE)&&num(c,-EDGE,EDGE))G.bolt([a,c])}else if(k==='shout')G.shout?.(p);else if(k==='face')G.face?.(p,a);
+    else if(k==='camp')G.camp?.apply(a,p);else if(k==='wild')G.wild?.apply(a);else if(k==='mend'){if(a===n&&num(c,0,2))G.mend?.(p,c)}else if(k==='maim')G.maim?.(p,a);else if(k==='aid'){if(a===n&&typeof c==='string')G.aid?.(p,c,e[3],e[4],e[5])}else if(k==='web')G.web?.hear(a);else if(k==='bolt'){if(num(a,-EDGE,EDGE)&&num(c,-EDGE,EDGE))G.bolt([a,c])}else if(k==='shout')G.shout?.(p);else if(k==='face')G.face?.(p,a);else if(k==='wear')G.wear?.(p,a,c);
     else if(k==='day'){if(num(a,0,1))G.setDay(a)}else if(k==='sky'){if(!ready&&Array.isArray(a)&&a.length===2&&a.every(v=>num(v,0,1000)))G.sky(a)}
     else if(k==='away'){p.awake=false;p.walk=false}else if(k==='end'){p.end=1;if(!ready&&[...peers.values()].every(p=>!p.ok||p.end))begin()}}
   function begin(){ready=true;G.camp?.begin(true);set('on')}
