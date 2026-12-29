@@ -78,17 +78,16 @@ export function tracks(G){
   // animals too far off to be drawn still leave a trail on soft ground, so it is there to be found when you get to it
   function far(b,ox,oz){if(b.dead||b.bad||b.size<.1||b.dom!=='land'&&b.dom!=='amph'||b.P.wing||b.P.swim)return;const dx=b.x-ox,dz=b.z-oz,d=hypot(dx,dz);if(d<1e-5||d>.2)return;const st=max(.012,b.legL*b.k*.7),f=footOf(b.row);if(!f)return;const F=FEET[f];
     for(let q=st-(b.owe||0);q<d;q+=st){const x=ox+dx/d*q,z=oz+dz/d*q;b.side=-(b.side||1);const w=b.size*.05*b.side,yaw=Math.atan2(-dz,dx),X2=x+sin(yaw)*w,Z2=z+cos(yaw)*w;if(hw(X2,Z2)<.0008||abs(soft(X2,Z2).hold)<.5)continue;put(X2,Z2,yaw,f,b.size*F.len*(b.grow<.8?b.grow:1),kindOf(b),b.no,false)}b.owe=((b.owe||0)+d)%st}
-  // yours. They are the same sort of record as everyone else's, so a friend could follow them one day
+  // yours. They are there to be seen, but near() passes over them
   function you(x,z,yaw,side){if(hw(x,z)<.0004)return;put(x+cos(yaw+PI/2)*.0045*side,z-sin(yaw+PI/2)*.0045*side,yaw,'bare',FEET.bare.len*1.7/U*1.25,-2,-2,false)}
   // the tide wipes the beach clean, and rain wears prints away
   function step(dt){const N=g.instanceCount,rain=G.rain(),m=min(N,280);for(let k=0;k<m;k++){const i=wipe=(wipe+1)%N;if(KIND[i]===-1||G.now()-T0[i]>L[i])continue;let l=L[i];if(hw(X[i],Z[i])<0)l=0.001;else if(rain>.3)l=max(1,l-dt*N/m*rain*7);if(l!==L[i]){L[i]=l;g.attributes.iQ.setW(i,l);push(i,['iQ'])}}}
   // how plain a print is now, 0 to 1
   const plain=i=>{const u=(G.now()-T0[i])/L[i];return u>1?0:abs(A[i])*(1-smooth((u-.45)/.55))};
-  // the plainest print in front of you, within reach of your eye
-  function near(e){const fx=-sin(e.yaw),fz=-cos(e.yaw);let best=-1,bs=9;const N=g.instanceCount;for(let i=0;i<N;i++){if(KIND[i]===-1)continue;const dx=X[i]-e.x,dz=Z[i]-e.z,d=hypot(dx,dz);if(d>.12||d>.02&&(dx*fx+dz*fz)/d<.6)continue;const p=plain(i);if(p<.4)continue;const s=d*8+(KIND[i]===-2?2:0)-p*.3;if(s<bs){bs=s;best=i}}return best}
+  // the plainest animal print in front of you, within reach of your eye. People's are left out: one of your own is always underfoot, so it would nearly always win
+  function near(e){const fx=-sin(e.yaw),fz=-cos(e.yaw);let best=-1,bs=9;const N=g.instanceCount;for(let i=0;i<N;i++){if(KIND[i]<0)continue;const dx=X[i]-e.x,dz=Z[i]-e.z,d=hypot(dx,dz);if(d>.12||d>.02&&(dx*fx+dz*fz)/d<.6)continue;const p=plain(i);if(p<.4)continue;const s=d*8-p*.3;if(s<bs){bs=s;best=i}}return best}
   // What can be made of it. If you have the animal in your book you can name it, or the few in your book it could be. If not, only what is there to see
   function read(i,book){const len=SZ[i]*U*.8,age=G.now()-T0[i],u=age/L[i],when=age<40?'They’re fresh: whatever made them is close.':u<.3?'The edges are still sharp.':u<.6?'The edges have started to crumble.':'They’re old and half gone.',way='heading '+heading(Y[i]);
-    if(KIND[i]===-2)return{known:1,text:'Your own footprints, '+way+'.'};if(KIND[i]<-2)return{known:1,text:(G.friend?.(-3-KIND[i])||'Someone')+'’s footprints, '+way+'. '+when};
     const row=BIG[KIND[i]],f=footOf(row),F=FEET[f],seen=new Set;for(let j=0;j<g.instanceCount;j++)if(KIND[j]===KIND[i]&&plain(j)>.3&&hypot(X[j]-X[i],Z[j]-Z[i])<.35&&abs(T0[j]-T0[i])<60)seen.add(WHO[j]);
     const many=seen.size>1?' At least '+(COUNT[seen.size]||'seven')+' animals went this way.':'',could=BIG.filter(r=>book[r[0]]&&footOf(r)===f).map(r=>[r[0],SZ[i]/(G.sizeOf(r[6].draw||r[2])*F.len)]).filter(r=>r[1]>.8&&r[1]<1.25).sort((a,b)=>abs(1-a[1])-abs(1-b[1])).map(r=>r[0]);
     // the true one is always among those named if you know it
