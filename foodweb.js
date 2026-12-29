@@ -12,7 +12,8 @@
 // Plants, bugs and small water life are only numbers, one of each for every patch, where 1 is the usual amount. The animals nobody is near:
 // each is looked at about once a second, and a hunter's search for prey happens only when it's hungry.
 // Hunger: 0 is full, 1 is hungry and looking, 2 is dead. All times are in days of this world, and a day is about five minutes.
-import {TRAITS,COUNTRY,fits} from './traits.js?v=1798900000';
+import {tenant} from './caves.js?v=1799000000';
+import {TRAITS,COUNTRY,fits} from './traits.js?v=1799000000';
 const {hypot,min,max,abs,random,floor,sin,cos,round,ceil,sqrt,exp,PI}=Math,rnd=(a,b)=>a+random()*(b-a),clamp=(v,a=0,b=1)=>min(b,max(a,v)),M=1/22;
 export const RULES={
   scale:1,          // every territory times this. They are far smaller than in life, so that a place with its own animals is never far off
@@ -70,6 +71,8 @@ export function foodweb(G){
       const n=G.vary(p.x,p.z,q*7.31),e=min(r[4]*1.2,r[4]*W/USUAL[s.realm]*(here(r[3])==='W'||r[3]===reg?1:.45)*(.15+1.9*n));if(e<.03)continue;L.push([id,r,s,on,w,W,e]);all+=e}
     const room=max(0,RULES.crowd-p.homes.length)/max(1,all),k=min(1,room);
     for(const[id,r,s,on,w,W,e]of L){const g=s.groups?max(2,round(r[4]*.7)):1,n=g*floor(e*k/g+R());if(!n)continue;p.hope[id]=(p.hope[id]||0)+n;let o=null;for(let m=0;m<n;m++){if(!m||!s.groups){const t=R()*W;o=on[max(0,w.findIndex(v=>v>=t))]}p.homes.push([id,o.x+(R()-.5)*.25,o.z+(R()-.5)*.25,.3])}}
+    // and whoever has the caves here, a few of them, if anybody has: see caves.js
+    for(const c of G.caves||[]){const at=c.sort_==='small'?c.deep:c.mid;if(ix(at.x)!==p.i||ix(at.z)!==p.j)continue;const w=tenant(c,TRAITS,fits,G.country(c.x,c.z));if(!w||!row[w[0]])continue;p.hope[w[0]]=(p.hope[w[0]]||0)+w[1];for(let m=0;m<w[1];m++)p.homes.push([w[0],at.x,at.z,.05])}
     return p}
   // the first time anybody comes near: everyone who lives here is written down
   function stock(p){if(p.done)return;survey(p);p.done=1;p.t=today();const nth={};p.homes.forEach(([id,x,z,far],n)=>{const q='n'+p.k+','+n,m=nth[id]=(nth[id]??-1)+1;p.notes.set(q,{q,id,x,z,far,n:1,tame:far>.5?G.tame(id,m):0})});p.news=1}
@@ -240,7 +243,7 @@ export function foodweb(G){
     let bad=0;for(const p of b.mem?.pl||[])if(p.v<0&&hypot(p.x-x,p.z-z)<.5)bad-=p.v;return k*n/e+.3*bad}
   const danger=(b,x,z)=>stalked(b,x,z)+peopled(b,x,z);
   // now and then it moves its home spot a little way to somewhere clearly safer, and takes those that live with it along
-  function drift(b){if(!b.home||b.child||b.dom!=='land'||b.season?.at==='wet')return;const[x0,z0,R]=b.home;if(!watched(x0,z0))return;const c0=danger(b,x0,z0);if(c0<.02)return;const r0=min(1,room(b,x0,z0));let g=null,bs=c0*.7;
+  function drift(b){if(!b.home||b.child||b.dom!=='land'||b.season?.at==='wet')return;const[x0,z0,R]=b.home;if(!watched(x0,z0)||G.indoors(x0,z0))return; /* a cave is shelter enough */ const c0=danger(b,x0,z0);if(c0<.02)return;const r0=min(1,room(b,x0,z0));let g=null,bs=c0*.7;
     for(let i=0;i<14;i++){const a=rnd(0,2*PI),d=sqrt(random())*(R*1.4+.3),x=x0+cos(a)*d,z=z0+sin(a)*d;if(!watched(x,z))continue;const c=danger(b,x,z);if(c<bs&&b.always(x,z)&&room(b,x,z)>=r0*.95&&fits(b.id,G.country(x,z))>=fits(b.id,G.country(x0,z0))*.9){bs=c;g=[x,z]}}
     if(!g)return;const own=sheet(b).social>.3?beasts.filter(o=>o!==b&&o.id===b.id&&alive(o)&&o.home&&hypot(o.home[0]-x0,o.home[1]-z0)<.15&&(!G.mine||G.mine(o))):[];for(const o of[b,...own]){o.home=[...g,o.home[2]];if(o.season)o.season.home=[...o.home]}}
   // Which way to run from a hunter: mostly straight away from it, but better towards ground its enemies keep off, and not at people it fears. a: straight away. Lowest is best
