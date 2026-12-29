@@ -4,7 +4,7 @@
 // lived and grew over the wound (Byers and others 2014 and 2020). So here the ferns burn and most trees are left standing, blackened.
 // Guesses: how often fires came, what set them off (lightning, as today), how fast they moved, and how soon the ferns came back.
 import * as T from 'three';
-import {HALF,PERIOD,TILES} from './land.js?v=1806300000';
+import {HALF,PERIOD,TILES} from './land.js?v=1807300000';
 const {sin,cos,PI,hypot,min,max,abs,random,floor,exp,ceil}=Math,clamp=(v,a=0,b=1)=>min(b,max(a,v)),smooth=t=>{t=clamp(t);return t*t*(3-2*t)},rnd=(a,b)=>a+random()*(b-a);
 export const FIRE={
   cell:PERIOD/120,         // one patch of ground, about a metre across
@@ -77,7 +77,7 @@ export function wildfire(G){
   // The first fire anyone has is one they go and find: lightning strikes somewhere they can walk to, and it smokes for days.
   // Nothing says so, there is only the thunder and the smoke. If they never got to it, another comes within the next week
   const stay=new Map;let firstT=0;
-  function firstFire(){const e=G.me(),D=G.camp();if(!e||e.dead||!D)return;const F=D.first??={};if(F.done)return;if(G.hadFire()){F.done=1;return}if(stay.size||D.struck.length)return;if(F.at===undefined||F.sent){F.at=D.t+rnd(.4,FIRE.first)*G.daySecs;F.sent=0;return}if(D.t<F.at||G.rain()>.1)return;
+  function firstFire(){const e=G.me(),D=G.camp();if(!e||e.dead||!D)return;const F=D.first??={};if(F.done)return;if(G.hadFire()){F.done=1;return}if(stay.size||D.struck.some(o=>hypot(o.x-e.x,o.z-e.z)<3))return;if(F.at===undefined||F.sent){F.at=D.t+rnd(.4,FIRE.first)*G.daySecs;F.sent=0;return}if(D.t<F.at||G.rain()>.1)return;
     let k=-1;for(let i=0;i<500&&k<0;i++){const a=rnd(0,2*PI),r=rnd(.36,i<250?.8:1.3),x=e.x+cos(a)*r,z=e.z+sin(a)*r,q=at(x,z);if(q<0||!GR.inside(x,z,2)||fuel[q]<(i<350?.25:.12)||char[q]>.2)continue;let ok=true;for(let t=0;t<1&&ok;t+=.06)ok=G.dry(e.x+(x-e.x)*t,e.z+(z-e.z)*t);if(ok)k=q}
     if(k<0)return;const x=cx(k),z=cz(k);if(!light(k))return;spent=FIRE.most*.9;stay.set(k,FIRE.stay);F.sent=1;G.kept?.(name(k),FIRE.stay);G.strikeTree(x,z);G.thunder([x,z])}
 

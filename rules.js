@@ -2,8 +2,8 @@
 // Nothing in here draws anything, so it can be run and changed on its own. Distances are in the game's units (1 unit = 22 m), times in seconds.
 // A day in this world is about 288 seconds.
 
-import {SEEDS,isNut,kernelOf} from './grove.js?v=1806300000';
-import {SMOKE} from './winter.js?v=1806300000';
+import {SEEDS,isNut,kernelOf} from './grove.js?v=1807300000';
+import {SMOKE} from './winter.js?v=1807300000';
 /* ---------------- things ---------------- */
 // cap: the most you can carry. reach in metres. power: hit points a good hit takes off (a person has 100). point: the toughest hide it gets through (see toughness.js)
 export const THINGS={
@@ -273,3 +273,14 @@ export function looseAt(i,j,here){const x=(i+.15+.7*h1(i,j,1))*CELL,z=(j+.15+.7*
 /* ---------------- a spear held in the fire ---------------- */
 // Seconds over the flames until the point is hard, and until it is only a burnt stick. Fire makes wood a little harder but about a third easier to break (Ennos and Chan 2016), so it hits better and now and then it snaps (snap in THINGS)
 export const HARDEN=[6,13];
+
+/* ---------------- dying ----------------
+   A character dies for good. The world goes on without them: their camp, their body and what was on it stay where they are */
+// camp: nobody new starts within this of an old camp or body. people: nor of another player. table: coming down from the table is kept off an old camp too, until it has been found on foot.
+// found: how near you have to walk to know it again. out: how far off the next one is offered a start, at first. All in the game's units (22 m)
+export const LIVES={camp:10,people:6,hunter:1,table:4,found:.7,out:[12,24],
+  flesh:2.5*DAY,  // seconds until a body nothing has been at is down to bones. About right for a small body in the heat, with insects at it; a guess
+  bodies:40};     // how many are kept
+// what doesn't last on a body: soft food, fat and anything wet. Stone, bone, clay and wood are still there when the rest has gone
+export const SOFT=['beetle','seed','shoot','redseed','yellowseed','nut','soakseed','blood','green','crimson','plum','tallow','grease','oil','jelly','embers','torch'];
+export const remains=p=>p.meat>.6?'fallen':p.meat>.02?'gnawed':'bones';
