@@ -36,8 +36,15 @@ export function cool(b,dt){b.h=max(0,(b.h||0)-dt/BOIL.hold);if(!(b.h>0))b.g=min(
 
 /* ---------------- wounds ---------------- */
 // How likely a wound is to go bad if you leave it alone. A bite from something that eats meat is by far the worst, and worse still if it isn't fussy how old the meat is
-export const DIRT={bite:.62,scavenger:.14,tusk:.3,graze:.22,nick:.1};
-// A wound: {d: how deep, g: the chance that it goes bad, age, due: when that is settled, q: how bad it has got, care: how freshly washed, w: when it was last washed}
+export const DIRT={bite:.62,scavenger:.14,claw:.4,tusk:.3,graze:.22,nick:.1};
+// What did it. deep: how deep it goes for the harm it does. skin: the chance that it breaks the skin at all. bleed: how freely it bleeds for its depth. dirt: which line of DIRT
+// Claws open long shallow cuts that bleed a lot. Teeth go deeper and leave far more behind. A tusk or a spike makes one deep hole. A shove or a kick from something heavy mostly bruises
+export const HARMS={bite:{deep:2,skin:1,bleed:.5,dirt:'bite'},claw:{deep:1.4,skin:1,bleed:1.3,dirt:'claw'},tusk:{deep:2.6,skin:1,bleed:.7,dirt:'tusk'},spike:{deep:2.2,skin:.8,bleed:.7,dirt:'tusk'},knock:{deep:1,skin:.35,bleed:.3,dirt:'graze'}};
+// what an animal does it with, by its build. Thumb claws in the big plant-eaters and shoulder spikes in some armoured ones are in the bones. Which they'd use on you is a guess
+export const harmOf=(P,H)=>P.tusks?'tusk':P.diet==='meat'?'bite':H?.how==='swing'?'spike':P.biped?'claw':'knock';
+// secs: how long bleeding takes to slow to a third. harm: share of your hit points a second, for a wound bleeding as hard as it can. most: the most one wound bleeds
+export const BLEED={secs:30,harm:.012,most:.4},bleeding=(k,d)=>min(BLEED.most,(HARMS[k]?.bleed||0)*clamp(d,.1,1));
+// A wound: {d: how deep, g: the chance that it goes bad, age, due: when that is settled, q: how bad it has got, care: how freshly washed, w: when it was last washed, k: what did it, b: how much it is bleeding}
 export const WOUND={due:[1,3],most:4,again:50,sick:3*DAY,mend:1.3*DAY,start:.06,care:DAY,harm:.0045};
 export const newWound=(d,g,luck=Math.random())=>({d:clamp(d,.1,1),g:clamp(g,0,.95),age:0,due:DAY*(WOUND.due[0]+luck*(WOUND.due[1]-WOUND.due[0])),q:0,care:0,w:-1e9});
 // clean water takes most of the dirt out. Anything else puts more in
