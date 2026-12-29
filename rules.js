@@ -2,8 +2,8 @@
 // Nothing in here draws anything, so it can be run and changed on its own. Distances are in the game's units (1 unit = 22 m), times in seconds.
 // A day in this world is about 288 seconds.
 
-import {SEEDS,isNut,kernelOf} from './grove.js?v=1';
-import {SMOKE} from './winter.js?v=1';
+import {SEEDS,isNut,kernelOf} from './grove.js?v=1801300000';
+import {SMOKE} from './winter.js?v=1801300000';
 /* ---------------- things ---------------- */
 // cap: the most you can carry. reach in metres. power: hit points a good hit takes off (a person has 100). point: the toughest hide it gets through (see toughness.js)
 export const THINGS={
@@ -79,7 +79,7 @@ export const LUMP=6000,DAB={finger:1,palm:2.2,stick:.5,point:.25,hand:500,print:
 
 /* ---------------- skills ---------------- */
 // Skills grow by doing the thing. steps: how much practice each level takes. Add others here as they come
-export const SKILLS={build:{n:'Builder',steps:[4,18,50],learn:['You can see now how sticks could carry a floor, and how to leave a way in.','Your joints are tighter. What you put up stands more.','People could live in what you build.']},stalk:{n:'Stalker',steps:[90,360,1080],learn:['Your feet have started to find the quiet places by themselves.','You keep lower now, and it doesn’t slow you down as much.','You can move through a wood like something that lives there.']},grow:{n:'Plant growing',steps:[10,40,110],learn:['You’ve started to notice where things come up, and where they don’t.','Things come up best where something has died. You could help that along.','You know which seeds are worth stooping for.']},fire:{n:'Fire keeper',steps:[9,40,90],learn:['You’ve been round fire long enough to think you could make it yourself. It’ll be hard work.','You can feel when an ember is about to catch, and you have ideas about how to make a stick burn for longer.','Damp doesn’t beat you as often now.']},jump:{n:'Jumper',A:12,learn:{3:'You land softer than you did.',10:'Logs hardly slow you down now.',25:'You look at a gap and know.'}},climb:{n:'Climber',A:8,learn:{2:'Your fingers find the cracks by themselves.',5:'You’ve started to see a way up most things.',15:'You trust your feet on rock you’d once have walked away from.'}},mend:{n:'Healer',A:12,learn:{1:'You keep looking from the sticks to your leg.',5:'Your knots hold.'}},art:{n:'Artist',steps:[2500,8000,18000],learn:['You’ve worked out how to make green from leaves.','You’ve worked out how to make orange and a deep black, with fire.','You’ve worked out how to make paint from beetles and seeds.']}};
+export const SKILLS={build:{n:'Builder',steps:[4,18,50],learn:['You can see now how sticks could carry a floor, and how to leave a way in.','Your joints are tighter. What you put up stands more.','People could live in what you build.']},stalk:{n:'Stalker',steps:[90,360,1080],learn:['Your feet have started to find the quiet places by themselves.','You keep lower now, and it doesn’t slow you down as much.','You can move through a wood like something that lives there.']},grow:{n:'Plant growing',steps:[10,40,110],learn:['You’ve started to notice where things come up, and where they don’t.','Things come up best where something has died. You could help that along.','You know which seeds are worth stooping for.']},fire:{n:'Fire keeper',steps:[9,40,90],learn:['You’ve been round fire long enough to think you could make it yourself. It’ll be hard work.','You can feel when an ember is about to catch, and you have ideas about how to make a stick burn for longer.','Damp doesn’t beat you as often now.']},jump:{n:'Jumper',A:12,learn:{3:'You land softer than you did.',10:'Logs hardly slow you down now.',25:'You look at a gap and know.'}},climb:{n:'Climber',A:8,learn:{2:'Your fingers find the cracks by themselves.',5:'You’ve started to see a way up most things.',15:'You trust your feet on rock you’d once have walked away from.'}},strong:{n:'Strength',A:50,learn:{5:'Your arms don’t shake the way they did.',20:'You lift things without thinking about it now.'}},fit:{n:'Fitness',A:50,learn:{5:'You get your breath back sooner than you did.',20:'You could keep this pace up all day.'}},mend:{n:'Healer',A:12,learn:{1:'You keep looking from the sticks to your leg.',5:'Your knots hold.'}},art:{n:'Artist',steps:[2500,8000,18000],learn:['You’ve worked out how to make green from leaves.','You’ve worked out how to make orange and a deep black, with fire.','You’ve worked out how to make paint from beetles and seeds.']}};
 // Skills with an A have no top level. The first takes A of practice and each one after a tenth more, so you never stop getting better, only slower at it. skilled() is the level with its fraction, for anything that grows bit by bit
 export const skilled=(k,done=0)=>Math.log(1+done*.1/SKILLS[k].A)/Math.log(1.1);
 export const level=(k,done=0)=>SKILLS[k].A?Math.floor(skilled(k,done)+1e-9):SKILLS[k].steps.filter(s=>done>=s).length;
@@ -91,8 +91,9 @@ export const spring=(l,bone=1)=>({hop:.35*(1+l/25),gap:1.6*(1+l/25),safe:2.2*(1+
 // Climbing. need: how hard the next handhold is. steep: metres up for each metre along. hold: 0 for smooth rock, 1 for cracks everywhere. bare trunks are like smooth rock, branches like a ladder, and a loop of rope does most of the work on a bare one
 export const HANDHOLD=.7;
 export const rockNeed=(steep,hold)=>.5*Math.min(1,Math.max(0,(steep-1.7)/4))+.5*(1-hold);
-export const trunkNeed=(bare,loop)=>bare?loop?.14:.6:.09;
-export const slips=(need,l,tired,wet)=>Math.min(.9,.5*(need+.22*wet+.35*tired)**1.5*(1-knack(l)));
+// up is how many metres you are off the ground: branches get thin, and somebody new to it is soon out of their depth
+export const trunkNeed=(bare,loop,up=0,l=0)=>bare?loop?.14:.6:Math.min(.9,.09+Math.max(0,up-2)*.12/(1+l/6));
+export const slips=(need,l,tired,wet)=>Math.min(.9,.5*(need+.22*wet+.35*tired)**1.5*(1-knack(l))**2);
 export const catches=(l,tired)=>(.55+.35*knack(l))*(1-.5*tired);
 // how high the first branches start, as a share of the tree, and the tallest bare trunk you'd try without a rope, in metres. ROPE_AT is the climbing level at which a rope and a trunk give you the idea
 export const LIMBS={conifer:.34,araucaria:.55,ginkgo:.5,snag:.3},shin=l=>1.8*(1+l/20),ROPE_AT=5;
@@ -100,6 +101,36 @@ export const LIMBS={conifer:.34,araucaria:.55,ginkgo:.5,snag:.3},shin=l=>1.8*(1+
 export const TREETOP={conifer:'seed',ginkgo:'yellowseed',araucaria:'nut'};
 // A sprained ankle: seconds until it stops hurting, how fast you limp, and how much slower it mends while you walk on it. rough: the chance that a hard bite or knock gives you one, for each whole life's worth of harm. All guesses
 export const SPRAIN={secs:1.2*288,pace:.8,walking:.7,rough:.6};
+/* ---------------- your body ---------------- */
+// Weight is flesh: 1 is ordinary, 0 is skin and bone, 2 is stout, and most is as far as it goes. It moves by what you eat against what you burn, over days. The game never says any of this. All the numbers here are guesses.
+// per: bellyfuls of food in one step of flesh. day: the most of a bellyful your body can lay down in a day. spare: how much more than a full belly it keeps hold of; the rest is wasted
+// lean: with less than this in your belly you live partly off yourself, and with none, wholly. run: the share of what running burns that comes straight off you. fed: with more than the first in your belly you fill out a little, at most by the second as a share of what you burn
+export const FLESH={most:2.5,per:4,day:.5,spare:1,lean:.5,run:.12,fed:[.6,.3]};
+const over=w=>Math.max(0,w-1),thin=w=>Math.max(0,1-w);
+// one moment of it. w: flesh, extra: food past a full belly still to be laid down, used: how much of a bellyful you burnt just now. Gives [flesh, extra]
+export function fleshStep(w,extra,belly,used,dt,run){const e=Math.min(extra,FLESH.day*dt/DAY),off=used*(Math.max(0,1-belly/FLESH.lean)+(run?FLESH.run:0))*Math.min(1.5,w)-used*FLESH.fed[1]*Math.max(0,(belly-FLESH.fed[0])/(1-FLESH.fed[0]))*Math.max(0,1.2-w);
+  return[Math.min(FLESH.most,Math.max(0,w+(e-off)/FLESH.per)),extra-e]}
+// tough: how much harm you can take. wane: how fast you starve once your belly is empty
+export const tough=w=>1+.25*over(w)-.2*thin(w),wane=w=>(1+.8*thin(w))/(1+1.5*over(w));
+// padded: how much longer you take to get cold. stifled: how much faster work wears you out in the heat, heat being 0 to 1. Fat keeps warmth in, which is good at night and bad at noon
+export const padded=w=>1+.5*over(w)-.3*thin(w),stifled=(w,heat)=>1+.4*over(w)*heat;
+// What you carry, in kilos each. Anything not named here is .15, a piece of food .8
+export const KILOS={stick:.6,stone:1.1,flint:.4,fibre:.1,knife:.3,axe:1.4,spear:1.2,hardspear:1.2,bonespear:1.3,tuskspear:1.6,bone:.8,tusk:1.5,log:9,rope:1.5,made:.9,torch:.7,red:.7,yellow:.7,grey:.7,white:.7,kindling:.4,twigs:.3,firesticks:.6,nut:.1};
+export const laden=(bag,food)=>{let k=food*.8;for(const q in bag)k+=(bag[q]||0)*(KILOS[q]??.15);return k};
+// Strength and fitness have no top level. strain is the one sum behind it all: your weight and your load against your strength, 1 for an ordinary beginner with empty hands. Twice the weight at the same strength is twice the strain
+// bones: how much harder all of that comes down on your legs in a fall
+export const PERSON=60,total=(w,load)=>.7+.3*w+load/PERSON,strain=(w,load,strong)=>total(w,load)/(1+strong/50),bones=(w,load)=>Math.max(1,total(w,load));
+// Fitness is how much breath you have in all, and the more you have the sooner it comes back. What the game keeps is the share of it that's left, so a bigger tank empties more slowly
+export const tank=fit=>1+fit/50,
+// how much faster running and jumping wear you out
+  winded=(s,w,fit)=>Math.sqrt(s)*(1+.25*over(w)+.15*thin(w))/tank(fit);
+// how fast you run, against somebody ordinary with empty hands. Being weak for your weight slows you a good deal; being strong for it helps less and less, and so does being fit. The quickest hunters, at about 3.3 metres a second to your 2.8, stay ahead of all but the very best
+export const swift=(s,fit)=>s**(s>1?-.35:-.1)*(1+fit/50)**.05;
+// Climbing costs you all the time, and you get some of it back all the time, so somebody strong, light and practised enough can go on for as long as they like. need is how hard the handhold is
+// BREATH: what comes back each second, of 1. grips: how much of the cost goes on when you're only hanging there, from smooth rock to cracks, on a bare trunk, and with a rope round it
+export const BREATH=.03;
+export const pull=(need,s,l)=>{const q=1-knack(l);return(.035+.07*need)*s**1.2*(.35+.65*q+.8*q**6)};
+export const hang={rock:h=>.9-.7*h,bare:.85,loop:.1,limb:need=>Math.max(0,need-.09)*.9};
 // A broken leg, in seconds spent on foot. A guess, and far quicker than a real one. Without a splint you can only drag yourself along. walking: how much slower it knits while you move. tied: how fast you hobble in a splint. bent: how long you go on feeling one that knit crooked
 // alone and helped: how good a splint is when you tie it yourself, and when a friend does
 export const BREAK={secs:6*288,walking:.6,tied:.65,bent:20*288,crooked:.6,learn:60,stick:2,fibre:2,alone:.4,helped:.9};
