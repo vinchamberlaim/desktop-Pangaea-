@@ -1,25 +1,25 @@
 import * as T from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
-import {BUGGROUP,RARITY} from './cast.js?v=1798960000';
-import {SCENES} from './scenes.js?v=1798960000';
-import * as LAND from './land.js?v=1798960000';
-import {ground as makeGround} from './ground.js?v=1798960000';
-import {far as makeFar} from './far.js?v=1798960000';
-import {HUMANS,humanLine} from './humans.js?v=1798960000';
-import {windSeed,wind as W1,TOP,blow,windWord,shed,drift,clearScent,cloud,whiff,scentAt,track,carry} from './scent.js?v=1798960000';
-import {rate,senseLine} from './senses.js?v=1798960000';
-import {camp} from './camp.js?v=1798960000';import {wheel} from './wheel.js?v=1798960000';
-import {tracks as makeTracks,heading} from './tracks.js?v=1798960000';
-import {sheets} from './traits.js?v=1798960000';
-import {foodweb} from './foodweb.js?v=1798960000';
-import {herds} from './herds.js?v=1798960000';
-import {wildfire} from './wild.js?v=1798960000';
-import {stalk,WADE,STANCE} from './stalk.js?v=1798960000';
-import {sight as makeSight} from './sight.js?v=1798960000';
-import {sky as makeSky,veil} from './sky.js?v=1798960000';
-import {net} from './net.js?v=1798960000';
-import {crew,COLOURS} from './crew.js?v=1798960000';
-import {toggleSound,soundOn,listen,cry,mood,anchorBeds,foley,hasBank} from './sound.js?v=1798960000';
+import {BUGGROUP,RARITY} from './cast.js?v=1';
+import {SCENES} from './scenes.js?v=1';
+import * as LAND from './land.js?v=1';
+import {ground as makeGround} from './ground.js?v=1';
+import {far as makeFar} from './far.js?v=1';
+import {HUMANS,humanLine} from './humans.js?v=1';
+import {windSeed,wind as W1,TOP,blow,windWord,shed,drift,clearScent,cloud,whiff,scentAt,track,carry} from './scent.js?v=1';
+import {rate,senseLine} from './senses.js?v=1';
+import {camp} from './camp.js?v=1';import {wheel} from './wheel.js?v=1';
+import {tracks as makeTracks,heading} from './tracks.js?v=1';
+import {sheets} from './traits.js?v=1';
+import {foodweb} from './foodweb.js?v=1';
+import {herds} from './herds.js?v=1';
+import {wildfire} from './wild.js?v=1';
+import {stalk,WADE,STANCE} from './stalk.js?v=1';
+import {sight as makeSight} from './sight.js?v=1';
+import {sky as makeSky,veil} from './sky.js?v=1';
+import {net} from './net.js?v=1';
+import {crew,COLOURS} from './crew.js?v=1';
+import {toggleSound,soundOn,listen,cry,mood,anchorBeds,foley,hasBank} from './sound.js?v=1';
 // which moment to show: the part after # in the address
 const SC=SCENES.find(s=>s.key===decodeURIComponent(location.hash.slice(1)))||SCENES[0],{BIG,BUGS,LOOK}=SC,SENSES=rate([...BIG,...BUGS].filter(r=>HUMANS[r[0]]));
 const $=i=>document.getElementById(i),{sin,cos,PI,hypot,min,max,abs,random,sqrt,floor}=Math;
@@ -216,7 +216,7 @@ function makePlants(){
   let s=3;const r=()=>(s=(s*16807)%2147483647)/2147483647;
   for(let k=0;k<90000;k++){const x=(r()*2-1)*2.9,z=(r()*2-1)*2.9,h=ht(x,z);if(h<.0035||slope(x,z)>1.6)continue;const put=(t,sz,sy=1)=>plants[t].list.push([x,h,z,sz,r()*6.3,sy]);SC.sow(r,put,{x,z,h,sl:slope(x,z),H:HX},(t,sz)=>{if(trees.length>1500||trees.some(t=>hypot(t.x-x,t.z-z)<.036))return;put(t,sz);trees.push({x,z,y:h,h:sz,r:sz*.03,k:t})})}}
 // everything growing on the ground held here, from the tiles it came with
-function stockPlants(){for(const k in plants)plants[k].list.length=0;trees.length=0;for(const t of GR.held){for(const k in t.plants){const L=plants[k].list;for(const p of t.plants[k])L.push(p)}for(const o of t.trees)trees.push(o)}obsG=null;plantAt=null}
+function stockPlants(){for(const k in plants)plants[k].list.length=0;trees.length=0;for(const t of GR.held){for(const k in t.plants){const L=plants[k].list;for(const p of t.plants[k])L.push(p)}for(const o of t.trees)trees.push(o)}CAMP?.GROVE.stock();obsG=null;plantAt=null}
 /* ---------- a living carpet: small ferns, moss cushions and horsetail shoots. It follows the table about, all worked out on the graphics chip ---------- */
 const carpet=[],uCN={value:new T.Vector2};
 function makeCarpet(){if(SC.sow)return;const mkP=()=>NP();let P=mkP();for(let i=0;i<6;i++){const a=i*2.4,k=i/6;leafCard(P,V(0,0,0),V(cos(a),1.15-.8*k,sin(a)).normalize(),rnd(.8,1.05),.36,.55,2)}const fern=geo(P);
@@ -1299,7 +1299,7 @@ const bar=v=>$('load').querySelector('b').style.width=v*100+'%',tick=()=>new Pro
     VIEW=makeSky({GR,kx,kz,toward:(x,z)=>heading(Math.atan2(-z,x)),cam,W,wor,S,OFF,ht,wl,clip,beasts,dome,fogs,told,tell,look,metre,sight:SIGHT,pals:PALS,book:BOOK,light:mistCol,me:()=>ME,now:()=>time,night:()=>night,busy:()=>!!CAMP?.busy(),body:b=>bodyGeo(b.row,2,b.vr),fit:n=>fitWin(n,n),walkFov,replant:()=>{plantAt=null},menu:()=>menu(false),aim:y=>ctl.target.set(0,y,0),camera:()=>inAR?R.xr.getCamera():cam,head:()=>PP,headYaw:()=>yawOf(PQ),shut:()=>!!CAMP?.easel.isOpen||[...document.querySelectorAll('.dlg')].some(d=>!d.hidden),
       // small things in the air and underfoot, that would give away what is under the cloud
       hush(){for(const o of[drifts,puffs,fluff,rain,TRACKS?.mesh,...swarms.map(w=>w.im)])if(o)o.visible=false},shown(){for(const o of[drifts,puffs,TRACKS?.mesh])if(o)o.visible=true;try{localStorage.setItem('skytold',JSON.stringify(told))}catch{}}})}
-  if(SC.BUGS.length)WHEEL=wheel({me:()=>ME,camp:()=>CAMP,stance}),CAMP=camp({inside,shut:()=>WHEEL.shut(),ht,hw,wl,slope,woodAt,wetAt:(x,z)=>at(FR,x,z),salt:(x,z,d=.1)=>coast(x,z)<d,bones:bonesG,skeletons:()=>[...relics.map(r=>r.o),...beasts.filter(b=>b.bn).map(b=>b.bn)],wetSeason:()=>wetSeason(today()),trees,plants,beasts,solid,wor,W,S,OFF,HUMANS,clip,PX,TIME,WD,WX,light:mistCol,extra:readTracks,learn:(...a)=>STALK?.learn(...a),keep:()=>STALK?.keep(),carry,nose:b=>noseOf(b),disturb:(...a)=>STALK?.disturb(...a),ripple,rain:()=>rainLv,night:()=>night,now:()=>time,me:()=>ME,nearL:()=>nearL,blocked:()=>{obsG=null},mine,take,friends,myName:()=>CREW.name,world:CREW.world,
+  if(SC.BUGS.length)WHEEL=wheel({me:()=>ME,camp:()=>CAMP,stance}),CAMP=camp({lead:()=>!NET?.on||NET.leading(),replant:()=>{plantAt=null},burnt:(x,z)=>WILD?WILD.charAt(x,z):0,hot:(x,z)=>!!WILD?.hot(x,z),inside,shut:()=>WHEEL.shut(),ht,hw,wl,slope,woodAt,wetAt:(x,z)=>at(FR,x,z),salt:(x,z,d=.1)=>coast(x,z)<d,bones:bonesG,skeletons:()=>[...relics.map(r=>r.o),...beasts.filter(b=>b.bn).map(b=>b.bn)],wetSeason:()=>wetSeason(today()),trees,plants,beasts,solid,wor,W,S,OFF,HUMANS,clip,PX,TIME,WD,WX,light:mistCol,extra:readTracks,learn:(...a)=>STALK?.learn(...a),keep:()=>STALK?.keep(),carry,nose:b=>noseOf(b),disturb:(...a)=>STALK?.disturb(...a),ripple,rain:()=>rainLv,night:()=>night,now:()=>time,me:()=>ME,nearL:()=>nearL,blocked:()=>{obsG=null},mine,take,friends,myName:()=>CREW.name,world:CREW.world,
     sound:(k,m,v,p)=>{if(soundOn()&&onT(p,1.05))foley(k,m,v,()=>toW(p))},splash,call,flee,after,tell,die,press,
     look:()=>(ME.vr?vc.set(0,0,-1).applyQuaternion(PQ).applyAxisAngle(Yx,-ME.wy):cam.getWorldDirection(vc)).clone(),// Your arms hang from shoulders, not from the screen: they face where you face, never lean over with the phone, and follow you only part of the way as you look up and down. aim: 0 at rest, 1 striking, when they go right where you look.
     // Answers how much to draw them in, across and down, so that they stay in sight whichever way up the phone is
