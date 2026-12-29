@@ -1,7 +1,7 @@
 // Painting on rock with whatever you have: a finger, a whole hand, a chewed stick, a pointed stick, a mouthful of colour blown round your hand, and a wet thumb to rub out.
 // A painting is kept as strokes, not as a picture: {t: tool, c: colour, s: seed, p: [x,y, x,y, ...] in thousandths of its width}.
 // The same strokes always come out the same, so a painting can be stored small and sent to other phones. It is only for fun: nothing in the game depends on one.
-import {PAINTS,DAB,SKILLS,level} from './rules.js?v=1807300000';
+import {PAINTS,DAB,SKILLS,level} from './rules.js?v=1808300000';
 const {sin,cos,PI,hypot,min,max,floor}=Math;
 export const PW=768,PH=512,TOOLS={finger:'Finger',palm:'Hand',stick:'Chewed stick',point:'Pointed stick',hand:'Blow round your hand',thumb:'Wet thumb'};
 export const MOST=9000; // numbers in one painting, all strokes together
