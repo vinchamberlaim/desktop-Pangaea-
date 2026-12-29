@@ -12,6 +12,7 @@
 // Plants, bugs and small water life are only numbers, one of each for every patch, where 1 is the usual amount. The animals nobody is near:
 // each is looked at about once a second, and a hunter's search for prey happens only when it's hungry.
 // Hunger: 0 is full, 1 is hungry and looking, 2 is dead. All times are in days of this world, and a day is about five minutes.
+import {tenant} from './caves.js?v=1798700000';
 import {TRAITS,COUNTRY,fits} from './traits.js?v=1798700000';
 const {hypot,min,max,abs,random,floor,sin,cos,round,ceil,sqrt,exp,PI}=Math,rnd=(a,b)=>a+random()*(b-a),clamp=(v,a=0,b=1)=>min(b,max(a,v)),M=1/22;
 export const RULES={
@@ -69,6 +70,8 @@ export function foodweb(G){
       const n=G.vary(p.x,p.z,q*7.31),e=min(r[4]*1.2,r[4]*W/USUAL[s.realm]*(here(r[3])==='W'||r[3]===reg?1:.45)*(.15+1.9*n));if(e<.03)continue;L.push([id,r,s,on,w,W,e]);all+=e}
     const room=max(0,RULES.crowd-p.homes.length)/max(1,all),k=min(1,room);
     for(const[id,r,s,on,w,W,e]of L){const g=s.groups?max(2,round(r[4]*.7)):1,n=g*floor(e*k/g+R());if(!n)continue;p.hope[id]=(p.hope[id]||0)+n;let o=null;for(let m=0;m<n;m++){if(!m||!s.groups){const t=R()*W;o=on[max(0,w.findIndex(v=>v>=t))]}p.homes.push([id,o.x+(R()-.5)*.25,o.z+(R()-.5)*.25,.3])}}
+    // and whoever has the caves here, a few of them, if anybody has: see caves.js
+    for(const c of G.caves||[]){const at=c.sort_==='small'?c.deep:c.mid;if(ix(at.x)!==p.i||ix(at.z)!==p.j)continue;const w=tenant(c,TRAITS,fits,G.country(c.x,c.z));if(!w||!row[w[0]])continue;p.hope[w[0]]=(p.hope[w[0]]||0)+w[1];for(let m=0;m<w[1];m++)p.homes.push([w[0],at.x,at.z,.05])}
     return p}
   // the first time anybody comes near: everyone who lives here is written down
   function stock(p){if(p.done)return;survey(p);p.done=1;p.t=today();const nth={};p.homes.forEach(([id,x,z,far],n)=>{const q='n'+p.k+','+n,m=nth[id]=(nth[id]??-1)+1;p.notes.set(q,{q,id,x,z,far,n:1,tame:far>.5?G.tame(id,m):0})});p.news=1}

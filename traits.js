@@ -53,6 +53,7 @@ export const FIELDS={
   // where it lives
   range:n('territory',.01,60,'m','How far from its home spot it ranges when well fed'),
   roams:n('territory',1,2,'x','How much that stretches when starving'),
+  caves:n('territory',0,1,'','How readily it shelters or lives in a cave. 0 is never'),
   apart:n('territory',0,1,'','How hard it keeps rivals away from its home spot'),
   territorial:y('territory','Holds a territory'),
   groups:y('territory','Lives in groups'),
@@ -289,8 +290,13 @@ function sheet(r,bug){const id=r[0],k=r[1],H=HUMANS[id],S=SENSES[id],t=toughness
   else{const w=ways[id]||WAYS[k];Object.assign(s,{range:r2(clamp((hunts?9.5:6.5)*L0**.35*w.range,1.6,40)),roams:hunts?1.7:1.35,apart:w.apart,territorial:w.apart>=.4,groups:!!w.groups,social:r2(w.groups?.95-.4*w.apart:clamp(.35-.3*w.apart+.2*w.guards,0,1)),migrates:realm==='land'&&(GOES.test(k)&&L0>=2.5||FOLLOWS.test(k)&&L0>=4&&hash(id)<.5),season:w.season,fights:w.fights,fightsMates:w.fights>=.3,bigger:w.bigger,rivals:w.fights>=.1?w.rivals:'none',guards:w.guards})}
   Object.assign(s,{see:S?.see,hear:S?.hear,smell:S?.smell,tracks:S?.track,nocturnal:S?S.active!=='day':undefined,daytime:S?S.active!=='night':undefined,runs:H?.awake[0],ignores:H?.awake[1],warns:H?.awake[2],attacks:H?.awake[3],notices:H?.at});
   const w=bug?null:ways[id]||WAYS[k];s.sure={food:f.sure,life:bug?'living':B.sure,territory:bug?'living':w.st,mating:bug?'living':w.sm};
+  s.caves=caveUse(id,k,s,bug);
   const land=lands[id]||(bug?BUGLANDS[/^(lake|sea|shore)$/.test(realm)?realm:k]:LANDS[/^(lake|sea)$/.test(realm)?realm:k==='lizard'&&realm==='shore'?'shore':k]);s.suits=Object.fromEntries(COUNTRY.map((c,i)=>[c,land?.v[i]]));s.sure.country=land?.sure;
   s.why={country:land?.why,food:f.why,life:LIFEWHY[s.sure.life]+'.',mating:bug?'Rated like its living relatives.':w.why};return s}
+// Who uses caves. The small kinds found in old cave fills in limestone probably lived in or round them, though the bones could have been washed in.
+// For anything bigger it is a guess from living animals: leopards, hyenas and wolves den in caves, and grazers and giants don't. Bugs: cockroaches, spiders and beetles take to caves today.
+const CAVED=/^(Clevosaurus|Diphydontosaurus|Planocephalosaurus|Tricuspisaurus|Variodens|Kuehneotherium|Morganucodon|Eozostrodon)$/,CAVEISH=/^(Pendraig|Thecodontosaurus|Pantydraco|Asylosaurus|Terrestrisuchus)$/;
+const caveUse=(id,k,s,bug)=>bug?({roach:.9,spider:.6,beetle:.5,fly:.4,hopper:.3})[k]&&s.realm==='land'?({roach:.9,spider:.6,beetle:.5,fly:.4,hopper:.3})[k]:0:s.realm!=='land'||k==='man'?0:CAVED.test(id)?.9:CAVEISH.test(id)?.5:s.burrows?.4:s.length<.7&&s.hide<4?.45:s.length<1.1?.2:s.prey>=.4&&s.length<=5&&s.weight<450?.45:0;
 export const TRAITS={};
 // fills in the sheet for everybody. senses.js must have been filled first, with rate()
 export function sheets(BIG,BUGS){for(const r of BIG)TRAITS[r[0]]=sheet(r,0);for(const r of BUGS)TRAITS[r[0]]=sheet(r,1);return TRAITS}
