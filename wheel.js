@@ -2,7 +2,7 @@
 // Everything else that used to stand on the screen is reached from here, so the world stays in view. To add something, give it a place in spots() or in a sub-menu.
 // The old buttons are still in the page, unseen in Walk, and the menu presses them: what they do is decided where it always was.
 const $=i=>document.getElementById(i),{PI,cos,sin,hypot,atan2,round}=Math,NS='http://www.w3.org/2000/svg';
-const I={hand:'M8 12V5.500a1.500 1.500 0 0 1 3 0V11M11 10.500V4a1.500 1.500 0 0 1 3 0v6.500M14 11V5.500a1.500 1.500 0 0 1 3 0V14c0 4-2 6.500-5.500 6.500-3 0-4.300-1.500-5.700-4.300L4 12.800c-.6-1.500 1.300-2.500 2.300-1.200L8 14',
+const I={exit:'M13 4H5v16h8M10 12h11M17 8l4 4-4 4',hand:'M8 12V5.500a1.500 1.500 0 0 1 3 0V11M11 10.500V4a1.500 1.500 0 0 1 3 0v6.500M14 11V5.500a1.500 1.500 0 0 1 3 0V14c0 4-2 6.500-5.500 6.500-3 0-4.300-1.500-5.700-4.300L4 12.800c-.6-1.500 1.300-2.500 2.300-1.200L8 14',
   stick:'M5 20L18 4M11.500 12l5 1',stone:'M4 15l2.500-6L12 6l6 2.500 2 6-4 4H7z',knife:'M12 3l3.500 5-2 7h-3l-2-7zM10.500 15v6h3v-6',axe:'M7 21L15 5M10.500 5.500c3-3 7-2 9 1.500l-4.500 4.500z',spear:'M4 20L16.500 7.500M20.500 3.500l-1.500 6-4.500-4.500z',
   torch:'M8 21l4-9M13 12c-3-1-3.500-4-1-6.500 0 1.500 1 2 1.500 1 .5-1.500 0-3 0-4 3 2 5 5 3.500 7.500-.8 1.500-2.300 2.300-4 2z',food:'M14.500 3.500a6 6 0 0 1 5 9.500c-2 2.800-5.500 3-8 2l-3 3a1.900 1.900 0 1 1-2.700 1.200A1.900 1.900 0 1 1 7 16.500l2.600-2.900c-1-2.600-.8-6 2-8.500a5.800 5.800 0 0 1 2.900-1.600z',
   bag:'M5 9h14l-1.500 11h-11zM8.500 9a3.500 3.500 0 0 1 7 0',sneak:'M4 18h16M6 14c2-4 5-6 8-6l3 2M14 8a2 2 0 1 1 3.500-1.500',walk:'M8 21l3-6.500L10 9l4 1 3 2.500M10 9l-3 1.500-1 3M11 14.500l3.500 2L16 21M13 2.500a2 2 0 1 0 .1 0',loud:'M4 10v4h3l5 4V6L7 10zM15.500 9a4 4 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11',
@@ -35,7 +35,7 @@ export function wheel({me,camp,stance}){
     btn('bag','Bag',()=>$('pack').click()),
     st==='crawl'?null:btn('loud',st==='loud'?'Calm down':'Be loud',()=>stance(st==='loud'?'walk':'loud')),
     btn('menu','Menu',()=>$('menu').click()),
-    btn('up','Stop walking',()=>$('up').click()),
+    btn('exit','Exit',()=>$('up').click()),
     $('sky')&&!$('sky').hidden?btn('sky','Look from above',()=>$('sky').click()):null,
     st==='crawl'?null:btn('sneak',st==='sneak'?'Stand up':'Sneak',()=>stance(st==='sneak'?'walk':'sneak'))]};
   function point(i){if(i===on)return;on=i;[...R.children].forEach(b=>b.classList.toggle('on',+b.dataset.i===i));if(i>=0)try{navigator.vibrate?.(8)}catch{}}

@@ -1,15 +1,26 @@
 // Every voice in the world, made from scratch in the browser and placed where the animal is.
 // Nobody knows what these animals sounded like. Croc relatives get closed-mouth booms and hisses, as living crocs make;
 // dinosaurs get the same kind of low boom; elephants, horses and people are modelled on living ones.
-let ac=null,out,dry,far,lp,on=false,noise,live=0;const last=new Map;
+// on from the start unless it was turned off last time. Browsers only let a page make noise after a tap or a key, so the first of those starts it
+let ac=null,out,dry,far,lp,on=(()=>{try{return localStorage.getItem('sound')!=='0'}catch{return true}})(),noise,live=0;const last=new Map;
 const rnd=(a,b)=>a+Math.random()*(b-a);
 export const soundOn=()=>on;
-export async function toggleSound(want=!on){if(want&&!ac){ac=new (window.AudioContext||window.webkitAudioContext)();
+export function toggleSound(want=!on){on=want;if(on)wake();else ac?.suspend().catch(()=>{});return on}
+// the same, and remembered for next time
+export function keepSound(want=!on){try{localStorage.setItem('sound',want?1:0)}catch{}return toggleSound(want)}
+// A phone call or another app can take the sound away, and phones don't always give it back. So it's asked for again on coming back to the page
+// and on every tap. Never waited for: in the middle of a call the answer may not come until the call ends
+let renewed=0,checking=0;
+function wake(){if(!on||document.hidden)return;if(!ac||ac.state==='closed')start();if(!bank&&!loading)loadBank();if(ac.state!=='running')ac.resume().catch(()=>{});
+  // some phones say it's running when nothing is coming out, and the clock in it has stopped. Then only a new one helps
+  if(!checking){const a=ac,t=a.currentTime;checking=setTimeout(()=>{checking=0;if(on&&!document.hidden&&a===ac&&a.state==='running'&&a.currentTime===t&&performance.now()-renewed>1e4){renewed=performance.now();a.onstatechange=null;a.close().catch(()=>{});start();ac.resume().catch(()=>{})}},900)}}
+for(const e of['pointerup','touchend','click','keydown'])addEventListener(e,wake,{capture:true,passive:true});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)ac?.suspend().catch(()=>{});else wake()});addEventListener('pageshow',()=>{if(ac)wake()});
+function start(){last.clear();moving.clear();ac=new (window.AudioContext||window.webkitAudioContext)();ac.onstatechange=()=>{if(ac.state!=='running'&&ac.state!=='closed'&&on&&!document.hidden)ac.resume().catch(()=>{})};
     out=ac.createGain();out.gain.value=3.2;const sq=ac.createDynamicsCompressor(),lim=ac.createDynamicsCompressor();sq.threshold.value=-16;sq.ratio.value=5;lim.threshold.value=-5;lim.ratio.value=20;lim.knee.value=0;lim.attack.value=.001;const master=ac.createGain();master.gain.value=.6;out.connect(sq).connect(lim).connect(master).connect(ac.destination);dry=ac.createGain();dry.connect(out);
     // a valley to echo round in
     far=ac.createConvolver();const n=ac.sampleRate*3.2|0,b=ac.createBuffer(2,n,ac.sampleRate);for(let c=0;c<2;c++){const d=b.getChannelData(c);let y=0;for(let i=0;i<n;i++){const t=i/ac.sampleRate,k=.06+.3*Math.exp(-t*2);y+=k*((Math.random()*2-1)-y);d[i]=y*Math.exp(-t*1.7)*(1+(Math.abs(t-.31-c*.05)<.03?2.2:0)+(Math.abs(t-.74+c*.04)<.04?1.4:0))}}far.buffer=b;const w=ac.createGain();w.gain.value=.8;far.connect(w).connect(out);
-    const m=ac.sampleRate*2;noise=ac.createBuffer(1,m,ac.sampleRate);const d=noise.getChannelData(0);for(let i=0;i<m;i++)d[i]=Math.random()*2-1;beds();loadBank()}
-  on=want;if(ac)await(on?ac.resume():ac.suspend());return on}
+    const m=ac.sampleRate*2;noise=ac.createBuffer(1,m,ac.sampleRate);const d=noise.getChannelData(0);for(let i=0;i<m;i++)d[i]=Math.random()*2-1;beds()}
 const nz=(t,dur)=>{const s=ac.createBufferSource();s.buffer=noise;s.loop=true;s.start(t,Math.random()*1.5);s.stop(t+dur);return s};
 // one voice: pitch path, roughness, breath and a throat shape
 function voice(dst,o){const t=ac.currentTime+(o.at||0)+.01,D=o.dur,g=ac.createGain(),P=o.pitch,osc=ac.createOscillator(),o2=ac.createOscillator();osc.type=o.wave||'sawtooth';o2.type='triangle';for(const[q,k]of[[osc,1],[o2,.5]]){q.frequency.setValueAtTime(P[0]*k,t);P.forEach((p,i)=>i&&q.frequency.linearRampToValueAtTime(p*k,t+D*i/(P.length-1)));q.start(t);q.stop(t+D+.05)}
@@ -20,8 +31,8 @@ function voice(dst,o){const t=ac.currentTime+(o.at||0)+.01,D=o.dur,g=ac.createGa
   g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(o.vol,t+D*(o.up||.18));g.gain.setValueAtTime(o.vol,t+D*(o.hold||.55));g.gain.exponentialRampToValueAtTime(.0008,t+D);g.connect(dst);return(o.at||0)+D}
 const hiss=(dst,o)=>{const t=ac.currentTime+(o.at||0)+.01,s=nz(t,o.dur+.05),f=ac.createBiquadFilter(),g=ac.createGain();f.type='bandpass';f.frequency.setValueAtTime(o.f[0],t);f.frequency.linearRampToValueAtTime(o.f[1],t+o.dur);f.Q.value=o.q||1;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(o.vol,t+o.dur*.15);g.gain.exponentialRampToValueAtTime(.0008,t+o.dur);s.connect(f).connect(g).connect(dst);return(o.at||0)+o.dur};
 // real animals underneath the big voices: cattle, pigs, crows, dogs and snoring, slowed to the size of the caller and layered
-let bank=null;const CUT={"moo":[[0.1,1.74],[1.96,1.16],[3.24,2.03],[5.39,1.95],[7.46,1.34],[8.92,1.22]],"growl":[[10.26,2.08],[12.46,0.78],[13.36,1.27],[14.75,1.27]],"grunt":[[16.14,0.32],[16.58,0.3],[17.0,0.3],[17.42,0.3]],"squeal":[[17.84,1.06],[19.02,1.73],[20.87,1.4],[22.39,0.52]],"rattle":[[23.03,1.6],[24.75,1.14],[26.01,1.45]],"croak":[[27.58,0.63],[28.33,0.83],[29.28,0.42],[29.82,0.47]],"bark":[[30.41,0.27],[30.8,0.35]]},used={};
-async function loadBank(){try{const r=await fetch('voices.mp3?v=1822300000');if(r.ok)bank=await ac.decodeAudioData(await r.arrayBuffer())}catch{}}
+let bank=null,loading=false;const CUT={"moo":[[0.1,1.74],[1.96,1.16],[3.24,2.03],[5.39,1.95],[7.46,1.34],[8.92,1.22]],"growl":[[10.26,2.08],[12.46,0.78],[13.36,1.27],[14.75,1.27]],"grunt":[[16.14,0.32],[16.58,0.3],[17.0,0.3],[17.42,0.3]],"squeal":[[17.84,1.06],[19.02,1.73],[20.87,1.4],[22.39,0.52]],"rattle":[[23.03,1.6],[24.75,1.14],[26.01,1.45]],"croak":[[27.58,0.63],[28.33,0.83],[29.28,0.42],[29.82,0.47]],"bark":[[30.41,0.27],[30.8,0.35]]},used={};
+async function loadBank(){loading=true;try{const r=await fetch('voices.mp3?v=1823300000');if(r.ok)bank=await ac.decodeAudioData(await r.arrayBuffer())}catch{}loading=false}
 function smp(dst,kind,rate,vol,at=0,bend=[1,1,.9],cut=9000){const L=CUT[kind];let i=Math.random()*L.length|0;if(i===used[kind])i=(i+1)%L.length;used[kind]=i;const[o,d]=L[i],D=d/rate/((bend[0]+bend[1]+bend[2])/3),t=ac.currentTime+at+.01,q=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();q.buffer=bank;const R=q.playbackRate;R.setValueAtTime(rate*bend[0],t);R.linearRampToValueAtTime(rate*bend[1],t+D*.35);R.linearRampToValueAtTime(rate*bend[2],t+D);
   f.type='lowpass';f.frequency.value=cut;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol*2.6,t+.02);g.gain.setValueAtTime(vol*2.6,t+D*.8);g.gain.linearRampToValueAtTime(0,t+D);q.connect(f).connect(g).connect(dst);q.start(t,o,d);q.stop(t+D+.05);return at+D}
 function beast(dst,type,m,s){const r=Math.min(1.5,Math.max(.4,Math.pow(2.4/m,.42)))*s,R=(a,b)=>a+Math.random()*(b-a),sub=(D,v)=>voice(dst,{dur:D,pitch:[62*r,74*r,58*r],rough:.3,rate:13,throat:[[110,.8,1]],sub:1.2,vol:v,up:.3});let e=0;
