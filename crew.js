@@ -1,10 +1,11 @@
 // Playing with friends, as the page shows it: inviting with a QR code, joining from one, the list of who is here, and the compass strip.
 // Who runs which animal is in net.js, and what friends look like in the world is in life.js.
 import {RELAY} from './relay.js?v=1799200000';
+import {drawQR} from './qr.js?v=1799200000';
 import {cleanName} from './net.js?v=1799200000';
 // one colour each, for the name over a friend's head, the dot on the map and the mark on the compass
 export const COLOURS=['#ffb079','#8fd3ff','#c8e87a','#ffd76a','#e3a8ff','#7fe6c4','#ff9db0','#cfd6e6'];
-const QR='https://cdn.jsdelivr.net/npm/qrcode-generator@2.0.4/dist/qrcode.mjs',{PI,atan2,abs,hypot,round,min,max}=Math;
+const {PI,atan2,abs,hypot,round,min,max}=Math;
 const wrap=a=>atan2(Math.sin(a),Math.cos(a)),NAMES=['N','NE','E','SE','S','SW','W','NW'],LONG=['north','north-east','east','south-east','south','south-west','west','north-west'];
 const save=(k,v)=>{try{localStorage.setItem(k,v)}catch{}},read=k=>{try{return localStorage.getItem(k)||''}catch{return''}};
 // a room's name is all it takes to get in, so it is long and random
@@ -20,14 +21,13 @@ export function crew({$,on:here,tell,metres,me,menu}){
   const open=()=>{menu(false);box.hidden=false;draw();(body.querySelector('button')||$('crewX')).focus()},shut=()=>box.hidden=true;
   const btn=(x,f,c='wide')=>{const b=el('button',x,c);b.onclick=f;return b};
   function naming(){const l=el('label','Your name'),i=el('input');i.maxLength=16;i.autocomplete='nickname';i.value=name==='Player'?'':name;i.placeholder='Player';i.onchange=()=>{name=cleanName(i.value)||'Player';save('pangaea-name',name);if(NET?.on)NET.rename()};l.append(i);return l}
-  async function qr(c,u){try{const{default:make}=await import(QR),k=make(0,'M');k.addData(u);k.make();const n=k.getModuleCount(),s=6,g=c.getContext('2d');c.width=c.height=(n+8)*s;g.fillStyle='#fff';g.fillRect(0,0,c.width,c.width);g.fillStyle='#000';for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(k.isDark(y,x))g.fillRect((x+4)*s,(y+4)*s,s,s);c.hidden=false}catch(e){console.error(e);c.replaceWith(el('p','The code couldn’t be drawn. Send the link instead.'))}}
   async function share(u,b){try{if(navigator.share){await navigator.share({title:'Desktop Pangaea',text:'Come and join me in the Triassic',url:u});return}}catch(e){if(e.name==='AbortError')return}try{await navigator.clipboard.writeText(u);b.textContent='Link copied'}catch{const p=el('p',u);p.style.overflowWrap='anywhere';b.replaceWith(p)}}
   const STATE={off:'',connecting:'Connecting…',joining:'Coming into the world…',on:'',lost:'The connection dropped. You can carry on, and it will keep trying.',full:'This world is full. Eight can play at once.',elsewhere:'You opened this world again somewhere else, so it stopped here.'};
   function list(){const u=el('ul');u.id='crewL';const add=(t,c,s)=>{const l=el('li'),d=el('i');d.style.background=c;l.append(d,el('b',t),el('small',s));u.append(l)};add(name+' (you)',COLOURS[max(1,NET.n)-1],me()?'On foot':'Looking down from above');const m=me();for(const p of NET.peers.values())if(p.ok)add(p.name,COLOURS[p.n-1],!p.awake?'Away':p.walk?m?metres(hypot(p.x-m.x,p.z-m.z))+' m from you':'On foot':'Looking down from above');return u}
   function draw(){if(!on)return;const T=$('crewT'),B=[],st=NET?.state||'off',live=NET&&st!=='off';shown=key();
     if(guest&&!live){T.textContent='Join your friend';B.push(el('p','You’ll be in the same world, with the same animals, and can do everything they can. Your own camp stays as you left it.'),naming(),btn('Join them',()=>{enter(asked);draw()}),btn('Play on my own',()=>{location.href=location.pathname+(test?'?relay='+encodeURIComponent(test):'')},'wide plain'))}
     else{T.textContent=guest?'Playing together':'Invite a friend';const u=link(guest?asked:own);if(!live){B.push(el('p','Your friend scans a code and comes into your world, wherever they are. They can do everything you can, so only share it with people you trust.'),naming(),btn('Show the code',()=>{enter(own);draw()}))}
-      else{if(STATE[st])B.push(el('p',STATE[st],'state'));if(st==='on'||st==='joining'||st==='lost'||st==='connecting'){const c=el('canvas');c.id='qr';c.hidden=true;c.setAttribute('role','img');c.setAttribute('aria-label','QR code. Scan it with a phone’s camera to join this world.');qr(c,u);B.push(c);const b=btn(navigator.share?'Send the link':'Copy the link',()=>share(u,b));B.push(b)}
+      else{if(STATE[st])B.push(el('p',STATE[st],'state'));if(st==='on'||st==='joining'||st==='lost'||st==='connecting'){const c=el('canvas');c.id='qr';c.hidden=true;c.setAttribute('role','img');c.setAttribute('aria-label','QR code. Scan it with a phone’s camera to join this world.');drawQR(c,u);B.push(c);const b=btn(navigator.share?'Send the link':'Copy the link',()=>share(u,b));B.push(b)}
         if(st==='on')B.push(el('h3','Here now'),list());B.push(naming());if(st==='full'||st==='elsewhere')B.push(btn('Try again',()=>enter(guest?asked:own)));
         B.push(btn(guest?'Leave this world':'Stop playing together',()=>{NET.leave();stay('');if(guest)location.href=location.pathname+(test?'?relay='+encodeURIComponent(test):'');else draw()},'wide plain'));
         if(!guest)B.push(btn('Make a new code',()=>{NET.leave();save('pangaea-own',own=code());enter(own);draw()},'wide plain'),el('p','A new code stops the old one letting anyone in.','hint'))}}
