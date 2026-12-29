@@ -2,7 +2,7 @@
 // Nothing in here draws anything, so it can be run and changed on its own. Distances are in the game's units (1 unit = 22 m), times in seconds.
 // A day in this world is about 288 seconds.
 
-import {SEEDS,isNut,kernelOf} from './grove.js?v=1799200000';
+import {SEEDS,isNut,kernelOf} from './grove.js?v=1800300000';
 /* ---------------- things ---------------- */
 // cap: the most you can carry. reach in metres. power: hit points a good hit takes off (a person has 100). point: the toughest hide it gets through (see toughness.js)
 export const THINGS={
@@ -52,7 +52,6 @@ export const MAKE=[
   {k:'bowl',n:'Bark bowl',need:{bark:2,fibre:1},have:{},t:9,how:'whittle',say:'Bark, folded up at the corners and tied. It holds water.'},
   {k:'kindling',n:'Kindling',tend:1,need:{stick:1},have:{knife:1},t:6,how:'whittle',say:'A stick shaved into thin curls.'},
   {k:'basket',n:'Food basket',need:{stick:2,fibre:5},have:{},t:5,how:'whittle',put:1,say:'Woven, for storing food at camp. In the shade it keeps longer, and it isn’t on you, smelling.'},
-  {k:'wall',n:'Stick wall',need:{stick:4,fibre:1},have:{},t:4,how:'whittle',put:1,say:'Two metres of fence. Keeps small things out for good and big ones out for a while.'},
   // paints. art: how good an artist you must be. fire: only beside a lit fire
   {k:'green',n:'Leaf green',art:1,need:{fibre:3},have:{stone:1},t:4,how:'knap',say:'Leaves, pounded to a wet mush.'},
   {k:'orange',n:'Burnt orange',art:2,fire:1,need:{yellow:1},have:{},t:6,how:'whittle',say:'Yellow clay turns red as it bakes. Take it out halfway.'},
@@ -81,14 +80,15 @@ export const LUMP=6000,DAB={finger:1,palm:2.2,stick:.5,point:.25,hand:500,print:
 
 /* ---------------- skills ---------------- */
 // Skills grow by doing the thing. steps: how much practice each level takes. Add others here as they come
-export const SKILLS={stalk:{n:'Stalker',steps:[90,360,1080],learn:['Your feet have started to find the quiet places by themselves.','You keep lower now, and it doesn’t slow you down as much.','You can move through a wood like something that lives there.']},grow:{n:'Plant growing',steps:[10,40,110],learn:['You’ve started to notice where things come up, and where they don’t.','Things come up best where something has died. You could help that along.','You know which seeds are worth stooping for.']},fire:{n:'Fire keeper',steps:[9,40,90],learn:['You’ve been round fire long enough to think you could make it yourself. It’ll be hard work.','You can feel when an ember is about to catch, and you have ideas about how to make a stick burn for longer.','Damp doesn’t beat you as often now.']},jump:{n:'Jumper',A:12,learn:{3:'You land softer than you did.',10:'Logs hardly slow you down now.',25:'You look at a gap and know.'}},climb:{n:'Climber',A:8,learn:{2:'Your fingers find the cracks by themselves.',5:'You’ve started to see a way up most things.',15:'You trust your feet on rock you’d once have walked away from.'}},mend:{n:'Healer',A:12,learn:{1:'You keep looking from the sticks to your leg.',5:'Your knots hold.'}},art:{n:'Artist',steps:[2500,8000,18000],learn:['You’ve worked out how to make green from leaves.','You’ve worked out how to make orange and a deep black, with fire.','You’ve worked out how to make paint from beetles and seeds.']}};
+export const SKILLS={build:{n:'Builder',steps:[4,18,50],learn:['You can see now how sticks could carry a floor, and how to leave a way in.','Your joints are tighter. What you put up stands more.','People could live in what you build.']},stalk:{n:'Stalker',steps:[90,360,1080],learn:['Your feet have started to find the quiet places by themselves.','You keep lower now, and it doesn’t slow you down as much.','You can move through a wood like something that lives there.']},grow:{n:'Plant growing',steps:[10,40,110],learn:['You’ve started to notice where things come up, and where they don’t.','Things come up best where something has died. You could help that along.','You know which seeds are worth stooping for.']},fire:{n:'Fire keeper',steps:[9,40,90],learn:['You’ve been round fire long enough to think you could make it yourself. It’ll be hard work.','You can feel when an ember is about to catch, and you have ideas about how to make a stick burn for longer.','Damp doesn’t beat you as often now.']},jump:{n:'Jumper',A:12,learn:{3:'You land softer than you did.',10:'Logs hardly slow you down now.',25:'You look at a gap and know.'}},climb:{n:'Climber',A:8,learn:{2:'Your fingers find the cracks by themselves.',5:'You’ve started to see a way up most things.',15:'You trust your feet on rock you’d once have walked away from.'}},mend:{n:'Healer',A:12,learn:{1:'You keep looking from the sticks to your leg.',5:'Your knots hold.'}},art:{n:'Artist',steps:[2500,8000,18000],learn:['You’ve worked out how to make green from leaves.','You’ve worked out how to make orange and a deep black, with fire.','You’ve worked out how to make paint from beetles and seeds.']}};
 // Skills with an A have no top level. The first takes A of practice and each one after a tenth more, so you never stop getting better, only slower at it. skilled() is the level with its fraction, for anything that grows bit by bit
 export const skilled=(k,done=0)=>Math.log(1+done*.1/SKILLS[k].A)/Math.log(1.1);
 export const level=(k,done=0)=>SKILLS[k].A?Math.floor(skilled(k,done)+1e-9):SKILLS[k].steps.filter(s=>done>=s).length;
 // for chances: 0 for a beginner, half way at level 25, and never quite 1
 export const knack=l=>l/(l+25);
-// What your body can do, in metres, going by your jumping level: how high a thing you clear at a run, how wide a gap, and how far you can drop before it hurts, may break a leg, surely breaks one, or kills. All guesses
-export const spring=l=>({hop:.35*(1+l/25),gap:1.6*(1+l/25),safe:2.2*(1+l/60),leg:3.2*(1+l/60),sure:9*(1+l/80),dead:16*(1+l/200)});
+// What your body can do, in metres, going by your jumping level: how high a thing you clear at a run, how wide a gap, and how far you can drop before it hurts, may sprain an ankle, may break a leg, surely breaks one, or kills. All guesses
+// bone: how strong your bones are, 1 for most people. It moves the heights where a leg breaks. Nothing changes it yet: it is there for strong and weak bones, toughness and body weight
+export const spring=(l,bone=1)=>({hop:.35*(1+l/25),gap:1.6*(1+l/25),safe:2.2*(1+l/60),sprain:2.6*(1+l/60),leg:6*(1+l/60)*bone,sure:11*(1+l/80)*bone,dead:16*(1+l/200)});
 // Climbing. need: how hard the next handhold is. steep: metres up for each metre along. hold: 0 for smooth rock, 1 for cracks everywhere. bare trunks are like smooth rock, branches like a ladder, and a loop of rope does most of the work on a bare one
 export const HANDHOLD=.7;
 export const rockNeed=(steep,hold)=>.5*Math.min(1,Math.max(0,(steep-1.7)/4))+.5*(1-hold);
@@ -99,8 +99,11 @@ export const catches=(l,tired)=>(.55+.35*knack(l))*(1-.5*tired);
 export const LIMBS={conifer:.34,araucaria:.55,ginkgo:.5,snag:.3},shin=l=>1.8*(1+l/20),ROPE_AT=5;
 // what a treetop has on it. Seed-bearing conifers and ginkgo kin are known from the Late Triassic. That these seeds were good to eat is a guess. The names go with the food plants
 export const TREETOP={conifer:'seed',ginkgo:'yellowseed',araucaria:'nut'};
-// A broken leg, in seconds spent on foot. A guess, and far quicker than a real one. rest: how much slower it knits while you walk on it. bent: how long you go on feeling one that knit crooked
-export const BREAK={secs:6*288,walking:.6,pace:.35,tied:.62,bent:20*288,crooked:.6,learn:60,stick:2,fibre:2};
+// A sprained ankle: seconds until it stops hurting, how fast you limp, and how much slower it mends while you walk on it. rough: the chance that a hard bite or knock gives you one, for each whole life's worth of harm. All guesses
+export const SPRAIN={secs:1.2*288,pace:.8,walking:.7,rough:.6};
+// A broken leg, in seconds spent on foot. A guess, and far quicker than a real one. Without a splint you can only drag yourself along. walking: how much slower it knits while you move. tied: how fast you hobble in a splint. bent: how long you go on feeling one that knit crooked
+// alone and helped: how good a splint is when you tie it yourself, and when a friend does
+export const BREAK={secs:6*288,walking:.6,tied:.65,bent:20*288,crooked:.6,learn:60,stick:2,fibre:2,alone:.4,helped:.9};
 // what is still missing, as [thing, how many more], or null if it can be made
 export function lacking(r,bag){const L=[];for(const k in r.need){const w=r.need[k]+(r.have[k]||0);if((bag[k]||0)<w)L.push([k,w-(bag[k]||0)])}for(const k in r.have)if(!r.need[k]&&(bag[k]||0)<r.have[k])L.push([k,r.have[k]-(bag[k]||0)]);return L.length?L:null}
 
@@ -114,6 +117,9 @@ export function rubbing(lv,damp,wind,kindling){const k=kindling&&lv>0?RUB.kindli
 // how fast everything outdoors gets soaked in full rain, and how long it takes to dry out again
 export const SOAK=20,DRY=170;
 // practice in keeping fire
+// What stands round a fire. 0 bare ground, 1 a ring of stones, 2 a hearth, then a chimney in three courses, 5 when it is finished. A furnace could go on from here one day.
+// wind: how much of it gets in. slow: how much longer the same wood lasts. cook: how fast food cooks. stones, tend: what the next step up takes, and how good a fire keeper you must be
+export const GRATE=[{wind:1,slow:1,cook:1,stones:3,tend:0},{wind:.6,slow:1,cook:1,stones:10,tend:2},{wind:.2,slow:.72,cook:1.25,stones:10,tend:3},{wind:.18,slow:.7,cook:1.25,stones:10,tend:3},{wind:.16,slow:.68,cook:1.3,stones:10,tend:3},{wind:.1,slow:.6,cook:1.45}];
 export const TEND={stick:1,cook:1,light:2,fail:3,rub:6};
 // Fire comes from lightning. The first one turns up on a random day of your first week, and after that it's rare, so losing your fire hurts. Times are in play seconds: nothing burns down or comes round while the game is shut.
 // smoulder: how long a struck tree goes on burning. again: the average wait for another. retry: days until the next one if you missed the first
