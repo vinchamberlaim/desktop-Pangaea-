@@ -70,7 +70,7 @@ export function herd({keeper,knows,send,say,now=()=>Date.now()/1000}){
     for(let k=0;k<n;k++){const o=HEAD+k*REC,g=p.list?.[v.getUint16(o)];if(!g||g.own!==p)continue;const f=v.getUint8(o+20);if(!g.f.tr){const x=v.getFloat32(o+4),z=v.getFloat32(o+8);if(!num(x)||!num(z)||abs(x)>200||abs(z)>200)continue;g.x=+x.toFixed(4);g.z=+z.toFixed(4);put(g)}if(f&1)g.f.dead=1;else delete g.f.dead;if(f&2)g.f.bad=1;else delete g.f.bad;
       for(const q of g.seen)if(q!==p)out.get(q)?.R.push([q.place.get(g),g.ep,o])}
     for(const g of changed)for(const q of g.seen)if(q!==p||g.own!==p)tell(q,fact(q,g));
-    for(const q of L){const O=out.get(q);if(q===p)continue;const P=eyes(q),h=!keeper(q)&&hidden(q,p,P);if(!to||q.n===to)for(const e of rest)if(!(h&&(e[0]==='shout'||e[0]==='face')))O.ev.push(e);
+    for(const q of L){const O=out.get(q);if(q===p)continue;const P=eyes(q),h=!keeper(q)&&hidden(q,p,P);if(!to||q.n===to)for(const e of rest)if(!(h&&(e[0]==='shout'||e[0]==='face'||e[0]==='wear')))O.ev.push(e);
       // nothing to say but that they are still here: once a second will do
       if(!O.R.length&&!O.ev.length){if(to&&q.n!==to)continue;if(h){const H=q.heard??={};if(t-(H[p.n]||0)<1)continue;H[p.n]=t}}
       const j=O.ev.length?E.encode(JSON.stringify(O.ev)):null,b=Buffer.alloc(HEAD+O.R.length*REC+(j?j.length:0));m.copy(b,0,0,HEAD);if(h){b[3]|=128;b[2]&=~4;b.fill(0,4,16);b.fill(0,20,28)}b.writeUInt16BE(O.R.length,40);
