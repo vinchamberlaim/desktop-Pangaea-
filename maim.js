@@ -54,9 +54,9 @@ export function stumpStep(o,dt,b,luck=random){o.fresh=max(0,o.fresh-dt/STUMP.fre
   if(!was&&!(o.b>.1)&&luck()<STUMP.open*(1-.9*safe)*(1.4-.8*b.resting)*young*dt/DAY){o.b=.4;was='open'}
   if(o.heal>=1&&!o.q){o.s=3;o.b=0;return'healed'}return was}
 
-// What friends' phones need to know, as one number: each limb, the neck, a limb held out to be taken off, whether you're bleeding, on a crutch, on a wooden leg, or have something that wants dressing, or has gone bad
-export const code=(L,neck,hold,f)=>LIMB.reduce((s,k,i)=>s|(L[k]?.s||0)<<i*2,0)|neck<<8|(hold?LIMB.indexOf(hold)+1:0)<<10|(f.bleeds?1:0)<<13|(f.crutch?1:0)<<14|(L.legL?.peg?1:0)<<15|(L.legR?.peg?1:0)<<16|(f.sore?1:0)<<17|(f.bad?1:0)<<18;
-export function told(c){if(!Number.isInteger(c)||c<0||c>=1<<19)return null;const L={};LIMB.forEach((k,i)=>{const s=c>>i*2&3;if(s)L[k]=s});const h=c>>10&7;return{L,neck:min(2,c>>8&3),hold:h>0&&h<5&&L[LIMB[h-1]]===1?LIMB[h-1]:'',bleeds:!!(c>>13&1),crutch:!!(c>>14&1),peg:{legL:!!(c>>15&1),legR:!!(c>>16&1)},sore:!!(c>>17&1),bad:!!(c>>18&1)}}
+// What friends' phones need to know, as one number: each limb, the neck, a limb held out to be taken off, whether you're bleeding, on a crutch, on a wooden leg, or have something that wants dressing, has gone bad, or any wound at all
+export const code=(L,neck,hold,f)=>LIMB.reduce((s,k,i)=>s|(L[k]?.s||0)<<i*2,0)|neck<<8|(hold?LIMB.indexOf(hold)+1:0)<<10|(f.bleeds?1:0)<<13|(f.crutch?1:0)<<14|(L.legL?.peg?1:0)<<15|(L.legR?.peg?1:0)<<16|(f.sore?1:0)<<17|(f.bad?1:0)<<18|(f.hurt?1:0)<<19;
+export function told(c){if(!Number.isInteger(c)||c<0||c>=1<<20)return null;const L={};LIMB.forEach((k,i)=>{const s=c>>i*2&3;if(s)L[k]=s});const h=c>>10&7;return{L,neck:min(2,c>>8&3),hold:h>0&&h<5&&L[LIMB[h-1]]===1?LIMB[h-1]:'',bleeds:!!(c>>13&1),crutch:!!(c>>14&1),peg:{legL:!!(c>>15&1),legR:!!(c>>16&1)},sore:!!(c>>17&1),bad:!!(c>>18&1),hurt:!!(c>>19&1)}}
 // a save can hold anything
 export function sound(L){const R={};if(L&&typeof L==='object')for(const k of LIMB){const o=L[k];if(!o||![1,2,3].includes(o.s))continue;const n=(v,d=0)=>v>=0&&v<=1?v:d;R[k]={s:o.s,...(o.s===2?{heal:n(o.heal),fresh:n(o.fresh),good:n(o.good),q:n(o.q),b:n(o.b),r:n(o.r)}:{}),...(o.peg&&k[0]==='l'&&o.s===3?{peg:1}:{}),...(o.s===1&&o.cap>=0&&o.cap<=1?{cap:o.cap,u:min(o.cap,n(o.u))}:{})}}return R}
 export const ways=w=>({leg:clamp(+w?.leg||0),arm:clamp(+w?.arm||0)});
@@ -86,14 +86,14 @@ export function maims(G){
 
   /* ---------------- each moment on foot ---------------- */
   function step(dt,e,b){const d=D();if(d.fate&&!e.held){const r=release(1);if(r.kill)return G.die('Killed in its jaws','');G.tell(r.say,7000)}
-    for(const k of open_()){const o=d.limb[k],w=stumpStep(o,dt,b);G.dirty();if(w==='open')G.tell('It’s bleeding again.',5000);else if(w==='healed'){G.tell('The skin has closed over where your '+WORD[k]+' was.',6000);G.touch();G.save()}
+    for(const k of open_()){const o=d.limb[k],w=stumpStep(o,dt,b);G.dirty();if(w==='open')G.tell('It’s bleeding again.',5000);else if(w==='healed'){G.tell('The skin has closed over where your '+WORD[k]+' was.',6000);G.healed(o);G.touch();G.save()}
       e.hp-=hurts(dt*(o.b*G.bleed*(e.lie?.7:1)+(o.q>=1?STUMP.harm:0)));if(e.hp<=0)return G.die(o.b>.1?'Bled to death':'Died of a wound',o.b>.1?'':'It had gone bad.')}
     const about=e.v>.01&&!e.lie;for(const k of LIMB){const o=d.limb[k];if(o?.s!==1||d.cuts.some(c=>c.l===k))continue;o.cap??=promise(0);if(o.u>=o.cap)continue;G.dirty();if(backStep(o,dt,b,about)){G.tell(k[0]==='l'?'Your '+WORD[k]+' will take a little of your weight again.':'You can close your '+(k==='armL'?'left':'right')+' hand again. There isn’t much strength in it.',6000);G.touch();G.save()}}
     if(about&&!grounded()&&lost()+pegs()+weak().length)d.ways.leg+=(1-d.ways.leg)*dt/COPE.leg;
     if(hold&&(e.v>.02||(holdT-=dt)<0||st(hold)!==1))hold='';if(sure&&(sure-=dt)<0)sure=0;callT-=dt;
     if(tow){const p=G.crew().find(p=>p.n===tow.n);if(!p||!down(p)||hypot(p.x-e.x,p.z-e.z)>3.5*M||grounded()||G.crawling()||e.red>.9)tow=null;else if((tow.t-=dt)<0){tow.t=.4;G.send('aid',p.n,'tow',1)}}
     tellAll(dt)}
-  function tellAll(dt){const d=D(),c=code(d.limb,d.neck,hold,{crutch:d.crutch,bleeds:open_().some(k=>d.limb[k].b>.1),sore:G.open()||open_().some(k=>d.limb[k].fresh<.5),bad:bad()>0});if(c!==sent||(sentT+=dt)>6){sent=c;sentT=0;G.send('maim',c)}}
+  function tellAll(dt){const d=D(),c=code(d.limb,d.neck,hold,{crutch:d.crutch,bleeds:open_().some(k=>d.limb[k].b>.1),sore:G.open()||open_().some(k=>d.limb[k].fresh<.5),bad:bad()>0,hurt:d.cuts.length>0||open_().length>0});if(c!==sent||(sentT+=dt)>6){sent=c;sentT=0;G.send('maim',c)}}
 
   /* ---------------- things to do about it ----------------
      nh: can be done by somebody with no use of their hands */
@@ -107,7 +107,6 @@ export function maims(G){
     for(const k of open_()){const o=d.limb[k];if(o.b>.1&&F())L.push({n:'Press on it and bind it',w:'*',f:()=>G.act('Holding it shut',4,'whittle',()=>{if(!F())return;G.use('fibre');o.b=0;G.practise('mend',2);G.touch()})});
       if(o.fresh<.5&&F()>=STUMP.fibre&&water())L.push({n:'Clean it and bind it afresh',w:'*',f:()=>G.act('Cleaning it',slow()*1.3,'mud',()=>{if(F()<STUMP.fibre)return;const q=scoop();if(!q)return;G.use('fibre',STUMP.fibre);dress(o,dressing(lv(),1,G.clean(q)),G.clean(q));G.practise('mend',4);G.touch()})});
       if(o.q>.05&&d.bag.knife&&lv()>=SURGERY.at)L.push({n:'Cut away what’s gone bad',w:'knife',f:()=>G.act('Cutting it back',slow(),'cut',()=>{debride(o,lv()*.6);e.hp-=hurts(.1);e.red=1;G.practise('mend',5);if(e.hp<=0)G.die('Died under the knife','');G.touch()})});}
-    const goo=d.bag.resin?'resin':d.bag.gum?'gum':'';if(goo&&(d.cuts.some(c=>!c.r)||open_().some(k=>!(d.limb[k].r>.4))))L.push({n:'Smear resin on it',w:goo,f:()=>G.act('Smearing it on',3,'mud',()=>{if(!D().bag[goo])return;G.use(goo);gummed();G.practise('mend',1.5)})});
     for(const k of LIMB)if(st(k)===1&&!part(k)&&hands()){const c=d.cuts.find(c=>c.l===k);if(by(3).length&&hold!==k)L.push({n:'Hold out your '+WORD[k]+' to be taken off',w:c?.q>0?'*':'-',f:()=>{hold=k;holdT=60}});
       if(c?.q>0&&d.bag.knife&&F()>=SURGERY.fibre&&lv()>=SURGERY.at)L.push({n:'Take your '+WORD[k]+' off',w:'knife',f:()=>G.act('Cutting',SURGERY.secs*1.4,'cut',()=>{if(F()<SURGERY.fibre||st(k)!==1)return;G.use('fibre',SURGERY.fibre);taken(k,lv(),1);G.practise('mend',12)})})}
     if(lost()===1&&d.crutch!==1&&(d.bag.stick||0)>=2&&F()>=2)L.push({n:'Tie yourself a crutch',w:'stick',f:()=>G.act('Tying a crutch',8,'whittle',()=>{if((d.bag.stick||0)<2||F()<2)return;G.use('stick',2);G.use('fibre',2);D().crutch=1;G.touch()})});
@@ -118,12 +117,10 @@ export function maims(G){
     for(const p of by(1.9).slice(0,2)){const m=p.maim,to=(...a)=>G.send('aid',p.n,...a),N=p.name;if(!tow&&down(p)&&(p.st!=='lame'||m?.neck>1))L.push({n:'Drag '+N,w:'*',f:()=>{tow={n:p.n,t:0}}});if(!m)continue;
       if(m.bleeds&&F())L.push({n:'Press on '+N+'’s wound and bind it',w:'*',f:()=>G.act('Holding it shut',3,'whittle',()=>{if(!near(p.n)||!F())return;G.use('fibre');to('press',1);G.practise('mend',4)})});
       if(m.sore&&F()>=STUMP.fibre&&water())L.push({n:'Clean and bind '+N+'’s wound',w:'*',f:()=>G.act('Cleaning it',slow(),'mud',()=>{if(!near(p.n)||F()<STUMP.fibre)return;const q=scoop();if(!q)return;G.use('fibre',STUMP.fibre);to('dress',r3(dressing(lv(),0,G.clean(q))),r3(q.g),q.salt?1:0);G.practise('mend',8)})});
-      if(m.sore){const g=d.bag.resin?'resin':d.bag.gum?'gum':'';if(g)L.push({n:'Smear resin on '+N+'’s wound',w:g,f:()=>G.act('Smearing it on',3,'mud',()=>{if(!near(p.n)||!D().bag[g])return;G.use(g);to('resin',1);G.practise('mend',3)})})}
       if(m.bad&&d.bag.knife&&lv()>=SURGERY.at)L.push({n:'Cut away what’s gone bad on '+N,w:'knife',f:()=>G.act('Cutting it back',slow(),'cut',()=>{if(!near(p.n))return;to('back',r3(lv()));G.practise('mend',8)})});
       if(m.hold&&d.bag.knife&&F()>=SURGERY.fibre&&lv()>=SURGERY.at)L.push({n:'Take '+N+'’s '+WORD[m.hold]+' off',w:'knife',f:()=>G.act('Cutting',SURGERY.secs,'cut',()=>{const q=near(p.n);if(!q?.maim?.hold||F()<SURGERY.fibre)return;G.use('fibre',SURGERY.fibre);to('off',r3(lv()),LIMB.indexOf(q.maim.hold));G.practise('mend',20)})});
       if(m.neck>1){const o=water();if(o)L.push({n:'Give '+N+' a drink',w:'bowl',f:()=>G.act('',2,'grab',()=>{if(!near(p.n))return;const q=scoop();if(q)to('drink',r3(q.g),q.salt?1:0)})});if(d.food.length)L.push({n:'Feed '+N,w:'food',f:()=>G.act('',2,'grab',()=>{const i=d.food.findIndex(q=>q.c);if(!near(p.n)||!d.food.length)return;const[q]=d.food.splice(max(0,i),1);to('feed',{from:q.from,diet:q.diet,f:r3(q.f),c:q.c||0});G.touch()})})}}
     return L}
-  function gummed(){const d=D();for(const c of d.cuts)if(!c.r){c.r=1;c.g*=RESIN.clean;c.care=max(c.care||0,.8)}for(const k of open_())d.limb[k].r=1;G.touch()}
   const r3=v=>+(v||0).toFixed(3);
   // the limb comes off. l: how good a healer did it
   function taken(k,l,self){const e=G.me(),q=cutting(l,self);lose(k);D().limb[k].b=q.bleed;e.hp-=hurts(q.hp);e.red=1;if(e.hp<=0||random()<q.table){e.hp=0;return G.die('Died under the knife','')}G.tell('It’s off. You’re shaking all over.',6000);G.save()}
@@ -133,7 +130,7 @@ export function maims(G){
     if(what==='tow'){if(a===1&&(grounded()||G.crawling())){if(e.lie){if(!paralysed())return;G.rise()}towed={p,t:1.4}}else if(a===0)towed=null;return}
     if(what==='press'){for(const k of open_())d.limb[k].b=0;for(const c of d.cuts)c.b=0;G.tell(p.name+' has stopped the bleeding.',4000)}
     else if(what==='dress'&&num(a,0,1)&&num(b,0,1)){const q={g:b,salt:c?1:0},ok=G.clean(q);for(const k of open_())dress(d.limb[k],a,ok);G.bathe(q);G.tell(p.name+' has cleaned it and bound it.',4000)}
-    else if(what==='resin'){gummed();G.tell(p.name+' has smeared something sticky on it.',4000)}
+    else if(what==='on'||what==='show')G.remedy(p,what,a,b);
     else if(what==='back'&&num(a,SURGERY.at,1e3)&&bad()>0){for(const k of open_())if(d.limb[k].q>0)debride(d.limb[k],a);e.hp-=hurts(.08);e.red=1;if(e.hp<=0)return G.die('Died under the knife','')}
     else if(what==='off'&&num(a,SURGERY.at,1e3)&&hold&&LIMB[b]===hold&&st(hold)===1)taken(hold,a,0);
     else if(what==='drink'&&num(a,0,1)&&paralysed())G.gulp({g:a,salt:b?1:0});
@@ -141,4 +138,4 @@ export function maims(G){
     G.touch()}
   // pulled along by a friend: where to, keeping a body's length behind them
   function pulled(dt,m){if(!towed)return null;const p=towed.p;if((towed.t-=dt)<0||!p.walk||hypot(p.x-m.x,p.z-m.z)>4*M||!(grounded()||G.crawling())){towed=null;return null}const dx=m.x-p.x,dz=m.z-p.z,l=hypot(dx,dz)||1,k=1.3*M/l;return{x:l>1.3*M?p.x+dx*k:m.x,z:l>1.3*M?p.z+dz*k:m.z,yaw:Math.atan2(-dx,-dz)}}
-  return{good,bite,seize,release,closed,step,own,others,aided,pulled,hands,fumble,paralysed,grounded,lame,stride,lose,mangle,bad,again(){sent=-1},reset(){tow=towed=null;hold='';sure=0},droop:()=>D().neck===1?.42:0,get towing(){return tow?.n||0},get hold(){return hold}}}
+  return{good,bite,seize,release,closed,step,own,others,aided,pulled,hands,fumble,paralysed,grounded,lame,stride,lose,mangle,bad,stumps:()=>open_().map(k=>D().limb[k]),again(){sent=-1},reset(){tow=towed=null;hold='';sure=0},droop:()=>D().neck===1?.42:0,get towing(){return tow?.n||0},get hold(){return hold}}}
