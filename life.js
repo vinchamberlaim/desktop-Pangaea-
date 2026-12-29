@@ -1245,7 +1245,7 @@ function scramble(m,dt,mx,my){const F=m.face,l=lv_('climb'),A=lean(m.x+F.x*.007,
   // which way you push, on the face: up or down it, and along it
   const s=sin(m.yaw),c=cos(m.yaw),wx=mx*c-my*s,wz=-mx*s-my*c,u=wx*F.x+wz*F.z,a=-wx*F.z+wz*F.x,h=holds(m.x,m.z),r=.35/U*(1+l/40)*(.55+.6*h),st=max(L.s,1),up=r*u*dt,side=r*a*.6*dt;
   if(hypot(wx,wz)<.1){m.air=clamp(m.air+dt*(h>.5?.03:-.02));if(m.air<=0&&!reachUp(m,.6,0))letGo(m);return}
-  const x=m.x+F.x*up/st-F.z*side,z=m.z+F.z*up/st+F.x*side;if(!inside(x,z,REACH)||stem(x,z,.008)||DEN.at(x,z))return;m.x=x;m.z=z;m.y=lerp(m.y,ht(x,z),min(1,dt*14));m.air=max(0,m.air-dt*.045*(1-.6*knack(l)));
+  const x=m.x+F.x*up/st-F.z*side,z=m.z+F.z*up/st+F.x*side;if(!inside(x,z,REACH)||stem(x,z,.008)||DEN.at(x,z)||CAMP?.B.blocks(m.x,m.z,x,z,m.y))return;m.x=x;m.z=z;m.y=lerp(m.y,ht(x,z),min(1,dt*14));m.air=max(0,m.air-dt*.045*(1-.6*knack(l)));
   F.d+=abs(up)+abs(side);if(F.d*U<HANDHOLD)return;F.d=0;if(soundOn())foley('step',1.75,.5,()=>toW([m.x,m.y,m.z]));const k=reachUp(m,rockNeed(L.s,h)*(u<-.3?.7:1),HANDHOLD);if(!k)return letGo(m);if(k===2){const q=.5/U/st;if(inside(m.x-F.x*q,m.z-F.z*q,REACH)){m.x-=F.x*q;m.z-=F.z*q}}}
 function letGo(m){const F=m.face;m.face=null;m.peak=m.y;m.tumble={x:-F.x,z:-F.z,t:0}}
 // up a trunk: forward is up and back is down, wherever you look, and to the side goes round it
@@ -1274,7 +1274,7 @@ function afoot(dt){const m=ME;let hx=0,hz=0;
     const f=stand(x,z);if(!m.vr&&f-ht(x,z)>.004&&f>m.y+.007){if(m.st==='crawl'&&f-m.y>.45/U)return 0;if(!m.over){m.over=1;CAMP?.practise('jump',.6)}m.climb=f;return 2}m.over=0;const slow=up>l*1.1&&hw(x,z)>0?.45:1;m.x+=dx*slow;m.z+=dz*slow;return 1};
   m.climb=0;const dx=m.vx*dt+hx,dz=m.vz*dt+hz,ox=m.x,oz=m.z;
   if(m.up)shimmy(m,dt,mx,my);else if(m.face)scramble(m,dt,mx,my);
-  else if(m.tumble){const T=m.tumble;if((T.t+=dt)>5)m.tumble=null;const x=m.x+T.x*.1*dt,z=m.z+T.z*.1*dt;if(inside(x,z,REACH)&&!stem(x,z,.008)){m.x=x;m.z=z}}
+  else if(m.tumble){const T=m.tumble;if((T.t+=dt)>5)m.tumble=null;const x=m.x+T.x*.1*dt,z=m.z+T.z*.1*dt;if(inside(x,z,REACH)&&!stem(x,z,.008)&&!CAMP?.B.blocks(m.x,m.z,x,z,m.y)){m.x=x;m.z=z}}
   else if(hypot(dx,dz)>1e-7&&(run&&n>0&&!m.vr&&!m.vy&&!wet&&leap(m),1)&&!go(dx,dz)&&!(wall&&grip(m,dt,dx,dz)))turn:for(const a of[.4,.8,1.2,1.62,2.2])for(const q of[m.side||1,-(m.side||1)]){const k=max(.45,cos(a)),C=cos(a)*k,S=sin(a)*q*k;if(go(dx*C-dz*S,dx*S+dz*C)){m.side=q;break turn}}
   if(m.leap&&m.vy){m.vx=m.leap.x;m.vz=m.leap.z}if(!wall)m.push=0;const mv=m.vy?0:hypot(m.x-ox,m.z-oz);if(run&&CAMP&&mv){CAMP.data.ran=(CAMP.data.ran||0)+mv*U;if(CAMP.data.ran>10){CAMP.data.ran=0;CAMP.practise('jump',.15)}}m.v=lerp(m.v,mv/max(dt,.001),min(1,dt*8));const a0=m.step;m.step+=mv/(run?.052:.034);if(floor(m.step)!==floor(a0)&&!wet&&mv>0)TRACKS?.you(m.x,m.z,Math.atan2(-(m.z-oz),m.x-ox),floor(m.step)%2?1:-1);if(floor(m.step)!==floor(a0)&&mv>0)STALK?.stride();if(floor(m.step)!==floor(a0)&&soundOn())foley(wet?'splash':'step',1.75,(run?1:.55)*(m.st==='sneak'?.4:1)*clamp(m.noise||1,.5,1.5),()=>toW([m.x,m.y,m.z]));
   if(!m.dead)shed(m.x,m.z,(CAMP?CAMP.smell():1)*(1-.7*(WILD?WILD.smoky(m.x,m.z):0)),dt);drift(dt,max(0,gustAt(m.x,m.z)-gusty()),rainLv);airNow(dt);footing(m,dt,run);const bob=sin(m.step*2*PI)*min(1,m.v*14)*(run?.0016:.0009);if(!m.dead)m.hp=min(1,m.hp+dt*.014*(CAMP?CAMP.heal():1));m.red=max(0,(m.red||0)-dt*.8);$('hurt').style.opacity=m.dead?1:clamp((1-m.hp)*.8+m.red*.6);$('puff').firstChild.style.transform='scaleX('+m.air.toFixed(2)+')';$('puff').style.opacity=m.air>.99?0:1;
