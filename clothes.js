@@ -25,7 +25,7 @@ export const stage=r=>r.d>=1?2:r.c?1:0;
 export const WEAR={
   cape:{warm:.14,shed:.55,hot:.05,guard:0,most:0,pace:1,puff:1.02,din:1.1},
   cloak:{warm:.36,shed:.4,hot:.3,guard:.14,most:.025,pace:.98,puff:1.05,din:1},
-  coat:{warm:.42,shed:.45,hot:.75,guard:.5,most:.09,pace:.87,puff:1.25,din:1.35}};
+  coat:{warm:.42,shed:.45,hot:.75,guard:.5,most:.09,pace:.87,puff:1.1,din:1.35}};
 export const CLOTHES=Object.keys(WEAR),BARE={warm:0,shed:0,hot:0,guard:0,most:0,pace:1,puff:1,din:1};
 // how well it stands up to each kind of harm
 const TURNS={bite:1,claw:1.15,spike:.55,tusk:.5,knock:.35};
