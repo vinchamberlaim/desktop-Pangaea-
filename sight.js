@@ -74,7 +74,7 @@ export function sight(G){
   function load(){try{const D=JSON.parse(localStorage.getItem(G.key));if(!D)return;if(D.land)for(const q in D.land)book.set(q,Uint8Array.from(atob(D.land[q]),c=>c.charCodeAt(0)));
       // from before the world was made bigger: one square, 124 by 124, which is still where it was
       else if(D.n===124&&D.ground){const s=atob(D.ground);for(let k=0;k<NN;k++)if(s.charCodeAt(k>>3)>>(k&7)&1){const i=k%N,j=k/N|0,q=ck(i,j),b=mod(j,CH)*CH+mod(i,CH);if(!book.has(q))book.set(q,new Uint8Array(CH*CH/8));book.get(q)[b>>3]|=1<<(b&7)}}
-      const by=new Map(G.beasts.map(b=>[name(b),b]));for(const[id,n,x,y,z,yaw,ago,g]of D.seen){const b=by.get(id+'#'+n);if(b&&!b.bad)seen.set(id+'#'+n,{id,n,x,y,z,yaw,t:G.now()-ago,b,g:g||b.grow||1})}}catch{}}
+      const by=new Map(G.beasts.map(b=>[name(b),b]));for(const[id,n,x,y,z,yaw,ago,g]of D.seen){const b=by.get(id+'#'+n);if(b)seen.set(id+'#'+n,{id,n,x,y,z,yaw,t:G.now()-ago,b,g:g||b.grow||1})}}catch{}}
   load();moved();
   return{step,paint,save,sees,moved,far,tex,seen,now:(x,z)=>{const k=at(x,z);return k<0?0:now[k]},ever:(x,z)=>{const k=at(x,z);return k<0?0:open||ever[k]},get open(){return open},set open(v){if(v!==open){open=v;stood='';now.fill(0);T=0}},
     fade:m=>clamp((G.now()-m.t)/keep(m.b)),reset(){book.clear();ever.fill(0);now.fill(0);seen.clear();known=0;dirty=1;save()},get known(){return known/NN},get viewers(){return here},N,H,px}}
