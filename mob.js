@@ -11,7 +11,7 @@
 const {sin,cos,PI,hypot,min,max,abs,random,atan2}=Math,U=22,M=1/U,clamp=(v,a=0,b=1)=>min(b,max(a,v)),rnd=(a,b)=>a+random()*(b-a),wrap=a=>atan2(sin(a),cos(a));
 // pack: how strongly a kind is drawn on by company (humans.js) to do this at all. kg: the heaviest that does it. least, most: how many it takes, and how many come. call: how far the first one's call brings others, in metres
 // new: seconds a new character is left alone. hold: how many can hang on at once, standing and on the ground. leap: from how far it jumps, in metres, and how long it's in the air
-export const MOB={pack:10,kg:45,least:4,most:10,call:26,new:240,hold:[4,6],leap:[4.6,.4],ring:[8.5,3.4],patience:35,harm:.022};
+export const MOB={pack:10,kg:45,least:4,most:10,call:26,new:576,hold:[4,6],leap:[4.6,.4],ring:[8.5,3.4],patience:35,harm:.022};
 // what each thing does to its nerve
 export const NERVE={start:-.55,each:.13,hungry:.35,hurt:.4,behind:.28,running:.2,dark:.18,first:.38,down:.35,torch:.95,friend:.24,loud:.4,wounded:.7,fear:.5,bold:.3,mood:.12,nerve:.22};
 // how much nerve it takes to jump: each animal has its own, and keeps it
