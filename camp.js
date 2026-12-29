@@ -89,7 +89,7 @@ SHAPE.bed2=()=>{const L=[pad(.24,.1),...fronds(210,.25,.12)];for(let i=0;i<7;i++
 export function camp(G){
   const {ht,hw,wl,trees,plants,beasts,solid,wor,HUMANS}=G,KEY='camp1'+(G.world||'');
   // person: what goes with a character when they die. The rest is the world, and what you as a player have learnt, and stays
-  const person=()=>({bag:{},food:[],belly:.8,flesh:1,surplus:0,water:.8,bowl:null,cuts:[],venom:null,held:'',ember:0,emberK:'fibre',hand:null,made:[],mud:0,yards:{},used:{},skill:{},hadFire:0,first:{},wet:0,leg:0,splint:0,set:0,bent:0,sprain:0,ran:0,hp:1,hpT:0,alive:0});
+  const person=()=>({bag:{},food:[],belly:.8,flesh:1,surplus:0,water:.8,bowl:null,cuts:[],venom:null,held:'',ember:0,emberK:'fibre',hand:null,made:[],mud:0,yards:{},used:{},skill:{},hadFire:0,first:{},wet:0,leg:0,splint:0,set:0,bent:0,sprain:0,ran:0,hp:1,hpT:0,alive:0,grim:0});
   const fresh=()=>({...person(),t:0,dead:null,lost:[],fires:[],baskets:[],beds:[],walls:[],piles:[],ground:[],taken:{},extra:[],eaten:{},killed:{},told:{},damp:0,struck:[],next:0,gone:[],felled:[],grove:[],soil:[]});
   // in a friend's world you start with nothing but what you've learnt
   let api=null,D=fresh();if(G.world)try{const s=JSON.parse(localStorage.getItem('camp1'));D.skill={...s?.skill};D.flesh=s?.flesh??1}catch{}try{const raw=localStorage.getItem(KEY);let s=null;try{s=JSON.parse(raw)}catch{/* never write over what can't be read */localStorage.setItem(KEY+'-unread',raw)}if(s&&s.bag){D={...D,...s};/* legs broke far more easily before there were sprains */if(D.leg>0&&!D.splint&&D.sprain===undefined){D.sprain=min(D.leg,SPRAIN.secs);D.leg=0}D.sprain??=0}}catch{}if(!(D.flesh>=0&&D.flesh<=FLESH.most))D.flesh=1;if(!(D.surplus>=0))D.surplus=0;
