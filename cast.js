@@ -341,3 +341,5 @@ const ODDS={aeto:1.7,phyto:1.9,turtle:1.6,placod:1.2,fish:1.5,amph:1.7,ichthy:.9
 export const RARITY=['Common','Fairly common','Scarce','Rare','Very rare'];
 for(const r of BIG){const f=FINDS[r[0]]||1,L=r[2],odds=(ODDS[r[1]]||1)*LOOKED[r[3]]*Math.min(1.4,Math.max(.22,Math.sqrt(L/3)));r.finds=f;r.living=(f-.35)/odds*Math.pow(Math.max(L,.3),-.2)}
 for(const wet of[false,true]){const B=BIG.filter(r=>/fish|ichthy|plesio|placod/.test(r[1])===wet),S=B.map(r=>r.living).sort((a,b)=>b-a),at=q=>S[Math.floor(S.length*q)];for(const r of B){r.rare=r.living>=at(.08)?0:r.living>=at(.24)?1:r.living>=at(.5)?2:r.living>=at(.78)?3:4;const big=r[2]>12?.34:r[2]>6.5?.7:1;r[4]=Math.max(1,Math.round((wet?[4,2,1,1,1]:[4.4,2.5,1.4,1,1])[r.rare]*big))}}
+// Coelophysis is the one that turns up in crowds: hundreds of them in one bone bed at Ghost Ranch. So there are enough of it here to meet as a crowd. How many went about together is a guess
+for(const r of BIG)if(r[0]==='Coelophysis')r[4]=10;
