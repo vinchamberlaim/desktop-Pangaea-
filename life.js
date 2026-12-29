@@ -1,34 +1,34 @@
 import * as T from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
-import {BUGGROUP,RARITY} from './cast.js?v=1824300000';
-import {SCENES} from './scenes.js?v=1824300000';
-import * as LAND from './land.js?v=1824300000';
-import {den,CAVES} from './caves.js?v=1824300000';
-import {caveView,CUTGL,cutUniforms} from './cave-view.js?v=1824300000';
-import {ground as makeGround} from './ground.js?v=1824300000';
-import {far as makeFar} from './far.js?v=1824300000';
-import {HUMANS,humanLine} from './humans.js?v=1824300000';
-import {windSeed,wind as W1,TOP,blow,windWord,shed,drift,clearScent,cloud,whiff,scentAt,track,carry} from './scent.js?v=1824300000';
-import {rate,senseLine} from './senses.js?v=1824300000';
-import {camp} from './camp.js?v=1824300000';import {wheel} from './wheel.js?v=1824300000';
-import {tracks as makeTracks,heading} from './tracks.js?v=1824300000';
-import {sheets,TRAITS} from './traits.js?v=1824300000';
-import {foodweb} from './foodweb.js?v=1824300000';
-import {winterOf,turning,snowOf,SNOWGL,SNOW,stormy,sleeps,asleep} from './winter.js?v=1824300000';
-import {herds} from './herds.js?v=1824300000';
-import {wildfire} from './wild.js?v=1824300000';
-import {stalk,WADE,STANCE} from './stalk.js?v=1824300000';
-import {mob} from './mob.js?v=1824300000';
-import {SPRAIN,spring,knack,slips,catches,rockNeed,trunkNeed,HANDHOLD,LIMBS,BREATH,pull,hang,LIVES,GRAB} from './rules.js?v=1824300000';
-import {sight as makeSight} from './sight.js?v=1824300000';
-import {seen as makeSeen} from './seen.js?v=1824300000';
-import {grab as makeGrab} from './grab.js?v=1824300000';
-import {JAWS,told} from './maim.js?v=1824300000';
-import {sky as makeSky,veil} from './sky.js?v=1824300000';
-import {net} from './net.js?v=1824300000';
-import {crew,colour} from './crew.js?v=1824300000';
-import {faces,head as faceOf,told as faceTold,MOOD} from './face.js?v=1824300000';
-import {keepSound,soundOn,listen,cry,mood,anchorBeds,foley as foley_,hasBank} from './sound.js?v=1824300000';
+import {BUGGROUP,RARITY} from './cast.js?v=1825300000';
+import {SCENES} from './scenes.js?v=1825300000';
+import * as LAND from './land.js?v=1825300000';
+import {den,CAVES} from './caves.js?v=1825300000';
+import {caveView,CUTGL,cutUniforms} from './cave-view.js?v=1825300000';
+import {ground as makeGround} from './ground.js?v=1825300000';
+import {far as makeFar} from './far.js?v=1825300000';
+import {HUMANS,humanLine} from './humans.js?v=1825300000';
+import {windSeed,wind as W1,TOP,blow,windWord,shed,drift,clearScent,cloud,whiff,scentAt,track,carry} from './scent.js?v=1825300000';
+import {rate,senseLine} from './senses.js?v=1825300000';
+import {camp} from './camp.js?v=1825300000';import {wheel} from './wheel.js?v=1825300000';
+import {tracks as makeTracks,heading} from './tracks.js?v=1825300000';
+import {sheets,TRAITS} from './traits.js?v=1825300000';
+import {foodweb} from './foodweb.js?v=1825300000';
+import {winterOf,turning,snowOf,SNOWGL,SNOW,stormy,sleeps,asleep} from './winter.js?v=1825300000';
+import {herds} from './herds.js?v=1825300000';
+import {wildfire} from './wild.js?v=1825300000';
+import {stalk,WADE,STANCE} from './stalk.js?v=1825300000';
+import {mob} from './mob.js?v=1825300000';
+import {SPRAIN,spring,knack,slips,catches,rockNeed,trunkNeed,HANDHOLD,LIMBS,BREATH,pull,hang,LIVES,GRAB} from './rules.js?v=1825300000';
+import {sight as makeSight} from './sight.js?v=1825300000';
+import {seen as makeSeen} from './seen.js?v=1825300000';
+import {grab as makeGrab} from './grab.js?v=1825300000';
+import {JAWS,told} from './maim.js?v=1825300000';
+import {sky as makeSky,veil} from './sky.js?v=1825300000';
+import {net} from './net.js?v=1825300000';
+import {crew,colour} from './crew.js?v=1825300000';
+import {faces,head as faceOf,told as faceTold,MOOD} from './face.js?v=1825300000';
+import {keepSound,soundOn,listen,cry,mood,anchorBeds,foley as foley_,hasBank} from './sound.js?v=1825300000';
 // which moment to show: the part after # in the address
 const SC=SCENES.find(s=>s.key===decodeURIComponent(location.hash.slice(1)))||SCENES[0],{BIG,BUGS,LOOK}=SC,SENSES=rate([...BIG,...BUGS].filter(r=>HUMANS[r[0]]));
 const $=i=>document.getElementById(i),{sin,cos,PI,hypot,min,max,abs,random,sqrt,floor}=Math;
@@ -1369,7 +1369,7 @@ function shimmy(m,dt,mx,my){const p=m.up,t=p.t,l=lv_('climb'),limb=(LIMBS[t.k]??
   if(p.h>=t.h*.8&&go>0)return;p.d+=abs(go)*r*dt;if(p.d*U<HANDHOLD)return;p.d=0;if(hearOn())foley('step',1.75,.4,()=>toW([m.x,m.y,m.z]));const k=reachUp(m,need*(go<0?.7:1),HANDHOLD);/* close to the ground a slip only sets you back */if(!k&&p.h*U>2){m.up=null;m.peak=m.y}else if(k!==1)p.h=max(.001,p.h-.5/U)}
 // out of its reach, up a tree. A bigger animal reaches higher
 const onHigh=()=>CAMP&&!ME.face&&ME.y>ht(ME.x,ME.z)+1/U&&CAMP.B.top(ME.x,ME.z,ME.y)>ME.y-.02,aloft=b=>(ME.up||onHigh())&&ME.y-b.y>b.size*(b.P.biped?.5:.28)+.03;
-let aimed=null,aimT=0;function walk(dt){ATOP=ME.top?1:0;try{afoot(dt)}finally{ATOP=0}}
+let aimed=null,aimT=0;function walk(dt){ATOP=ME.top?1:0;try{afoot(dt)}finally{ATOP=0;thumb()}}
 function afoot(dt){const m=ME;let hx=0,hz=0;if(m.seek){skyNow(cam.getWorldDirection(vb));return}
   if(m.vr){if(!m.seen)return;const y=yawOf(PQ);if(!m.p0){m.p0=PP.clone();m.pl=PP.clone();m.wy=y-m.yaw}m.yaw=y-m.wy;
     // a real step is a real step: this place is life size. A sudden jump is the phone losing its place, so that is ignored
@@ -1400,21 +1400,32 @@ function afoot(dt){const m=ME;let hx=0,hz=0;if(m.seek){skyNow(cam.getWorldDirect
   if(m.vr){if(GRABS.mine)GRABS.view(E3,cam,dt,OFF);W.quaternion.setFromAxisAngle(Yx,m.wy);W.scale.setScalar(U);W.position.copy(E3).multiplyScalar(-U).applyQuaternion(W.quaternion).add(PP);dome.position.copy(PP);dome.quaternion.copy(W.quaternion);vb.set(0,0,-1).applyQuaternion(PQ).applyAxisAngle(Yx,-m.wy)}
   else{cam.position.copy(E3);if(m.tq){// the drag's up and down is about a level line, however the phone is held, and never tips you over backwards
       const p=pitchOf(m.tq),y=yawOf(m.tq);m.tp=clamp(m.tp,min(0,-STEEP-p),max(0,STEEP-p));cam.quaternion.setFromAxisAngle(Yx,m.ty).multiply(qA.setFromAxisAngle(va.set(cos(y),0,-sin(y)),m.tp)).multiply(m.tq).multiply(qA.setFromAxisAngle(Zx,(m.fall||0)*1.1))}else cam.rotation.set(m.pit,m.yaw,(m.fall||0)*1.1,'YXZ');const sh=shaky(m)*.011;if(sh>1e-4){cam.rotateZ(sh*sin(m.t*41));cam.rotateX(sh*.7*sin(m.t*53+1))}{const w=CAMP&&!m.vr?CAMP.sway()*(.25+gustAt(m.x,m.z)):0;if(w>.01){cam.rotateZ(w*.022*sin(time*1.9));cam.rotateX(w*.012*sin(time*1.35+1))}}{const k=CAMP&&!CALM.matches?CAMP.trip:0;if(k>.01){cam.rotateZ(k*.05*sin(time*.55));cam.rotateX(k*.025*sin(time*.37+1))}}{const g=(MOB?MOB.tug:0)*(CALM.matches?.15:1);if(g){cam.rotateZ(g*.13);cam.rotateX(-abs(g)*.06);cam.rotateY(g*.05)}}{const n=CAMP&&!m.dead&&!m.held&&!m.lie?CAMP.MA.droop():0;if(n){cam.rotateX(-n);cam.rotateZ(.12+.03*sin(m.t*1.3))}}if(GRABS.mine){GRABS.view(E3,cam,dt,OFF);cam.position.copy(E3)}cam.updateMatrixWorld();cam.getWorldDirection(vb);dome.position.copy(E3)}
-  CREW.strip(VIEW?.on?{x:m.x,z:m.z,dead:m.dead,yaw:VIEW.yaw}:m,NET?.on?NET.awake():[]);ctl.target.copy(E3).addScaledVector(vb,.12);skyNow(vb);STALK?.step(dt);if(!m.held)MOB?.frame(dt);if(!ME)return;uneasy(m,dt);if(!m.held)CAMP?.walk(dt);if(ME)steam(ME,dt);if(!ME||VIEW?.on)return;
+  CREW.strip(VIEW?.on?{x:m.x,z:m.z,dead:m.dead,yaw:VIEW.yaw}:m,NET?.on?NET.awake():[],CAMP?.hearth());VIEW?.on?CAMP?.afar():CAMP?.afar(OFF.x+E3.x,E3.y,OFF.z+E3.z);ctl.target.copy(E3).addScaledVector(vb,.12);skyNow(vb);STALK?.step(dt);if(!m.held)MOB?.frame(dt);if(!ME)return;uneasy(m,dt);if(!m.held)CAMP?.walk(dt);if(ME)steam(ME,dt);if(!ME||VIEW?.on)return;
   // whatever is in front of you is what the readout talks about
   let o=null,bs=1e9;for(const b of PALS.length?[...nearL,...PALS]:nearL){if(!b.root.visible||!b.mesh.visible)continue;va.set(b.x-OFF.x,b.y+b.size*.2,b.z-OFF.z).sub(E3);const d=va.length();if(d>.9)continue;const a=max(0,va.angleTo(vb)-b.size*.3/d),q=a*(d+.1)+d*.03-(b===focus?.012:0)-(b.mine?.03:0);if((a<.2||b.mine&&a<.6)&&q<bs){bs=q;o=b}}
   if(!o||o===focus)aimed=null;else if(o!==aimed){aimed=o;aimT=time}else if(time-aimT>.25&&(o.mine||lineTo(o))){aimed=null;focus=o;card()}}
 // The usual phone game controls. The left thumb's stick appears where it lands, with a small dead middle. Dragging anywhere else looks round, and a fast swipe turns you further than a slow one, so you can look behind you in a swipe or two and still aim finely.
 // SLOP: pixels a finger moves before it is a drag and not a tap. LOOK_: radians for each pixel, turning slowly, turning fast, and up and down
 const DEAD=.12,SLOP=7,LOOK_={slow:.0052,fast:.0115,up:.005};
-{const w=$('walk'),st=$('stick'),P={};w.addEventListener('pointerdown',e=>{if(!ME)return;menu(false);try{w.setPointerCapture(e.pointerId)}catch{}const L=e.pointerType!=='mouse'&&e.clientX<innerWidth*.45&&!Object.values(P).some(q=>q.L);P[e.pointerId]={L,x:e.clientX,y:e.clientY,t:e.timeStamp,far:e.pointerType==='mouse'};if(L){st.hidden=false;st.style.left=e.clientX+'px';st.style.top=e.clientY+'px';st.firstChild.style.transform=''}});
+// thumb(): on a touch screen the stick rests in the corner while nobody is holding it, well in from the edge where the phone's own back swipe starts, and turns red with a bar through it while you can't go anywhere
+let thumb=()=>{};
+{const w=$('walk'),st=$('stick'),P={},FINGERS=matchMedia('(pointer:coarse)'),held=()=>Object.values(P).some(q=>q.L);
+thumb=()=>{const m=ME,L=held(),off=!m||m.dead||m.vr||!L&&!FINGERS.matches;if(st.hidden!==!!off)st.hidden=!!off;if(off)return;if(!L&&st.style.left){st.style.left=st.style.top='';st.firstChild.style.transform=''}st.classList.toggle('rest',!L);st.classList.toggle('stuck',!!(m.held||m.st==='limp'))};
+w.addEventListener('pointerdown',e=>{if(!ME)return;menu(false);if(!ME.dead&&$('say').children[2].textContent==='OK')$('say').hidden=true;
+// the first finger down means no other finger is. One that was never seen to lift, because the phone took it for a swipe or this screen went away under it, would keep the stick for good
+if(e.pointerType==='touch'&&e.isPrimary){for(const k in P)delete P[k];ME.mx=ME.my=0}for(const k in P)if(!w.hasPointerCapture(+k))delete P[k];try{w.setPointerCapture(e.pointerId)}catch{}const L=e.pointerType!=='mouse'&&e.clientX<innerWidth*.45&&!Object.values(P).some(q=>q.L);P[e.pointerId]={L,x:e.clientX,y:e.clientY,t:e.timeStamp,far:e.pointerType==='mouse'};if(L){st.hidden=false;st.style.left=e.clientX+'px';st.style.top=e.clientY+'px';st.firstChild.style.transform=''}});
 w.addEventListener('pointermove',e=>{const q=P[e.pointerId];if(!q||!ME)return;const dx=e.clientX-q.x,dy=e.clientY-q.y;if(q.L){const l=hypot(dx,dy),r=52,k=l>r?r/l:1;const f=l?k*clamp((min(l,r)/r-DEAD)/(1-DEAD))/(min(l,r)/r)/r:0;ME.mx=dx*f;ME.my=-dy*f;st.firstChild.style.transform=`translate(${dx*k}px,${dy*k}px)`}else{if(!q.far){if(hypot(dx,dy)<SLOP)return;q.far=true;q.x=e.clientX;q.y=e.clientY;q.t=e.timeStamp;return}
     const f=e.pointerType==='mouse'?.0043:LOOK_.slow+(LOOK_.fast-LOOK_.slow)*clamp((hypot(dx,dy)/max(4,e.timeStamp-q.t)-.25)/1.1),u=f===.0043?f:LOOK_.up;q.t=e.timeStamp;if(ME.vr)ME.wy+=dx*f;else if(ME.tq){ME.ty-=dx*f;ME.tp-=dy*u}else{ME.yaw-=dx*f;ME.pit=clamp(ME.pit-dy*u,-STEEP,STEEP)}q.x=e.clientX;q.y=e.clientY}});
-const end=e=>{const q=P[e.pointerId];delete P[e.pointerId];if(q?.L){st.hidden=true;if(ME)ME.mx=ME.my=0}};w.addEventListener('pointerup',end);w.addEventListener('pointercancel',end);addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=1;if(ME&&e.key==='Escape')goUp()});addEventListener('keyup',e=>{delete keys[e.key.toLowerCase()]});addEventListener('blur',()=>{for(const k in keys)delete keys[k]});
+const end=e=>{const q=P[e.pointerId];delete P[e.pointerId];if(q?.L){if(ME)ME.mx=ME.my=0;thumb()}};for(const n of['pointerup','pointercancel','lostpointercapture'])w.addEventListener(n,end);addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=1;if(ME&&e.key==='Escape')$('up').click()});addEventListener('keyup',e=>{delete keys[e.key.toLowerCase()]});addEventListener('blur',()=>{for(const k in keys)delete keys[k]});
 $('wind').onclick=()=>say(windWord(W1.v)+' wind','The arrow points the way the wind is blowing, and your smell goes with it. Anything over that way may smell you, and a hunter with a good nose can follow it back to you. To get close to an animal, keep the arrow pointing away from it. '+(W1.v<.06?'With no wind, your smell just hangs around you.':W1.v<.3?'A light wind like this leaves the clearest trail.':W1.v<.6?'A fresh wind like this carries it a long way.':'A strong wind like this carries it a long way, but breaks it up, so it’s hard to follow.'));$('down').hidden=!SC.BUGS.length;// on foot there is no camera: the desk view is shut before you go down, and opened again when you come back up
-  $('down').onclick=()=>{fromDesk=false;if(!inAR){const b=resume;resume=null;return goDown(b)}if(!landing())return noRoom();toWalk=true;R.xr.getSession()?.end()};const leave=()=>{const d=fromDesk,seek=ME?.seek;$('quit').hidden=true;try{localStorage.removeItem(FOOT)}catch{}goUp();if(filled())document.exitFullscreen().catch(()=>{});if(d)onDesk(true)};
+  // a card left open, such as Welcome back, would lie over the ground where your thumb goes
+  $('down').onclick=()=>{if(ME)return;$('say').hidden=true;fromDesk=false;if(!inAR){const b=resume;resume=null;return goDown(b)}if(!landing())return noRoom();toWalk=true;R.xr.getSession()?.end()};const leave=()=>{const d=fromDesk,seek=ME?.seek;$('quit').hidden=true;try{localStorage.removeItem(FOOT)}catch{}goUp();if(filled())document.exitFullscreen().catch(()=>{});if(d)onDesk(true)};
   // leaving is asked about, so that a stray tap costs nothing. Keep playing comes first
-  $('up').onclick=()=>{if(!ME||ME.vr)return leave();$('quit').hidden=false;$('stay').focus()};$('stay').onclick=()=>$('quit').hidden=true;$('leave').onclick=leave;$('quit').addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Escape')$('quit').hidden=true});$('shutmenu').onclick=()=>menu(false)}
+  $('up').onclick=()=>{if(!ME||ME.vr)return leave();$('quit').hidden=false;$('stay').focus()};$('stay').onclick=()=>$('quit').hidden=true;$('leave').onclick=leave;$('quit').addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Escape')$('quit').hidden=true});$('shutmenu').onclick=()=>menu(false);
+  // The phone's back swipe starts at the side of the screen, just where you drag to look round. While you're on foot there is one more page to go back from, and it is this one: a stray swipe only shuts the menu, and a second one soon after asks about leaving.
+  // It has to be added from a tap, or a browser skips it. If the app round the game shuts its window whatever we do, carrying on (above) is what saves you
+  let swiped=-1e9;const guard=()=>{if(ME&&!history.state?.walk)try{history.pushState({walk:1},'')}catch{}};$('down').addEventListener('click',guard);$('walk').addEventListener('pointerup',guard);
+  addEventListener('popstate',()=>{if(!ME||ME.vr||history.state?.walk)return;guard();menu(false);const t=performance.now();if(!$('quit').hidden)$('quit').hidden=true;else if(t-swiped<4000)$('up').click();else tell('Still here. To leave the game, press Exit.',3000);swiped=t})}
 /* ---------------- playing with friends ----------------
    net.js keeps the animals the same on every phone. Here is what it needs from the game, and how friends and other phones' animals are drawn */
 // an animal that a friend's phone is running: put it where they say, and move its body to match
@@ -1515,7 +1526,7 @@ const bar=v=>$('load').querySelector('b').style.width=v*100+'%',tick=()=>new Pro
     VIEW=makeSky({GR,kx,kz,toward:(x,z)=>heading(Math.atan2(-z,x)),cam,W,wor,S,OFF,ht,wl,clip,beasts,dome,fogs,told,tell,look,metre,sight:SIGHT,pals:PALS,book:BOOK,light:mistCol,me:()=>ME,now:()=>time,night:()=>night,busy:()=>!!CAMP?.busy(),body:b=>bodyGeo(b.row,2,b.vr),fit:n=>fitWin(n,n),walkFov,replant:()=>{plantAt=null},menu:()=>menu(false),aim:y=>ctl.target.set(0,y,0),settle,camera:()=>inAR?R.xr.getCamera():cam,head:()=>PP,headYaw:()=>yawOf(PQ),shut:()=>!!CAMP?.easel.isOpen||[...document.querySelectorAll('.dlg')].some(d=>!d.hidden),
       // small things in the air and underfoot, that would give away what is under the cloud
       hush(){for(const o of[drifts,puffs,fluff,rain,TRACKS?.mesh,...swarms.map(w=>w.im)])if(o)o.visible=false},shown(){for(const o of[drifts,puffs,TRACKS?.mesh])if(o)o.visible=true;try{localStorage.setItem('skytold',JSON.stringify(told))}catch{}}})}
-  if(SC.BUGS.length)WHEEL=wheel({me:()=>ME,camp:()=>CAMP,stance}),CAMP=camp({winter:()=>WIN.value,snowAt:snowOn,cover:(x,z)=>CAMP?.cover?.(x,z),lead:()=>!NET?.on||NET.leading(),replant:()=>{plantAt=null},burnt:(x,z)=>WILD?WILD.charAt(x,z):0,hot:(x,z)=>!!WILD?.hot(x,z),inside,shut:()=>WHEEL.shut(),ht,hw,wl,slope,woodAt,wetAt:(x,z)=>at(FR,x,z),salt:(x,z,d=.1)=>coast(x,z)<d,stream:LAND.stream,iced:(x,z)=>iceOn(x,z)>SNOW.crack,bones:bonesG,skeletons:()=>[...relics.map(r=>r.o),...beasts.filter(b=>b.bn).map(b=>b.bn)],wetSeason:()=>wetSeason(today()),DEN,trees,plants,beasts,thingsBy,solid,wor,W,S,OFF,HUMANS,clip,PX,TIME,WD,WX,light:mistCol,extra:readTracks,freed,yell:()=>STALK?.shout(),stance,calm:()=>CALM.matches,place:(x,y,z)=>toW([x,y,z]),screen:v=>{const c=inAR?R.xr.getCamera():cam;return v.clone().project(c)},fov:()=>inAR?1.1:2*Math.atan(Math.tan(cam.fov*PI/360)*cam.aspect),tripping:p=>p.face?.m===MOOD.away&&p.face.k>.2,scare:b=>STALK?.backOff(b,ME),climbTree,stepOff,treeGone,treeMesh,isTree:(id,x,z)=>{const q=LAND.treeAt(id);return abs(q[0]-x)<.8&&abs(q[1]-z)<.8},here:()=>NET?.on?NET.awake().map(p=>p.name):[],learn:(...a)=>STALK?.learn(...a),grabbed:()=>MOB?.on>0,shove:()=>MOB.shove(),struck:b=>MOB?.struck(b),keep:()=>STALK?.keep(),carry,nose:b=>noseOf(b),disturb:(...a)=>STALK?.disturb(...a),noise:(...a)=>SEEN?.noise(...a),ripple,rain:()=>rainLv,night:()=>night,dark:()=>max(night,gloom),now:()=>time,me:()=>ME,nearL:()=>nearL,blocked:()=>{obsG=null},crew:()=>NET?.on?NET.awake().filter(p=>p.walk):[],send:(...a)=>NET?.tell(...a),mine,take,friends,myName:()=>CREW.name,world:CREW.world,
+  if(SC.BUGS.length)WHEEL=wheel({me:()=>ME,camp:()=>CAMP,stance}),CAMP=camp({landAt:(x,z)=>LAND.height(x,z),winter:()=>WIN.value,snowAt:snowOn,cover:(x,z)=>CAMP?.cover?.(x,z),lead:()=>!NET?.on||NET.leading(),replant:()=>{plantAt=null},burnt:(x,z)=>WILD?WILD.charAt(x,z):0,hot:(x,z)=>!!WILD?.hot(x,z),inside,shut:()=>WHEEL.shut(),ht,hw,wl,slope,woodAt,wetAt:(x,z)=>at(FR,x,z),salt:(x,z,d=.1)=>coast(x,z)<d,stream:LAND.stream,iced:(x,z)=>iceOn(x,z)>SNOW.crack,bones:bonesG,skeletons:()=>[...relics.map(r=>r.o),...beasts.filter(b=>b.bn).map(b=>b.bn)],wetSeason:()=>wetSeason(today()),DEN,trees,plants,beasts,thingsBy,solid,wor,W,S,OFF,HUMANS,clip,PX,TIME,WD,WX,light:mistCol,extra:readTracks,freed,yell:()=>STALK?.shout(),stance,calm:()=>CALM.matches,place:(x,y,z)=>toW([x,y,z]),screen:v=>{const c=inAR?R.xr.getCamera():cam;return v.clone().project(c)},fov:()=>inAR?1.1:2*Math.atan(Math.tan(cam.fov*PI/360)*cam.aspect),tripping:p=>p.face?.m===MOOD.away&&p.face.k>.2,scare:b=>STALK?.backOff(b,ME),climbTree,stepOff,treeGone,treeMesh,isTree:(id,x,z)=>{const q=LAND.treeAt(id);return abs(q[0]-x)<.8&&abs(q[1]-z)<.8},here:()=>NET?.on?NET.awake().map(p=>p.name):[],learn:(...a)=>STALK?.learn(...a),grabbed:()=>MOB?.on>0,shove:()=>MOB.shove(),struck:b=>MOB?.struck(b),keep:()=>STALK?.keep(),carry,nose:b=>noseOf(b),disturb:(...a)=>STALK?.disturb(...a),noise:(...a)=>SEEN?.noise(...a),ripple,rain:()=>rainLv,night:()=>night,dark:()=>max(night,gloom),now:()=>time,me:()=>ME,nearL:()=>nearL,blocked:()=>{obsG=null},crew:()=>NET?.on?NET.awake().filter(p=>p.walk):[],send:(...a)=>NET?.tell(...a),mine,take,friends,myName:()=>CREW.name,world:CREW.world,
     sound:(k,m,v,p)=>{if(hearOn()&&onT(p,1.05))foley(k,m,v,()=>toW(p))},splash,call,flee,after,tell,die,press,tends,lie:lieDown,rise,stone:(x,z)=>stand(x,z,-9),eyeAt:()=>({x:ME.x,y:ME.y+(ME.eh||EYEH),z:ME.z}),
     look:()=>(ME.vr?vc.set(0,0,-1).applyQuaternion(PQ).applyAxisAngle(Yx,-ME.wy):cam.getWorldDirection(vc)).clone(),// Your arms hang from shoulders, not from the screen: they face where you face, never lean over with the phone, and follow you only part of the way as you look up and down. aim: 0 at rest, 1 striking, when they go right where you look.
     // Answers how much to draw them in, across and down, so that they stay in sight whichever way up the phone is
