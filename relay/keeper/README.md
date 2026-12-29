@@ -5,6 +5,7 @@ Without a keeper, each player's phone runs the animals nearest to it. With one, 
 The keeper is the game itself (`life.js` and the rest, not a copy), started in Node with nobody playing and nothing drawn. It joins a world like a player, but in a seat of its own, and animals on its ground are handed to it. So a change to how animals behave reaches the server by restarting it with the new files.
 
 - **Several places at once.** One keeper looks after a square about 100 metres across round the players in it. Start as many as there are likely to be groups of players far apart, up to eight. They share the groups out between them. Anyone out of reach of a keeper has their animals run by their own phone, as before.
+- **Each phone is sent only what is near it** (`../near.js`). Where a player is goes only to those close enough to see them, and to their friends and team. That needs a keeper: without one the phones must know everything to share the animals out.
 - **If it stops,** the phones take the animals over within a moment, and hand them back when it returns.
 - **While nobody is there** the world waits, using next to nothing.
 - **What an animal does to you** is still worked out on your own phone, which borrows it for as long as that takes, so there is no delay.
@@ -26,6 +27,7 @@ ROOM=<the world's name, after ?with= in the link> npm run keeper    # in another
 
 ## Not done yet
 
+- Camps, fires and paintings are still sent to everybody, wherever they are.
 - The world is forgotten when the last keeper and player have gone: nothing is saved.
 - All groups share one list of about 1,150 animals, so the more places there are players, the fewer animals each has.
 - A phone can still take an animal over whenever it likes. The server doesn't yet check that it had reason to.
