@@ -14,25 +14,27 @@ const SEEN=1.25;
 // how far from the middle of its ground a keeper takes animals on. It has a little more than that
 const HELD=2.7;
 const POSES=['','eat','sniff','feed','shake','drink','dig','high','look','nuzzle','groom','spar','display','snap','rub','mired','heave','wallow','sleep','bask','curious','talk','nuzzle2','study','nod','chew','bite','stalk','hunker','lurk','lift','leap','cling'],STANCES=['walk','sneak','loud','crawl','lie','lame'];
+// what matters even from somebody far off. The same list as in relay/herd.js
+const WIDE=['camp','wild','web','bolt','day','sky'];
 const CALLS=['roar','bellow','contact','alarm','distress','display','chirp','trumpet','snort','shout','talk','reply'];
 // what goes with an animal when it changes hands, besides where it is. Numbers only; times are on the shared clock
 // Each is kept between its limits, whatever a friend's phone says
 const LIMIT={grow:[.05,1.2],hunger:[-2,5],seed:[0,1000],dt:[0,1e5],meat:[0,1],gone:[0,1e5],hpl:[-1e3,1e5],tame:[0,1],blood:[0,100],stam:[0,1],depth:[-5,5],full:[0,1e8],lame:[0,1e8],child:[0,1],age:[0,1e5],span:[.3,2],sex:[0,1],away:[0,1],tried:[0,20]};
 export const FIELDS=['grow','hunger','seed','dt','meat','gone','hpl','tame','blood','stam','depth','full','lame','child','age','span','sex','away','tried'];
 const num=(v,a,b)=>typeof v==='number'&&v>=a&&v<=b,txt=(v,n)=>typeof v==='string'?v.slice(0,n):'',EDGE=120,q=v=>round(v*1e4),ok=(...L)=>L.every(v=>v>=-EDGE&&v<=EDGE),TAU=2*Math.PI,ang=a=>round(((a%TAU+TAU)%TAU)/TAU*65535)&65535,E=new TextEncoder,D=new TextDecoder;
-export const keeper=k=>k>8;                                    // seats 1 to 8 are players
-const order=k=>keeper(k)?k-100:k;                              // who comes first
+export const keeper=k=>k>8&&k<17;                              // seats 9 to 16. The rest are players, up to 208: see relay/room.js
+const order=k=>keeper(k)?k-1000:k;                             // who comes first
 export const cleanName=s=>txt(s,40).replace(/[^\p{L}\p{N} '’.-]/gu,'').replace(/\s+/g,' ').trim().slice(0,16);
 
 export function net(G){
   const {beasts,trees}=G,peers=new Map,secs=()=>performance.now()/1000;
-  let ws=null,on=false,ready=false,n=0,room='',id='',url='',state='off',retry=0,timer=0,joinT=0,owed=0,turn=0,slow=0,slot=0,out=[],shut=false,pass='',few=false; // few: the relay keeps track of the animals, and gives everyone a list to themselves (relay/herd.js)
+  let ws=null,on=false,ready=false,n=0,room='',id='',url='',state='off',retry=0,timer=0,joinT=0,owed=0,turn=0,slow=0,slot=0,out=[],shut=false,pass='',few=false,greet=0,far=new Map; // few: the relay keeps track of the animals, and gives everyone a list to themselves (relay/herd.js)
   // trees come and go as the land moves with you, so they go by the number they are given in land.js
   let byId=new Map,moves=-1;const tree=id=>{if(moves!==G.moves()){moves=G.moves();byId=new Map(trees.map(t=>[t.id,t]))}return byId.get(id)};
   // the same list of animals and the same land, or it isn't the same world
   const sig=(()=>{let h=2166136261;const add=s=>{for(const c of String(s))h=Math.imul(h^c.charCodeAt(0),16777619)};add(PROTO);for(const b of beasts)add(b.id);for(const v of G.land)add(v);return h>>>0})();
   const tell=(...a)=>{if(on&&(few||peers.size))out.push(a)};
-  const all=()=>[...peers.values()].filter(p=>p.awake&&p.ok),awake=()=>all().filter(p=>!keeper(p.n)),before=p=>order(p.n)<order(n),lead=()=>{let l=99,o=99;if(ready){l=n;o=order(n)}for(const p of all())if(order(p.n)<o){l=p.n;o=order(l)}return l},leading=()=>!on||ready&&lead()===n;
+  const all=()=>[...peers.values()].filter(p=>p.awake&&p.ok),awake=()=>all().filter(p=>!keeper(p.n)),before=p=>order(p.n)<order(n),lead=()=>{let l=999,o=999;if(ready){l=n;o=order(n)}for(const p of all())if(order(p.n)<o){l=p.n;o=order(l)}return l},leading=()=>!on||ready&&lead()===n;
   // How often a friend's phone may do the things that make a noise, draw something or ask for a lot. The rest is dropped. [a second, saved up at most]
   const FEW={c:[15,30],bolt:[.5,3],shout:[1,3],day:[.5,3],hello:[.3,4],wild:[4,20],sky:[1,2],away:[1,5],world:[.2,2],face:[6,14]};
   function spare(p,k){const f=FEW[k];if(!f)return true;const t=secs(),B=p.few??={},b=B[k]??={n:f[1],t};b.n=min(f[1],b.n+(t-b.t)*f[0]);b.t=t;if(b.n<1)return false;b.n--;return true}
@@ -50,12 +52,15 @@ export function net(G){
   const again=()=>{clearTimeout(timer);timer=setTimeout(open,min(20000,1000*1.7**retry++))};
   function alone(){for(const b of beasts)if(!mine(b))adopt(b);on=false;ready=false;n=0;out=[]}
   function leave(){shut=true;clearTimeout(timer);const w=ws;ws=null;try{w?.close(1000)}catch{}for(const p of[...peers.values()])away(p);if(on)alone();set('off')}
-  const seatOk=k=>Number.isInteger(k)&&k>0&&k<17;
+  const seatOk=k=>Number.isInteger(k)&&k>0&&k<255;
   function desk(s){if(s==='.')return;const m=JSON.parse(s);if((m.t==='in'||m.t==='out')&&!seatOk(m.n)||m.t==='hi'&&(!seatOk(m.you)||!Array.isArray(m.who)||!m.who.every(seatOk)))return;if(m.t==='f'){if(few&&Array.isArray(m.L))for(const o of m.L)try{learn(null,o)}catch(x){console.error(x)}return}if(m.t==='hi'){pass=txt(m.pass,40);few=!!m.few;setCap(G.time());n=m.you;on=true;retry=0;out=[];owed=0;joinT=secs();
       // someone is here already: the world is theirs, so nothing is mine until they hand it over
-      ready=!m.who.length;for(const b of beasts){b.own=ready?n:0;b.ep=0;b.hold=0;b.sent='';if(!ready)shed(b)}if(few){tell('kinds',G.kinds());for(const b of beasts)if(!ready)empty(b);else if(!b.away)tell('f',{...facts(b),nb:1})}G.camp?.begin(ready);if(!ready)G.web?.forget();for(const k of m.who)meet(k);set(ready?'on':'joining');hello(0,1)}
-    else if(m.t==='in'){meet(m.n);hello(m.n)}else if(m.t==='out'){const p=peers.get(m.n);if(p)away(p)}else if(m.t==='full')gone(4002)}
-  function meet(k){const o=peers.get(k);if(o)away(o);peers.set(k,{n:k,name:'',awake:true,ok:false,t:secs(),x:0,z:0,y:0,yaw:0,v:0,ox:9,oz:9,walk:false,st:'walk',held:'',got:-1})}
+      ready=!m.who.length;for(const b of beasts){b.own=ready?n:0;b.ep=0;b.hold=0;b.sent='';if(!ready)shed(b)}if(few){tell('kinds',G.kinds());for(const b of beasts)if(!ready)empty(b);else if(!b.away)tell('f',{...facts(b),nb:1})}G.camp?.begin(ready);if(!ready)G.web?.forget();far.clear();for(const k of m.who)meet(k,0,0);set(ready?'on':'joining');hello(0,1)}
+    else if(m.t==='in'){meet(m.n,m.by?1:0);greet=1}else if(m.t==='out'){const p=peers.get(m.n);if(p){p.by=m.by?1:0;away(p)}}
+    // from somebody too far off to be told of
+    else if(m.t==='e'){if(few&&seatOk(m.n)&&!peers.has(m.n)&&Array.isArray(m.L)){let p=far.get(m.n);if(!p)far.set(m.n,p={n:m.n,ok:true});for(const e of m.L)if(Array.isArray(e)&&WIDE.includes(e[0]))try{hear(p,e)}catch(x){console.error(x)}}}else if(m.t==='full')gone(4002)}
+  // by: they were here all along, and have only come into sight. Whoever comes after us has nothing to tell us of the world
+  function meet(k,by=0,end=1){const o=peers.get(k);if(o)away(o);peers.set(k,{n:k,by,end,name:'',awake:true,ok:false,t:secs(),x:0,z:0,y:0,yaw:0,v:0,ox:9,oz:9,walk:false,st:'walk',held:'',got:-1})}
   function away(p){peers.delete(p.n);if(!keeper(p.n))G.left?.(p)}
   // want: 1 asks everyone for the whole world
   function hello(to=0,want=0){send(to,[],[['hello',PROTO,sig,G.name(),want,G.line?.()||0]])}
@@ -134,7 +139,7 @@ export function net(G){
 
   /* ---------------- every frame ---------------- */
   function step(dt){if(!on)return;const t=secs();for(const p of peers.values())if(p.awake&&t-p.t>ASLEEP){p.awake=false;p.walk=false}
-    if(!ready&&t-joinT>WAIT&&(t-joinT>WAIT*3||!all().length))begin();if((owed+=dt)<EVERY)return;owed=min(owed-EVERY,EVERY);if(ready)tick();else send(0,[],[])}
+    if(!ready&&t-joinT>WAIT&&(t-joinT>WAIT*3||!all().length))begin();if((owed+=dt)<EVERY)return;owed=min(owed-EVERY,EVERY);if(greet){greet=0;hello(0)}if(ready)tick();else send(0,[],[])}
   // move an animal that someone else is running. Returns false if nothing has been heard of it yet
   const STUB=new WeakMap,stub=b=>{let s=STUB.get(b);if(!s)STUB.set(b,s={dead:0,id:'',chaser:null,size:b.size,x:0,y:0,z:0});return s};
   function show(b,dt,near){if(!b.nt)return false;const a=min(.5,secs()-b.nt);if(b.blood>0)b.blood-=dt;b.q=b.pose==='bite'?[{pose:'bite',t:max(0,(b.q[0]?.t??.95)-dt)}]:[];

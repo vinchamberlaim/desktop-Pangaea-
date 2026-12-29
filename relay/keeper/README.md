@@ -6,7 +6,8 @@ The keeper is the game itself (`life.js` and the rest, not a copy), started in N
 
 - **Several places at once.** One keeper looks after a square about 100 metres across round the players in it. Start as many as there are likely to be groups of players far apart, up to eight. They share the groups out between them. Anyone out of reach of a keeper has their animals run by their own phone, as before.
 - **Everyone has a list of animals to themselves** (`../herd.js`). The game has places for about 1,150 animals. The relay fills each phone's list, and each keeper's, with what is near it, so groups far apart don't use up each other's animals.
-- **Each phone is sent only what is near it.** Where a player is goes only to those close enough to see them, and to their friends and team. Without a keeper, strangers are told of each other from a little further off, because phones have to know whose ground is whose.
+- **Each phone is sent only what is near it.** Where a player is goes only to those close enough to see them, and to their friends and team. Away from a keeper's ground, strangers are told of each other from a little further off, because phones have to know whose ground is whose.
+- **Up to 200 players** (`CROWD` in `../room.js`) instead of eight. With more than eight, players hear nothing of each other until they are near or know each other. What is built or set alight still goes to everybody. If the keeper stops, nobody is sent away, and there is room for ten minutes for those who drop out to come back.
 - **If it stops,** the phones take the animals over within a moment, and hand them back when it returns.
 - **While nobody is there** the world waits, using next to nothing.
 - **What an animal does to you** is still worked out on your own phone, which borrows it for as long as that takes, so there is no delay.
@@ -28,6 +29,8 @@ ROOM=<the world's name, after ?with= in the link> npm run keeper    # in another
 
 ## Not done yet
 
-- Camps, fires and paintings are still sent to everybody, wherever they are.
+- Camps, fires and paintings are still sent to everybody, wherever they are, so what a phone has to remember grows with the number of players.
+- 200 is how many the relay has been tried with, using stand-ins that only walk. At most ten have run the whole game at once.
+- With more than eight groups of players far apart, there aren't enough keepers to go round, and the phones of the rest run their own animals.
 - The world is forgotten when the last keeper and player have gone: nothing is saved.
 - A phone can still take an animal over whenever it likes. The server doesn't yet check that it had reason to.

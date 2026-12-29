@@ -5,12 +5,16 @@
 // Each message is changed on its way through from the sender's places to the receiver's.
 //  - An animal is put into the list of whoever it comes near, with all that is known of it, and taken out again once it is well away.
 //  - Whose animal it is, is settled here: by whoever has it handing it over, or by somebody who can see it taking it.
+//  - In a world of more than eight, players hear nothing of each other until they are near or know each other. The servers that run the animals know everybody.
+//    What somebody out of sight has built or set alight still goes to everyone, as text: {t:'e',n:whose,L:[events]}
 //  - Where a player is goes only to those near enough to see them, and to their friends and team. Everybody else is told that they are here, and no more.
-// The messages are those of net.js: a head of 42 bytes, 22 for each animal, and then a list of events in JSON. What this file has to say itself goes as text: {t:'f',L:[facts]}.
+// The messages are those of net.js: a head of 42 bytes, 22 for each animal, and then a list of events in JSON. What this file has to say itself goes as text: {t:'f',L:[facts]}. {t:'in',n} and {t:'out',n} say who is in sight, with by:1 when they were in the world all along.
 const HEAD=42,REC=22,E=new TextEncoder,D=new TextDecoder,{abs,max,min,floor,hypot}=Math,num=v=>typeof v==='number'&&isFinite(v);
 // how near an animal has to be to go into a player's list and into a keeper's, and how much further away it has to get to leave again
 const SEE=2,KEEP=3.4,OUT=.4,
   FACES=2,GROUND=5,  // how near a stranger has to be for you to be told where they are. Without a keeper, phones have to know whose ground is whose
+  SMALL=8,           // in a world with no more players than this, everybody knows who is here
+  WIDE=new Set(['camp','wild','web','bolt','day','sky']), // events that matter to everyone, whoever they come from
   CELL=4,BIGGEST=4000;
 const cell=(x,z)=>floor(x/CELL)*4096+floor(z/CELL),far=(a,x,z)=>max(abs(a[0]-x),abs(a[1]-z));
 
@@ -41,7 +45,18 @@ export function herd({keeper,knows,send,say,now=()=>Date.now()/1000}){
   // the places q can see: where they are, and from the sky round everyone they know
   function eyes(q){if(!q.at)return[];const P=[q.at];if(q.up)for(const o of L)if(o!==q&&o.at&&o.walk&&!keeper(o)&&knows(q,o))P.push(o.at);return P}
   const nearest=(P,x,z)=>P.reduce((m,a)=>min(m,far(a,x,z)),99);
-  const hidden=(q,p,P)=>!p.at||nearest(P,...p.at)>(keeper(p)||!L.some(keeper)?GROUND:FACES)&&(keeper(p)||!knows(q,p));
+  // is somebody on the ground of a server that runs the animals?
+  const kept=q=>L.some(k=>keeper(k)&&k.at&&far(k.at,...q.at)<2.9);
+  // how far q can be told of p
+  const reach=(q,p)=>!keeper(p)&&q.at&&q.kept&&p.kept?FACES:GROUND;
+  const hidden=(q,p,P,more=0)=>!p.at||nearest(P,...p.at)>reach(q,p)+more&&(keeper(p)||!knows(q,p));
+  // Who hears of whom: q.vis, always both ways. With no server to do it, the first player to have come tells newcomers what the world is like, so everybody hears of them
+  const order=q=>keeper(q)?q.n-1000:q.n,first_=()=>L.reduce((a,q)=>!a||order(q)<order(a)?q:a,null);
+  const meet=(q,p,by)=>{if(q.vis.has(p))return;q.vis.add(p);p.vis.add(q);say(q,{t:'in',n:p.n,...by});say(p,{t:'in',n:q.n,...by})};
+  const part=(q,p)=>{if(!q.vis.delete(p))return;p.vis.delete(q);say(q,{t:'out',n:p.n,by:1});say(p,{t:'out',n:q.n,by:1})};
+  function sight(q){q.kept=!!q.at&&kept(q);const f=first_(),small=L.reduce((n,p)=>n+!keeper(p),0)<=SMALL,P=eyes(q);
+    for(const p of L){if(p===q)continue;if(small||keeper(q)||keeper(p)||p===f||q===f){meet(q,p,{by:1});continue}const more=q.vis.has(p)?OUT:0;
+      if(!hidden(q,p,P,more)||q.at&&!hidden(p,q,eyes(p),more))meet(q,p,{by:1});else part(q,p)}}
   // bring q's list up to date with where they are now
   function look(q){if(!q.list||!q.at)return;const P=eyes(q),R=keeper(q)?KEEP:SEE;for(const g of[...q.place.keys()])if(g.own!==q&&nearest(P,g.x,g.z)>R+OUT)hide(q,g);
     const N=new Set;for(const a of P)for(const g of round(a[0],a[1],R))if(!q.place.has(g)){const d=nearest(P,g.x,g.z);if(d<R)N.add([d,g])}for(const[,g]of[...N].sort((a,b)=>a[0]-b[0]))show(q,g);flush(q)}
@@ -70,13 +85,16 @@ export function herd({keeper,knows,send,say,now=()=>Date.now()/1000}){
     for(let k=0;k<n;k++){const o=HEAD+k*REC,g=p.list?.[v.getUint16(o)];if(!g||g.own!==p)continue;const f=v.getUint8(o+20);if(!g.f.tr){const x=v.getFloat32(o+4),z=v.getFloat32(o+8);if(!num(x)||!num(z)||abs(x)>200||abs(z)>200)continue;g.x=+x.toFixed(4);g.z=+z.toFixed(4);put(g)}if(f&1)g.f.dead=1;else delete g.f.dead;if(f&2)g.f.bad=1;else delete g.f.bad;
       for(const q of g.seen)if(q!==p)out.get(q)?.R.push([q.place.get(g),g.ep,o])}
     for(const g of changed)for(const q of g.seen)if(q!==p||g.own!==p)tell(q,fact(q,g));
-    for(const q of L){const O=out.get(q);if(q===p)continue;const P=eyes(q),h=!keeper(q)&&hidden(q,p,P);if(!to||q.n===to)for(const e of rest)if(!(h&&(e[0]==='shout'||e[0]==='face')))O.ev.push(e);
+    for(const q of L){const O=out.get(q);if(q===p)continue;
+      if(!p.vis.has(q)){if(O.R.length)meet(q,p,{by:1});else{const W=to?[]:rest.filter(e=>WIDE.has(e[0]));if(W.length)say(q,{t:'e',n:p.n,L:W});flush(q);continue}}
+      const h=!keeper(q)&&hidden(q,p,eyes(q));if(!to||q.n===to)for(const e of rest)if(!(h&&(e[0]==='shout'||e[0]==='face')))O.ev.push(e);
       // nothing to say but that they are still here: once a second will do
       if(!O.R.length&&!O.ev.length){if(to&&q.n!==to)continue;if(h){const H=q.heard??={};if(t-(H[p.n]||0)<1)continue;H[p.n]=t}}
       const j=O.ev.length?E.encode(JSON.stringify(O.ev)):null,b=Buffer.alloc(HEAD+O.R.length*REC+(j?j.length:0));m.copy(b,0,0,HEAD);if(h){b[3]|=128;b[2]&=~4;b.fill(0,4,16);b.fill(0,20,28)}b.writeUInt16BE(O.R.length,40);
       O.R.forEach(([i,ep,o],k)=>{const at=HEAD+k*REC;m.copy(b,at,o,o+REC);b.writeUInt16BE(i,at);b.writeUInt16BE(ep&65535,at+2);b[at+21]=p.n});if(j)b.set(j,HEAD+O.R.length*REC);flush(q);send(q,b)}
-    if(!was||t-(p.looked||0)>1||far(was,...p.at)>1){p.looked=t;look(p)}else flush(p)}
-  function join(q){q.place=new Map;q.list=null;L.push(q)}
+    if(!was||t-(p.looked||0)>1||far(was,...p.at)>1){p.looked=t;look(p);sight(p)}else flush(p)}
+  // returns the numbers of those they hear of from the start
+  function join(q){q.place=new Map;q.list=null;q.vis=new Set;const small=L.reduce((n,p)=>n+!keeper(p),keeper(q)?0:1)<=SMALL;L.push(q);const f=first_();for(const p of L)if(p!==q&&(small||keeper(q)||keeper(p)||p===f)){q.vis.add(p);p.vis.add(q);say(p,{t:'in',n:q.n})}return[...q.vis].map(p=>p.n)}
   // their animals go to others, and they are told of no more
-  function leave(q){const i=L.indexOf(q);if(i<0)return;L.splice(i,1);for(const g of[...q.place.keys()]){hide(q,g,1);if(g.own===q)heir(g,q)}for(const o of L)flush(o)}
+  function leave(q){const i=L.indexOf(q);if(i<0)return;L.splice(i,1);for(const g of[...q.place.keys()]){hide(q,g,1);if(g.own===q)heir(g,q)}for(const o of L)flush(o);for(const p of q.vis){p.vis.delete(q);say(p,{t:'out',n:q.n})}q.vis.clear();const f=first_();if(f)for(const p of L)if(p!==f)meet(f,p,{by:1})}
   return{join,leave,pass,stats,L,cells}}

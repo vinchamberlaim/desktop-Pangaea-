@@ -20,7 +20,7 @@ Object.getPrototypeOf(G.beasts[0]).body=function(){const g=G.ht(this.x,this.z);t
 let id=(await import('node:crypto')).randomBytes(10).toString('hex');N.join(ROOM,RELAY,id);
 
 // With several keepers, each in turn takes the place where it can look after the most people that nobody before it has, and the nearer of two as good
-function post(){const K=[{n:N.n,x:G.OFF.x,z:G.OFF.z},...N.all().filter(p=>p.n>8).map(p=>({n:p.n,x:p.ox,z:p.oz}))].sort((a,b)=>a.n-b.n);let left=people.slice();
+function post(){const K=[{n:N.n,x:G.OFF.x,z:G.OFF.z},...N.all().filter(p=>p.n>8&&p.n<17).map(p=>({n:p.n,x:p.ox,z:p.oz}))].sort((a,b)=>a.n-b.n);let left=people.slice();
   for(const k of K){if(!left.length)return null;let best=null,bs=-1e9;for(const[x,z]of left){const with_=left.filter(p=>max(abs(p[0]-x),abs(p[1]-z))<REACH),X=with_.map(p=>p[0]),Z=with_.map(p=>p[1]),c=[(min(...X)+max(...X))/2,(min(...Z)+max(...Z))/2],s=with_.length-hypot(c[0]-k.x,c[1]-k.z)*.02;if(s>bs){bs=s;best={c,with_}}}
     if(k.n===N.n)return best.c;left=left.filter(p=>!best.with_.includes(p))}}
 let last=performance.now(),turn=0,going=false,said='',spent=process.cpuUsage(),idle=0;
