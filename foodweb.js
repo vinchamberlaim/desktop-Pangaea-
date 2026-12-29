@@ -12,9 +12,9 @@
 // Plants, bugs and small water life are only numbers, one of each for every patch, where 1 is the usual amount. The animals nobody is near:
 // each is looked at about once a second, and a hunter's search for prey happens only when it's hungry.
 // Hunger: 0 is full, 1 is hungry and looking, 2 is dead. All times are in days of this world, and a day is about five minutes.
-import {sleeps,asleep,SLEEP} from './winter.js?v=1825300000';
-import {tenant} from './caves.js?v=1825300000';
-import {TRAITS,COUNTRY,fits} from './traits.js?v=1825300000';
+import {sleeps,asleep,SLEEP} from './winter.js?v=1826300000';
+import {tenant} from './caves.js?v=1826300000';
+import {TRAITS,COUNTRY,fits} from './traits.js?v=1826300000';
 const {hypot,min,max,abs,random,floor,sin,cos,round,ceil,sqrt,exp,PI}=Math,rnd=(a,b)=>a+random()*(b-a),clamp=(v,a=0,b=1)=>min(b,max(a,v)),M=1/22;
 export const RULES={
   scale:1,          // every territory times this. They are far smaller than in life, so that a place with its own animals is never far off
@@ -288,4 +288,6 @@ export function foodweb(G){
   // how many of a kind of bug there are at (x,z), where 1 is as usual
   let mx=9e9,mz=0,blend=null;const nthBug=new Map(INFO.map(q=>[q.id,q]));
   function many(id,x,z){if(!blend||hypot(x-mx,z-mz)>.15){mx=x;mz=z;blend=G.country(x,z)}const q=nthBug.get(id);return q?land(x,z).bugs[q.i]*clamp(1.5*fits(id,blend),q.wet?.5:.1,1.2):1}
-  return{asleep:slept,danger,drift,stalked,peopled,flight,trod,eye,everything,changes,hear,forget,step,start,arrived,haunt,invite,where,cast,enter,fill,prey,chew,worth,killed,leave,stow,state,keep,log,count,recount,total,room,reach,living,LAND,patch,land,survey,get here(){return HERE},get hope(){return hope},get at(){return old?.at},touchy,outcome,rut,peak,dry:()=>1.6-G.wetSeason()*1.2,bold:b=>(1+.6*want(b))*(1+.6*touchy(b)),hunts:b=>sheet(b).eatsMeat,scavenges:b=>sheet(b).eatsCarrion,many,want}}
+  // you caught one of these. One is next to nothing, but clear a place out and there are fewer to find until they breed back
+  const fewer=(id,x,z)=>{const q=nthBug.get(id);if(!q)return;const p=land(x,z);p.bugs[q.i]=max(.03,p.bugs[q.i]*.985);tally(p)};
+  return{fewer,asleep:slept,danger,drift,stalked,peopled,flight,trod,eye,everything,changes,hear,forget,step,start,arrived,haunt,invite,where,cast,enter,fill,prey,chew,worth,killed,leave,stow,state,keep,log,count,recount,total,room,reach,living,LAND,patch,land,survey,get here(){return HERE},get hope(){return hope},get at(){return old?.at},touchy,outcome,rut,peak,dry:()=>1.6-G.wetSeason()*1.2,bold:b=>(1+.6*want(b))*(1+.6*touchy(b)),hunts:b=>sheet(b).eatsMeat,scavenges:b=>sheet(b).eatsCarrion,many,want}}
