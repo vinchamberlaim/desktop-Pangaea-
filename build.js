@@ -1,0 +1,191 @@
+// Building: pieces that snap together, what holds them up, and what the space inside is like. camp.js calls build() once and owns the list of pieces.
+// A piece is {x,z,y,a,p,s,hp}: where it stands, how high its bottom is, which way it faces, which piece it is (a place in PIECES), how skilled the builder was, how sound it still is.
+// The list is camp.js's D.walls, so a stick wall from before there were pieces is one too: it has no p.
+//
+// Every piece belongs to a square 2.2 m on a side. Square pieces (a base, a floor, a roof, a lean-to, a corner) are placed by their middle.
+// Pieces that stand on an edge (a wall, a doorway, a leaning wall, a ladder) are placed by the middle of that edge and face outwards.
+import * as T from 'three';
+const {sin,cos,PI,hypot,min,max,abs,floor,round,sqrt}=Math,U=22,M=1/U,clamp=(v,a=0,b=1)=>min(b,max(a,v)),wrap=a=>Math.atan2(sin(a),cos(a));
+export const S=2.2,H=2.2,RISE=1.1; // the side of a square, how high a wall is, and how much a roof climbs across a square, in metres
+
+/* ---------------- the pieces ---------------- */
+// need: what it takes. skill: how good a builder you must be before it occurs to you. hp: how much it stands, where an old stick wall is 3 and a hunter 6 metres long gets through that in about 7 seconds
+// sort: what it takes up room with. t: seconds to put together. n: what the button says to someone who can't see the picture
+export const PIECES=[
+  {k:'fence',n:'Fence',sort:'edge',hp:3,need:{stick:4,fibre:1}}, // the stick wall from before, no longer offered
+  {k:'base',n:'Level base',sort:'base',hp:9,skill:0,t:5,need:{log:1,stick:4,fibre:2},have:{axe:1}},
+  {k:'wall',n:'Wall',sort:'edge',hp:4.5,skill:0,t:3.5,need:{stick:5,fibre:1}},
+  {k:'corner',n:'Corner',sort:'corner',hp:8,skill:0,t:5.5,need:{stick:9,fibre:2}},
+  {k:'lean',n:'Leaning wall',sort:'edge',hp:5.5,skill:0,t:3.5,need:{stick:5,fibre:1}},
+  {k:'floor',n:'Floor',sort:'floor',hp:4,skill:1,t:4,need:{stick:7,fibre:2}},
+  {k:'roof',n:'Roof',sort:'roof',hp:3,skill:0,t:4,need:{stick:4,fibre:4}},
+  {k:'door',n:'Doorway',sort:'edge',hp:4,skill:1,t:4,need:{stick:5,fibre:2}},
+  {k:'leanto',n:'Roof on props',sort:'base',hp:3,need:{stick:4,fibre:4}}, // what a roof becomes when it is put down by itself
+  {k:'ladder',n:'Notched pole',sort:'ladder',hp:3,skill:1,t:3,need:{stick:4,fibre:1},have:{axe:1}}];
+export const P=Object.fromEntries(PIECES.map((p,i)=>[p.k,i]));
+const kind=o=>PIECES[o.p||0],EDGE=new Set(['edge','ladder']);
+export const strength=o=>kind(o).hp*(1+.25*min(3,o.s||0));
+// slope: the most a base can level off, from its highest corner to its lowest, in metres. It never cuts into the ground: the highest corner sits on it and posts fill in below the rest
+export const LEVEL=1.5,TREAD=1.25;
+const OUT=a=>[sin(a),cos(a)],ALONG=a=>[cos(a),-sin(a)]; // where a piece faces, and along it to its right
+// the edges a piece stands on or offers, as [x,z,facing] in the game's units
+const edgesOf=o=>[0,1,2,3].map(i=>{const a=o.a+i*PI/2,[u,v]=OUT(a);return[o.x+u*S/2*M,o.z+v*S/2*M,a]});
+const wallsOf=o=>EDGE.has(kind(o).sort)?[[o.x,o.z,o.a]]:kind(o).sort==='corner'?edgesOf(o).slice(0,2):[];
+const same=(a,b,c,d,t=.3)=>hypot(a-c,b-d)<t*M;
+
+/* ---------------- shapes, in metres ---------------- */
+// rough: a beginner's work is crooked and full of gaps, and gets straighter with skill
+export function shapes({rod,paint,fuse}){const W='#7a5a3c',D='#5f4631',L='#8b6a48',ST='#b39a5a',LEAF=['#6f7a3a','#7d7440','#5f6a34','#8a7f49'];
+  const tie=(x,y,z,r=.06)=>paint(new T.TorusGeometry(r,.014,3,6).rotateY(PI/2).translate(x,y,z),ST);
+  const bar=(l,r,x,y,z,c=L)=>rod(l,r,c).rotateZ(PI/2).translate(x,y,z);
+  const make=(r)=>{const j=(a)=>(Math.random()*2-1)*a*(r?1:.3),n=r?11:13;
+    const stakes=(x0,x1,h,low=.5)=>{const O=[],m=max(2,round((x1-x0)/(2.2/n)));for(let i=0;i<m;i++){const l=h+low+j(.1);O.push(rod(l,.05,i%3?W:D).rotateZ(j(.045)).translate(x0+(i+.5)*(x1-x0)/m+j(.015),l/2-low,j(.025)))}return O};
+    const wall=(h=H)=>{const O=stakes(-1.1,1.1,h);for(const y of[.45,1.2,1.95])O.push(bar(2.24,.03,0,y+j(.05),.065),bar(2.24,.026,0,y+.05+j(.04),-.065));for(let i=0;i<4;i++)for(const y of[.47,1.97])O.push(tie(-.9+i*.6,y,0,.075));return O};
+    const deck=()=>{const O=[];for(let i=0;i<14;i++)O.push(rod(2.2+j(.05),.062,i%4?W:'#6a4d33').rotateX(PI/2).translate(-1.03+i*.158,-.06,j(.03)));return O};
+    // a panel of poles with fern laid over it like tiles. It lies flat here, high towards +z, and is tilted afterwards
+    const thatch=(l)=>{const O=[];for(let i=0;i<5;i++)O.push(rod(l+.2,.035,L).rotateX(PI/2).translate(-1+i*.5+j(.03),0,0));for(let i=0;i<4;i++)O.push(bar(2.24,.025,0,.04,-l/2+.2+i*(l-.4)/3));
+      const rows=8,m=r?10:13;for(let k=0;k<rows;k++)for(let i=0;i<m;i++){const g=new T.ConeGeometry(.17,.8,4,1).scale(1,1,.13).rotateX(-PI/2+.1).rotateY(j(.35)).translate(-1.05+(i+.5)*2.2/m+j(.05),.1+j(.015),-l/2+.12+(k+.5)*l/rows);O.push(paint(g,LEAF[(k*3+i*7)%4],.3))}return O};
+    const tilt=(O,run,rise)=>O.map(g=>g.rotateX(-Math.atan2(rise,run)).translate(0,rise/2,0));
+    const len=hypot(S,RISE),steep=1.8,run=sqrt(len*len-steep*steep);
+    return{fence:null,
+      base:()=>{const O=deck();for(const z of[-.95,.95])O.push(bar(2.3,.085,0,-.2,z,D));for(const x of[-.9,.9])for(const z of[-.95,.95])O.push(tie(x,-.16,z,.11));return fuse(O)},
+      wall:()=>fuse(wall()),
+      corner:()=>fuse([...wall().map(g=>g.translate(0,0,1.1)),...wall().map(g=>g.translate(0,0,1.1).rotateY(PI/2)),rod(H+.75,.075,D).translate(1.1,H/2-.12,1.1)]),
+      // the foot is on the edge and the top leans in over the square
+      lean:()=>fuse([...wall(2.4).map(g=>g.rotateX(-Math.atan2(1.1,H))),rod(1.9,.045,D).rotateX(.75).translate(.8,.72,-1.15),rod(1.9,.045,D).rotateX(.75).translate(-.8,.72,-1.15)]),
+      floor:()=>{const O=deck();for(const z of[-.8,0,.8])O.push(bar(2.24,.055,0,-.165,z,D));return fuse(O)},
+      roof:()=>fuse(tilt(thatch(len),S,RISE)),
+      door:()=>fuse([...stakes(-1.1,-.5,H),...stakes(.5,1.1,H),rod(H+.5,.06,D).translate(-.5,H/2-.2,0),rod(H+.5,.06,D).translate(.5,H/2-.2,0),bar(2.24,.045,0,2.02,.06),bar(2.24,.04,0,2.14,-.05),...[-.8,.8].flatMap(x=>[bar(.62,.028,x,.5,.065),bar(.62,.028,x,1.25,.065)]),tie(-.5,2.05,0,.09),tie(.5,2.05,0,.09)]),
+      hurdle:()=>fuse([...stakes(-.46,.46,1.75,-.06),bar(.96,.026,0,.45,.05),bar(.96,.026,0,1.45,.05),rod(1.35,.024,L).rotateZ(.62).translate(0,.95,.06)]),
+      leanto:()=>fuse([...tilt(thatch(len),run,steep),...[-.95,.95].map(x=>rod(steep+.55,.05,D).translate(x,steep/2-.24,run/2-.06)),bar(2.2,.035,0,steep-.12,run/2-.06)]),
+      // unit height: stretched to fit
+      ladder:()=>{const O=[rod(1,.075,D).translate(0,.5,0)];for(let i=0;i<9;i++)O.push(paint(new T.BoxGeometry(.17,.012,.1).translate(0,.08+i*.105,.05),'#c9a878'));return fuse(O)},
+      leg:()=>rod(1,.075,D).translate(0,.5,0)}};
+  const both=[make(true),make(false)],G={};
+  return(k,neat)=>G[k+neat]??=both[neat?1:0][k]().scale(M,M,M)}
+
+// stone round a fire: a hearth, and then its chimney one course at a time. g is how far it has got
+export function hearthShape({lump,paint,fuse},g){const O=[],C=['#6b665f','#7a746a','#5c5852'],put=(r,x,y,z,i)=>O.push(lump(r,C[i%3],.8).rotateY(i*1.7).translate(x,y,z));
+  // three sides, open towards +z
+  const rows=g>3?5:4;for(let y=0;y<rows;y++)for(let i=0;i<11;i++){const a=PI*.5+.62+(i+(y%2)*.5)*(2*PI-1.24)/11;if(i===10&&y%2)continue;put(.15,cos(a)*(.52-.02*y),.08+y*.17,sin(a)*(.52-.02*y),i+y*3)}
+  O.push(paint(new T.CylinderGeometry(.4,.44,.05,12).translate(0,.025,0),'#241f1b',.2));
+  if(g>3){const top=[0,1.7,2.7,3.75][g-2];for(let y=.93,k=0;y<top;y+=.17,k++){const r=max(.24,.5-.1*k);for(let i=0;i<7;i++){const a=(i+(k%2)*.5)*2*PI/7;put(.135,cos(a)*r,y,sin(a)*r-min(.14,.03*k),i+k)}}}
+  return fuse(O)}
+
+export function build(G){
+  const {list,ht,inside,solid,trees,mesh}=G;let ver=0,hold=new Map,cells=null,rooms=new Map,at_=0;
+  const bottom=o=>o.y??ht(o.x,o.z),low=(x,z,a)=>{let l=9,h=-9;for(const i of[-1,1])for(const j of[-1,1]){const[u,v]=ALONG(a),[p,q]=OUT(a),X=x+(u*i+p*j)*S/2*M,Z=z+(v*i+q*j)*S/2*M,e=ht(X,Z);l=min(l,e);h=max(h,e)}return[l,h]};
+  // everything is looked up by square metre or so, and worked out again only when something is built or falls
+  const CELL=3*M,key=(x,z)=>floor(x/CELL)*8192+floor(z/CELL);
+  function grid(){if(cells)return cells;cells=new Map;for(const o of list())for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++){const k=key(o.x+i*CELL,o.z+j*CELL),a=cells.get(k);a?a.push(o):cells.set(k,[o])}return cells}
+  const NONE=[],by=(x,z)=>grid().get(key(x,z))||NONE;
+  const changed=()=>{cells=null;rooms.clear();ver++;at_=0};
+  // a spot as a piece sees it: across it and out from it, in metres
+  const local=(o,x,z)=>{const[u,v]=ALONG(o.a),[p,q]=OUT(o.a),X=(x-o.x)*U,Z=(z-o.z)*U;return[X*u+Z*v,X*p+Z*q]};
+  const LRUN=sqrt(S*S+RISE*RISE-1.8*1.8);
+
+  /* ---------------- standing on things, going round them and ducking under them ---------------- */
+  // the highest thing underfoot at a spot for someone whose feet are at y: no more than chest height above them, or it is a ceiling and not a step
+  function top(x,z,y){let t=-9;for(const o of by(x,z)){const k=kind(o).k;if(k!=='base'&&k!=='floor'&&k!=='ladder')continue;const[a,b]=local(o,x,z),Y=bottom(o);let h=-9;if(k==='ladder'){const g=ht(o.x,o.z),l=(Y-g)*U,f=l*.42;if(abs(a)<.35&&b>-.05&&b<f)h=Y-(b/f)*l*M}else if(abs(a)<S/2+.04&&abs(b)<S/2+.04)h=Y;if(h>t&&h<=y+(k==='ladder'?.55:TREAD)*M)t=h}return t}
+  // the underside of whatever is over your head
+  function ceil(x,z,y){let t=9;for(const o of by(x,z)){const k=kind(o).k,Y=bottom(o),[a,b]=local(o,x,z);let h=9;
+      if(k==='floor'&&abs(a)<S/2&&abs(b)<S/2)h=Y-.22*M;else if(k==='roof'&&abs(a)<S/2+.05&&abs(b)<S/2+.05)h=Y+(RISE*(b/S+.5)-.05)*M;else if(k==='leanto'&&abs(a)<S/2&&abs(b)<LRUN/2)h=Y+(1.8*(b/LRUN+.5)-.05)*M;else if(k==='lean'&&abs(a)<S/2&&b<0&&b>-1.15)h=Y+(-b/1.1*H-.06)*M;
+      if(h>y+.3*M&&h<t)t=h}return t}
+  // the solid stretches of a piece that someone with their feet at y would walk into: [x0,z0,x1,z1]
+  function bars(o,y,tall=1.5){const k=kind(o).k,Y=bottom(o),L=[];if(k==='ladder'||k==='roof'||k==='floor')return L;if(k==='base'||k==='leanto'){if(k==='leanto'&&Y<y+tall*M&&Y+1.8*M>y){L.push([-S/2,-.1*LRUN,S/2,-.1*LRUN,o.a,o.x,o.z])}return L}
+    const h=k==='fence'?1.6:H;if(Y>y+tall*M||Y+h*M<y+.25*M)return L;for(const[x,z,a]of wallsOf(o)){if(k==='door'&&!o.d)L.push([-S/2,0,-.46,0,a,x,z],[.46,0,S/2,0,a,x,z]);else L.push([-S/2,0,S/2,0,a,x,z]);if(k==='lean')L.push([-S/2,-.42,S/2,-.42,a,x,z])}return L}
+  const off=(b,x,z)=>{const[x0,z0,x1,,a,X,Z]=b,[u,v]=ALONG(a),[p,q]=OUT(a),dx=(x-X)*U,dz=(z-Z)*U,s=dx*u+dz*v,t=dx*p+dz*q-z0;return[hypot(s-clamp(s,x0,x1),t),s,t]};
+  // whether a step from one spot to another runs into something
+  // halfway up a notched pole you go over the wall it leans on
+  const upPole=(o,y)=>by(o.x,o.z).some(q=>kind(q).k==='ladder'&&same(q.x,q.z,o.x,o.z)&&y>bottom(o)+.9*M&&bottom(q)>=bottom(o));
+  function blocks(x0,z0,x1,z1,y,r=.27){for(const o of by(x1,z1))for(const b of upPole(o,y)?[]:bars(o,y)){const n=off(b,x1,z1),w=off(b,x0,z0);if(n[0]<r&&n[0]<w[0]-1e-7||n[2]*w[2]<0&&n[1]>b[0]&&n[1]<b[2])return o}return null}
+  // what animals go round: spots along the foot of everything that stands near the ground
+  const posts=()=>list().flatMap(o=>{const k=kind(o).k,Y=bottom(o),L=[],row=(x,z,a,skip)=>{const[u,v]=ALONG(a);for(const i of[-2,-1,0,1,2])if(!(skip&&!i))L.push([x+u*i*S/5*M,z+v*i*S/5*M,(k==='base'?0:k==='fence'?1.6:k==='leanto'?1:H)*M,Y])};if(k==='floor'||k==='roof'||k==='ladder')return L;
+    if(k==='base'){if(Y-low(o.x,o.z,o.a)[0]>.35*M)for(const e of edgesOf(o))row(...e);return L}if(k==='leanto'){const e=edgesOf(o)[2];row(...e);return L}if(Y-ht(o.x,o.z)>1.4*M)return L;for(const e of wallsOf(o))row(...e,k==='door'&&!o.d);return L});
+
+  /* ---------------- what holds what up ---------------- */
+  // 1 is on the ground. Each step out over nothing costs some, and under .2 it falls. The same pieces give the same answer on every phone
+  function weigh(L=list()){const h=new Map(L.map(o=>[o,0])),grounded=o=>{const k=kind(o).k,g=bottom(o)-ht(o.x,o.z);return k==='base'||k==='leanto'||k==='fence'||k!=='floor'&&k!=='roof'&&k!=='ladder'&&g<.55*M};
+    const near_=(a,b)=>abs(a-b)<.3*M,decks=L.filter(o=>['base','floor'].includes(kind(o).k)),walls=L.filter(o=>['wall','door','corner','lean'].includes(kind(o).k)),roofs=L.filter(o=>kind(o).k==='roof');
+    for(const o of L)if(grounded(o))h.set(o,1);
+    for(let n=0,more=true;more&&n<40;n++){more=false;for(const o of L){const k=kind(o).k,Y=bottom(o);let b=h.get(o);if(b>=1)continue;const on=(q,c)=>{const v=(h.get(q)||0)-c;if(v>b+1e-6)b=v};
+        if(k==='floor'||k==='roof'){for(const w of walls)if(kind(w).k!=='lean'&&hypot(w.x-o.x,w.z-o.z)<2*S*M){const E=edgesOf(o);const W=wallsOf(w);E.forEach(([x,z],i)=>{const h=bottom(w)+H*M;if((near_(h,Y)||k==='roof'&&!i&&near_(h,Y+RISE*M))&&W.some(q=>same(x,z,q[0],q[1])))on(w,.1)})}
+          for(const d of k==='floor'?decks:roofs)if(d!==o&&near_(bottom(d),Y)&&abs(hypot(d.x-o.x,d.z-o.z)-S*M)<.3*M)on(d,.45);
+          // a floor can be lashed to a trunk that is thick enough: this is where huts in trees will start
+          if(k==='floor')for(const t of trees)if(t.r>.18*M&&t.h*U>6&&hypot(t.x-o.x,t.z-o.z)<S*.75*M)b=max(b,.8)}
+        else if(k==='ladder'){for(const d of decks)if(near_(bottom(d),Y)&&edgesOf(d).some(e=>same(e[0],e[1],o.x,o.z)))on(d,0)}
+        else for(const d of decks)if(near_(bottom(d),Y)&&edgesOf(d).some(e=>wallsOf(o).some(w=>same(e[0],e[1],w[0],w[1]))))on(d,0);
+        if(b>h.get(o)+1e-6){h.set(o,b);more=true}}}
+    return h}
+  const falling=()=>{const L=list(),h=weigh(L);return L.filter(o=>h.get(o)<.2)};
+
+  /* ---------------- where the next piece can go ---------------- */
+  const near=(x,z,r)=>list().filter(o=>hypot(o.x-x,o.z-z)<r);
+  // a base's top: on its highest corner, or level with the one beside it
+  const rest=(x,z,a)=>low(x,z,a)[1]+.16*M;
+  function spots(p,x,z){const k=PIECES[p].k,sort=PIECES[p].sort,L=[],add=(X,Z,Y,a,q=0,o)=>L.push({x:X,z:Z,y:Y,a:wrap(a),q,p,...o}),N=near(x,z,6*M);
+    for(const o of N){const K=kind(o).k,Y=bottom(o),deck=K==='base'||K==='floor',wall=K==='wall'||K==='door'||K==='corner'||K==='fence',E=edgesOf(o);
+      if(k==='base'&&(K==='base'))for(const[X,Z,a]of E){const[u,v]=OUT(a),cx=X+u*S/2*M,cz=Z+v*S/2*M;for(const d of[0,.5,-.5,1,-1])add(cx,cz,Y+d*M,o.a,abs(d)*.6)}
+      if(k==='floor'){if(deck&&K==='floor')for(const[X,Z,a]of E){const[u,v]=OUT(a);add(X+u*S/2*M,Z+v*S/2*M,Y,o.a)}if(wall&&K!=='fence')for(const[X,Z,a]of wallsOf(o)){const[u,v]=OUT(a);add(X-u*S/2*M,Z-v*S/2*M,Y+H*M,a);if(K!=='corner')add(X+u*S/2*M,Z+v*S/2*M,Y+H*M,a,.2)}}
+      if(k==='roof'){if(wall&&K!=='fence')for(const[X,Z,a]of wallsOf(o)){const[u,v]=OUT(a);add(X-u*S/2*M,Z-v*S/2*M,Y+H*M,a+PI);add(X-u*S/2*M,Z-v*S/2*M,Y+H*M,a,.5);if(K!=='corner')add(X+u*S/2*M,Z+v*S/2*M,Y+H*M,a,.4)}
+        if(K==='roof'){const[u,v]=ALONG(o.a),[c,d]=OUT(o.a);for(const i of[-1,1])add(o.x+u*S*i*M,o.z+v*S*i*M,Y,o.a);add(o.x+c*S*M,o.z+d*S*M,Y,o.a+PI)}
+        if(K==='leanto'){const[u,v]=ALONG(o.a);for(const i of[-1,1])add(o.x+u*S*i*M,o.z+v*S*i*M,null,o.a,0,{p:P.leanto});const[c,d]=OUT(o.a);add(o.x+c*LRUN*M,o.z+d*LRUN*M,null,o.a+PI,0,{p:P.leanto})}
+        // against a wall, high side to it
+        if(wall&&Y-ht(o.x,o.z)<.5*M)for(const[X,Z,a]of wallsOf(o)){const[u,v]=OUT(a);add(X+u*(LRUN/2+.12)*M,Z+v*(LRUN/2+.12)*M,null,a+PI,.1,{p:P.leanto})}}
+      if(sort==='edge'){if(deck)for(const[X,Z,a]of E)add(X,Z,Y,a);
+        if(wall||K==='lean')for(const[X,Z,a]of wallsOf(o)){const[u,v]=ALONG(a),[c,d]=OUT(a),up=(X,Z)=>{const g=ht(X,Z);return abs(Y-g)<.55*M?g:Y};for(const i of[-1,1]){const ex=X+u*S*i*M,ez=Z+v*S*i*M;add(ex,ez,up(ex,ez),a);if(k!=='lean'&&K!=='lean')for(const j of[-1,1]){const cx=X+(u*i*S/2+c*j*S/2)*M,cz=Z+(v*i*S/2+d*j*S/2)*M;add(cx,cz,up(cx,cz),a+PI/2*i,.15)}}
+          // the other half of a tent
+          if(k==='lean'){const cx=X-c*S*M,cz=Z-d*S*M;add(cx,cz,up(cx,cz),a+PI)}}}
+      if(sort==='corner'){if(deck)for(let i=0;i<4;i++)add(o.x,o.z,Y,o.a+i*PI/2,i*.01);if(wall)for(const[X,Z,a]of wallsOf(o)){const[u,v]=ALONG(a),[c,d]=OUT(a);for(const i of[-1,1]){const cx=X+(u*S*i-c*S/2)*M,cz=Z+(v*S*i-d*S/2)*M,g=ht(cx,cz);add(cx,cz,abs(Y-g)<.55*M?g:Y,i>0?a:a-PI/2)}}}
+      if(k==='ladder'&&deck&&Y-ht(o.x,o.z)>.5*M)for(const[X,Z,a]of E)add(X,Z,Y,a);
+    }
+    return L}
+  // whether it could stand there. free: nothing to do with what is already there
+  function fits(s){const K=PIECES[s.p],k=K.k,g=ht(s.x,s.z),Y=s.y??g;if(!inside(s.x,s.z,2.95))return false;
+    for(const o of near(s.x,s.z,3.4*M)){const q=kind(o),Yo=bottom(o);if(abs(Yo-Y)>1.1*M)continue;const mine=wallsOf({...s,p:s.p}),its=wallsOf(o);
+      if(q.sort===K.sort&&!EDGE.has(q.sort)&&K.sort!=='corner'&&hypot(o.x-s.x,o.z-s.z)<S*.8*M)return false;if(k==='ladder'||q.k==='ladder'){if(k===q.k&&same(o.x,o.z,s.x,s.z))return false;continue}
+      if(mine.some(a=>its.some(b=>same(a[0],a[1],b[0],b[1],.45)&&abs(sin(a[2]-b[2]))<.3)))return false;
+      // no wall across the middle of a base that has nothing to do with it
+      if((K.sort==='edge'||K.sort==='corner')&&q.k==='base'&&mine.some(a=>{const[u,v]=local(o,a[0],a[1]);return abs(u)<S/2-.35&&abs(v)<S/2-.35}))return false}
+    if(k==='floor'||k==='roof'||k==='ladder'){if(G.wet(s.x,s.z)>.5*M+Y)return false}
+    else if(k==='base'){const[l,h]=low(s.x,s.z,s.a);if(h>Y-.04*M||(Y-l)*U>LEVEL+.16)return false;if(G.wet(s.x,s.z)-l>1*M)return false;for(let i=-2;i<3;i++)for(let j=-2;j<3;j++)if(G.stone(s.x+(cos(s.a)*i+sin(s.a)*j)*.5*M,s.z+(cos(s.a)*j-sin(s.a)*i)*.5*M)>Y+.3*M)return false;for(const t of trees)if(hypot(t.x-s.x,t.z-s.z)<S*.62*M+t.r)return false}
+    else{if(Y-g<.55*M){for(const[x,z,a]of k==='leanto'?[[s.x,s.z,s.a]]:wallsOf(s)){const[u,v]=ALONG(a);if(G.wet(x,z)>ht(x,z)-.002)return false;let l=9,h=-9;for(const i of[-1,-.5,0,.5,1]){const X=x+u*i*S/2*M,Z=z+v*i*S/2*M,e=ht(X,Z);l=min(l,e);h=max(h,e);for(const t of trees)if(hypot(t.x-X,t.z-Z)<t.r+.06*M)return false}
+          // it needs ground it can stand on: about 1 up in 2 along. Anything steeper wants a base first
+          if((s.y===null||abs(Y-g)<.02*M)&&(h-l)*U>1.15||(Y-l)*U>1.05)return false}}}
+    const L=[...near(s.x,s.z,9*M),s];return(weigh(L).get(s)||0)>=.2}
+  // the best place for piece p, for someone looking from E along dir. turn: how many times they have pressed Turn it
+  function aim(p,e,E,dir,turn){const fx=-sin(e.yaw),fz=-cos(e.yaw);let b=null,bs=1.25;const k=PIECES[p].k,sort=PIECES[p].sort;
+    for(const s of spots(p,e.x+fx*2.4*M,e.z+fz*2.4*M)){const Y=s.y??ht(s.x,s.z),m=PIECES[s.p].k==='base'?0:k==='floor'?0:k==='roof'?.5:k==='ladder'?-.5:1,X=(s.x-E.x)*U,Z=(s.z-E.z)*U,h=(Y-E.y)*U+m,d=hypot(X,h,Z);if(d>6.5)continue;const t=X*dir.x+h*dir.y+Z*dir.z;if(t<0)continue;
+      const q=sqrt(max(0,d*d-t*t))*(1+.05*d)+s.q*.6+max(0,d-3.5)*.12;if(q<bs){const f=fits(s);if(f){bs=q;b=s}}}
+    if(b){b.snap=1;if(turn){const n=EDGE.has(sort)?2:4,s={...b,a:wrap(b.a+(turn%n)*2*PI/n)};if(PIECES[b.p].k!=='leanto'&&fits(s))b=s;else b.stuck=1}return b}
+    // nothing to join on to: on the ground in front of you, facing you, turned an eighth at a time
+    if(k==='floor'||k==='ladder')return null;const d=(k==='wall'||k==='door'||k==='lean'?2.3:2.9)*M,q=k==='roof'?P.leanto:p,s={x:e.x+fx*d,z:e.z+fz*d,p:q,a:wrap(e.yaw+(k==='corner'?PI*.75:k==='lean'?PI:0)+turn*PI/4)};s.y=k==='base'?rest(s.x,s.z,s.a):null;s.bad=!fits(s);return s}
+
+  /* ---------------- the space inside ---------------- */
+  // cover: how much is overhead. shut: how far it is closed in all round, 0 to 1. air: whether a doorway stands open. Worked out once a second for each spot anybody asks about
+  function room(x,z,y=ht(x,z)){const k=round(x*U*2)+','+round(z*U*2)+','+round(y*U),t=G.now();let r=rooms.get(k);if(r&&t-r.t<1&&t>=r.t)return r;let c=0,s=0,air=0;if(by(x,z).length||near(x,z,4*M).length){for(const[i,j]of[[0,0],[.7,0],[-.7,0],[0,.7],[0,-.7]])if(ceil(x+i*M,z+j*M,y+.2*M)<8)c+=.2;
+      const N=near(x,z,6*M),Y=y+.2*M,n=16;for(const o of N)if(kind(o).k==='door'&&!o.d&&hypot(o.x-x,o.z-z)<4*M)air=1;for(let i=0;i<n;i++){const a=i*2*PI/n,u=cos(a),v=sin(a);let hit=0;for(let d=.3;d<4.2&&!hit;d+=.2){const X=x+u*d*M,Z=z+v*d*M;for(const o of N){const C=kind(o).k;if((C==='leanto'||C==='lean')&&ceil(X,Z,y-.4*M)<y+.6*M){hit=1;break}for(const b of bars(o,Y,.9))if(off(b,X,Z)[0]<.13){hit=1;break}if(hit)break}if(!hit&&ht(X,Z)>y+1.1*M)hit=1}s+=hit/n}}
+    r={t,cover:c,shut:s,air};if(rooms.size>200)rooms.clear();rooms.set(k,r);return r}
+  // whether something at a spot is out of the rain, 0 to 1
+  const dry=(x,z,y)=>list().length?clamp(room(x,z,y).cover*1.25):0;
+
+  /* ---------------- drawing ---------------- */
+  // one drawing call for each kind of piece, however many there are
+  const ims=new Map,m4=new T.Matrix4,q4=new T.Quaternion,e3=new T.Euler,p3=new T.Vector3,s3=new T.Vector3;
+  function draw(c){const L=list().filter(o=>max(abs(o.x-c.x),abs(o.z-c.z))<1.7),n=new Map,put=(k,neat,x,y,z,a,sy=1,rx=0,rz=0)=>{const id=k+(neat?1:0);let im=ims.get(id),i=n.get(id)||0;if(!im||i>=im.cap){const cap=im?im.cap*2:24,w=new T.InstancedMesh(G.shape(k,neat),G.mat,cap);w.cap=cap;w.castShadow=w.receiveShadow=true;w.frustumCulled=false;for(let j=0;j<i;j++){im.getMatrixAt(j,m4);w.setMatrixAt(j,m4)}if(im){G.wor.remove(im);im.dispose()}G.wor.add(w);ims.set(id,im=w)}
+      im.setMatrixAt(i,m4.compose(p3.set(x,y,z),q4.setFromEuler(e3.set(rx,a,rz,'YXZ')),s3.set(1,sy,1)));n.set(id,i+1)};
+    for(const o of L){const k=kind(o).k,Y=bottom(o),neat=(o.s||0)>1,w=1-clamp(o.hp/strength(o)),sh=(o.sh||0)*.03*sin(G.time()*40),t=EDGE.has(kind(o).sort)?w*.22+sh:w*.05+sh;
+      if(k==='ladder'){const g=ht(o.x,o.z),l=(Y-g)*U,f=l*.42,[u,v]=OUT(o.a),L=hypot(l,f);put(k,neat,o.x+u*f*M,g-.02*M,o.z+v*f*M,o.a,L,-Math.atan2(f,l));continue}
+      put(k,neat,o.x,Y,o.z,o.a,1,t,w*.03);if(k==='door'){const[u,v]=ALONG(o.a),[c,d]=OUT(o.a);if(o.d)put('hurdle',neat,o.x+c*.1*M,Y,o.z+d*.1*M,o.a);else put('hurdle',neat,o.x+(u*.98+c*.16)*M,Y,o.z+(v*.98+d*.16)*M,o.a)}
+      // posts down to the ground, however far that is
+      if(k==='base')for(const i of[-1,1])for(const j of[-1,1]){const[u,v]=ALONG(o.a),[c,d]=OUT(o.a),X=o.x+(u*i+c*j)*.98*M,Z=o.z+(v*i+d*j)*.98*M,g=ht(X,Z)-.25*M,l=(Y-.1*M-g)*U;if(l>.1)put('leg',neat,X,g,Z,o.a+i+j,l)}
+      // the high side of a roof with nothing under it stands on two props
+      if(k==='roof'&&!o.met){const[u,v]=ALONG(o.a),[c,d]=OUT(o.a);for(const i of[-1,1]){const X=o.x+(u*i*.98+c*1.04)*M,Z=o.z+(v*i*.98+d*1.04)*M,g=max(Y-H*M,ht(X,Z)-.1*M);put('leg',neat,X,g,Z,0,(Y-g)*U+RISE)}}}
+    for(const[id,im]of ims){im.count=n.get(id)||0;im.instanceMatrix.needsUpdate=true}}
+  // a roof meets another at the ridge, or rests on something, or needs props
+  function ridge(){const L=list();for(const o of L)if(kind(o).k==='roof'){const[c,d]=OUT(o.a),hx=o.x+c*S*M,hz=o.z+d*S*M;o.met=L.some(q=>q!==o&&kind(q).k==='roof'&&same(q.x,q.z,hx,hz)&&abs(bottom(q)-bottom(o))<.3*M&&cos(q.a-o.a)<-.9)}}
+  let drawn=-1,dx=9,dz=9;function show(c,shaking){if(drawn===ver&&!shaking&&max(abs(c.x-dx),abs(c.z-dz))<.35)return;if(drawn!==ver)ridge();drawn=ver;dx=c.x;dz=c.z;draw(c)}
+  return{changed,show,top,ceil,blocks,posts,weigh,falling,spots,fits,aim,room,dry,near,bottom,kind,wallsOf,edgesOf,rest,by,
+    // the middle of a piece, for sounds, sparks and looking at it
+    mid:o=>[o.x,bottom(o)+(['wall','door','corner','lean','leanto'].includes(kind(o).k)?1:.2)*M,o.z],
+    redraw:()=>{drawn=-1}}}

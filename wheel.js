@@ -11,6 +11,8 @@ I.redseed=I.soakseed=I.yellowseed=I.seed='M12 6a6 5.500 0 1 0 .1 0M12 6l2-3';I.n
 I.bonespear=I.tuskspear=I.hardspear=I.spear;
 // things that burn, and things to burn them with
 Object.assign(I,{made:'M7 21l5-10M9.500 9.500l5.500 2.700 2-4.500-5.300-2.500zM13 4c.5-1 .3-1.800 0-2.500 1.500.5 2.500 1.700 2.200 3',firesticks:'M12 3v13M4 18.500h16M9.500 18.500a2.500 2.500 0 0 1 5 0',tinder:'M12 5a7 7 0 1 0 7 7 5 5 0 1 0-5 5 3 3 0 1 0-3-3',kindling:'M5 18c0-6 6-6 6-1s-5 3-3-2 8-7 10-10M13 14c3-3 6-1 4 2',fibre:'M12 21V8M12 21C11 14 8 9 5 7M12 21c1-7 4-12 7-14M12 21C10 17 6 14 3.500 13.500M12 21c2-4 6-7 8.500-7.500',twigs:'M8 21l4-18M12 21L9 4M16 21L13 4M10 12l-4-4M13.500 10L18 6',bark:'M8 3c-2 6-2 12 0 18h8c-2-6-2-12 0-18zM11 7v4M12 13v5',log:'M4 9h12a3 4 0 0 1 0 8H4a3 4 0 0 1 0-8zM16 9a3 4 0 0 0 0 8',punk:'M5 16c-1-5 2-9 6-9 5-2 9 2 8 6 0 4-4 6-7 5-3 1-6 1-7-2zM10 12h.1M14 11h.1M13 15h.1',crust:'M3 9c4-3 14-3 18 0-2 3-5 2-7 3-4 1-9 0-11-3zM6 16c3-2 9-2 12 0-3 3-9 3-12 0z',knob:'M5 18c-2-5 1-11 6-12 6-1 9 5 8 12zM9 11h.1M13 9h.1M15 14h.1',jelly:'M6 18a3 3 0 1 1 1-6 3.500 3.500 0 0 1 6-3 3.500 3.500 0 0 1 5 4 2.800 2.800 0 0 1 0 5z',resin:'M12 3c4 5 6 8 6 11a6 6 0 0 1-12 0c0-3 2-6 6-11z',tallow:'M5 15c0-5 3-8 7-8s7 3 7 7-3 4-7 4-7 0-7-3zM9 12c1-1.500 2.500-2 4-2',embers:'M4 14a8 6 0 0 0 16 0zM9 11c0-2 2-2 2-4M14 11c0-2 2-2 2-4'});
+// what you can build, seen from the front or a corner. The filled-in feel comes from the ground line under the ones that stand
+Object.assign(I,{p_base:'M3 11l9-4 9 4-9 4zM3 11v5M21 11v5M12 15v5M3 13.500l9 4 9-4',p_wall:'M4 20V5M8 20V4M12 20V5M16 20V4M20 20V5M3 9h18M3 15h18',p_corner:'M12 20V5M3 17V4M7.500 18.500V4.500M21 17V4M16.500 18.500V4.500M3 8l9 2.500L21 8M3 13l9 2.500 9-2.500',p_lean:'M4 20h16M6 20L14 4M10 20l7-14M8.500 14.500l5 1M11 9.500l5 1M17 20l-3-7',p_floor:'M2 12l10-5 10 5-10 5zM6 10l10 5M9 8.500l10 5M2 12v2l10 5 10-5v-2',p_roof:'M2 15L12 5l10 10M5 12v3M8.500 8.500V13M12 5v7M15.500 8.500V13M19 12v3',p_door:'M4 20V4h16v16M9 20V9h6v11M4 8h16',p_ladder:'M9 21l5-18M7 17l5 1M8.500 12.500l5 1M10 8l5 1'});
 I.gum=I.resin;I.grease=I.oil=I.tallow;
 export const icon=k=>{const s=document.createElementNS(NS,'svg'),p=document.createElementNS(NS,'path');s.setAttribute('viewBox','0 0 24 24');s.setAttribute('aria-hidden','true');p.setAttribute('d',I[k]||I.here);s.append(p);return s};
 // how long a press is a hold, and how far to slide before it points at something, in pixels
@@ -24,11 +26,11 @@ export function wheel({me,camp,stance}){
     more.length?btn('here','Do here',0,()=>camp().acts.map((o,i)=>btn('hand',o.n,()=>camp().pick(o.n)))):null,
     camp().holds().length?btn(camp().data.held||'hand','Hold',0,things):null,
     btn('bag','Bag',()=>$('pack').click()),
-    btn('loud',st==='loud'?'Calm down':'Be loud',()=>stance(st==='loud'?'walk':'loud')),
+    st==='crawl'?null:btn('loud',st==='loud'?'Calm down':'Be loud',()=>stance(st==='loud'?'walk':'loud')),
     btn('menu','Menu',()=>$('menu').click()),
     btn('up','Stop walking',()=>$('up').click()),
     $('sky')&&!$('sky').hidden?btn('sky','Look from above',()=>$('sky').click()):null,
-    btn('sneak',st==='sneak'?'Stand up':'Sneak',()=>stance(st==='sneak'?'walk':'sneak'))]};
+    st==='crawl'?null:btn('sneak',st==='sneak'?'Stand up':'Sneak',()=>stance(st==='sneak'?'walk':'sneak'))]};
   function point(i){if(i===on)return;on=i;[...R.children].forEach(b=>b.classList.toggle('on',+b.dataset.i===i));if(i>=0)try{navigator.vibrate?.(8)}catch{}}
   function draw(L,list){open=L;on=-1;R.className=list?'list':'';
     R.replaceChildren(...L.map((o,i)=>{if(!o)return'';const b=document.createElement('button'),s=document.createElement('span');b.dataset.i=i;s.textContent=o.n;if(!list||o.k!=='hand'||L.some(q=>q&&q.k!=='hand'))b.append(icon(o.k));b.append(s);if(!list){const a=i/L.length*2*PI;b.style.left=50+42*sin(a)+'%';b.style.top=50-42*cos(a)+'%'}b.onclick=()=>choose(i);return b}).filter(Boolean));

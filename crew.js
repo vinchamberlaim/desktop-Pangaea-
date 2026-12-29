@@ -1,8 +1,10 @@
 // Playing with friends, as the page shows it: inviting with a QR code, joining from one, the list of who is here, and the compass strip.
+// Friends, the team and who is online are in friends.js, and take up the other page of the same panel.
 // Who runs which animal is in net.js, and what friends look like in the world is in life.js.
-import {RELAY} from './relay.js?v=1799200000';
-import {drawQR} from './qr.js?v=1799200000';
-import {cleanName} from './net.js?v=1799200000';
+import {RELAY} from './relay.js?v=1800300000';
+import {drawQR} from './qr.js?v=1800300000';
+import {cleanName} from './net.js?v=1800300000';
+import {friends,madeUp} from './friends.js?v=1800300000';
 // one colour each, for the name over a friend's head, the dot on the map and the mark on the compass
 export const COLOURS=['#ffb079','#8fd3ff','#c8e87a','#ffd76a','#e3a8ff','#7fe6c4','#ff9db0','#cfd6e6'];
 const {PI,atan2,abs,hypot,round,min,max}=Math;
@@ -16,25 +18,27 @@ export function crew({$,on:here,tell,metres,me,menu}){
   let own=read('pangaea-own');if(on&&!/^[a-z0-9]{20}$/.test(own))save('pangaea-own',own=code());let id=read('pangaea-id');if(on&&!/^[a-z0-9]{20}$/.test(id))save('pangaea-id',id=code());
   // the link you came in on: a friend's world, or your own after a reload
   const asked=on&&/^[a-z0-9-]{12,48}$/.test(q.get('with')||'')?q.get('with'):'',guest=!!asked&&asked!==own,box=$('crew'),body=$('crewB'),el=(t,x,c)=>{const e=document.createElement(t);if(x!==undefined)e.textContent=x;if(c)e.className=c;return e};
-  let NET=null,name=cleanName(read('pangaea-name'))||'Player',said='',shown='';
+  let NET=null,name=cleanName(read('pangaea-name')),said='',shown='',page='invite',folk=null;if(!name){name=on?madeUp():'Player';if(on)save('pangaea-name',name)}
   const link=c=>{const u=new URL(location.pathname,location.origin);u.searchParams.set('with',c);if(test)u.searchParams.set('relay',test);return u.href},stay=c=>{const u=new URL(location.href);c?u.searchParams.set('with',c):u.searchParams.delete('with');history.replaceState(null,'',u)};
-  const open=()=>{menu(false);box.hidden=false;draw();(body.querySelector('button')||$('crewX')).focus()},shut=()=>box.hidden=true;
+  const open=p=>{page=p;menu(false);box.hidden=false;draw();(body.querySelector('button')||$('crewX')).focus()},shut=()=>{box.hidden=true;folk?.show()};
   const btn=(x,f,c='wide')=>{const b=el('button',x,c);b.onclick=f;return b};
-  function naming(){const l=el('label','Your name'),i=el('input');i.maxLength=16;i.autocomplete='nickname';i.value=name==='Player'?'':name;i.placeholder='Player';i.onchange=()=>{name=cleanName(i.value)||'Player';save('pangaea-name',name);if(NET?.on)NET.rename()};l.append(i);return l}
+  function naming(){const l=el('label','Your name'),i=el('input');i.maxLength=16;i.autocomplete='nickname';i.value=name;i.onchange=()=>{name=i.value=cleanName(i.value)||madeUp();save('pangaea-name',name);if(NET?.on)NET.rename();folk?.me()};l.append(i);return l}
   async function share(u,b){try{if(navigator.share){await navigator.share({title:'Desktop Pangaea',text:'Come and join me in the Triassic',url:u});return}}catch(e){if(e.name==='AbortError')return}try{await navigator.clipboard.writeText(u);b.textContent='Link copied'}catch{const p=el('p',u);p.style.overflowWrap='anywhere';b.replaceWith(p)}}
   const STATE={off:'',connecting:'Connecting…',joining:'Coming into the world…',on:'',lost:'The connection dropped. You can carry on, and it will keep trying.',full:'This world is full. Eight can play at once.',elsewhere:'You opened this world again somewhere else, so it stopped here.'};
   function list(){const u=el('ul');u.id='crewL';const add=(t,c,s)=>{const l=el('li'),d=el('i');d.style.background=c;l.append(d,el('b',t),el('small',s));u.append(l)};add(name+' (you)',COLOURS[max(1,NET.n)-1],me()?'On foot':'Looking down from above');const m=me();for(const p of NET.peers.values())if(p.ok)add(p.name,COLOURS[p.n-1],!p.awake?'Away':p.walk?m?metres(hypot(p.x-m.x,p.z-m.z))+' m from you':'On foot':'Looking down from above');return u}
   function draw(){if(!on)return;const T=$('crewT'),B=[],st=NET?.state||'off',live=NET&&st!=='off';shown=key();
     if(guest&&!live){T.textContent='Join your friend';B.push(el('p','You’ll be in the same world, with the same animals, and can do everything they can. Your own camp stays as you left it.'),naming(),btn('Join them',()=>{enter(asked);draw()}),btn('Play on my own',()=>{location.href=location.pathname+(test?'?relay='+encodeURIComponent(test):'')},'wide plain'))}
+    else if(page==='friends'){T.textContent='Friends';B.push(folk.view(),naming(),btn('Invite with a code or link',()=>{page='invite';draw()},'wide plain'))}
     else{T.textContent=guest?'Playing together':'Invite a friend';const u=link(guest?asked:own);if(!live){B.push(el('p','Your friend scans a code and comes into your world, wherever they are. They can do everything you can, so only share it with people you trust.'),naming(),btn('Show the code',()=>{enter(own);draw()}))}
       else{if(STATE[st])B.push(el('p',STATE[st],'state'));if(st==='on'||st==='joining'||st==='lost'||st==='connecting'){const c=el('canvas');c.id='qr';c.hidden=true;c.setAttribute('role','img');c.setAttribute('aria-label','QR code. Scan it with a phone’s camera to join this world.');drawQR(c,u);B.push(c);const b=btn(navigator.share?'Send the link':'Copy the link',()=>share(u,b));B.push(b)}
         if(st==='on')B.push(el('h3','Here now'),list());B.push(naming());if(st==='full'||st==='elsewhere')B.push(btn('Try again',()=>enter(guest?asked:own)));
         B.push(btn(guest?'Leave this world':'Stop playing together',()=>{NET.leave();stay('');if(guest)location.href=location.pathname+(test?'?relay='+encodeURIComponent(test):'');else draw()},'wide plain'));
         if(!guest)B.push(btn('Make a new code',()=>{NET.leave();save('pangaea-own',own=code());enter(own);draw()},'wide plain'),el('p','A new code stops the old one letting anyone in.','hint'))}}
-    body.replaceChildren(...B)}
+    if(page!=='friends'&&(!guest||live))B.push(btn('Friends and who’s online',()=>{page='friends';draw()},'wide plain'));body.replaceChildren(...B);folk?.show()}
   const key=()=>[NET?.state,NET?.n,...(NET?[...NET.peers.values()].map(p=>p.name+p.ok+p.awake+p.walk):[])].join();
   function enter(c){if(guest)try{sessionStorage.setItem('pangaea-in',c)}catch{}stay(c);NET.join(c,relay,id)}
-  if(on){for(const b of['invite','friends']){$(b).hidden=false;$(b).onclick=open}$('crewX').onclick=shut;setInterval(()=>{if(!box.hidden&&NET&&key()!==shown&&!body.contains(document.activeElement?.closest?.('input')))draw()},1000)}
+  if(on){for(const b of['invite','friends']){$(b).hidden=false;$(b).onclick=()=>open(b)}$('crewX').onclick=shut;
+    const F=$('friends').lastElementChild;folk=friends({relay,name:()=>name,room:()=>NET&&NET.state!=='off'?NET.room:'',host:()=>{if(!NET.on&&!['connecting','joining','lost'].includes(NET.state))enter(guest?asked:own);return NET.room},go:c=>{if(NET?.on&&NET.room===c)return;if(c===own&&!guest){enter(own);return}try{sessionStorage.setItem('pangaea-in',c)}catch{}location.href=link(c)},tell,code,read,save,el,btn,asked:n=>{F.textContent=n?'Add friends ('+n+')':'Add friends'}});setInterval(()=>{if(!box.hidden&&page!=='friends'&&NET&&key()!==shown&&!body.contains(document.activeElement?.closest?.('input')))draw()},1000)}
 
   /* ---------------- the compass strip ----------------
      A flat tape, as on an aeroplane's display: what is straight ahead is in the middle, and friends are marked where you'd turn to face them */
@@ -45,7 +49,7 @@ export function crew({$,on:here,tell,metres,me,menu}){
     const used=[];g.font='700 13px "Alegreya Sans",sans-serif';for(const{p,d,a}of P){const off=abs(a)>SPAN*.93,s=Math.sign(a)||1,x=off?w/2+s*(w/2-8):X(a),t=p.name+' '+metres(d)+' m',tw=g.measureText(t).width;g.fillStyle=COLOURS[p.n-1];g.beginPath();if(off){g.moveTo(x+s*5,34);g.lineTo(x-s*3,28);g.lineTo(x-s*3,40)}else{g.moveTo(x,23);g.lineTo(x-5,30);g.lineTo(x+5,30)}g.fill();const l=off?(s>0?x-7-tw:x+7):min(w-tw-4,max(4,x-tw/2));if(used.some(([a,b])=>l<b+6&&l+tw>a-6))continue;used.push([l,l+tw]);g.textAlign='left';g.fillText(t,l,off?34:38)}
     if(performance.now()>nextSay){nextSay=performance.now()+3000;const f=LONG[((round(face/(PI/4))%8)+8)%8];C.setAttribute('aria-label','Facing '+f+'. '+P.map(({p,d,a})=>p.name+' is '+metres(d)+' metres away, '+(abs(a)<.4?'ahead':abs(a)>2.6?'behind you':a>0?'to your right':'to your left')+'.').join(' '))}}
 
-  return{guest,get name(){return name},world:guest?'-'+asked:'',strip,on,
-    start(n){NET=n;if(!on||!asked)return;let back=!guest;try{back||=sessionStorage.getItem('pangaea-in')===asked}catch{}if(back)enter(asked);else open()},
-    changed(s){if(!box.hidden)draw();if(s==='lost'&&said!=='lost')tell(STATE.lost,6000);if(s==='on'&&said==='lost')tell('Connected again',3000);if(s==='full'||s==='elsewhere')tell(STATE[s],8000);said=s},
+  return{guest,get folk(){return folk},get name(){return name},world:guest?'-'+asked:'',strip,on,
+    start(n){NET=n;if(!on||!asked)return;let back=!guest;try{back||=sessionStorage.getItem('pangaea-in')===asked}catch{}if(back)enter(asked);else open('invite')},
+    changed(s){folk?.me();if(!box.hidden&&page!=='friends')draw();else folk?.show();if(s==='lost'&&said!=='lost')tell(STATE.lost,6000);if(s==='on'&&said==='lost')tell('Connected again',3000);if(s==='full'||s==='elsewhere')tell(STATE[s],8000);said=s},
     differs(p){tell('Your friend has a different version of the game. Both of you need to reload the page.',12000)}}}
