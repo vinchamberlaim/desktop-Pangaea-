@@ -2,8 +2,8 @@
 // Nothing in here draws anything, so it can be run and changed on its own. Distances are in the game's units (1 unit = 22 m), times in seconds.
 // A day in this world is about 288 seconds.
 
-import {SEEDS,isNut,kernelOf} from './grove.js?v=1802303600';
-import {SMOKE} from './winter.js?v=1802303600';
+import {SEEDS,isNut,kernelOf} from './grove.js?v=1804303600';
+import {SMOKE} from './winter.js?v=1804303600';
 /* ---------------- things ---------------- */
 // cap: the most you can carry. reach in metres. power: hit points a good hit takes off (a person has 100). point: the toughest hide it gets through (see toughness.js)
 export const THINGS={
@@ -98,6 +98,8 @@ export const trunkNeed=(bare,loop,up=0,l=0)=>bare?loop?.14:.6:Math.min(.9,.09+Ma
 export const slips=(need,l,tired,wet)=>Math.min(.9,.5*(need+.22*wet+.35*tired)**1.5*(1-knack(l))**2);
 export const catches=(l,tired)=>(.55+.35*knack(l))*(1-.5*tired);
 // how high the first branches start, as a share of the tree, and the tallest bare trunk you'd try without a rope, in metres. ROPE_AT is the climbing level at which a rope and a trunk give you the idea
+// Felling a tree with a stone axe, in seconds: a start, and then by how much wood there is to get through. a: how strong you are. snag: dead wood goes faster. chip: seconds of chopping at a time. loud, crash: how far off the blows and the fall are heard
+export const FELL={base:15,wood:1900,snag:.5,chip:6,loud:3,crash:9,harm:.55},fellSecs=(h,k,a)=>(FELL.base+FELL.wood*(h*22*.03)**2)*(k==='snag'?FELL.snag:1)/(1+a/25);
 export const LIMBS={conifer:.34,araucaria:.55,ginkgo:.5,snag:.3},shin=l=>1.8*(1+l/20),ROPE_AT=5;
 // what a treetop has on it. Seed-bearing conifers and ginkgo kin are known from the Late Triassic. That these seeds were good to eat is a guess. The names go with the food plants
 export const TREETOP={conifer:'seed',ginkgo:'yellowseed',araucaria:'nut'};
@@ -117,7 +119,7 @@ export const tough=w=>1+.25*over(w)-.2*thin(w),wane=w=>(1+.8*thin(w))/(1+1.5*ove
 // padded: how much longer you take to get cold. stifled: how much faster work wears you out in the heat, heat being 0 to 1. Fat keeps warmth in, which is good at night and bad at noon
 export const padded=w=>1+.5*over(w)-.3*thin(w),stifled=(w,heat)=>1+.4*over(w)*heat;
 // What you carry, in kilos each. Anything not named here is .15, a piece of food .8
-export const KILOS={stick:.6,stone:1.1,flint:.4,fibre:.1,knife:.3,axe:1.4,spear:1.2,hardspear:1.2,bonespear:1.3,tuskspear:1.6,bone:.8,tusk:1.5,log:9,rope:1.5,made:.9,torch:.7,red:.7,yellow:.7,grey:.7,white:.7,kindling:.4,twigs:.3,firesticks:.6,nut:.1};
+export const KILOS={stick:.6,stone:1.1,flint:.4,fibre:.1,knife:.3,axe:1.4,spear:1.2,hardspear:1.2,bonespear:1.3,tuskspear:1.6,bone:.8,tusk:1.5,log:9,rope:1.5,made:.9,torch:.7,red:.7,yellow:.7,grey:.7,white:.7,kindling:.4,twigs:.3,firesticks:.6,nut:.1,bowl:.2};
 export const laden=(bag,food)=>{let k=food*.8;for(const q in bag)k+=(bag[q]||0)*(KILOS[q]??.15);return k};
 // Strength and fitness have no top level. strain is the one sum behind it all: your weight and your load against your strength, 1 for an ordinary beginner with empty hands. Twice the weight at the same strength is twice the strain
 // bones: how much harder all of that comes down on your legs in a fall

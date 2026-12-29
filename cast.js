@@ -289,7 +289,9 @@ export const BIG=[
 ['Arganodus','fish',1,'U',1,'mud',{slim:.5},F,'A lungfish. Its ridged tooth plates are common finds in the Chinle rocks.'],
 ['Diplurus','fish',.3,'U',1,'bracken',{},F,'A lake coelacanth from the eastern states.'],
 ['Gibbodon','fish',.1,'W',1,'ink',{slim:-1.1},F,'A small, deep-bodied fish from Italy, related to Brembodus. Its size here is a guess.'],
-['Ptychoceratodus','fish',.8,'S',1,'umber',{slim:.5},F,'A lungfish of the southern lands.']];
+['Ptychoceratodus','fish',.8,'S',1,'umber',{slim:.5},F,'A lungfish of the southern lands.'],
+ ['Uatchitodon','lizard',1.2,'U',2,'ember',{hd:1.2,bk:1.1},O,'Known only from its teeth, which carried venom down a groove, and in later ones a closed tube like a snake’s fang. What the rest of it looked like is a guess.'],
+ ['Microzemiotes','lizard',.13,'U',3,'sand',{},O,'Named in 2024 from a scrap of jaw six millimetres long. Its teeth are grooved, probably for venom. The body is a guess.']];
 // Small things: name, body plan, real size in cm, where, how many, colours, what we know
 const B='Bugs and other small life';
 export const BUGS=[
