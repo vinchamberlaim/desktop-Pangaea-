@@ -9,7 +9,7 @@ const {sin,cos,PI,hypot,min,max,abs,random,floor,exp,ceil}=Math,clamp=(v,a=0,b=1
 export const FIRE={
   cell:PERIOD/120,         // one patch of ground, about a metre across
   perDay:[.01,.06],  // chance of a lightning fire each day in the middle of the dry season, and in the storms that end it. None in the wet season
-  first:7,           // days: someone who has never had fire finds their first one some time within this long, on a day picked at random. After that there is no help
+  first:[.25,.7],    // days: somebody who has never had fire gets their first one to go and find this soon, picked at random, which is one to four minutes. Most lives are short, and it was up to a week, so hardly anybody saw one. After that there is no help
   stay:1440,         // seconds that first one smoulders for, whatever the weather: about five days
   spread:.07,        // chance a second that a burning patch lights a dry one beside it, in still air on the flat
   wind:2.4,slope:2.6,// how much a following wind and a rising slope hurry it
@@ -75,11 +75,11 @@ export function wildfire(G){
   function sparks(dt){const o=G.me()||G.OFF;if(!tends(o.x,o.z)||burning.size||G.rain()>.05)return;if(random()<chance()*dt)strike();const d=dryness(),wind=G.wind,e=G.me();if(d<.55||wind.v<.6)return;for(const f of G.fires())if(f.fuel>40&&!(e&&hypot(e.x-f.x,e.z-f.z)<.2)&&random()<dt*.0012){const r=rnd(.07,.2),k=at(f.x+wind.x*r,f.z+wind.z*r);if(k>=0&&ready(k)>.3)light(k)}}
 
   // The first fire anyone has is one they go and find: lightning strikes somewhere they can walk to, and it smokes for days.
-  // Nothing says so, there is only the thunder and the smoke. If they never got to it, another comes within the next week
+  // Nothing says so, there is only the thunder and the smoke. If they never got to it, another comes within the next day
   const stay=new Map;let firstT=0;
-  function firstFire(){const e=G.me(),D=G.camp();if(!e||e.dead||!D)return;const F=D.first??={};if(F.done)return;if(G.hadFire()){F.done=1;return}if(stay.size||D.struck.some(o=>hypot(o.x-e.x,o.z-e.z)<3))return;if(F.at===undefined||F.sent){F.at=D.t+rnd(.4,FIRE.first)*G.daySecs;F.sent=0;return}if(D.t<F.at||G.rain()>.1)return;
+  function firstFire(){const e=G.me(),D=G.camp();if(!e||e.dead||!D)return;const F=D.first??={};if(F.done)return;if(G.hadFire()){F.done=1;return}if(stay.size||D.struck.some(o=>hypot(o.x-e.x,o.z-e.z)<3))return;if(F.at===undefined||F.sent){F.at=D.t+rnd(...FIRE.first)*G.daySecs;F.sent=0;return}if(D.t<F.at||G.rain()>.1)return;
     let k=-1;for(let i=0;i<500&&k<0;i++){const a=rnd(0,2*PI),r=rnd(.36,i<250?.8:1.3),x=e.x+cos(a)*r,z=e.z+sin(a)*r,q=at(x,z);if(q<0||!GR.inside(x,z,2)||fuel[q]<(i<350?.25:.12)||char[q]>.2)continue;let ok=true;for(let t=0;t<1&&ok;t+=.06)ok=G.dry(e.x+(x-e.x)*t,e.z+(z-e.z)*t);if(ok)k=q}
-    if(k<0)return;const x=cx(k),z=cz(k);if(!light(k))return;spent=FIRE.most*.9;stay.set(k,FIRE.stay);F.sent=1;G.kept?.(name(k),FIRE.stay);G.strikeTree(x,z);G.thunder([x,z])}
+    if(k<0)return;const x=cx(k),z=cz(k);if(!light(k))return;spent=FIRE.most*.9;stay.set(k,FIRE.stay);F.sent=1;G.kept?.(name(k),FIRE.stay);G.strikeTree(x,z);G.thunder([x,z]);G.tell?.('A crack of lightning out of a dry sky. Something’s burning, not far off.',9000)}
 
   /* ---------------- what runs from it ---------------- */
   const hot=(x,z)=>{const k=at(x,z);return k>=0&&burning.has(k)};

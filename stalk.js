@@ -69,7 +69,7 @@ export function stalk(G){
   // send one running from a point. It would rather have clear ground, but it is running, not thinking
   function drive(b,from,txt,k=1){const a=atan2(b.z-from.z,b.x-from.x),now=G.now();let g=null;for(const r of[.5,.28])for(const o of[0,.3,-.3,.65,-.65,1.1,-1.1]){if(g)break;const x=b.x+cos(a+o)*r,z=b.z+sin(a+o)*r;if(b.ok(x,z))g=[x,z]}
     b.mine=b.trail=null;b.with=null;b.lk=0;b.panic=now+5*k;b.met={w:'run',t:0,off:0,nx:now+1.4};b.q=g?[{go:g,txt,run:2.3},{pose:'look',t:rnd(3,6),txt:'Checking the danger has gone'}]:[{pose:'look',t:2,txt:'Frozen, watching'}]}
-  function backOff(b,e){const now=G.now();learn(b,'cowed',e);b.mine=b.trail=null;b.met={w:'stay',t:0,off:0,nx:now+25};b.full=now+rnd(28,48);for(const k of[.55,.35,.8,.2]){b.bolt(e,'Backing off from all that noise',1.5,k);if(b.q[0]?.go)break}}
+  function backOff(b,e){const now=G.now();learn(b,'cowed',e);e.peace=max(e.peace||0,now+30);b.mine=b.trail=null;b.met={w:'stay',t:0,off:0,nx:now+25};b.full=now+rnd(28,48);for(const k of[.55,.35,.8,.2]){b.bolt(e,'Backing off from all that noise',1.5,k);if(b.q[0]?.go)break}}
   // the chance that one shout turns a hunter away. Big, bold, starving or in company, and it hardly cares. A burning branch helps
   function cowed(b,H){const pals=G.nearL().filter(o=>o!==b&&o.id===b.id&&!o.dead&&hypot(o.x-b.x,o.z-b.z)<.6).length;return clamp((.5-H.awake[3]*.0035+.25*(b.mem?.fear||0)-.25*(b.mem?.bold||0)-(b.size>.25?.24:b.size>.13?.12:0)-(b.hunger>.9?.18:0)-.06*min(3,pals)-(b.mine?.on?.08:0))*(G.torch()?1.6:1)*(1+.35*G.nerve())*(1+.35*(crew().length-1)),.02,.8)*.62**(b.numb||0)}
   function shout(){const e=me(),now=G.now();e.din=now+1.5;e.voc=now+.8;G.cry();
