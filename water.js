@@ -49,4 +49,13 @@ export const fight=(fed,watered,resting,care)=>.45*fed+.3*watered+.5*resting+.75
 export function fester(c,dt,b,luck=Math.random){c.age+=dt;c.care=max(0,c.care-dt/WOUND.care);
   if(!c.q){if(c.age<c.due)return true;if(luck()>=c.g)return false;c.q=WOUND.start;return true}
   const f=fight(b.fed,b.watered,b.resting,c.care);c.q=min(1,c.q+(f<1?(1-f)*dt/WOUND.sick:-(f-1)*dt/WOUND.mend*2));return c.q>0}
+/* ---------------- venom ---------------- */
+// Two reptiles of the time have teeth that look made for venom: Uatchitodon, with a groove or a closed tube down each tooth, and the tiny Microzemiotes, with grooves (PeerJ 18279, whose authors call venom a hypothesis).
+// No dinosaur is accepted as venomous, there were no snakes yet, and I found no scorpion on record from this late in the Triassic. How strong either venom was is a guess, taken from living beaded lizards.
+// It works in seconds, where a dirty wound takes days. Lie still, drink, and most people live. Run about and it can kill.
+// dose: how much one bite puts in, 1 being the most a body can hold. bite: hit points, as a share. near: how close your feet may come, in metres from its body. again: seconds before it will bite twice. onset: seconds until it is felt in full
+export const VENOM={Uatchitodon:{dose:.7,bite:.05,near:.3,again:12},Microzemiotes:{dose:.14,bite:.01,near:.12,again:20}},SICKEN={onset:20,harm:.0045,fades:.5*DAY};
+export const strength=v=>v?v.d*min(1,v.t/SICKEN.onset):0;
+// one moment of it: gives the share of your hit points it takes
+export function sicken(v,dt,b){v.t+=dt;const s=strength(v);v.d-=v.d*dt/SICKEN.fades*(.5+.8*b.resting+.5*b.watered);return dt*SICKEN.harm*s*(1+b.work)}
 export const worst=L=>L.reduce((m,c)=>max(m,c.q),0);

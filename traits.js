@@ -1,5 +1,5 @@
 // One sheet of traits, the same for every kind in the cast. FIELDS is the form: what each trait means, its unit and what it may be.
-// sheets() fills it in for all 320 kinds and faults() finds any that leave a field empty or out of range (run "node check.mjs").
+// sheets() fills it in for all 322 kinds and faults() finds any that leave a field empty or out of range (run "node check.mjs").
 // The code that makes animals live, foodweb.js, reads only the sheet and never asks what an animal is called.
 // Senses come from senses.js, how it takes to people from humans.js, and weight, hit points and hide from toughness.js. They are read in here, not copied.
 //
@@ -122,6 +122,8 @@ const OWN={
 'Sphenotitan':F(1,0,0,0,0,0,'fossil','Wide grinding teeth, rare in its family.'),
 'Libognathus Hypsognathus Leptopleuron Scoloparia Soturnia':F(.95,.05,0,0,0,0,'living','Wide cheek teeth for tough plants.'),
 'Clevosaurus':F(.1,.75,0,.15,.05,.4,'living','A strong shearing bite. Insects, and small animals.'),
+'Uatchitodon':F(0,.1,0,.9,.05,.5,'fossil','Curved teeth with saw edges and a channel for venom. Small animals.'),
+'Microzemiotes':F(0,.9,0,.1,.03,.3,'living','Tiny hooked teeth. Insects, and whatever else that size it could hold.'),
 'Vancleavea':F(0,0,.35,.65,.04,.4,'living','Fangs and a tail fin. It hunted fish in ponds.'),
 'Doswellia':F(.05,.45,.3,.2,.05,.3,'guess','Sharp teeth in a flat, armoured body. Whatever it found at the water’s edge.'),
 'Malerisaurus':F(0,.6,0,.4,.05,.3,'living','A long neck and sharp teeth. Small animals and insects.'),
