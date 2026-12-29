@@ -51,7 +51,8 @@ export function wheel({me,camp,stance}){
   B.addEventListener('contextmenu',e=>{e.preventDefault();if(!press&&!open)show()});
   B.addEventListener('pointerdown',e=>{if(e.button)return;skip=0;if(open){shut();skip=1;return}try{B.setPointerCapture(e.pointerId)}catch{}press={id:e.pointerId,at:e.timeStamp,x:e.clientX,y:e.clientY,t:setTimeout(()=>{if(press&&show()){press.open=1;skip=1;aim()}},HOLD)}});
   // which way the thumb has slid since it went down. It may already have moved before a slow frame let the menu open
-  const aim=()=>{const dx=press.dx||0,dy=press.dy||0;if(hypot(dx,dy)<FAR)return point(-1);const n=open.length,i=(round(atan2(dx,-dy)/(2*PI)*n)+n)%n;point(open[i]?i:-1)};
+  // In a short, wide window the ring is an oval, so the slide is judged by where things look to be
+  const aim=()=>{const dx=press.dx||0,dy=press.dy||0;if(hypot(dx,dy)<FAR)return point(-1);const n=open.length,k=R.offsetWidth/R.offsetHeight||1,i=(round(atan2(dx,-dy*k)/(2*PI)*n)+n)%n;point(open[i]?i:-1)};
   B.addEventListener('pointermove',e=>{if(!press||press.id!==e.pointerId)return;press.dx=e.clientX-press.x;press.dy=e.clientY-press.y;if(press.open&&open)aim()});
   B.addEventListener('pointerup',e=>{if(!press||press.id!==e.pointerId)return;const p=press;press=null;clearTimeout(p.t);if(p.open){if(open&&on>=0)choose(on)}else if(e.timeStamp-p.at>HOLD&&show())skip=1}); // a slow frame can hold the timer up
   B.addEventListener('pointercancel',()=>{if(press){clearTimeout(press.t);if(press.open)shut();press=null}});

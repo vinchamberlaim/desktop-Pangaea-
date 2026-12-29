@@ -6,7 +6,7 @@ const $=i=>document.getElementById(i),C=document.body.classList,D=$('app'),B=$('
 const mode=m=>matchMedia(`(display-mode:${m})`).matches,framed=self!==top;
 const inApp=!!navigator.standalone||mode('standalone')||mode('fullscreen')&&!document.fullscreenElement;
 const iOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1;
-C.toggle('app',inApp);
+C.toggle('app',inApp);C.toggle('framed',framed);
 const shut=()=>D.hidden=true,open=(t,...x)=>{$('appT').textContent=t;B.replaceChildren(...x);D.hidden=false;(B.querySelector('button')||$('appX')).focus()};
 $('appX').onclick=shut;for(const k of['keydown','keyup'])D.addEventListener(k,e=>{e.stopPropagation();if(k==='keydown'&&e.key==='Escape')shut()});
 
