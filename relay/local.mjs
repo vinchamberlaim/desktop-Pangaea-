@@ -9,7 +9,7 @@ import {join,normalize,extname,sep} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {WebSocketServer} from 'ws';
 import {herd} from './herd.js';
-import {MOST,BIGGEST,RATE,ROOM,ID,seat,allowed,flow} from './room.js';
+import {MOST,CROWD,BIGGEST,RATE,ROOM,ID,seat,allowed,flow} from './room.js';
 import {lobby,LOBBY,TALK} from './lobby.js';
 const KEEP=process.env.KEEP||'',mash=s=>createHash('sha256').update(s).digest(),keeps=q=>KEEP.length>=24&&timingSafeEqual(mash(KEEP),mash(String(q.headers['x-pangaea-keep']||'')));
 const PORT=+process.env.PORT||8787,ROOT=fileURLToPath(new URL('..',import.meta.url)),TYPE={'.html':'text/html','.js':'text/javascript','.mp3':'audio/mpeg','.txt':'text/plain','.png':'image/png','.webmanifest':'application/manifest+json'};
@@ -18,14 +18,15 @@ const TRIAL=!!process.env.TRIAL,GAME=TRIAL||!!process.env.GAME,HERE="export cons
 const home=q=>{try{return new URL(q.headers.origin).host===q.headers.host}catch{return false}};
 const read=s=>{try{const u=new URL(s,'http://x');return{path:decodeURIComponent(u.pathname),id:u.searchParams.get('id')||''}}catch{return{path:'/?',id:''}}};
 const http=createServer(async(q,r)=>{if(!GAME){r.writeHead(200).end('Pangaea relay');return}let p=read(q.url).path;if(p==='/')p='/index.html';if(TRIAL&&p==='/relay.js'){r.writeHead(200,{'content-type':TYPE['.js'],'cache-control':'no-store'}).end(HERE);return}const f=normalize(join(ROOT,p));if(!f.startsWith(ROOT)||!TYPE[extname(f)]||TRIAL&&/^(relay|covers|tools|\..*)$/.test(f.slice(ROOT.length).split(sep)[0])){r.writeHead(404).end();return}try{const b=await readFile(f);r.writeHead(200,{'content-type':TYPE[extname(f)]}).end(b)}catch{r.writeHead(404).end()}});
-const MANY=2000; // connections at once
+const MANY=2000, // connections at once
+  RESTING=6e5;   // a server that runs the animals may be away this long, being restarted, before a world is full at eight again
 // somebody who takes too long to read what they are sent is let go, or it would all pile up here
 const post=(w,m)=>{if(w.bufferedAmount>2e7)w.terminate();else w.send(m)};
-const rooms=new Map,wss=new WebSocketServer({noServer:true,maxPayload:BIGGEST}),tell=(L,o)=>{for(const q of L)q.w.send(JSON.stringify(o))};
+const rooms=new Map,wss=new WebSocketServer({noServer:true,maxPayload:BIGGEST});
 http.on('upgrade',(q,s,h)=>{const{path,id}=read(q.url),m=ROOM.exec(path);s.on('error',()=>{});if(path!==LOBBY&&(!m||!ID.test(id))||wss.clients.size>=MANY||q.headers['x-pangaea-keep']&&!keeps(q)||!(keeps(q)||(TRIAL?home(q):allowed(q.headers.origin,process.env.ORIGINS)))){s.destroy();return}if(!m){wss.handleUpgrade(q,s,h,enter);return}wss.handleUpgrade(q,s,h,w=>join_(w,m[1],id,keeps(q)))});
-function join_(w,room,id,keep){const L=rooms.get(room)||[];rooms.set(room,L);L.herd??=herd({keeper:q=>q.keep,knows,send:(q,m)=>post(q.w,m),say:(q,o)=>post(q.w,JSON.stringify(o))});const out=q=>{const i=L.indexOf(q);if(i<0)return;L.splice(i,1);L.herd.leave(q);tell(L,{t:'out',n:q.n});if(!L.length&&rooms.get(room)===L)rooms.delete(room)};
-  for(const q of[...L])if(q.id===id){out(q);q.w.close(4001,'Joined again')}rooms.set(room,L);const n=seat(L.map(q=>q.n),keep);if(!n){w.send(JSON.stringify({t:'full',most:MOST}));w.close(4002,'Full');return}
-  const me={w,n,id,keep,pass:randomBytes(16).toString('hex')};w.send(JSON.stringify({t:'hi',you:n,few:1,pass:me.pass,who:L.map(q=>q.n)}));tell(L,{t:'in',n});L.push(me);L.herd.join(me);let s=0,c=0;const f={};w.live=1;w.on('pong',()=>w.live=1);
+function join_(w,room,id,keep){const L=rooms.get(room)||[];rooms.set(room,L);L.herd??=herd({keeper:q=>q.keep,knows,send:(q,m)=>post(q.w,m),say:(q,o)=>post(q.w,JSON.stringify(o))});const out=q=>{const i=L.indexOf(q);if(i<0)return;L.splice(i,1);L.herd.leave(q);if(q.keep)L.kept=Date.now();if(!L.length&&rooms.get(room)===L)rooms.delete(room)};
+  for(const q of[...L])if(q.id===id){out(q);q.w.close(4001,'Joined again')}rooms.set(room,L);const most=L.some(q=>q.keep)||Date.now()-(L.kept||0)<RESTING?CROWD:MOST,n=seat(L.map(q=>q.n),keep,most);if(!n){w.send(JSON.stringify({t:'full',most}));w.close(4002,'Full');return}
+  const me={w,n,id,keep,pass:randomBytes(16).toString('hex')};L.push(me);w.send(JSON.stringify({t:'hi',you:n,few:1,pass:me.pass,who:L.herd.join(me)}));let s=0,c=0;const f={};w.live=1;w.on('pong',()=>w.live=1);
   w.on('message',(m,bin)=>{if(!bin){if(m.toString()==='.')w.send('.');return}if(!L.includes(me)||m.length<2)return;const t=Date.now()/1000|0;if(t!==s){s=t;c=0}if(!keep&&(++c>RATE||!flow(f,m.length))){out(me);w.close(4003,'Too much');return}const to=m[0];m[0]=n;L.herd.pass(me,m,to)});w.on('close',()=>out(me));w.on('error',()=>out(me))}
 // who is online: the rules are in lobby.js
 const crowd=new Set,LOB=lobby(()=>[...crowd]);

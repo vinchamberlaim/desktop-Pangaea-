@@ -37,6 +37,6 @@ const b2=await come('Bo',{friends:[a.id]},b.key);await wait(()=>b.shut===4001);a
 // nonsense, no key, floods and huge messages
 spy.w.send('{');spy.w.send('null');spy.w.send('[]');spy.w.send(Buffer.from([1,2]));spy.say('__proto__');spy.say('roster',{L:3});spy.w.send('.');await wait(()=>spy.last('.'));
 const bad=await come('Bad',{},'nope');await wait(()=>bad.shut===4005);const big=await come('Big');big.w.send('"'+'x'.repeat(20000)+'"');await wait(()=>big.shut);for(let i=0;i<50;i++)pest.say('look');await wait(()=>pest.shut===4003);await nap(100);assert.ok(!(await list(spy)).some(e=>e[1].startsWith('Pest')));
-// your number in the world you share reaches friends, and is only ever a number from 1 to 8
-{const x=await come('X'),y=await come('Y',{friends:[x.id]});x.say('me',{...x.me,friends:[y.id],world:'0123abcd4'});await wait(()=>y.got.some(m=>m.world==='0123abcd4'));x.say('me',{...x.me,friends:[y.id],world:'0123abcd9'});await wait(()=>y.last('on').world==='')}
+// your number in the world you share reaches friends, and is only ever a number
+{const x=await come('X'),y=await come('Y',{friends:[x.id]});x.say('me',{...x.me,friends:[y.id],world:'0123abcd204'});await wait(()=>y.got.some(m=>m.world==='0123abcd204'));x.say('me',{...x.me,friends:[y.id],world:'0123abcd1234'});await wait(()=>y.last('on').world==='')}
 console.log('The lobby does what it should');process.exit(0);
