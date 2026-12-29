@@ -1,11 +1,11 @@
 // Living off the land on foot: gathering, making, fire, food, walls and weapons. The numbers are in rules.js; this puts them in the world.
 // life.js calls camp() once with what it needs to know about the world, and then the functions at the bottom.
 import * as T from 'three';
-import {THINGS,HOLD,some,MAKE,lacking,HUNGER,FOODCAP,BASKETCAP,COOK,BURN,isGrub,age,fill,risk,stateOf,foodName,pieces,wound,CELL,looseAt,EMBERS,BURNS,FUELS,burnStep,flame,coalHeat,unlit,HAND,OILS,WICKS,torchOf,fatOf,HARDEN,MUD,daunt,masked,boneYards,YARDR,BONEBACK,PAINTS,LUMP,SKILLS,DAB,level,RUB,rubbing,SOAK,DRY,TEND,LIGHTNING,DAY,CHILL,GREENS,eats,reach,emberSecs,fungusAt,spotLuck,spotId} from './rules.js?v=1';
-import {grove,SEEDS,SOAKED,SOAKING,SINK,FEED as RICHER,DIG,GROW,AGAIN,bears,isNut} from './grove.js?v=1';
-import {easel,redraw,swatches,PW,PH} from './paint.js?v=1';
-import {icon} from './wheel.js?v=1';
-import {toughness} from './toughness.js?v=1';
+import {THINGS,HOLD,some,MAKE,lacking,HUNGER,FOODCAP,BASKETCAP,COOK,BURN,isGrub,age,fill,risk,stateOf,foodName,pieces,wound,CELL,looseAt,EMBERS,BURNS,FUELS,burnStep,flame,coalHeat,unlit,HAND,OILS,WICKS,torchOf,fatOf,HARDEN,MUD,daunt,masked,boneYards,YARDR,BONEBACK,PAINTS,LUMP,SKILLS,DAB,level,RUB,rubbing,SOAK,DRY,TEND,LIGHTNING,DAY,CHILL,GREENS,eats,reach,emberSecs,fungusAt,spotLuck,spotId} from './rules.js?v=1799000000';
+import {grove,SEEDS,SOAKED,SOAKING,SINK,FEED as RICHER,DIG,GROW,AGAIN,bears,isNut} from './grove.js?v=1799000000';
+import {easel,redraw,swatches,PW,PH} from './paint.js?v=1799000000';
+import {icon} from './wheel.js?v=1799000000';
+import {toughness} from './toughness.js?v=1799000000';
 const {sin,cos,PI,hypot,min,max,abs,random,floor,exp}=Math,U=22,M=1/U,clamp=(v,a=0,b=1)=>min(b,max(a,v)),rnd=(a,b)=>a+random()*(b-a),lerp=(a,b,t)=>a+(b-a)*t,$=i=>document.getElementById(i);
 const wrap=a=>Math.atan2(sin(a),cos(a)),el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e};
 // animals keep this far from a fire that is burning well: 7 metres
@@ -100,7 +100,7 @@ export function camp(G){
 
   /* ---------------- what is lying about ---------------- */
   // things taken grow or turn up again after a while. Trees and logs are remembered the same way
-  const here=(x,z)=>{const h=ht(x,z);if(h<.004||h>5||hw(x,z)<.001||!G.inside(x,z,2.95)||G.slope(x,z)>.6||solid(x,z,.004,.02))return null;return{wood:clamp(G.woodAt(x,z)),wet:clamp(1-G.wetAt(x,z)/.12),bank:clamp(1-G.wetAt(x,z)/.32),sea:G.salt(x,z,.9)}};
+  const here=(x,z)=>{const h=ht(x,z);if(G.DEN.near.length&&G.DEN.at(x,z)||h<.004||h>5||hw(x,z)<.001||!G.inside(x,z,2.95)||G.slope(x,z)>.6||solid(x,z,.004,.02))return null;return{wood:clamp(G.woodAt(x,z)),wet:clamp(1-G.wetAt(x,z)/.12),bank:clamp(1-G.wetAt(x,z)/.32),sea:G.salt(x,z,.9)}};
   let near=[],cell='';const free=(key,back)=>!(D.t-D.taken[key]<back);
   function scatter(x,z){const ci=floor(x/CELL),cj=floor(z/CELL);cell=ci+','+cj;near=[];for(let i=-4;i<=4;i++)for(let j=-4;j<=4;j++){const o=looseAt(ci+i,cj+j,here);if(o&&free(o.key,THINGS[o.k].back))near.push(o)}
     for(const o of D.extra)if(hypot(o.x-x,o.z-z)<.6)near.push(o);const m=new T.Matrix4,q=new T.Quaternion,e=new T.Euler,p=new T.Vector3,s=new T.Vector3,n={};for(const k of BLOCKK)n[k]=0;let g=0;const A=glintG.attributes.position;
@@ -126,7 +126,9 @@ export function camp(G){
   function shuns(b,x,z){for(const f of D.fires)if(f.fuel>0&&hypot(x-f.x,z-f.z)<heat(f)&&!brave(b))return true;return false}
   function scare(){for(const f of D.fires){if(f.fuel<=0)continue;const r=heat(f);for(const b of beasts)if(b.near&&!b.dead&&!b.bad&&G.mine(b)&&!b.chaser&&!b.prey_&&(b.dom==='land'||b.dom==='amph')&&hypot(b.x-f.x,b.z-f.z)<r&&!brave(b)&&!b.q[0]?.hot){b.mine=null;b.trail=null;for(const k of[.12,.35,.6,-.1]){b.bolt(f,'Keeping away from the fire',1.6,r+k);if(b.q[0]?.go)break}if(b.q[0])b.q[0].hot=1}}}
   // the air round a fire. A ring of stones keeps some of the wind off, and a small fire on open ground feels all of it
-  const airs=new WeakMap,mine=new Map,airAt=f=>{let a=airs.get(f);if(!a||a.t<D.t){a={t:D.t+1,wind:windAt(f)*(f.open?1:.6)};airs.set(f,a)}a.rain=G.rain();a.damp=D.damp;return a};
+  const airs=new WeakMap,mine=new Map,airAt=f=>{let a=airs.get(f);if(!a||a.t<D.t){a={t:D.t+1,wind:windAt(f)*(f.open?1:.6)};airs.set(f,a)}const cv=covered(f);a.rain=cv?0:G.rain();a.damp=cv?D.damp*.5:D.damp;return a};
+  // under a cave roof it is dry and out of the wind. rainOn is the rain where you are
+  function covered(f){return!!(G.DEN.near.length&&G.DEN.under(f.x,f.z))}function rainOn(){const e=G.me();return e&&!e.top&&covered(e)?0:G.rain()}
   function burn(dt){let bl=null,bd=1.6;const e=G.me(),x=e?e.x:G.OFF.x,z=e?e.z:G.OFF.z;for(let i=D.fires.length;i--;){const f=bedOf(D.fires[i]),m=live.get(f),was=f.fuel>0,bare=!Object.keys(f.bed).length;
       if(was||f.coal>0||f.srcT>0||flame(f)>0){dirty=1;const A=airAt(f);let h=0;for(let t=dt;t>0;t-=.1)h=burnStep(f,min(t,.1),A);if(hw(f.x,f.z)<.0006){for(const k in f.bed)f.bed[k][1]=0;f.coal=f.srcT=h=0}
         // fuel is how much is in flames, for everything that only needs to know if a fire is lit and how big it is
@@ -135,10 +137,10 @@ export function camp(G){
       const hot=clamp(flame(f)+coalHeat(f.coal),0,1.2);if(hot>.15)for(const p of f.food){p.k=(p.k||0)+dt*min(1.1,.25+hot);const c=p.k>BURN?2:p.k>COOK?1:0;if(c!==p.c&&!isGrub(p)){p.c=c;if(c===1)p.f=max(p.f,p.f>0?.75:0);dress(f);dirty=1}}
       if(m){stack(f,m);const h=f.fuel/40,u=m.fl.material.uniforms,c=coalHeat(f.coal);u.on.value=h>0?.3+.8*clamp(h/2.4)**.7:0;u.sm.value=f.srcT>0||f.blow>0?1:c>.1&&unlit(f)?.7:c*.5;m.fl.visible=h>0||u.sm.value>.05;m.ember.material.opacity=clamp(c*1.5*(f.blow>0?1.6:1))*(.8+.2*sin(G.TIME.value*2.3+f.x*90))}
       const d=hypot(f.x-x,f.z-z);if(f.fuel>0&&d<bd){bd=d;bl=f}}
-    if(bl){const s=G.W.scale.x;lamp.position.set(bl.x,ht(bl.x,bl.z)+.03,bl.z);lamp.distance=1.1*s;lamp.intensity=(.004+.05*G.night())*(.8+.13*sin(G.TIME.value*11)+.1*sin(G.TIME.value*17.3))*(.5+.5*clamp(bl.fuel/50))*s*s;if(e&&bd<.5&&random()<dt*1.3)G.sound('crackle',1,1.1,[bl.x,ht(bl.x,bl.z)+.01,bl.z])}else lamp.intensity=0;
-    const fl=flaming();if(e&&D.held==='torch'&&fl>0&&!(bd<.12)){const s=G.W.scale.x;lamp.position.set(e.x-sin(e.yaw)*.025,e.y+.075,e.z-cos(e.yaw)*.025);lamp.distance=.8*s;lamp.intensity=(.001+.02*G.night())*(.3+.7*fl)*(.8+.13*sin(G.TIME.value*13)+.1*sin(G.TIME.value*19))*s*s}}
+    if(bl){const s=G.W.scale.x;lamp.position.set(bl.x,ht(bl.x,bl.z)+.03,bl.z);lamp.distance=1.1*s;lamp.intensity=(.004+.05*G.dark())*(.8+.13*sin(G.TIME.value*11)+.1*sin(G.TIME.value*17.3))*(.5+.5*clamp(bl.fuel/50))*s*s;if(e&&bd<.5&&random()<dt*1.3)G.sound('crackle',1,1.1,[bl.x,ht(bl.x,bl.z)+.01,bl.z])}else lamp.intensity=0;
+    const fl=flaming();if(e&&D.held==='torch'&&fl>0&&!(bd<.12)){const s=G.W.scale.x;lamp.position.set(e.x-sin(e.yaw)*.025,e.y+.075,e.z-cos(e.yaw)*.025);lamp.distance=.8*s;lamp.intensity=(.001+.02*G.dark())*(.3+.7*fl)*(.8+.13*sin(G.TIME.value*13)+.1*sin(G.TIME.value*19))*s*s}}
   // what you carry that glows or washes off
-  function carry(dt){const e=G.me(),w=e&&!e.dead&&ht(e.x,e.z)-wl(e.x,e.z)<-.004,r=G.rain();
+  function carry(dt){const e=G.me(),w=e&&!e.dead&&ht(e.x,e.z)-wl(e.x,e.z)<-.004,r=rainOn();
     const out=k=>{use(k);if(w)G.sound('splash',2,.5,[e.x,wl(e.x,e.z),e.z])};
     if(D.bag.embers){if(blowT>0&&D.held==='embers')D.ember-=dt*4;D.ember-=dt*(1+r*1.5)+(w?dt*120:0);if(D.ember<=0){D.ember=0;out('embers')}}
     // One piece burning by itself. Running and wind hurry it along, rain eats it, and when the flame has gone the end glows for a while
@@ -150,8 +152,8 @@ export function camp(G){
   function hold(k,mix){const q=mix?torchOf(mix.on,mix.w):{flame:HAND[k][0],glow:HAND[k][1],hot:BURNS[k].hot,wind:BURNS[k].wind,damp:BURNS[k].damp};D.hand={k,t:q.flame,T:q.flame,g:q.glow,G:max(1,q.glow),hot:q.hot,wind:q.wind,damp:q.damp};D.bag.torch=1;D.held='torch';gotFire();swing=.6;snd('crackle',1);touch()}
   const CLEAN=new T.Color('#ffffff'),MUDDY=new T.Color('#5a4636');
   // wind at a fire, less behind a wall, a rock or a trunk on the side it blows from
-  const windAt=f=>{const w=clamp(G.WX.value.z),d=G.WD.value,l=hypot(d.x,d.y)||1;for(let s=.6;s<2.6;s+=.3){const x=f.x-d.x/l*s*M,z=f.z-d.y/l*s*M;if(solid(x,z,.012,.02)||D.walls.some(q=>posts(q).some(p=>hypot(p[0]-x,p[1]-z)<.5*M)))return w*.2}return w};
-  const rub=f=>rubbing(level('fire',D.skill.fire),D.damp,windAt(f),D.bag.kindling);
+  const windAt=f=>{if(covered(f))return .05;const w=clamp(G.WX.value.z),d=G.WD.value,l=hypot(d.x,d.y)||1;for(let s=.6;s<2.6;s+=.3){const x=f.x-d.x/l*s*M,z=f.z-d.y/l*s*M;if(solid(x,z,.012,.02)||D.walls.some(q=>posts(q).some(p=>hypot(p[0]-x,p[1]-z)<.5*M)))return w*.2}return w};
+  const rub=f=>{const o=rubbing(level('fire',D.skill.fire),D.damp,windAt(f),D.bag.kindling);if(D.arts?.[1])o.odds=1-(1-o.odds)*(1-RUB.seen);return o};
   const tend=k=>practise('fire',TEND[k]);
   // trees struck by lightning, still smouldering: {x,z,a,left}. lightning(x,z), which is CAMP.strike outside, burns one near there and gives where it stands, or null if there's nowhere for it
   const showStruck=o=>{const m=show(o,'struck'),f=flames(.9);f.material.uniforms.on.value=.45;f.position.y=.25*M;m.add(f)};
@@ -203,9 +205,11 @@ export function camp(G){
   const PA=easel(),PK='paint1'+(G.world||''),PZ=[2.4*M,1.6*M];let art=[];try{art=JSON.parse(localStorage.getItem(PK))||[]}catch{}
   const keepArt=()=>{try{localStorage.setItem(PK,JSON.stringify(art.map(({x,z,gx,gz,y,L,id})=>({x,z,gx,gz,y,L,id}))))}catch{got('This phone has no room to keep that painting')}};
   // a steep face in front of you, and the point on it at chest height
-  function face(e){const fx=-sin(e.yaw),fz=-cos(e.yaw),y=e.y+1.35*M;for(let s=.5*M;s<3.2*M;s+=.12*M){const x=e.x+fx*s,z=e.z+fz*s;if(ht(x,z)<y)continue;const q=.02,gx=ht(x+q,z)-ht(x-q,z),gz=ht(x,z+q)-ht(x,z-q),l=hypot(gx,gz);if(l/(2*q)<.75||(gx*fx+gz*fz)/l<.55)return null;return{x,z,y,gx:gx/l,gz:gz/l}}return null}
+  // in a cave the walls lean in overhead, so the rock at the height of your hand is nearer than at the floor
+  const rk=(x,z,y)=>{const h=ht(x,z),r=G.DEN.roof(x,z);return r<9&&h<y?y+(y-r)*3:h};
+  function face(e){const fx=-sin(e.yaw),fz=-cos(e.yaw),y=e.y+1.35*M;for(let s=.5*M;s<3.2*M;s+=.12*M){const x=e.x+fx*s,z=e.z+fz*s;if(rk(x,z,y)<y)continue;const q=.02,gx=rk(x+q,z,y)-rk(x-q,z,y),gz=rk(x,z+q,y)-rk(x,z-q,y),l=hypot(gx,gz);if(l/(2*q)<.75||(gx*fx+gz*fz)/l<.55)return null;return{x,z,y,gx:gx/l,gz:gz/l}}return null}
   // the painting is laid over the rock: each point of a grid goes to where the face reaches that height
-  function hang(a){unhang(a);const nx=24,ny=16,g=new T.PlaneGeometry(1,1,nx,ny),p=g.attributes.position;for(let i=0;i<p.count;i++){const u=p.getX(i)*PZ[0],y=a.y+p.getY(i)*PZ[1],x0=a.x-a.gz*u,z0=a.z+a.gx*u;let lo=-3*M,hi=3*M;for(let k=0;k<14;k++){const m=(lo+hi)/2;if(ht(x0+a.gx*m,z0+a.gz*m)<y)lo=m;else hi=m}const s=lo-.035*M;p.setXYZ(i,x0+a.gx*s,y+.01*M,z0+a.gz*s)}g.computeVertexNormals();
+  function hang(a){unhang(a);const nx=24,ny=16,g=new T.PlaneGeometry(1,1,nx,ny),p=g.attributes.position;for(let i=0;i<p.count;i++){const u=p.getX(i)*PZ[0],y=a.y+p.getY(i)*PZ[1],x0=a.x-a.gz*u,z0=a.z+a.gx*u;let lo=-3*M,hi=3*M;for(let k=0;k<14;k++){const m=(lo+hi)/2;if(rk(x0+a.gx*m,z0+a.gz*m,y)<y)lo=m;else hi=m}const s=lo-.035*M;p.setXYZ(i,x0+a.gx*s,y+.01*M,z0+a.gz*s)}g.computeVertexNormals();
     const c=document.createElement('canvas');c.width=PW;c.height=PH;redraw(c.getContext('2d'),a.L);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;const m=new T.MeshStandardMaterial({map:t,transparent:true,opacity:.93,color:'#b5aca2',depthWrite:false,roughness:1,envMapIntensity:.4,side:T.DoubleSide,clippingPlanes:G.clip,polygonOffset:true,polygonOffsetFactor:-6,polygonOffsetUnits:-6});a.o=new T.Mesh(g,m);a.o.receiveShadow=true;a.o.renderOrder=1;wor.add(a.o)}
   function unhang(a){if(!a.o)return;wor.remove(a.o);a.o.geometry.dispose();a.o.material.map.dispose();a.o.material.dispose();a.o=null}
   // paint in the bag is counted in lumps, and D.used is how much of the one you've started is gone
@@ -280,6 +284,8 @@ export function camp(G){
   const best=()=>D.food.map((p,i)=>[risk(p)-(p.c===1?.3:0)+p.f*.05,i]).sort((a,b)=>a[0]-b[0])[0]?.[1]??-1;let ill=0,illIn=0;
   function eat(i){const p=D.food[i];if(!p||doing)return;act('Eating',1.6,'eat',()=>{const j=D.food.indexOf(p);if(j<0)return;D.food.splice(j,1);D.belly=min(1,D.belly+fill(p));const n=isGrub(p)?'Grubs':isNut(p)?p.from+' roasted':p.from;D.eaten[n]=(D.eaten[n]||0)+1;if(random()<risk(p)&&!illIn)illIn=rnd(14,30);if(!D.food.length&&D.held==='food')D.held=HOLD.find(q=>D.bag[q])||'';got(D.belly>.95?'You’re full':'That’s better');touch()})}
   // warm: a lit fire within a few steps, or a burning branch in your hand
+  // a foul cave: food in it goes off much faster, and staying there for more than a couple of minutes can make you ill
+  let bad=0;function air(dt,on){bad=max(0,bad+(on?dt:-dt*.5));if(on&&bad>120&&random()<dt/150&&!(ill>0)){bad=30;ill=70;G.tell('Your chest is tight and your stomach turns. The air in here is making you ill.',6500)}}
   let cold=0;const warm=e=>flaming()>.2||D.fires.some(f=>f.fuel>0&&hypot(f.x-e.x,f.z-e.z)<4.5*M)||sources.some(S=>S().some(o=>hypot(o.x-e.x,o.z-e.z)<3*M));
   function chill(dt){const e=G.me();if(!e||e.dead){cold=0;return}cold=clamp(cold+(G.night()>.55&&!warm(e)?dt/CHILL.after:-dt/CHILL.warm));if(cold>.5&&!D.told.cold){D.told.cold=1;G.tell('You’re getting chilled. Without a fire tonight you’ll tire, hunger faster and hardly heal.',7000)}}
   function hunger(dt){const e=G.me();if(!e||e.dead)return;D.belly=max(0,D.belly-dt/HUNGER*(e.v>.09?1.8:1)*(1+CHILL.hunger*cold)*(ill>0?1.6:1));if(illIn>0&&(illIn-=dt)<=0){ill=80;G.tell('Your stomach cramps. Something you ate has made you ill.',6000)}if(ill>0)ill-=dt;if(D.belly<=0){e.hp-=dt*.006;if(e.hp<=0)G.die('Starved','You ran out of food.')}}
@@ -288,7 +294,7 @@ export function camp(G){
   let doing=null,placing=null;
   function act(txt,t,how,done){doing={txt,t,T:t,how,done,n:0}}
   const byFire=()=>{const e=G.me();return e&&D.fires.some(f=>f.fuel>0&&hypot(f.x-e.x,f.z-e.z)<3*M)};
-  function make(r){if(doing||placing)return;const L=lacking(r,D.bag);if(L)return;$('bag').hidden=true;if(r.dry&&G.rain()>.35){got('Everything is too wet for that. Wait for the rain to stop');return}if(r.fire&&!byFire()){got('Stand beside a lit fire for that');return}if(r.put){placing={r,o:null};return}act('Making '+some(r.k,1),r.t,r.how,()=>{if(lacking(r,D.bag))return;for(const k in r.need)use(k,r.need[k]);give(r.k);if(HOLD.includes(r.k))D.held=r.k;touch()})}
+  function make(r){if(doing||placing)return;const L=lacking(r,D.bag);if(L)return;$('bag').hidden=true;if(r.dry&&rainOn()>.35){got('Everything is too wet for that. Wait for the rain to stop');return}if(r.fire&&!byFire()){got('Stand beside a lit fire for that');return}if(r.put){placing={r,o:null};return}act('Making '+some(r.k,1),r.t,r.how,()=>{if(lacking(r,D.bag))return;for(const k in r.need)use(k,r.need[k]);give(r.k);if(HOLD.includes(r.k))D.held=r.k;touch()})}
   const TW={fire:2.4,heap:1.8,basket:2,wall:2.4};
   function ghost(e){const k=placing.r.k,d=TW[k]*M,x=e.x-sin(e.yaw)*d,z=e.z-cos(e.yaw)*d,o=placing.o??=(()=>{const m=mesh(k==='fire'?'hearth':k,x,z,0,ghostM.clone());m.castShadow=m.receiveShadow=false;return m})();o.position.set(x,ht(x,z)+.0005,z);o.rotation.y=e.yaw;const pts=k==='wall'?posts({x,z,a:e.yaw}):[[x,z]];
     placing.ok=pts.every(p=>G.inside(p[0],p[1],2.95)&&hw(...p)>.002&&G.slope(...p)<.6&&!solid(p[0],p[1],k==='wall'?.001:.012,.3))&&(k==='wall'||![...D.fires,...D.baskets,...D.piles].some(q=>hypot(q.x-x,q.z-z)<.035));o.material.color.set(placing.ok?'#8dff9a':'#ff7a5a');Object.assign(placing,{x,z,a:e.yaw})}
@@ -319,7 +325,7 @@ export function camp(G){
       if(!lit&&unlit(f)){if(D.hand)L.push(opt(D.hand.t>0?'Hold it to the fire':'Hold the glowing end to it and blow',()=>{const h=touchHeat();if(D.hand.t<=0)blowT=3.6;hold_(h,3.6);act('',3.4,'touch',()=>{})},0,'torch'));
         if(b.embers)L.push(opt('Tip in some embers and blow',()=>act('',1,'grab',()=>{if(!D.bag.embers)return;hold_(emberHeat(),4.5);if(D.emberK!=='fibre'&&D.ember>170)D.ember-=130;else{D.ember=0;use('embers')}snd('whoosh',.35)}),0,'embers'));
         if(f.coal>8)L.push(opt('Blow on the embers',()=>{f.blow=4;mine.set(f,'light');bump(f);snd('whoosh',.35);act('',3,'touch',()=>{})}));
-        if(b.firesticks&&b.tinder&&lvF()>=RUB.from&&G.rain()<=.35)L.push(opt('Rub up a fire',()=>act('Spinning the stick',rub(f).secs,'whittle',()=>{if(!D.bag.tinder||!D.bag.firesticks||f.fuel>0)return;const q=rub(f).odds,put=(k,i)=>{(f.bed[k]??=[0,0])[i]++};use('tinder');if(D.bag.kindling&&lvF()>0){use('kindling');put('kindling',0)}f.src=.22;f.srcT=random()<q?5:0;if(f.srcT){put('tinder',1);mine.set(f,'rub')}else{f.src=0;f.srcT=.6;tend('fail')}bump(f);touch()}),0,'firesticks'))}
+        if(b.firesticks&&b.tinder&&lvF()>=RUB.from&&rainOn()<=.35)L.push(opt('Rub up a fire',()=>act('Spinning the stick',rub(f).secs,'whittle',()=>{if(!D.bag.tinder||!D.bag.firesticks||f.fuel>0)return;const q=rub(f).odds,put=(k,i)=>{(f.bed[k]??=[0,0])[i]++};use('tinder');if(D.bag.kindling&&lvF()>0){use('kindling');put('kindling',0)}f.src=.22;f.srcT=random()<q?5:0;if(f.srcT){put('tinder',1);mine.set(f,'rub')}else{f.src=0;f.srcT=.6;tend('fail')}bump(f);touch()}),0,'firesticks'))}
       if(size()<14)for(const k of FUELS)if(b[k])L.push(opt('Put on '+some(k,1),()=>{if(!D.bag[k])return;use(k);(f.bed[k]??=[0,0])[0]++;f.cold=0;if(f.fuel>0&&(k==='stick'||k==='log'))tend('stick');swing=.6;snd('knock',.5);bump(f)},0,k));
       if(lit||f.coal>8)L.push(...takeFire(hotNow));
       if(lit&&b.stick&&!b.spear&&!b.hardspear&&!b.bonespear&&!b.tuskspear)L.push(opt('Char a stick to a point',()=>act('Turning it in the embers',9,'whittle',()=>{if(!D.bag.stick)return;use('stick');give('spear');D.held='spear'}),0,'stick'));
@@ -355,7 +361,7 @@ export function camp(G){
   // what you could make this moment: the things, the tools, the skill, room to carry it, and the right place and weather
   // skill: {fire:2,art:1} on a recipe asks for several skills at once. know() takes the best of everyone in helpers(), which is only you until friends can work together at the same fire
   const helpers=()=>[D.skill],know=k=>max(...helpers().map(q=>level(k,q[k])));
-  const able=r=>!lacking(r,D.bag)&&Object.entries({art:r.art||0,fire:r.tend||0,...r.skill}).every(([k,n])=>know(k)>=n)&&!(r.without&&D.bag[r.without])&&!(r.with&&!D.bag[r.with])&&!(D.bag[r.k]>=THINGS[r.k]?.cap)&&!(r.dry&&G.rain()>.35)&&!(r.fire&&!byFire());
+  const able=r=>!lacking(r,D.bag)&&Object.entries({art:r.art||0,fire:r.tend||0,...r.skill}).every(([k,n])=>know(k)>=n)&&!(r.without&&D.bag[r.without])&&!(r.with&&!D.bag[r.with])&&!(D.bag[r.k]>=THINGS[r.k]?.cap)&&!(r.dry&&rainOn()>.35)&&!(r.fire&&!byFire());
   // stand still with something in your hand, and what it could become comes to mind. Never a fire beside a fire
   let still=0;const ideas=e=>still<1||!D.held?[]:MAKE.filter(r=>(r.w===D.held||r.need[D.held]||r.have[D.held])&&able(r)&&!(r.put&&(inWater(e)||(r.k==='fire'||r.k==='heap')&&D.fires.some(f=>hypot(f.x-e.x,f.z-e.z)<8*M)))).map(r=>({n:r.k==='fire'?'Pile the wood up for a fire':'Make '+(THINGS[r.k]?some(r.k,1):'a '+r.n.toLowerCase()),idea:1,f:()=>make(r)}));
   const run=i=>{const o=acts[i],e=G.me();if(!o||o.off||doing||!e||e.dead)return;o.f();findT=0};
@@ -394,7 +400,7 @@ export function camp(G){
 
   /* ---------------- called from life.js ---------------- */
   for(const f of D.fires)showFire(f);for(const k of D.baskets)show(k,'basket');for(const w of D.walls)show(w,'wall');for(const p of D.piles)show(p,'pile');for(const g of D.ground)lay(g);for(const o of D.struck)showStruck(o);let scareT=0;
-  function step(dt){D.t+=dt;D.damp=clamp(D.damp+(G.rain()>.15?G.rain()*dt/SOAK:-dt/DRY));burn(dt);carry(dt);haunt(dt);storms(dt);chill(dt);if((scareT-=dt)<0){scareT=.4;scare()}for(const p of D.food)age(p,dt);for(const p of D.piles)for(const q of p.food)age(q,dt);for(const f of D.fires)for(const p of f.food)if(!p.c)age(p,dt);for(const k of D.baskets){for(const p of k.food)age(p,dt,.65);if(k.food.length&&hw(k.x,k.z)<0){k.food=[];dirty=1}}raids(dt);lure(dt);GROVE.step(dt);ram(dt);flying(dt);if((saveT+=dt)>6){saveT=0;tread();for(const k in D.taken)if(k.endsWith('n')?!(k.slice(0,-1)in D.taken):D.t-D.taken[k]>3000)delete D.taken[k];if(dirty||G.me())save()}}
+  function step(dt){D.t+=dt;D.damp=clamp(D.damp+(G.rain()>.15?G.rain()*dt/SOAK:-dt/DRY));burn(dt);carry(dt);haunt(dt);storms(dt);chill(dt);if((scareT-=dt)<0){scareT=.4;scare()}const me_=G.me(),rot=(x,z)=>G.DEN.near.length&&G.DEN.under(x,z)?.foul>.5?2.6:1;air(dt,me_&&!me_.top&&!me_.dead?rot(me_.x,me_.z)>1:0);for(const p of D.food)age(p,dt*(me_?rot(me_.x,me_.z):1));for(const p of D.piles)for(const q of p.food)age(q,dt*rot(p.x,p.z));for(const f of D.fires)for(const p of f.food)if(!p.c)age(p,dt);for(const k of D.baskets){for(const p of k.food)age(p,dt*rot(k.x,k.z),.65);if(k.food.length&&hw(k.x,k.z)<0){k.food=[];dirty=1}}raids(dt);lure(dt);GROVE.step(dt);ram(dt);flying(dt);if((saveT+=dt)>6){saveT=0;tread();for(const k in D.taken)if(k.endsWith('n')?!(k.slice(0,-1)in D.taken):D.t-D.taken[k]>3000)delete D.taken[k];if(dirty||G.me())save()}}
   function walk(dt){const e=G.me();if(!e)return;hunger(dt);if(e.dead||!G.me())return;still=e.v<.01?still+dt:0;swing=max(0,swing-dt*2.1);cool-=dt;scoop=max(0,scoop-dt*2.1);if(jab&&(jab.t-=dt)<=0)land(e);if(gotT>0&&(gotT-=dt)<=0)$('got').style.opacity=0;const c=floor(e.x/CELL)+','+floor(e.z/CELL);if(c!==cell)scatter(e.x,e.z);EYE.value.set(e.x,e.y,e.z);
     if(doing){const d=doing;d.t-=dt;d.n-=dt;if(d.n<0&&d.how!=='grab'&&d.how!=='touch'){d.n=d.how==='hit'?.66:d.how==='knap'?.7:d.how==='eat'?.8:.45;snd({hit:'knock',knap:'knap',whittle:'whittle',cut:'tear',eat:'munch',mud:'dig'}[d.how],1,2)}if(e.v>.03&&d.T>.5||e.red>.9){doing=null;got(d.txt?'You stopped':'')}else if(d.t<=0){doing=null;d.done()}}
     const pr=$('prog');pr.hidden=!doing||doing.T<1;if(!pr.hidden){pr.firstElementChild.style.transform='scaleX('+clamp(1-doing.t/doing.T).toFixed(3)+')';pr.lastElementChild.textContent=doing.txt}

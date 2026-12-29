@@ -2,7 +2,7 @@
 // Nothing in here draws anything, so it can be run and changed on its own. Distances are in the game's units (1 unit = 22 m), times in seconds.
 // A day in this world is about 288 seconds.
 
-import {SEEDS,isNut,kernelOf} from './grove.js?v=1798800000';
+import {SEEDS,isNut,kernelOf} from './grove.js?v=1799000000';
 /* ---------------- things ---------------- */
 // cap: the most you can carry. reach in metres. power: hit points a good hit takes off (a person has 100). point: the toughest hide it gets through (see toughness.js)
 export const THINGS={
@@ -85,7 +85,8 @@ export function lacking(r,bag){const L=[];for(const k in r.need){const w=r.need[
 /* ---------------- lighting a fire with nothing but sticks ---------------- */
 // Slow for everyone. Skill mostly means fewer failed tries, above all in the damp, and it never gets quick.
 // from: the skill level you must reach before you can do it at all. 1 means a beginner has to find fire first, carry it home and tend it; 0 would let anyone try from the start
-export const RUB={from:1,secs:[45,40,35,30],odds:[.35,.5,.62,.72],kindling:.15};
+// seen: how much less often it fails once you have stood in front of the old painting of somebody doing it
+export const RUB={from:1,seen:.25,secs:[45,40,35,30],odds:[.35,.5,.62,.72],kindling:.15};
 // how long one try takes and how likely it is to catch. damp and wind go from 0 to 1. Each try uses up a bundle of tinder, and the kindling if you have any and the skill to use it
 export function rubbing(lv,damp,wind,kindling){const k=kindling&&lv>0?RUB.kindling:0;return{secs:RUB.secs[lv]*(1+.5*damp),odds:Math.min(.9,Math.max(.04,(RUB.odds[lv]+k)*(1-damp*(.75-.12*lv-k))*(1-.35*wind)))}}
 // how fast everything outdoors gets soaked in full rain, and how long it takes to dry out again
