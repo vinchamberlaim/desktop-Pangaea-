@@ -106,7 +106,7 @@ export function trance(G){
     else if(T.kind==='place'){// It lies where it really lies: turn towards it and it is in front of you
       const l=G.look(),at=Math.atan2(T.v.x-e.x,T.v.z-e.z),to=Math.atan2(l.x,l.z),d=Math.atan2(sin(to-at),cos(to-at)),x=cx+d/G.fov()*W,s=clamp(x,R*.13,W-R*.13);put(pic(T.v.k),s,cy,R*(x===s?.4:.24),a*smooth(n/3)*(x===s?1:.6),PALE);
       for(let i=0;i<9;i++){const u=(i+1)/10,X=lerp(cx,s,u),Y=lerp(H*.86,cy+R*.2,u),o=(i%2?1:-1)*R*.022*(1.4-u);g.globalAlpha=a*smooth(n-3-i*.8)*.9;g.fillStyle=YEL;g.beginPath();g.ellipse(X+o,Y,R*.012*(1.6-u),R*.024*(1.6-u),0,0,2*PI);g.fill()}}
-    else if(T.kind==='brave'){const m=smooth((n-9)/7);put(PIC.man,cx-R*.24,cy+R*.1,R*lerp(.26,.52,m),a*smooth(n/2),YEL);put(PIC.beast,cx+R*lerp(.2,.5,m),cy,R*lerp(.62,.3,m),a*smooth((n-2.5)/3)*(1-.6*smooth((n-18)/6)),RED,m>.45?1:-1)}
+    else if(T.kind==='brave'){const m=smooth((n-9)/7);put(PIC.man,cx-R*.24,cy+R*.1,R*lerp(.26,.52,m),a*smooth(n/2),YEL);put(PIC.beast,cx+R*lerp(.2,.34,m),cy,R*lerp(.62,.28,m),a*smooth((n-2.5)/3)*(1-.6*smooth((n-18)/6)),RED,m>.45?1:-1)}
     else if(T.kind==='journey'){// the walkers stay in the middle and the way there goes by them, one trouble after another
       const w=min(W*.3,R*.5),Y=H*.62,go=n*.17;for(let i=0;i<60;i++){const x=i*R*.05-(go*w)%(R*.05)-R*.1;g.globalAlpha=a*.6;g.fillStyle=YEL;g.beginPath();g.arc(x,Y+R*.13+R*.012*sin(i*1.7+floor(go*w/(R*.05))*1.7),R*.006,0,2*PI);g.fill()}
       T.v.trials.forEach((k,i)=>{const x=cx+(1.15+i*.95-go)*w,q=1-clamp((abs(x-cx)-W*.32)/(W*.16));put(TRIAL[k],x,Y-R*.19-R*.03*(i%2),R*.27,a*q,RED,k==='beast'?-1:1)});
