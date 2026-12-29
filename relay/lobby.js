@@ -29,7 +29,7 @@ export function lobby(all){
         for(const o of all())if(o!==q&&o.a.id===id){o.a.id='';o.save();o.drop(4001,'Opened again')}
         if(here().length>=CROWD)return q.drop(4002,'Full');Object.assign(a,{id,friends:[],no:[],asks:[],put:[],team:''})}
       const was=first?null:ties(q),team=typeof m.team==='string'&&KEY.test(m.team)?m.team:'';
-      a.name=nameOf(m.name)||'Player';a.show=m.show!==false;a.friends=ids(m.friends,FRIENDS);a.no=ids(m.no,BLOCKED);a.world=/^[a-f0-9]{8}[1-8]?$/.test(m.world||'')?m.world:'';
+      a.name=nameOf(m.name)||'Player';a.show=m.show!==false;a.friends=ids(m.friends,FRIENDS);a.no=ids(m.no,BLOCKED);a.world=/^[a-f0-9]{8}([1-9]\d{0,2})?$/.test(m.world||'')?m.world:'';
       // which connection to a world is theirs. Only the relay and that phone know it, so nobody can pass for somebody else there
       a.pass=/^[a-f0-9]{32}$/.test(m.pass||'')?m.pass:'';
       if(team&&team!==a.team&&here(q).filter(o=>o.a.team===team).length>=TEAM){a.team='';q.say({t:'fullteam'})}else a.team=team;
