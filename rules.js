@@ -109,7 +109,7 @@ export const spring=(l,bone=1)=>({hop:.35*(1+l/25),gap:1.6*(1+l/25),safe:2.2*(1+
 export const HANDHOLD=.7;
 export const rockNeed=(steep,hold)=>.5*Math.min(1,Math.max(0,(steep-1.7)/4))+.5*(1-hold);
 // up is how many metres you are off the ground: branches get thin, and somebody new to it is soon out of their depth
-export const trunkNeed=(bare,loop,up=0,l=0)=>bare?loop?.14:.6:Math.min(.9,.09+Math.max(0,up-2)*.12/(1+l/6));
+export const trunkNeed=(bare,loop,up=0,l=0)=>bare?loop?.14:.45:Math.min(.9,.09+Math.max(0,up-2)*.12/(1+l/6));
 export const slips=(need,l,tired,wet)=>Math.min(.9,.5*(need+.22*wet+.35*tired)**1.5*(1-knack(l))**2);
 export const catches=(l,tired)=>(.55+.35*knack(l))*(1-.5*tired);
 // how high the first branches start, as a share of the tree, and the tallest bare trunk you'd try without a rope, in metres. ROPE_AT is the climbing level at which a rope and a trunk give you the idea
