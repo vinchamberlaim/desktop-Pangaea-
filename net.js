@@ -52,7 +52,7 @@ export function net(G){
   function meet(k){const o=peers.get(k);if(o)away(o);peers.set(k,{n:k,name:'',awake:true,ok:false,t:secs(),x:0,z:0,y:0,yaw:0,v:0,ox:9,oz:9,walk:false,st:'walk',held:'',got:-1})}
   function away(p){peers.delete(p.n);G.left?.(p)}
   // want: 1 asks everyone for the whole world
-  function hello(to=0,want=0){send(to,[],[['hello',PROTO,sig,G.name(),want]])}
+  function hello(to=0,want=0){send(to,[],[['hello',PROTO,sig,G.name(),want,G.line?.()||0]])}
 
   /* ---------------- whose is it ---------------- */
   const mine=b=>!on||b.own===n;
@@ -110,7 +110,7 @@ export function net(G){
     if(b.season&&(o.s==='wet'||o.s==='dry'))b.season.at=o.s;if(b.season&&Array.isArray(o.sh)&&o.sh.length===3&&o.sh.every(v=>num(v,-4,4)))b.season.home=o.sh;if(o.m)G.less?.(b,o.m);
     if(r==='mine'){b.next=null;if(Array.isArray(o.go)&&num(o.go[0],-EDGE,EDGE)&&num(o.go[1],-EDGE,EDGE))b.next={go:[o.go[0],o.go[1]],run:clamp(+o.go[2]||1,.2,4),txt:txt(o.go[3],120)};else if(Array.isArray(o.do)&&POSES.includes(o.do[0])&&o.do[0]!=='feed'&&o.do[0]!=='bite')b.next={pose:o.do[0],t:clamp(+o.do[1]||1,0,60),txt:txt(o.do[2],120)};
       if(b.nt&&!b.near&&b.dom!=='tree'){b.x=b.nx_;b.z=b.nz_}adopt(b)}}
-  function hear(p,e){const[k,a,c]=e;if(typeof k!=='string'||!spare(p,k))return;if(k==='hello'){if(a!==PROTO||c!==sig){G.differs?.(p);return}p.name=cleanName(e[3])||'Friend '+p.n;const first=!p.ok;p.ok=true;if(first)G.came?.(p);if(e[4]&&ready&&spare(p,'world'))world(p.n);return}if(!p.ok)return;
+  function hear(p,e){const[k,a,c]=e;if(typeof k!=='string'||!spare(p,k))return;if(k==='hello'){if(a!==PROTO||c!==sig){G.differs?.(p);return}p.name=cleanName(e[3])||'Player '+p.n;p.line=Number.isSafeInteger(e[5])&&e[5]>0?e[5]:0;const first=!p.ok;p.ok=true;if(first)G.came?.(p);if(e[4]&&ready&&spare(p,'world'))world(p.n);return}if(!p.ok)return;
     if(k==='f')learn(p,a);else if(k==='t'){const b=beasts[a];if(b&&b.own===p.n)b.txt=txt(c,120)}
     else if(k==='c'){const b=beasts[a];if(b&&b.own===p.n&&CALLS.includes(c)&&num(e[3],0,2))G.called(b,c,e[3],CALLS.includes(e[4])?e[4]:c)}
     else if(k==='camp')G.camp?.apply(a,p);else if(k==='wild')G.wild?.apply(a);else if(k==='mend'){if(a===n&&num(c,0,2))G.mend?.(p,c)}else if(k==='web')G.web?.hear(a);else if(k==='bolt'){if(num(a,-EDGE,EDGE)&&num(c,-EDGE,EDGE))G.bolt([a,c])}else if(k==='shout')G.shout?.(p);

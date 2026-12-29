@@ -29,9 +29,9 @@ export function lobby(all){
         for(const o of all())if(o!==q&&o.a.id===id){o.a.id='';o.save();o.drop(4001,'Opened again')}
         if(here().length>=CROWD)return q.drop(4002,'Full');Object.assign(a,{id,friends:[],no:[],asks:[],put:[],team:''})}
       const was=first?null:ties(q),team=typeof m.team==='string'&&KEY.test(m.team)?m.team:'';
-      a.name=nameOf(m.name)||'Player';a.show=m.show!==false;a.friends=ids(m.friends,FRIENDS);a.no=ids(m.no,BLOCKED);a.world=/^[a-f0-9]{8}$/.test(m.world||'')?m.world:'';
+      a.name=nameOf(m.name)||'Player';a.show=m.show!==false;a.friends=ids(m.friends,FRIENDS);a.no=ids(m.no,BLOCKED);a.world=/^[a-f0-9]{8}[1-8]?$/.test(m.world||'')?m.world:'';
       if(team&&team!==a.team&&here(q).filter(o=>o.a.team===team).length>=TEAM){a.team='';q.say({t:'fullteam'})}else a.team=team;
-      q.save();if(first)q.say({t:'you',id:a.id});spread(q,was)},
+      q.save();if(first)q.say({t:'you',id:a.id,k:a.k});spread(q,was)},
     // the list of everyone online who doesn't mind being on it. find: part of a name
     look(q,m){const f=nameOf(m.find).toLowerCase(),L=here(q).filter(o=>o.a.show&&!barred(q.a,o.a)&&!tie(q.a,o.a)),F=f?L.filter(o=>o.a.name.toLowerCase().includes(f)):L;
       q.say({t:'list',n:L.length,found:F.length,L:F.slice(0,LISTED).map(o=>[o.a.k,o.a.name])})},
