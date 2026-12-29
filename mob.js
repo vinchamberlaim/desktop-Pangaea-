@@ -13,7 +13,7 @@ const {sin,cos,PI,hypot,min,max,abs,random,atan2}=Math,U=22,M=1/U,clamp=(v,a=0,b
 // new: seconds a new character is left alone. hold: how many can hang on at once, standing and on the ground. leap: from how far it jumps, in metres, and how long it's in the air
 export const MOB={pack:10,kg:45,least:4,most:10,call:26,new:240,hold:[4,6],leap:[4.6,.4],ring:[8.5,3.4],patience:35,harm:.022};
 // what each thing does to its nerve
-export const NERVE={start:-.55,each:.13,hungry:.35,hurt:.4,behind:.28,running:.2,dark:.18,first:.38,down:.35,torch:.95,friend:.24,loud:.4,wounded:.7,fear:.5,bold:.3,mood:.12};
+export const NERVE={start:-.55,each:.13,hungry:.35,hurt:.4,behind:.28,running:.2,dark:.18,first:.38,down:.35,torch:.95,friend:.24,loud:.4,wounded:.7,fear:.5,bold:.3,mood:.12,nerve:.22};
 // how much nerve it takes to jump: each animal has its own, and keeps it
 const grit=b=>.36+.34*((b.seed*7.31)%1);
 
@@ -40,7 +40,7 @@ export function mob(G){
     if(n)bitten=t;else if(t-bitten>MOB.patience)fear+=dt*.03;if(gang.size<2)for(const b of L)b.mob.scared=1;
     for(const b of L){const m=b.mob,d=hypot(b.x-e.x,b.z-e.z),H=G.HUMANS[b.id],high=G.aloft(b),lost=G.hides(b)&&d>.1;m.t+=dt;m.wait-=dt;m.gone=lost?(m.gone||0)+dt:0;if(m.fly)continue;
       const back=(fx*(b.x-e.x)+fz*(b.z-e.z))/(d||1)<-.1,pals=L.filter(o=>o!==b&&hypot(o.x-b.x,o.z-b.z)<.8).length;
-      let want=N.start+N.each*min(8,pals)+N.hungry*clamp(b.hunger)+N.hurt*(1-e.hp)+(back?N.behind:0)+(running?N.running:0)+N.dark*G.night()+N.first*min(3,n-(m.on?1:0))+(down?N.down:0)-(torch?back?N.torch*.65:N.torch:0)-N.friend*mates-(e.st==='loud'?N.loud:0)-N.wounded*(1-clamp((b.hpl??1e9)/G.full(b)))-N.fear*(b.mem?.fear||0)+N.bold*(b.mem?.bold||0)-fear+N.mood*sin(now*.23+b.seed);
+      let want=N.start+N.each*min(8,pals)+N.hungry*clamp(b.hunger)+N.hurt*(1-e.hp)+(back?N.behind:0)+(running?N.running:0)+N.dark*G.night()+N.first*min(3,n-(m.on?1:0))+(down?N.down:0)-(torch?back?N.torch*.65:N.torch:0)-N.friend*mates-(e.st==='loud'?N.loud:0)-N.wounded*(1-clamp((b.hpl??1e9)/G.full(b)))-N.fear*(b.mem?.fear||0)+N.bold*(b.mem?.bold||0)-N.nerve*G.nerve()-fear+N.mood*sin(now*.23+b.seed);
       if(high||deep)want=min(want,-.4);m.nerve=min(1,m.nerve+clamp(want-m.nerve,-.6*dt,(n?.9:.07)*dt*(.7+.6*((b.seed*1.93)%1))));
       // one that has hold of you keeps it until it has really had enough
       if(m.on){if(m.nerve<-.15)off(b);continue}m.low=m.nerve<-.1&&want<.05?m.low+dt:max(0,m.low-dt*.5);

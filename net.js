@@ -13,7 +13,7 @@ const PROTO=2,EVERY=.2,HEAD=42,REC=22,CHUNK=60000,ASLEEP=6,WAIT=4;
 const SEEN=1.25;
 // how far from the middle of its ground a keeper takes animals on. It has a little more than that
 const HELD=2.7;
-const POSES=['','eat','sniff','feed','shake','drink','dig','high','look','nuzzle','groom','spar','display','snap','rub','mired','heave','wallow','sleep','bask','curious','talk','nuzzle2','study','nod','chew','bite','stalk','hunker','lurk','lift','leap','cling'],STANCES=['walk','sneak','loud','crawl','lie','lame','limp','held'];
+const POSES=['','eat','sniff','feed','shake','drink','dig','high','look','nuzzle','groom','spar','display','snap','rub','mired','heave','wallow','sleep','bask','curious','talk','nuzzle2','study','nod','chew','bite','stalk','hunker','lurk','lift','leap','cling'],STANCES=['walk','sneak','loud','crawl','lie','lame','limp','held','dance'];
 // what matters even from somebody far off. The same list as in relay/herd.js
 const WIDE=['camp','wild','web','bolt','day','sky'];
 const CALLS=['roar','bellow','contact','alarm','distress','display','chirp','trumpet','snort','shout','talk','reply'];
