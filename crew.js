@@ -1,10 +1,10 @@
 // Playing with friends, as the page shows it: inviting with a QR code, joining from one, the list of who is here, and the compass strip.
 // Friends, the team and who is online are in friends.js, and take up the other page of the same panel.
 // Who runs which animal is in net.js, and what friends look like in the world is in life.js.
-import {RELAY} from './relay.js?v=1813300000';
-import {drawQR} from './qr.js?v=1813300000';
-import {cleanName,keeper} from './net.js?v=1813300000';
-import {friends,madeUp} from './friends.js?v=1813300000';
+import {RELAY} from './relay.js?v=1815300000';
+import {drawQR} from './qr.js?v=1815300000';
+import {cleanName,keeper} from './net.js?v=1815300000';
+import {friends,madeUp} from './friends.js?v=1815300000';
 // one colour each, for the name over a friend's head, the dot on the map and the mark on the compass
 export const COLOURS=['#ffb079','#8fd3ff','#c8e87a','#ffd76a','#e3a8ff','#7fe6c4','#ff9db0','#cfd6e6'];
 const {PI,atan2,abs,hypot,round,min,max}=Math;
@@ -41,7 +41,7 @@ export function crew({$,on:here,tell,metres,me,menu}){
   const key=()=>[NET?.state,NET?.n,...(NET?players().map(p=>p.name+p.ok+p.awake+p.walk+p.line+knows(p)):[])].join();
   function enter(c){if(guest)try{sessionStorage.setItem('pangaea-in',c)}catch{}stay(c);NET.join(c,relay,id)}
   if(on){for(const b of['invite','friends']){$(b).hidden=false;$(b).onclick=()=>open(b)}$('crewX').onclick=shut;
-    const F=$('friends').lastElementChild;folk=friends({relay,name:()=>name,room:()=>NET&&NET.state!=='off'?NET.room:'',seat:()=>NET?.n||0,line:k=>{line=k;if(NET?.on)NET.rename()},host:()=>{if(!NET.on&&!['connecting','joining','lost'].includes(NET.state))enter(guest?asked:own);return NET.room},go:c=>{if(NET?.on&&NET.room===c)return;if(c===own&&!guest){enter(own);return}try{sessionStorage.setItem('pangaea-in',c)}catch{}location.href=link(c)},tell,code,read,save,el,btn,asked:n=>{F.textContent=n?'Add friends ('+n+')':'Add friends'}});setInterval(()=>{if(!box.hidden&&page!=='friends'&&NET&&key()!==shown&&!body.contains(document.activeElement?.closest?.('input')))draw()},1000)}
+    const F=$('friends').lastElementChild;folk=friends({relay,name:()=>name,room:()=>NET&&NET.state!=='off'?NET.room:'',seat:()=>NET?.n||0,pass:()=>NET?.pass||'',line:k=>{line=k;if(NET?.on)NET.rename()},host:()=>{if(!NET.on&&!['connecting','joining','lost'].includes(NET.state))enter(guest?asked:own);return NET.room},go:c=>{if(NET?.on&&NET.room===c)return;if(c===own&&!guest){enter(own);return}try{sessionStorage.setItem('pangaea-in',c)}catch{}location.href=link(c)},tell,code,read,save,el,btn,asked:n=>{F.textContent=n?'Add friends ('+n+')':'Add friends'}});setInterval(()=>{if(!box.hidden&&page!=='friends'&&NET&&key()!==shown&&!body.contains(document.activeElement?.closest?.('input')))draw()},1000)}
 
   /* ---------------- the compass strip ----------------
      A flat tape, as on an aeroplane's display: what is straight ahead is in the middle, and friends are marked where you'd turn to face them */
