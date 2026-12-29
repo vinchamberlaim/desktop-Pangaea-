@@ -1,34 +1,34 @@
 import * as T from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
-import {BUGGROUP,RARITY} from './cast.js?v=1827300000';
-import {SCENES} from './scenes.js?v=1827300000';
-import * as LAND from './land.js?v=1827300000';
-import {den,CAVES} from './caves.js?v=1827300000';
-import {caveView,CUTGL,cutUniforms} from './cave-view.js?v=1827300000';
-import {ground as makeGround} from './ground.js?v=1827300000';
-import {far as makeFar} from './far.js?v=1827300000';
-import {HUMANS,humanLine} from './humans.js?v=1827300000';
-import {windSeed,wind as W1,TOP,blow,windWord,shed,drift,clearScent,cloud,whiff,scentAt,track,carry} from './scent.js?v=1827300000';
-import {rate,senseLine} from './senses.js?v=1827300000';
-import {camp} from './camp.js?v=1827300000';import {wheel} from './wheel.js?v=1827300000';
-import {tracks as makeTracks,heading} from './tracks.js?v=1827300000';
-import {sheets,TRAITS} from './traits.js?v=1827300000';
-import {foodweb} from './foodweb.js?v=1827300000';
-import {winterOf,turning,snowOf,SNOWGL,SNOW,stormy,sleeps,asleep} from './winter.js?v=1827300000';
-import {herds} from './herds.js?v=1827300000';
-import {wildfire} from './wild.js?v=1827300000';
-import {stalk,WADE,STANCE} from './stalk.js?v=1827300000';
-import {mob} from './mob.js?v=1827300000';
-import {SPRAIN,spring,knack,slips,catches,rockNeed,trunkNeed,HANDHOLD,LIMBS,BREATH,pull,hang,LIVES,GRAB} from './rules.js?v=1827300000';
-import {sight as makeSight} from './sight.js?v=1827300000';
-import {seen as makeSeen} from './seen.js?v=1827300000';
-import {grab as makeGrab} from './grab.js?v=1827300000';
-import {JAWS,told} from './maim.js?v=1827300000';
-import {sky as makeSky,veil} from './sky.js?v=1827300000';
-import {net} from './net.js?v=1827300000';
-import {crew,colour} from './crew.js?v=1827300000';
-import {faces,head as faceOf,told as faceTold,MOOD} from './face.js?v=1827300000';
-import {keepSound,soundOn,listen,cry,mood,anchorBeds,foley as foley_,hasBank} from './sound.js?v=1827300000';
+import {BUGGROUP,RARITY} from './cast.js?v=1828300000';
+import {SCENES} from './scenes.js?v=1828300000';
+import * as LAND from './land.js?v=1828300000';
+import {den,CAVES} from './caves.js?v=1828300000';
+import {caveView,CUTGL,cutUniforms} from './cave-view.js?v=1828300000';
+import {ground as makeGround} from './ground.js?v=1828300000';
+import {far as makeFar} from './far.js?v=1828300000';
+import {HUMANS,humanLine} from './humans.js?v=1828300000';
+import {windSeed,wind as W1,TOP,blow,windWord,shed,drift,clearScent,cloud,whiff,scentAt,track,carry} from './scent.js?v=1828300000';
+import {rate,senseLine} from './senses.js?v=1828300000';
+import {camp} from './camp.js?v=1828300000';import {wheel} from './wheel.js?v=1828300000';
+import {tracks as makeTracks,heading} from './tracks.js?v=1828300000';
+import {sheets,TRAITS} from './traits.js?v=1828300000';
+import {foodweb} from './foodweb.js?v=1828300000';
+import {winterOf,turning,snowOf,SNOWGL,SNOW,stormy,sleeps,asleep} from './winter.js?v=1828300000';
+import {herds} from './herds.js?v=1828300000';
+import {wildfire} from './wild.js?v=1828300000';
+import {stalk,WADE,STANCE} from './stalk.js?v=1828300000';
+import {mob} from './mob.js?v=1828300000';
+import {SPRAIN,spring,knack,slips,catches,rockNeed,trunkNeed,HANDHOLD,LIMBS,BREATH,RESPITE,daring,pull,hang,LIVES,GRAB} from './rules.js?v=1828300000';
+import {sight as makeSight} from './sight.js?v=1828300000';
+import {seen as makeSeen} from './seen.js?v=1828300000';
+import {grab as makeGrab} from './grab.js?v=1828300000';
+import {JAWS,told} from './maim.js?v=1828300000';
+import {sky as makeSky,veil} from './sky.js?v=1828300000';
+import {net} from './net.js?v=1828300000';
+import {crew,colour} from './crew.js?v=1828300000';
+import {faces,head as faceOf,told as faceTold,MOOD} from './face.js?v=1828300000';
+import {keepSound,soundOn,listen,cry,mood,anchorBeds,foley as foley_,hasBank} from './sound.js?v=1828300000';
 // which moment to show: the part after # in the address
 const SC=SCENES.find(s=>s.key===decodeURIComponent(location.hash.slice(1)))||SCENES[0],{BIG,BUGS,LOOK}=SC,SENSES=rate([...BIG,...BUGS].filter(r=>HUMANS[r[0]]));
 const $=i=>document.getElementById(i),{sin,cos,PI,hypot,min,max,abs,random,sqrt,floor}=Math;
@@ -1127,14 +1127,14 @@ let GYRO=(()=>{try{return localStorage.getItem('gyro')!=='0'}catch{return true}}
 $('gyro').onclick=()=>{GYRO=!GYRO;try{localStorage.setItem('gyro',GYRO?1:0)}catch{}gyroLab();if(!ME)return;if(GYRO)return tiltOn();removeEventListener('deviceorientation',tilt);TLT.ok=0;if(ME.tq){ME.pit=pitchOf(ME.tq)+ME.tp;ME.tq=null}};
 function tiltOn(){TLT.ok=0;if(!GYRO||!matchMedia('(pointer:coarse)').matches||typeof DeviceOrientationEvent==='undefined')return;const go=()=>{if(ME)addEventListener('deviceorientation',tilt)};DeviceOrientationEvent.requestPermission?DeviceOrientationEvent.requestPermission().then(r=>r==='granted'&&go()).catch(()=>{}):go()}
 // Big meat eaters, on land or in the water, and how far the nearest one is. You never start within SAFE of one: if there is nowhere like that on the table, you start further off
-const SAFE=.6,danger=(x,z)=>{let d=9;for(const o of beasts)if(!o.dead&&!o.bad&&o.P.diet==='meat'&&(o.dom==='land'||o.dom==='amph')&&(o.kind()==='bighunter'||o.size>.1))d=min(d,hypot(o.x-x,o.z-z)-o.size*.4);return d};
-function landing(){const c=CAMP?.home();if(c&&abs(c.x-OFF.x)<1&&abs(c.z-OFF.z)<1&&danger(c.x,c.z)>SAFE*.8)for(let i=0;i<40;i++){const a=rnd(0,6.3),x=c.x+cos(a)*.08,z=c.z+sin(a)*.08;if(hw(x,z)>.004&&!solid(x,z,.02,.3))return[x,z]}
+const SAFE=1.4,danger=(x,z)=>{let d=9;for(const o of beasts)if(!o.dead&&!o.bad&&o.P.diet==='meat'&&(o.dom==='land'||o.dom==='amph')&&(HUMANS[o.id]?HUMANS[o.id].awake[3]>=10:o.size>.1))d=min(d,hypot(o.x-x,o.z-z)-o.size*.4);return d};
+function landing(){const c=CAMP?.home();if(c&&abs(c.x-OFF.x)<1&&abs(c.z-OFF.z)<1&&danger(c.x,c.z)>.48)for(let i=0;i<40;i++){const a=rnd(0,6.3),x=c.x+cos(a)*.08,z=c.z+sin(a)*.08;if(hw(x,z)>.004&&!solid(x,z,.02,.3))return[x,z]}
   if(CAMP?.data.dead)return[OFF.x,OFF.z];const p=land(.7);if(p&&danger(...p)>SAFE)return p;const q=land(9);return q&&(!p||danger(...q)>danger(...p))?q:p}
-function land(w){let b=null,bs=-9;for(let i=0;i<(w>1?900:260);i++){const x=kx(OFF.x+rnd(-w,w)),z=kz(OFF.z+rnd(-w,w)),h=ht(x,z);if(h-HIGHT*at(TM,x,z)<.01||h>(LAND.beyond(x,z)>.5?9:.3)||slope(x,z)>.45||solid(x,z,.05,.3)||DEN.at(x,z)||CAMP?.yards.some(y=>hypot(y.x-x,y.z-z)<.5)||CAMP?.unknown(x,z))continue;let d=min(.9,danger(x,z)),open=w>1?-.12*hypot(x-OFF.x,z-OFF.z):0;for(let a=0;a<6;a++)if(!solid(x+cos(a)*.1,z+sin(a)*.1,.02,.3))open+=.03;open-=min(h,.3)*.8;const fr=max(0,at(FR,x,z));open-=.4*min(1.5,fr)+(LAND.coast(x,z)<fr?.15:0);if(w>1&&d+open+.3>bs){let n=0;for(const o of beasts)if(!o.dead&&o.dom==='land'&&hypot(o.x-x,o.z-z)<1)n++;open+=.025*min(12,n)}if(d+open>bs){bs=d+open;b=[x,z]}}return b} // somewhere safe, but not somewhere empty, and within easy reach of water you can drink: nearer than the sea is
+function land(w){let b=null,bs=-9;for(let i=0;i<(w>1?900:260);i++){const x=kx(OFF.x+rnd(-w,w)),z=kz(OFF.z+rnd(-w,w)),h=ht(x,z);if(h-HIGHT*at(TM,x,z)<.01||h>(LAND.beyond(x,z)>.5?9:.3)||slope(x,z)>.45||solid(x,z,.05,.3)||DEN.at(x,z)||CAMP?.yards.some(y=>hypot(y.x-x,y.z-z)<.5)||CAMP?.unknown(x,z)||underfoot(x,z))continue;let d=min(SAFE+.2,danger(x,z)),open=w>1?-.12*hypot(x-OFF.x,z-OFF.z):0;for(let a=0;a<6;a++)if(!solid(x+cos(a)*.1,z+sin(a)*.1,.02,.3))open+=.03;open-=min(h,.3)*.8;const fr=max(0,at(FR,x,z));open-=.4*min(1.5,fr)+(LAND.coast(x,z)<fr?.15:0);if(d+open+.6>bs&&drinkable(x,z,RESPITE.water))open+=.6;if(w>1&&d+open+.3>bs){let n=0;for(const o of beasts)if(!o.dead&&o.dom==='land'&&hypot(o.x-x,o.z-z)<1)n++;open+=.025*min(12,n)}if(d+open>bs){bs=d+open;b=[x,z]}}return b} // somewhere safe, but not somewhere empty, and within easy reach of water you can drink: nearer than the sea is
 const noRoom=()=>say('No room to stand here','Slide the land to somewhere drier and try again.');
 const walker=(p,yaw)=>({x:p[0],z:p[1],y:max(wl(...p),ht(...p)),yaw,pit:-.04,v:0,vx:0,vz:0,hp:1,air:1,st:'walk',t:0,step:0,mx:0,my:0});
-function goDown(back){const p=back&&!solid(back[0],back[1],.02,.3)&&!DEN.at(back[0],back[1])&&danger(back[0],back[1])>SAFE*.4?back:landing();if(!p)return noRoom();feed(null);menu(false);for(const o of beasts)if(o.q[0]?.cur){o.q=[];o.mind=0}let a=0,bd=9;for(const o of beasts)if(!o.dead&&o.near&&o.dom==='land'&&o.size>.12){const d=hypot(o.x-p[0],o.z-p[1]);if(d<bd&&d>.12){bd=d;a=Math.atan2(-(o.x-p[0]),-(o.z-p[1]))}}
-  const none=!!CAMP?.data.dead;look(null);auto=0;ME=walker(p,back?.[2]??a);if(none){ME.dead=1;ME.seek=1}ctl.enabled=false;const k=inAR?U:1;if(inAR){ME.vr=1;ME.win=[uS.value.x,uS.value.y];plantAt=null;W.scale.setScalar(U);frameM.visible=ret.visible=false;$('dot').hidden=$('pad').hidden=true;showTools(false);$('corners').hidden=$('down').hidden=true;cam.near=.1;cam.far=600}else{fit();tiltOn()}fitWin(VISTA,VISTA,true);S.fog=new T.Fog('#aab',.45*k,VISTA*k);dome.scale.setScalar(k);S.add(dome);plinth.visible=false;document.body.classList.add('walk');$('walk').hidden=$('up').hidden=$('puff').hidden=$('wind').hidden=false;$('sky').hidden=!VIEW;SIGHT?.step(0,true);chipT=0;plantAt=null;CAMP?.enter();stance('walk');clearScent();$('top').classList.add('gone');eP=null;news=performance.now()+6500;hold='\0';roll.hidden=true;$('msg').hidden=false;$('msg').textContent=matchMedia('(pointer:coarse)').matches?'Left thumb walks, push further to run. Drag on the right to look round'+(GYRO?', or turn the phone. Tilt it to lean out from behind a tree':'')+'. Hold the round button for everything else.':'W A S D to walk, Shift to run, C to sneak, X to be loud, Z and E to lean, drag to look. Space uses what you’re holding, B opens your bag, V looks down from above, R opens the menu.';if(none){$('msg').hidden=true;VIEW.up(1);another();return}if(CAMP)setTimeout(()=>{if(ME&&!ME.dead&&CAMP.lost())tell('What you were carrying is still lying where you fell.',8000)},7000)}
+function goDown(back){const p=back&&!solid(back[0],back[1],.02,.3)&&!DEN.at(back[0],back[1])&&danger(back[0],back[1])>.24?back:landing();if(!p)return noRoom();feed(null);menu(false);for(const o of beasts)if(o.q[0]?.cur){o.q=[];o.mind=0}
+  const none=!!CAMP?.data.dead;look(null);auto=0;ME=walker(p,back?.[2]??firstLook(p));if(none){ME.dead=1;ME.seek=1}ctl.enabled=false;const k=inAR?U:1;if(inAR){ME.vr=1;ME.win=[uS.value.x,uS.value.y];plantAt=null;W.scale.setScalar(U);frameM.visible=ret.visible=false;$('dot').hidden=$('pad').hidden=true;showTools(false);$('corners').hidden=$('down').hidden=true;cam.near=.1;cam.far=600}else{fit();tiltOn()}fitWin(VISTA,VISTA,true);S.fog=new T.Fog('#aab',.45*k,VISTA*k);dome.scale.setScalar(k);S.add(dome);plinth.visible=false;document.body.classList.add('walk');$('walk').hidden=$('up').hidden=$('puff').hidden=$('wind').hidden=false;$('sky').hidden=!VIEW;SIGHT?.step(0,true);chipT=0;plantAt=null;CAMP?.enter();stance('walk');clearScent();$('top').classList.add('gone');eP=null;news=performance.now()+6500;hold='\0';roll.hidden=true;$('msg').hidden=false;$('msg').textContent=matchMedia('(pointer:coarse)').matches?'Left thumb walks, push further to run. Drag on the right to look round'+(GYRO?', or turn the phone. Tilt it to lean out from behind a tree':'')+'. Hold the round button for everything else.':'W A S D to walk, Shift to run, C to sneak, X to be loud, Z and E to lean, drag to look. Space uses what you’re holding, B opens your bag, V looks down from above, R opens the menu.';if(none){$('msg').hidden=true;VIEW.up(1);another();return}if(CAMP)setTimeout(()=>{if(ME&&!ME.dead&&CAMP.lost())tell('What you were carrying is still lying where you fell.',8000)},7000)}
 const stance=s=>{if(!ME||ME.dead||ME.held||crawling()&&s!=='crawl'&&s!=='limp')return;ME.st=s;for(const b of $('stance').children)b.setAttribute('aria-pressed',b.dataset.s===s)};for(const b of $('stance').children)b.onclick=()=>stance(b.dataset.s);
 addEventListener('keydown',e=>{if(!ME||e.repeat||e.ctrlKey||e.metaKey||e.altKey||document.querySelector('.dlg:not([hidden])')||CAMP?.easel.isOpen)return;if(ME.lie)return;const s={c:'sneak',x:'loud'}[e.key.toLowerCase()];if(s)stance(ME.st===s?'walk':s)});
 // a message stays up long enough to read, however short a time was asked for
@@ -1192,19 +1192,28 @@ function die(title,why){if(ME.dead)return;$('quit').hidden=true;try{localStorage
    Whoever you become has seen nothing: the map is blank, and nothing says where the last one lived or fell */
 function passed(e){const m=ME;GRABS.drop();m.drag=null;m.dead=m.seek=1;m.at=0;m.fall=0;SIGHT.open=true;VIEW.up(1);say(...e,'Look for a new start',another)}
 // the first place on offer: some way off from the last one, dry, with wood and water near, and a way back that isn't all swimming
-function elsewhere(from,near=LIVES.out[0],far=LIVES.out[1]){let g=null,bs=-99;for(let i=0;i<260;i++){const a=rnd(0,2*PI),r=rnd(near,far),x=from[0]+cos(a)*r,z=from[1]+sin(a)*r;if(max(abs(x),abs(z))>WORLD-8||apart(x,z))continue;const co=LAND.coast(x,z);if(co<.8)continue;const fr=LAND.fresh(x,z);if(fr<.2)continue;const h=LAND.height(x,z,fr,co);if(h>1.4)continue;
-    let s=LAND.wood(x,z)-abs(min(3,fr)-.6)*.25-h*.4+rnd(0,.2);if(s<=bs)continue;for(let d=.7;d<r&&s>bs;d+=.7)if(LAND.height(from[0]+cos(a)*d,from[1]+sin(a)*d)<-.02)s-=.15;if(s>bs){bs=s;g=[x,z]}}return g}
+function elsewhere(from,near=LIVES.out[0],far=LIVES.out[1]){let g=null,bs=-99;for(let i=0;i<500;i++){const a=rnd(0,2*PI),r=rnd(near,far),x=from[0]+cos(a)*r,z=from[1]+sin(a)*r;if(max(abs(x),abs(z))>WORLD-8||apart(x,z))continue;const co=LAND.coast(x,z);if(co<.8)continue;const fr=LAND.fresh(x,z);if(fr<.2)continue;const h=LAND.height(x,z,fr,co);if(h>1.4)continue;
+    let s=LAND.wood(x,z)-abs(min(3,fr)-.35)*.6-(fr>.55?1:0)-(co<fr+.3?.6:0)-h*.4+rnd(0,.2);if(s<=bs)continue;for(let d=.7;d<r&&s>bs;d+=.7)if(LAND.height(from[0]+cos(a)*d,from[1]+sin(a)*d)<-.02)s-=.15;if(s>bs){bs=s;g=[x,z]}}return g}
 // too near an old camp or a body, or another player
 const apart=(x,z)=>!!CAMP.unknown(x,z,LIVES.camp)||!!NET?.on&&NET.awake().some(p=>p.walk&&hypot(p.x-x,p.z-z)<LIVES.people);
 async function hop(x,z,show){if(going||!ME?.seek)return false;const m=ME;x=clamp(x,-WORLD+3,WORLD-3);z=clamp(z,-WORLD+3,WORLD-3);if(inside(x,z,REACH)){OFF.x=x;OFF.z=z}else await bring(x,z);if(ME!==m||!m.seek)return false;m.x=OFF.x;m.z=OFF.z;m.at=1;VIEW.hop(show);SIGHT.step(0,true);return true}
 async function another(){if(!ME?.seek||ME.at)return;$('say').hidden=true;SIGHT.open=true;const d=CAMP.data.dead||OFF,p=elsewhere([d.x,d.z])||elsewhere([d.x,d.z],LIVES.out[0],LIVES.out[1]*2)||[OFF.x,OFF.z];if(await hop(p[0],p[1],1))tell('Look round for somewhere to start again. '+(matchMedia('(pointer:coarse)').matches?'Drag to move, and pinch to rise until you see the whole world, about 5 km across. Tap somewhere to go there.':'Drag or use W A S D to move, and the wheel to rise until you see the whole world, about 5 km across. Click somewhere to go there.'),9000)}
-// The nearest good ground to where you pointed. If that is too near somebody, an old camp or a big hunter you come down further off, and nothing is said about why
-function ground_(x,z,far){let g=null,bs=9;for(let i=0;i<700;i++){const a=i*2.39996,r=far*sqrt(i/700),X=x+cos(a)*r,Z=z+sin(a)*r;if(r>bs)break;if(!inside(X,Z,REACH)||DEN.at(X,Z)||apart(X,Z))continue;const h=ht(X,Z);if(h-HIGHT*at(TM,X,Z)<.01||hw(X,Z)<.004||slope(X,Z)>.45||solid(X,Z,.05,.3)||CAMP.yards.some(y=>hypot(y.x-X,y.z-Z)<.5)||danger(X,Z)<LIVES.hunter)continue;bs=r;g=[X,Z]}return g}
+// something big enough to hurt you by accident is standing here, whatever it eats
+const underfoot=(x,z)=>beasts.some(o=>!o.dead&&!o.bad&&!o.away&&o.dom==='land'&&o.size>.13&&hypot(o.x-x,o.z-z)<.3+o.size*.5);
+// the nearest water you could drink, as [x, z, how far], or nothing within r. Not the sea, and not ice
+const drinkable=(x,z,r)=>{for(let q=.06;q<=r;q+=.06)for(let i=0;i<14;i++){const a=i*.4488,X=x+cos(a)*q,Z=z+sin(a)*q;if(inside(X,Z,2.9)&&hw(X,Z)<-.002&&coast(X,Z)>=.1&&!(iceOn(X,Z)>SNOW.crack))return[X,Z,q]}return null};
+// which way to look when you arrive: at the water, or else at the nearest animal of any size
+const firstLook=p=>{const w=drinkable(p[0],p[1],1);if(w)return Math.atan2(-(w[0]-p[0]),-(w[1]-p[1]));let a=0,bd=9;for(const o of beasts)if(!o.dead&&o.near&&o.dom==='land'&&o.size>.12){const d=hypot(o.x-p[0],o.z-p[1]);if(d<bd&&d>.12){bd=d;a=Math.atan2(-(o.x-p[0]),-(o.z-p[1]))}}return a};
+// The nearest good ground to where you pointed, with water to drink close by even if that means landing a bit further off. If that is too near somebody, an old camp or a big hunter you come down further off, and nothing is said about why
+function ground_(x,z,far,from=LIVES.hunter){let g=null,bs=9;for(let i=0;i<700;i++){const a=i*2.39996,r=far*sqrt(i/700),X=x+cos(a)*r,Z=z+sin(a)*r;if(r>=bs)break;if(!inside(X,Z,REACH)||DEN.at(X,Z)||apart(X,Z))continue;const h=ht(X,Z);if(h-HIGHT*at(TM,X,Z)<.01||hw(X,Z)<.004||slope(X,Z)>.45||solid(X,Z,.05,.3)||CAMP.yards.some(y=>hypot(y.x-X,y.z-Z)<.5)||danger(X,Z)<from||underfoot(X,Z))continue;const w=drinkable(X,Z,RESPITE.water),c=r+(w?w[2]:3);if(c<bs){bs=c;g=[X,Z,w?1:0]}}return g}
 let choosing=false;async function settle(){const m=ME;if(!m?.seek||going||choosing)return;if(!m.at)return another();choosing=true;try{
-    const x0=m.x,z0=m.z;let p=ground_(x0,z0,1.8);for(let i=0;i<5&&!p;i++){const q=elsewhere([x0,z0],i?3+i*2:1,LIVES.camp+4+i*4);if(!q)continue;if(!await hop(...q))return;p=ground_(m.x,m.z,2)}
+    // well away from hunters if it can be, and further than they notice you from if not
+    const spot_=(x,z,r)=>{const a=ground_(x,z,r);if(a?.[2])return a;const b=ground_(x,z,r,LIVES.hunter*.7);return b?.[2]?b:a||b},x0=m.x,z0=m.z;let p=spot_(x0,z0,1.8),dry=p&&!p[2]?[x0,z0]:null;
+    // no water to drink there: try close by, then further off. If there is none to be had, the first dry place will do
+    for(let i=0;i<5&&!p?.[2];i++){const q=dry?elsewhere([x0,z0],1,6+i*3):elsewhere([x0,z0],i?3+i*2:1,LIVES.camp+4+i*4);if(!q)continue;if(!await hop(...q))return;p=spot_(m.x,m.z,2);if(p&&!p[2])dry??=[m.x,m.z]}
+    if(!p?.[2]&&dry){if(!await hop(...dry))return;p=ground_(m.x,m.z,2,LIVES.hunter*.6)}
     if(ME!==m)return;if(!p){tell('No room to stand here. Try somewhere drier.',5000);return}
-    let a=0,bd=9;for(const o of beasts)if(!o.dead&&o.near&&o.dom==='land'&&o.size>.12){const d=hypot(o.x-p[0],o.z-p[1]);if(d<bd&&d>.12){bd=d;a=Math.atan2(-(o.x-p[0]),-(o.z-p[1]))}}
-    const n=walker(p,a);if(m.vr){n.vr=1;n.win=m.win;n.seen=m.seen}SIGHT.open=false;SIGHT.reset();OFF.x=kx(n.x);OFF.z=kz(n.z);ME=n;CAMP.born();clearScent();CAMP.enter();stance('walk');SIGHT.step(0,true);VIEW.land();tell('Somebody new, with empty hands. Your book came with you.',6000)}finally{choosing=false}}
+    const n=walker(p,firstLook(p));if(m.vr){n.vr=1;n.win=m.win;n.seen=m.seen}SIGHT.open=false;SIGHT.reset();OFF.x=kx(n.x);OFF.z=kz(n.z);ME=n;CAMP.born();clearScent();CAMP.enter();stance('walk');SIGHT.step(0,true);VIEW.land();tell('Somebody new, with empty hands. Your book came with you.',6000)}finally{choosing=false}}
 // can it see you, with trunks and boulders in the way?
 const lineTo=b=>{if(DEN.near.length&&DEN.hides(b.x,b.z,ME.x,ME.z))return false;const d=hypot(b.x-ME.x,b.z-ME.z),n=Math.ceil(d/.035);for(let i=1;i<n;i++){const t=i/n,o=solid(lerp(ME.x,b.x,t),lerp(ME.z,b.z,t),0,.5);if(o&&o.r>.012)return false}return true};
 /* ---------------- meeting a person: what each kind does is rated in humans.js ----------------
@@ -1216,7 +1225,7 @@ const wary=(b,H)=>H.at*M1*(ME.v>.08?1.35:ME.v<.01?.6:1)*(b.pose==='sleep'?.25:1)
 const pick1=(L,f)=>{let g=L[0],m=1e9;for(const o of L){const v=f(o);if(v<m){m=v;g=o}}return g};
 function decide(b,H){let[run,stay,warn,go]=STALK?STALK.odds(b,H.awake):H.awake;if(go&&b.P.diet==='meat'&&CAMP)go*=CAMP.bold();const calm=1-(b.tame||0),n=H.pack?min(4,kinNear(b,.6)):0;
   // company makes a pack animal bold, an empty stomach makes any hunter bold, and a youngster close by makes its elders touchy
-  if(go||n){go=(go+H.pack*n)*(.5+clamp(b.hunger))*(WEB?WEB.bold(b):1);run*=max(.3,1-.2*n)}if(time<(b.full||0)||ME.t<15)go=0;
+  if(go||n){go=(go+H.pack*n)*(.5+clamp(b.hunger))*(WEB?WEB.bold(b):1);run*=max(.3,1-.2*n)}if(time<(b.full||0)||ME.t<15||time<(ME.peace||0))go=0;go*=daring(max(ME.t,CAMP?.data.alive||0));
   if(WEB){const k=WEB.touchy(b);run*=max(.4,1-.35*k);warn*=1+k}else if(b.grow>.8&&!H.pack&&warn&&nearL.some(o=>o.id===b.id&&o.grow<.7&&!o.dead&&hypot(o.x-b.x,o.z-b.z)<.35))warn*=1.7;if(b.grow<.7){run+=60;go*=.3;warn*=.3}
   run*=calm;warn*=calm;go*=calm;let r=random()*(run+stay+warn+go);return(r-=run)<0?'run':(r-=stay)<0?'stay':(r-=warn)<0?'warn':'go'}
 const RUNS={bolt:'Running from you',charge:'Keeping well away from you',stalk:'Slinking off, one eye on you',hunker:'Hurrying off to cover',swing:'Trundling off, plates rattling',slip:'Slipping away from you',ambush:'Sinking out of sight',shell:'Plodding away from you'};
@@ -1240,7 +1249,7 @@ function after(b,def){if(!take(b))return;b.mine={t:0,lost:0,on:def?1:0,def};b.wi
 const chasing=()=>{let n=0;for(const b of beasts)if(b.mine&&!b.mine.def)n++;return n};
 // how it comes to know you are there: sight and hearing are in seen.js. Smell comes with the wind and calls noticed() itself
 // it knows about you: make up its mind, and act on it
-function noticed(b){const H=HUMANS[b.id];if(!H||!ME||ME.held||b.met||b.mine||b.dead||b.prey_||b.chaser||!take(b))return;let w=decide(b,H);if(w==='go'&&MOB?.start(b))return;if(w==='go'&&(b.P.swim||chasing()>=2))w='stay';if(b.P.swim&&w==='warn')w='run';
+function noticed(b){const H=HUMANS[b.id];if(!H||!ME||ME.held||b.met||b.mine||b.dead||b.prey_||b.chaser||!take(b))return;let w=decide(b,H);if(w==='go'&&MOB?.start(b))return;if(w==='go'&&(b.P.swim||chasing()>=(daring(max(ME.t,CAMP?.data.alive||0))<1?1:2)))w='stay';if(b.P.swim&&w==='warn')w='run';
     b.met={w,t:0,off:0,nx:0};b.gazeT=time+1.5;b.gaze=EYE;if(w==='run')flee(b,H);else if(w==='warn')standoff(b,H);
     else if(w==='go'){after(b,0);if(H.pack)for(const o of nearL)if(o!==b&&o.id===b.id&&!o.dead&&!o.bad&&!o.mine&&!o.prey_&&!o.chaser&&o.grow>.7&&o.pose!=='sleep'&&time>=(o.full||0)&&hypot(o.x-b.x,o.z-b.z)<.6&&chasing()<4&&random()<.75){o.met={w:'go',t:0,off:0,nx:0};after(o,0)}}
     else if(b.dom==='land'&&b.pose!=='sleep'&&b.q[0]?.pose&&random()<.6)b.q.unshift(FACE('look',rnd(1.2,2.4),b.size>.25?'Glancing down at you, not bothered':'Looked up at you, not bothered'));}
@@ -1256,7 +1265,7 @@ function meets(b,dt){if(b.P.fishy&&STALK)return STALK.fish(b,dt);const H=HUMANS[
   // you were warned
   // give ground and it lets you go. Come on, and it stops asking
   const back=d>(m.d0??d)+.0008;m.d0=d;if(back){m.nx=time+.5;return}
-  if(d<R*.5&&m.t>2){m.nx=time+2;if(H.how==='shell'||H.how==='hunker'||H.how==='fang'||b.P.swim||b.dom==='tree'||b.dom==='air'){standoff(b,H);return}
+  if(d<R*.5&&m.t>RESPITE.warned){m.nx=time+2;if(H.how==='shell'||H.how==='hunker'||H.how==='fang'||b.P.swim||b.dom==='tree'||b.dom==='air'){standoff(b,H);return}
     if(H.how==='swing'){if(d<b.size*.32+.018&&!aloft(b)){b.hush=0;call(b,'display',.5);b.q=[{pose:'bite',t:.95,txt:'Swinging its armour at you',face:EYE,cur:1}];hurt(b,clamp(b.size*1.4,.1,.26));m.nx=time+4}else standoff(b,H);return}
     if(ME.t>8)after(b,1)}else if(!b.q[0]?.face)m.nx=time+2,standoff(b,H)}
 /* ---------------- smelling a person ----------------
@@ -1285,7 +1294,7 @@ let noseN=0;function noses(dt){noseN=(noseN+1)%3;dt*=3;let on=0;for(const b of b
       if(b.q[0]?.pose==='sniff'&&b.q[0].t>0)continue;if(m.lost>0&&!m.was){m.was=1;b.q=[{pose:'sniff',t:rnd(.8,1.6),txt:'Lost your scent, testing the air',cur:1}];continue}if(!m.lost)m.was=0;
       const c=Math.atan2(g.z-b.z,g.x-b.x);let p=null;for(const o of[0,.5,-.5,1,-1,1.6,-1.6]){const r=hypot(g.x-b.x,g.z-b.z),x=b.x+cos(c+o)*r,z=b.z+sin(c+o)*r;if(b.ok(x,z)){p=[x,z];break}}
       if(p)b.q=[{go:p,txt:m.lost?'Casting back and forth for your scent':W1.v<.06?'Can smell you, but not where you are':'Following your scent up the wind',run:m.lost?.9:1.15,cur:1}];continue}
-    if(b.pose==='sleep'||time<(b.airT||0)||ME.t<20||(b.tame||0)>.55||b.P.swim||b.dom==='air'||b.dom==='tree')continue;const k=whiff(b.x,b.z,n);if(k<.2||!take(b))continue;const H=HUMANS[b.id];if(!H)continue;const up=[b.x-W1.x*.4,b.z-W1.z*.4],still=W1.v<.06;
+    if(b.pose==='sleep'||time<(b.airT||0)||ME.t<20||time<(ME.peace||0)||(b.tame||0)>.55||b.P.swim||b.dom==='air'||b.dom==='tree')continue;const k=whiff(b.x,b.z,n);if(k<.2||!take(b))continue;const H=HUMANS[b.id];if(!H)continue;const up=[b.x-W1.x*.4,b.z-W1.z*.4],still=W1.v<.06;
     // that close, and that strong: it knows
     if(k>.6&&hypot(b.x-ME.x,b.z-ME.z)<wary(b,H)*.6){noticed(b);continue}
     // only the kinds that would take on a person bother to come looking for one
@@ -1296,9 +1305,9 @@ let noseN=0;function noses(dt){noseN=(noseN+1)%3;dt*=3;let on=0;for(const b of b
 // the chase itself
 function prowl(dt){if(ME.dead||ME.held)return;for(const b of beasts){const M=b.mine;if(!M||M.mob)continue;const d=hypot(b.x-ME.x,b.z-ME.z),L=b.P.sp.at(-1)[0]*b.k,croc=b.dom==='amph',H=HUMANS[b.id];
     if(b.dead||b.bad||b.prey_||b.chaser){b.mine=null;continue}
-    if(ME.v>.075&&d>(M.pd??d))M.ran=(M.ran||0)+dt;M.pd=d;M.t+=dt;const see=d<.09||!SEEN.hides(b);M.lost=see?0:M.lost+dt;if(d<(M.min??9)-.02){M.min=d;M.pt=0}else M.pt=(M.pt||0)+dt*(aloft(b)?1-.7*clamp(b.hunger):d<L*1.3+.03||b.v>b.speed*.6?0:1);const s0=b.q[0],X={cur:1,fd:1,face:EYE},quit=(txt,k)=>{if(!M.def&&M.ran>1.5)STALK?.learn(b,'ran');b.mine=null;b.full=time+k;if(b.met){b.met.w=M.def?'warn':'stay';b.met.nx=time+k;b.met.t=0}b.q=[FACE('look',rnd(2,4),txt)]};
-    if(M.def){if(M.hit||M.t>5||d>H.at*M1*1.1||!b.near){quit(M.hit?'Made its point':'Saw you off',M.hit?14:6);continue}}
-    else if(d>(croc?.5:1.15)||M.lost>3.5||M.pt>7||M.t>26||!b.near){quit(M.lost>3.5?'Lost sight of you':M.pt>7?'Can’t get to you, giving up':'Given up on you',rnd(18,35));continue}
+    if(ME.v>.075&&d>(M.pd??d))M.ran=(M.ran||0)+dt;M.pd=d;M.t+=dt;const see=d<.09||!SEEN.hides(b);M.lost=see?0:M.lost+dt;if(d<(M.min??9)-.02){M.min=d;M.pt=0}else M.pt=(M.pt||0)+dt*(aloft(b)?1-.7*clamp(b.hunger):d<L*1.3+.03||b.v>b.speed*.6?0:1);const s0=b.q[0],X={cur:1,fd:1,face:EYE},quit=(txt,k)=>{if(!M.def){if(M.ran>1.5)STALK?.learn(b,'ran');ME.peace=max(ME.peace||0,time+rnd(...RESPITE.gap))}b.mine=null;b.full=time+k;if(b.met){b.met.w=M.def?'warn':'stay';b.met.nx=time+k;b.met.t=0}b.q=[FACE('look',rnd(2,4),txt)]};
+    if(M.def){if(M.hit||M.t>5||d>H.at*M1*1.1||!b.near){quit(M.hit?'Made its point':'Saw you off',M.hit?RESPITE.again:6);continue}}
+    else if(d>(croc?.5:1.15)||M.lost>3.5||M.pt>7||M.t>26||!b.near){quit(M.lost>3.5?'Lost sight of you':M.pt>7?'Can’t get to you, giving up':'Given up on you',rnd(...RESPITE.same));continue}
     if(M.t<(M.def?.8:1.4)||s0?.pose==='bite'){if(s0?.pose==='bite'&&!s0.hit&&s0.t<.5){s0.hit=1;if(d<L*1.25+.035&&!aloft(b)){M.hit=1;hurt(b,clamp(M.def?b.size:b.size*2.1,.1,M.def?.36:.55))}if(ME.dead){b.mine=null;b.met=null;b.full=time+60;b.shy=time+20;b.wary=0;if(b.P.diet==='meat'&&!M.def){STALK?.learn(b,'fed');b.hunger=WEB?WEB.fill(b,65):0;const pl=CAMP?.data.piles.at(-1),rd=pl?{raid:pl}:{};b.q=[{pose:'feed',t:16,txt:'Eating you',...rd}];if(pl&&GRABS.can(b)){b.q.unshift({pose:'lift',t:GRAB.land+.25,txt:'Shaking you in its jaws',...rd});b.v=0;b.grip=[...b.q];GRABS.start(b,pl)}else if(!b.mob)ME.drag=b}else b.q=[{pose:'look',t:4,txt:'Standing over you'}];for(const o of beasts)if(o.mine){o.mine=null;o.q=[]}return}}continue}
     if(d<L*1.05+.02&&!aloft(b)){b.q=[{pose:'bite',t:.95,txt:M.def?(b.P.tusks?'Driving its tusks at you':b.P.diet==='meat'?'Snapping at you':'Knocking you away'):'Biting you',...X}];continue}
     if(!M.on&&d<.42){M.on=1;b.hush=0;callTok=max(callTok,2);call(b,'roar',.8)}
@@ -1522,7 +1531,7 @@ const shM=new T.Matrix4;let shW=null;function frame(ms,xf){const raw=max(0,ms-la
   if(!inAR&&fr>60){slow=lerp(slow,raw>.045?1:0,.02);if(slow>.6&&PR>.9){PR*=.8;R.setPixelRatio(PR);fit();slow=0;if(PR<1.1&&sun.shadow.mapSize.x>1024){sun.shadow.mapSize.setScalar(1024);sun.shadow.map?.dispose();sun.shadow.map=null}}}}
 document.addEventListener('visibilitychange',()=>{last=performance.now();document.hidden?NET?.sleep():NET?.wake();if(document.hidden)leftOff()});
 const bar=v=>$('load').querySelector('b').style.width=v*100+'%',tick=()=>new Promise(r=>setTimeout(r));
-(async()=>{fit();await tick();strand=SEA=TIDAL?tideAt(today())/U:0;uSea.value.set(SEA,strand);await makeLand(bar);bar(.82);await tick();makeTex();bar(.9);await tick();makeTable();makeMist();makeSnow();makePlants();makeCarpet();makeAir();makeMats();makeGore();makeSpray();bar(.94);await tick();if(SC.BUGS.length){sheets(BIG,BUGS);WEB=foodweb({winter:()=>WIN.value,indoors:(x,z)=>!!DEN.under(x,z),lived:(x,z)=>!!CAMP?.lived(x,z),beasts,BIG,BUGS,DAY:TIDE.daySecs,year:TIDE.year,wettest:TIDE.wettest,date:today,now:()=>time,wetSeason:()=>wetSeason(today()),bank:(x,z)=>at(FR,x,z)<=.1,people:()=>STALK?STALK.crew():[],fears:b=>{const H=HUMANS[b.id];if(!H)return null;const L=STALK?STALK.odds(b,H.awake):H.awake;return[(L[0]+.5*L[2])/100*(1-(b.tame||0)),H.at*M1*(STALK?STALK.ease(b):1)*(1-.8*(b.tame||0))]},region:k=>REG[k].at,caves:CAVES,regionAt:reg,country:LAND.country,middle:()=>[GR.x,GR.z],vary:(x,z,s)=>LAND.noise(x*.09+s,z*.09+s*.37),name:()=>random().toString(36).slice(2,10),
+(async()=>{fit();await tick();strand=SEA=TIDAL?tideAt(today())/U:0;uSea.value.set(SEA,strand);await makeLand(bar);bar(.82);await tick();makeTex();bar(.9);await tick();makeTable();makeMist();makeSnow();makePlants();makeCarpet();makeAir();makeMats();makeGore();makeSpray();bar(.94);await tick();if(SC.BUGS.length){sheets(BIG,BUGS);WEB=foodweb({menace:id=>RESPITE.counts.filter(n=>(HUMANS[id]?.awake[3]||0)>=n).length,winter:()=>WIN.value,indoors:(x,z)=>!!DEN.under(x,z),lived:(x,z)=>!!CAMP?.lived(x,z),beasts,BIG,BUGS,DAY:TIDE.daySecs,year:TIDE.year,wettest:TIDE.wettest,date:today,now:()=>time,wetSeason:()=>wetSeason(today()),bank:(x,z)=>at(FR,x,z)<=.1,people:()=>STALK?STALK.crew():[],fears:b=>{const H=HUMANS[b.id];if(!H)return null;const L=STALK?STALK.odds(b,H.awake):H.awake;return[(L[0]+.5*L[2])/100*(1-(b.tame||0)),H.at*M1*(STALK?STALK.ease(b):1)*(1-.8*(b.tame||0))]},region:k=>REG[k].at,caves:CAVES,regionAt:reg,country:LAND.country,middle:()=>[GR.x,GR.z],vary:(x,z,s)=>LAND.noise(x*.09+s,z*.09+s*.37),name:()=>random().toString(36).slice(2,10),
       look:(x,z)=>{const fr=LAND.fresh(x,z),co=LAND.coast(x,z),blend=LAND.country(x,z,fr,co);return{fr,co,blend,h:LAND.height(x,z,fr,co),w:LAND.wood(x,z,blend)}},
       // with friends about, the one with the lowest number of those near enough looks after a place
       mineAt:(x,z)=>inside(x,z,2.94)&&lowest(x,z,3.1),keeps:(x,z)=>lowest(x,z,4.6),others:(x,z,m)=>{if(NET?.on)for(const p of NET.all())if(byThem(p,x,z)<m)return true;return false},
@@ -1552,7 +1561,7 @@ const bar=v=>$('load').querySelector('b').style.width=v*100+'%',tick=()=>new Pro
   if(SC.BUGS.length&&BIGLAND)CAVE=caveView({DEN,wor,W,clip,uH:{value:hTex},uO,uD:()=>({value:dTex}),HLSL,noise,me:()=>ME&&!ME.dead&&!ME.top?{x:ME.x,z:ME.z,torch:CAMP?.flaming()>.2}:null,fires:()=>CAMP?CAMP.data.fires.filter(f=>f.fuel>0):[],bug:bugGeo('roach',['#2a1a10','#5a3a20'])});
   if(SC.BUGS.length){HERDS=herds({mine,beasts,REG,ht,slope,coast,solid,wetAt:(x,z)=>at(FR,x,z),felt:(x,z)=>at(TM,x,z),today,year:TIDE.year,wettest:TIDE.wettest});WEB.start();HERDS.start();
     const veg=(x,z)=>{const d=vTex.image.data,q=GR.cell(VM,x,z)*4,i=GR.cell(N,x,z),lit=max(0,T.DataUtils.fromHalfFloat(hTex.image.data[i*2+1]));return d[q]/255*.95+d[q+1]/255*.25+lit*.6-1.2*snowOn(x,z)};
-    WILD=wildfire({tough:()=>CAMP?CAMP.tough():1,mine,friends,tends,GR,ht,hw,veg,salt:(x,z)=>coast(x,z)<.05,wetAt:(x,z)=>at(FR,x,z),worn:(x,z)=>TRF[GR.cell(TN,x,z)*2+1],wetness:()=>WX.value.w,wetSeason:()=>wetSeason(today()),rising:()=>wetSeason(today()+1)>wetSeason(today()),daySecs:TIDE.daySecs,rain:()=>rainLv,night:()=>night,wind:W1,carry,beasts,me:()=>ME,OFF,wor,PX,TIME,WD,WX,uO,uS,light:mistCol,scale:()=>W.scale.x,die,
+    WILD=wildfire({tell,tough:()=>CAMP?CAMP.tough():1,mine,friends,tends,GR,ht,hw,veg,salt:(x,z)=>coast(x,z)<.05,wetAt:(x,z)=>at(FR,x,z),worn:(x,z)=>TRF[GR.cell(TN,x,z)*2+1],wetness:()=>WX.value.w,wetSeason:()=>wetSeason(today()),rising:()=>wetSeason(today()+1)>wetSeason(today()),daySecs:TIDE.daySecs,rain:()=>rainLv,night:()=>night,wind:W1,carry,beasts,me:()=>ME,OFF,wor,PX,TIME,WD,WX,uO,uS,light:mistCol,scale:()=>W.scale.x,die,
       camp:()=>CAMP.data,dry:(x,z)=>hw(x,z)>-.025&&slope(x,z)<1,hadFire:()=>{const D=CAMP.data;return!!(D.hadFire||D.fires.some(f=>f.fuel>0&&!CAMP.unknown(f.x,f.z))||D.bag.embers||D.bag.torch)},strikeTree:(x,z)=>CAMP.strike(x,z),
       fires:()=>CAMP.data.fires,walls:()=>CAMP.data.walls,charred:()=>{charT=1},thunder:p=>{thunder(p);NET?.tell('bolt',...p)},sound:(k,m,v,p)=>{if(hearOn()&&onT(p,1.05))foley(k,m,v,()=>toW(p))}});uF.value=WILD.tex;CAMP.sources.push(WILD.sources);if(CAMP.data.felled.some(o=>o.dn))stockPlants();CAMP.clock=false;connect()}
   window.P={get MOB(){return MOB},GRABS,LOOKED,horror,pal,faceOn,WIN,AUT,snowOn,iceOn,holes,winterDay:v=>{const y=TIDE.year,now=today()%y;tideShift+=((TIDE.wettest+v)*y-now+2*y)%y;weather(0)},walkT:dt=>walk(dt),DEN,CAVES,get CAVE(){return CAVE},R,holds,lean,climbTree,trees,plants,stem,stand,LAND,GR,travel,SIGHT,VIEW,SEEN,get NET(){return NET},PALS,CREW,WEB,shift:d=>{tideShift+=d},today,TRAITS:WEB&&sheets(BIG,BUGS),quick(dt){time+=dt;tideShift+=dt/TIDE.daySecs;day=(day+dt*(day>.8||day<.22?.42/48:.58/DAY))%1;light();nearL=[];for(const b of beasts){b.near=false;if(b.away)continue;try{b.step(dt,false)}catch(e){slip(b,e)}}HERDS?.step(dt);WEB?.step(dt)},CAMP,STALK,stance,quietAt,omens,get prowlers(){return PROWLERS},danger,landing,tell,get day(){return day},get ME(){return ME},TIDE,TM,tideAt,tideTxt,today,wl,hw,get sea(){return SEA*U},get surge(){return surge},set tideShift(d){tideShift=d},get tideShift(){return tideShift},goDown,goUp,prowl,meets,noticed,HUMANS,SENSES,clear,solid,BOOK,spot,openList,haunt,TRF,carpet,relics,TRACKS,HERDS,WILD,wetSeason,setQ,wor,holdFood,get food(){return food},feed,get time(){return time},voiceOf,gustAt,eyes,noses,tracks,noseOf,wind:W1,cloud,whiff,scentAt,WD,hasBank,call,setOnCall,WX,beasts,swarms,OFF,cam,ctl,goTo,look,sim,BIG,BUGS,ht,set day(v){day=v},W,R,S,frame,bodyGeo,get focus(){return focus}};$('load').hidden=true;GR.onMove=groundMoved;{const b=cutShort();if(b&&CAMP&&!CAMP.data.dead){day=b[3];light();resume=b;say('Welcome back','Carry on where you left off, with everything you had.','Carry on',()=>$('down').click())}}{let d=0;try{d=sessionStorage.getItem('desk');sessionStorage.removeItem('desk')}catch{}if(d)say(SC.title+' is ready','Point the phone at your desk again.','Put it on my desk',()=>onDesk())}R.setAnimationLoop(frame)})().catch(e=>{$('load').firstElementChild.textContent='Something went wrong: '+e.message;console.error(e.stack||e)});
