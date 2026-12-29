@@ -3,11 +3,11 @@
 // It takes any number of viewers. Each one is {x, z, eye}: where they stand, and how high their eyes are above the middle of the tide.
 // The ground everyone in the list can see is added together, so friends share what they see. Distances are in the game's units (1 unit = 22 m).
 import {DataTexture,RGFormat,UnsignedByteType,LinearFilter,RepeatWrapping} from 'three';
-import {HALF,PERIOD} from './land.js?v=1826300000';
+import {HALF,PERIOD} from './land.js?v=1827300000';
 const {sin,cos,PI,hypot,min,max,floor,ceil}=Math,clamp=(v,a=0,b=1)=>min(b,max(a,v)),lerp=(a,b,t)=>a+(b-a)*t;
 export const SIGHT={
-  day:1,           // how far a person makes out a big animal or the lie of the land by day: 22 m, as far as you can see on foot in this small world
-  night:.38,       // the same in the dark. People see badly at night
+  day:1.8,         // how far a person makes out a big animal or the lie of the land by day: 40 m, as far as you can see on foot in this small world
+  night:.24,       // the same in the dark. People see badly at night
   rain:.65,        // what a downpour leaves of either
   fire:.2,         // ground this close to a burning campfire can be seen from as far off as by day
   small:.14,big:.09, // an animal .09 long (2 m) or more can be seen as far as the ground can. Smaller ones have to be nearer, down to this share of it

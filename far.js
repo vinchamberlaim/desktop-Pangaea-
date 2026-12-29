@@ -1,8 +1,8 @@
-// The country beyond the haze: on foot you see 22 m clearly, but the shapes of the hills and mountains stand up behind that, paler the further off they are.
+// The country beyond the haze: on foot you see 40 m clearly, but the shapes of the hills and mountains stand up behind that, paler the further off they are.
 // Only the big shape of the land is drawn, never animals, trees or smoke, so it helps you find your way and gives nothing else away.
 import * as T from 'three';
-import {snowOf} from './winter.js?v=1826300000';
-import {height,coast,rainy,treeline,beyond} from './land.js?v=1826300000';
+import {snowOf} from './winter.js?v=1827300000';
+import {height,coast,rainy,treeline,beyond} from './land.js?v=1827300000';
 const {sin,cos,PI,hypot,min,max}=Math,clamp=(v,a=0,b=1)=>min(b,max(a,v)),smooth=t=>{t=clamp(t);return t*t*(3-2*t)};
 const AROUND=192,OUT=28,FROM=1.25,TO=112,N=(AROUND+1)*OUT;
 const C=s=>new T.Color(s),TREES=C('#2f4a2c'),OPEN=C('#6d7240'),DRY=C('#a4572f'),ROCK=C('#7d7468'),SEA=C('#5b7f8e'),SNOWY=C('#e6ecf4'),c=new T.Color;
@@ -14,7 +14,7 @@ export function far(dome){
   const U={eye:{value:new T.Vector3},haze:{value:new T.Color},sun:{value:new T.Vector3(0,1,0)},dim:{value:new T.Vector2(0,0)}};
   // every spot keeps its true place in the world. It is drawn in its true direction, but pulled in to within a few metres, behind everything near you
   const m=new T.Mesh(g,new T.ShaderMaterial({fog:false,side:T.DoubleSide,uniforms:U,vertexShader:`uniform vec3 eye;attribute vec3 tint;attribute vec2 lean;varying vec3 t,q;varying float r,h;
-    void main(){vec3 d=position-eye;r=length(d.xz);h=position.y;t=tint;q=normalize(vec3(-lean.x,1.,-lean.y));float f=1.6+log(max(r,1.01)/1.)*1.75;gl_Position=projectionMatrix*modelViewMatrix*vec4(d*f/max(r,.01),1.);}`,
+    void main(){vec3 d=position-eye;r=length(d.xz);h=position.y;t=tint;q=normalize(vec3(-lean.x,1.,-lean.y));float f=2.45+log(max(r,1.01))*1.75;gl_Position=projectionMatrix*modelViewMatrix*vec4(d*f/max(r,.01),1.);}`,
     fragmentShader:`uniform vec3 haze,sun;uniform vec2 dim;varying vec3 t,q;varying float r,h;
     void main(){vec3 c=t*(.42+.75*max(0.,dot(normalize(q),sun)))*mix(1.,.16,dim.x);
       // the haze lies thickest low down, so the ranges stand up out of it
