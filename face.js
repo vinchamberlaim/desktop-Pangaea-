@@ -127,7 +127,7 @@ export function faces(G){
     if((bodyT-=dt)<0){bodyT=.5;foul=0;for(const p of G.bodies()){const d=hypot(p.x-m.x,p.z-m.z);if(d>.35||!G.sees(p.x,p.z))continue;if(d<.16&&p.rot>.15&&p.rot<1)foul=max(foul,1-d*3);const id=p.id||p.x+','+p.z;if(d<.28&&!found.has(id)){found.add(id);if(!(p.rot>=1))horror(p.x,p.z,p.rot>.15?.5:.62,0)}}}
     if(foul>0)return[MOOD.disgust,foul,null];if(chased&&t-chased>2.5&&t-chased<9&&m.air>.4)return[MOOD.ease,.5,null];
     const cold=B.cold||0,D=B.data;if(cold>.35)return[MOOD.cold,clamp(cold),null];if(m.air<.5)return[MOOD.puffed,clamp(1.2-m.air*1.6),null];
-    if(D.leg>0||D.sprain>0||m.hp<.55||B.ill>0||B.fever?.()>.25)return[MOOD.ache,D.leg>0?1:.7,null];if(D.belly<.12||D.water<.12)return[MOOD.weary,1,null];if(m.lie||G.byFire(m))return[MOOD.ease,m.lie?.45:.8,null];return[0,0,null]}
+    if(D.leg>0||D.sprain>0||D.neck>0||Object.values(D.limb||{}).some(o=>o.s===2)||m.hp<.55||B.ill>0||B.fever?.()>.25)return[MOOD.ache,D.leg>0?1:.7,null];if(D.belly<.12||D.water<.12)return[MOOD.weary,1,null];if(m.lie||G.byFire(m))return[MOOD.ease,m.lie?.45:.8,null];return[0,0,null]}
   function step(dt){const m=G.me();if(!m||m.dead){if(!m)shock=null;cur={m:0,k:0,at:null};wounded=0;return cur}
     const[a,k,at]=feel(dt);cur={m:a,k:clamp(k),at:at?Array.isArray(at)?at:[at.x,at.y+at.size*.2,at.z]:null};
     if((late+=dt)>=.1){sentT+=late;late=0;const s=a+'|'+Math.round(cur.k*5)+(cur.at?'|'+cur.at.map(v=>Math.round(v*12)).join():'');if(s!==sent||sentT>4){sent=s;sentT=0;const r=v=>+v.toFixed(3);G.say(...(cur.at?[a,r(cur.k),...cur.at.map(r)]:[a,r(cur.k)]))}}return cur}

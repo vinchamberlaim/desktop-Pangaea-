@@ -13,7 +13,8 @@ export const FEET={bare:1};
 export const WADE=.055;
 // crawl is dragging a broken leg: as slow as sneaking, and louder than walking
 // what each way of moving does: pace, how easily you are seen, how loud your steps are, how far you crouch in metres
-export const STANCE={sneak:{pace:.45,seen:.8,heard:.4,low:.62},walk:{pace:1,seen:1,heard:1,low:0},loud:{pace:.8,seen:1.6,heard:1.6,low:0},crawl:{pace:.45,seen:.8,heard:3.8,low:1.1},lie:{pace:0,seen:.8,heard:.4,low:1.24}};
+export const STANCE={sneak:{pace:.45,seen:.8,heard:.4,low:.62},walk:{pace:1,seen:1,heard:1,low:0},loud:{pace:.8,seen:1.6,heard:1.6,low:0},crawl:{pace:.45,seen:.8,heard:3.8,low:1.1},lie:{pace:0,seen:.8,heard:.4,low:1.24},
+  /* limp: on the ground and unable to move. lame: dragging yourself, but in a bed. held: in something's jaws */limp:{pace:0,seen:.8,heard:.2,low:1.36},lame:{pace:0,seen:.8,heard:.4,low:1.24},held:{pace:0,seen:1,heard:1,low:0}};
 
 export function stalk(G){
   const {ht,hw,ok,beasts,plants,HUMANS,SENSES}=G,me=()=>G.me(),lvl=()=>G.skill();
@@ -72,7 +73,10 @@ export function stalk(G){
   // the chance that one shout turns a hunter away. Big, bold, starving or in company, and it hardly cares. A burning branch helps
   function cowed(b,H){const pals=G.nearL().filter(o=>o!==b&&o.id===b.id&&!o.dead&&hypot(o.x-b.x,o.z-b.z)<.6).length;return clamp((.5-H.awake[3]*.0035+.25*(b.mem?.fear||0)-.25*(b.mem?.bold||0)-(b.size>.25?.24:b.size>.13?.12:0)-(b.hunger>.9?.18:0)-.06*min(3,pals)-(b.mine?.on?.08:0))*(G.torch()?1.6:1)*(1+.35*(crew().length-1)),.02,.8)*.62**(b.numb||0)}
   function shout(){const e=me(),now=G.now();e.din=now+1.5;e.voc=now+.8;G.cry();
-    for(const b of G.nearL()){if(b.dead||b.bad||b.P.swim||b.prey_||now<(b.deaf||0))continue;const H=HUMANS[b.id],s=SENSES[b.id];if(!H||!s||b.q[0]?.hot)continue;const d=hypot(b.x-e.x,b.z-e.z),reach=.95*(.35+.65*s.hear)*(1-.35*G.rain())*(b.pose==='sleep'?.6:1);if(d>reach||!G.take(b,1))continue;
+    for(const b of G.nearL()){if(b.dead||b.bad||b.P.swim||b.prey_||now<(b.deaf||0))continue;const H=HUMANS[b.id],s=SENSES[b.id];if(!H||!s||b.q[0]?.hot)continue;
+      // with somebody in its jaws it has its mouth full and can't fight you as well, so it is a little readier to let go
+      if(b.pose==='lift'){if(e.st!=='held'&&hypot(b.x-e.x,b.z-e.z)<.6&&random()<cowed(b,H)*1.5+.1&&G.take(b,1)){G.freed(b);backOff(b,e)}b.deaf=now+.5;continue}
+      const d=hypot(b.x-e.x,b.z-e.z),reach=.95*(.35+.65*s.hear)*(1-.35*G.rain())*(b.pose==='sleep'?.6:1);if(d>reach||!G.take(b,1))continue;
       if(now-(b.numbT||-99)>90)b.numb=0;b.numbT=now;b.deaf=now+rnd(1.1,2);const[run,stay,warn,go]=odds(b,H.awake),calm=1-(b.tame||0);
       if(b.mine){if(b.mine.def)continue;if(random()<cowed(b,H))backOff(b,e);else b.numb=(b.numb||0)+1;continue}
       if(b.dom==='air'||b.dom==='tree'){if(random()*100<run)G.flee(b,H);b.deaf=now+4;continue}
