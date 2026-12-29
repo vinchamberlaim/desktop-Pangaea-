@@ -11,7 +11,7 @@
 <style>
 :root{color-scheme:dark;--ink:#f3ecdc;--dim:#b9c0b4;--plate:rgba(24,27,22,.84);--red:#d9573a;--line:rgba(243,236,220,.2)}
 *{box-sizing:border-box;min-width:0}html,body{height:100%}
-body{margin:0;background:radial-gradient(130% 90% at 50% 30%,#a9a48f 0,#5d6257 45%,#22261f 100%);color:var(--ink);font:16px/1.4 "Alegreya Sans",system-ui,sans-serif;overflow:hidden;overscroll-behavior:none}
+html,body{overscroll-behavior:none}body{margin:0;background:radial-gradient(130% 90% at 50% 30%,#a9a48f 0,#5d6257 45%,#22261f 100%);color:var(--ink);font:16px/1.4 "Alegreya Sans",system-ui,sans-serif;overflow:hidden;overscroll-behavior:none}
 canvas.v{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block}
 button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;min-height:44px}button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}[hidden]{display:none!important}
 #scr{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;opacity:0;fill:none;stroke:rgba(255,255,255,.6);stroke-width:1.500px;stroke-linecap:round}#scr path{vector-effect:non-scaling-stroke}
@@ -95,6 +95,9 @@ body:not(.walk):not(.desk) #top.gone:is(.offer,:has(#bring:not([hidden]))){opaci
 #fill{padding:0;width:48px;justify-content:center}#fill span{display:none}.framed.walk:not(.sky) #tick{max-width:calc(100vw - 140px)}@media(max-width:619px){#fill{top:84px}}
 #say{padding:12px 18px;max-width:min(760px,calc(100% - 24px))}.framed #say{top:6px;transform:none}#say h2{font-size:28px}
 #ring:not(.list){width:min(520px,72vw);height:min(330px,100vh - 92px);aspect-ratio:auto}#ring:not(.list) button{width:70px;height:70px;margin:-35px}}
+/* the walking stick, waiting for a thumb. It keeps clear of the sides, where the phone's back swipe starts */
+#stick.rest{left:calc(104px + env(safe-area-inset-left));bottom:calc(var(--lift,20px) + 60px + env(safe-area-inset-bottom));margin:0 -56px -56px;pointer-events:none;border-color:rgba(243,236,220,.6)}@media(orientation:landscape) and (max-height:480px){#stick.rest{left:calc(150px + env(safe-area-inset-left));bottom:calc(var(--lift,20px) + 64px)}}
+#stick.stuck{border-color:#e5593c}#stick.stuck b{background:rgba(229,89,60,.5)}#stick.stuck:after{content:"";position:absolute;left:0;top:50%;width:100%;height:6px;margin-top:-3px;border-radius:3px;background:#e5593c;transform:rotate(45deg)}.sky #stick,.ring #stick,.open #stick,body:has(.dlg:not([hidden])) #stick{display:none}
 /* closing the menu or the bag, and leaving, look nothing like each other */
 #ui #shutmenu{grid-column:1/-1;min-height:48px;background:var(--ink);color:#22261f;font-size:17px;font-weight:700;position:sticky;bottom:0}#drawer{max-height:calc(100% - 16px);overflow-y:auto}#bag h2{padding-right:140px}#bag .ok{min-height:48px;font-size:17px}
 #quit{top:50%;transform:translateY(-50%);z-index:5;max-width:460px}#quit h2{font-size:28px}#quit p{font-size:19px;line-height:1.35}#quit .btns{justify-content:space-between;margin-bottom:0}#quit button{min-height:54px;font-size:19px;padding:0 20px}#leave{background:var(--red)!important;font-weight:700}
