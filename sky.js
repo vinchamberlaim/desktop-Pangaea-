@@ -159,5 +159,5 @@ export function sky(G){
   // asked for by name, in the book: the nearest one in sight, or else the last place you saw one
   function find(id){const m=G.me();let b=null,e=999;for(const o of sight.seen.values())if(o.id===id){const q=hypot(o.x-m.x,o.z-m.z)+(o.b.insight?0:5);if(q<e){e=q;b=o}}if(!b)return false;if(!G.GR.inside(b.x,b.z,3)){G.tell(id+' was '+G.metre(Math.hypot(b.x-m.x,b.z-m.z)*22)+' to the '+G.toward(b.x-m.x,b.z-m.z)+', '+ago(G.now()-b.t)+'.',4500);return true}go(b.x,b.z);if(b.b.insight){tapped=b.b;G.look(b.b)}else G.tell(id+' was here '+ago(G.now()-b.t)+'.',4500);return true}
   // moved to another part of the world, between lives
-  const hop=stay=>{if(on){set.x=OFF.x;set.z=OFF.z;tapped=null;if(!stay)survey()}};
+  const hop=show=>{if(on){set.x=OFF.x;set.z=OFF.z;tapped=null;if(show)survey()}};
   return{up,down,off,land,hop,body,step,place,map,go,find,tap,ghosts,you,zoom,get world(){return world},get on(){return on},get k(){return k},get d(){return d},get yaw(){return yaw},set yaw(v){yaw=v}}}
