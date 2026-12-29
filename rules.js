@@ -26,13 +26,14 @@ export const THINGS={
   firesticks:{n:'pair of fire sticks',many:'pairs of fire sticks',cap:1},tinder:{n:'bundle of tinder',many:'bundles of tinder',cap:3},kindling:{n:'handful of kindling',many:'handfuls of kindling',cap:3},
   twigs:{n:'handful of twigs',many:'handfuls of twigs',cap:8},bark:{n:'strip of dry bark',many:'strips of dry bark',cap:6},log:{n:'log',many:'logs',cap:2},punk:{n:'lump of crumbly rotten wood',many:'lumps of crumbly rotten wood',cap:4},
   crust:{n:'piece of pale leathery fungus',many:'pieces of pale leathery fungus',cap:4},knob:{n:'lump of hard black fungus',many:'lumps of hard black fungus',cap:3},jelly:{n:'handful of soft orange fungus',many:'handfuls of soft orange fungus',cap:4},
+  cup:{n:'blue-rimmed cup fungus',many:'blue-rimmed cup fungi',cap:6,verb:'Eat'},badcup:{n:'brown-rimmed cup fungus',many:'brown-rimmed cup fungi',cap:6,verb:'Eat'},
   resin:{n:'lump of pale resin',many:'lumps of pale resin',cap:4},gum:{n:'lump of dark resin',many:'lumps of dark resin',cap:4},tallow:{n:'lump of hard white fat',many:'lumps of hard white fat',cap:4},grease:{n:'lump of soft yellow fat',many:'lumps of soft yellow fat',cap:4},oil:{n:'lump of oily fat',many:'lumps of oily fat',cap:4},
   rope:{n:'rope',many:'ropes',cap:1},
   bowl:{n:'bark bowl',many:'bark bowls',cap:1,verb:'Drink'},
   made:{n:'torch',many:'torches',cap:3},
   torch:{n:'something burning',many:'burning things',cap:1,verb:'Wave'},
   embers:{n:'bundle of embers',many:'bundles of embers',cap:1,verb:'Blow'}};
-export const HOLD=['tuskspear','bonespear','hardspear','spear','torch','embers','axe','knife','stick','stone','made','firesticks','tinder','kindling','fibre','twigs','bark','log','punk','crust','knob','jelly','resin','gum','tallow','grease','oil',...Object.keys(SEEDS),'soakseed','blood','bowl'];
+export const HOLD=['tuskspear','bonespear','hardspear','spear','torch','embers','axe','knife','stick','stone','made','firesticks','tinder','kindling','fibre','twigs','bark','log','punk','crust','knob','jelly','resin','gum','tallow','grease','oil',...Object.keys(SEEDS),'soakseed','blood','bowl','cup','badcup'];
 export const some=(k,n)=>n===1?(/^[aeiou]/.test(THINGS[k].n)?'an ':'a ')+THINGS[k].n:n+' '+THINGS[k].many;
 
 /* ---------------- making things ---------------- */
@@ -252,9 +253,10 @@ export const foodName=p=>isNut(p)?'Roasted '+THINGS[p.from].n:isGrub(p)?'Grubs':
 /* ---------------- food lying on the ground ---------------- */
 // What each kind eats is in humans.js. Seeds and shoots are found by eye from close by. Meat is found by smell, further off the older it is and the better the nose.
 // The distances are guesses, in metres. Living scavengers find a carcass from far further, but the smell of a piece this size soon thins out
-export const GREENS=[...Object.keys(SEEDS),'soakseed','shoot','fibre'];
+export const GREENS=[...Object.keys(SEEDS),'soakseed','shoot','fibre','cup','badcup'];
 const seedy=k=>k in SEEDS||k==='soakseed';
-export const eats=(food='',p)=>isNut(p)?/seed|anything/.test(food):p.k?seedy(p.k)?/seed|anything/.test(food):/plant|anything/.test(food):isGrub(p)?/grub|insect|bug|anything/.test(food):/meat|scrap|anything|carr/.test(food);
+const fungal=k=>k==='cup'||k==='badcup';
+export const eats=(food='',p)=>fungal(p.k)?false:isNut(p)?/seed|anything/.test(food):p.k?seedy(p.k)?/seed|anything/.test(food):/plant|anything/.test(food):isGrub(p)?/grub|insect|bug|anything/.test(food):/meat|scrap|anything|carr/.test(food);
 export const reach=(p,nose=.3)=>isNut(p)?9:p.k?seedy(p.k)?9:7:isGrub(p)?5:(8+30*nose*nose)*(1+1.2*(1-p.f))*(p.c?.8:1);
 export const pieces=kg=>Math.round(Math.min(30,Math.max(1,kg*.35)));
 
@@ -292,7 +294,7 @@ export const LIVES={camp:10,people:6,hunter:1,table:4,found:.7,out:[12,24],
   flesh:2.5*DAY,  // seconds until a body nothing has been at is down to bones. About right for a small body in the heat, with insects at it; a guess
   bodies:40};     // how many are kept
 // what doesn't last on a body: soft food, fat and anything wet. Stone, bone, clay and wood are still there when the rest has gone
-export const SOFT=['beetle','seed','shoot','redseed','yellowseed','nut','soakseed','blood','green','crimson','plum','tallow','grease','oil','jelly','embers','torch'];
+export const SOFT=['beetle','seed','shoot','redseed','yellowseed','nut','soakseed','blood','green','crimson','plum','tallow','grease','oil','jelly','cup','badcup','embers','torch'];
 export const remains=p=>p.meat>.6?'fallen':p.meat>.02?'gnawed':'bones';
 /* Being picked up. A hunter heavy enough, with a jaw broad enough, held high enough, lifts you off your feet with the killing bite and shakes you, as crocodiles and big dogs do.
    That these animals shook what they caught is a guess from how they are built. The rest pull you down where you stand */

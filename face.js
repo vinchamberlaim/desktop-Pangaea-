@@ -27,7 +27,8 @@ export const MOODS=[
 {n:'weary',in:.3,frown:.4,up:.24,lo:.3,fast:1},
 {n:'ache',in:.55,down:.35,cheek:.3,frown:.3,part:.2,up:.32,lo:.22,fast:2},
 {n:'ease',smile:.6,cheek:.35,up:.4,lo:.26,fast:1.2},
-{n:'blank',jaw:.05,up:.42,lo:.36,still:1,fast:1.5}];
+{n:'blank',jaw:.05,up:.42,lo:.36,still:1,fast:1.5},
+{n:'away',in:.25,out:.4,jaw:.2,smile:.2,up:.86,lo:.44,fast:.7}];
 export const MOOD=Object.fromEntries(MOODS.map((m,i)=>[m.n,i]));
 
 /* ---------------- the shape ---------------- */
@@ -123,7 +124,7 @@ export function faces(G){
       else if(since<5)return[MOOD.grimace,k,at];
       else if(since<8+22*k)return hunt&&hd<.5?[MOOD.fear,.9,hunt]:[MOOD.numb,k*clamp(1.3-since/(8+22*k)),since<9?at:null];
       if(since>5)shock=null}
-    if(hunt){chased=t;relief=0;return[MOOD.fear,clamp(1.15-hd*.9,.4,1),hunt]}
+    if(hunt){chased=t;relief=0;return[MOOD.fear,clamp(1.15-hd*.9,.4,1)*(1-.55*max(0,G.body.nerve?.()||0)),hunt]}if(G.body.trip>.25)return[MOOD.away,clamp(G.body.trip),null];
     if((bodyT-=dt)<0){bodyT=.5;foul=0;for(const p of G.bodies()){const d=hypot(p.x-m.x,p.z-m.z);if(d>.35||!G.sees(p.x,p.z))continue;if(d<.16&&p.rot>.15&&p.rot<1)foul=max(foul,1-d*3);const id=p.id||p.x+','+p.z;if(d<.28&&!found.has(id)){found.add(id);if(!(p.rot>=1))horror(p.x,p.z,p.rot>.15?.5:.62,0)}}}
     if(foul>0)return[MOOD.disgust,foul,null];if(chased&&t-chased>2.5&&t-chased<9&&m.air>.4)return[MOOD.ease,.5,null];
     const cold=B.cold||0,D=B.data;if(cold>.35)return[MOOD.cold,clamp(cold),null];if(m.air<.5)return[MOOD.puffed,clamp(1.2-m.air*1.6),null];
