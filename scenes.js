@@ -1,9 +1,9 @@
 // The moments you can look into. Each one is data plus a few small functions; the engine in life.js runs them all.
 // Leave a field out and the engine uses Pangaea's.
-import * as P0 from './cast.js?v=1802300000';
+import * as P0 from './cast.js?v=1804300000';
 
 const pangaea={key:'pangaea',title:'Desktop Pangaea',sub:'Late Triassic, 215 million years ago',when:'215 million years ago',load:'Laying down the Triassic…',
-  blurb:'The first dinosaurs, giant croc relatives and 320 kinds of creature, back when all the land was one.',
+  blurb:'The first dinosaurs, giant croc relatives and 322 kinds of creature, back when all the land was one.',
   known:'Every animal here is named from real fossils, and its size and build follow them. The tides follow the moon and sun as they moved then: shorter days, a slightly nearer moon, spring and neap tides, and the biggest springs near the equinoxes. Footprints have the shapes found in rocks of this age. Petrified trees with fire scars show that ground fires burned through these forests, and that big trees lived through them.',
   guess:'The colours, the exact plants in each spot, and much of the behaviour, which is worked out from living relatives. Nobody knows what any of them sounded like, or how they took each other’s calls; who runs, who stands and who hides is worked out from living animals of similar size and build. Animals from different places and a few million years apart share one table. How far the tide rose is an estimate, from computer models of the tides before and after this time and from fossil tidal flats; how much storms and the wet season added is a guess. That the big plant-eaters moved with the seasons is a guess, from what large plant-eaters did later and do today. So are how often fires came and what set them off.',
   BIG:P0.BIG,BUGS:P0.BUGS,LOOK:P0.LOOK};

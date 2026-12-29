@@ -27,6 +27,8 @@ const kind=o=>PIECES[o.p||0],EDGE=new Set(['edge','ladder']);
 export const strength=o=>kind(o).hp*(1+.25*min(3,o.s||0));
 // slope: the most a base can level off, from its highest corner to its lowest, in metres. It never cuts into the ground: the highest corner sits on it and posts fill in below the rest
 export const LEVEL=1.5,TREAD=1.25;
+// how well a trunk holds a floor lashed to it: nothing under 18 cm through the radius or 6 m tall, all of it from 30 cm
+export const trunkHold=t=>t.r*U>.18&&t.h*U>6?.66+.34*clamp((t.r*U-.18)/.12):0;
 const OUT=a=>[sin(a),cos(a)],ALONG=a=>[cos(a),-sin(a)]; // where a piece faces, and along it to its right
 // the edges a piece stands on or offers, as [x,z,facing] in the game's units
 const edgesOf=o=>[0,1,2,3].map(i=>{const a=o.a+i*PI/2,[u,v]=OUT(a);return[o.x+u*S/2*M,o.z+v*S/2*M,a]});
@@ -111,19 +113,22 @@ export function build(G){
     for(let n=0,more=true;more&&n<40;n++){more=false;for(const o of L){const k=kind(o).k,Y=bottom(o);let b=h.get(o);if(b>=1)continue;const on=(q,c)=>{const v=(h.get(q)||0)-c;if(v>b+1e-6)b=v};
         if(k==='floor'||k==='roof'){for(const w of walls)if(kind(w).k!=='lean'&&hypot(w.x-o.x,w.z-o.z)<2*S*M){const E=edgesOf(o);const W=wallsOf(w);E.forEach(([x,z],i)=>{const h=bottom(w)+H*M;if((near_(h,Y)||k==='roof'&&!i&&near_(h,Y+RISE*M))&&W.some(q=>same(x,z,q[0],q[1])))on(w,.1)})}
           for(const d of k==='floor'?decks:roofs)if(d!==o&&near_(bottom(d),Y)&&abs(hypot(d.x-o.x,d.z-o.z)-S*M)<.3*M)on(d,.45);
-          // a floor can be lashed to a trunk that is thick enough: this is where huts in trees will start
-          if(k==='floor')for(const t of trees)if(t.r>.18*M&&t.h*U>6&&hypot(t.x-o.x,t.z-o.z)<S*.75*M)b=max(b,.8)}
+          // a floor can be lashed to a trunk that is thick enough. It remembers which (tr) and how well it holds (th), as trees far from anyone aren't here to ask
+          if(k==='floor'){if(o.tr===undefined){let q=null,w=0;for(const t of trees)if(hypot(t.x-o.x,t.z-o.z)<S*.75*M&&trunkHold(t)>w){w=trunkHold(t);q=t}if(q&&q.id!==undefined){o.tr=q.id;o.th=+w.toFixed(3)}else b=max(b,w)}if(o.tr!==undefined&&!G.down?.(o.tr))b=max(b,o.th||.66)}}
         else if(k==='ladder'){for(const d of decks)if(near_(bottom(d),Y)&&edgesOf(d).some(e=>same(e[0],e[1],o.x,o.z)))on(d,0)}
         else for(const d of decks)if(near_(bottom(d),Y)&&edgesOf(d).some(e=>wallsOf(o).some(w=>same(e[0],e[1],w[0],w[1]))))on(d,0);
         if(b>h.get(o)+1e-6){h.set(o,b);more=true}}}
     return h}
-  const falling=()=>{const L=list(),h=weigh(L);return L.filter(o=>h.get(o)<.2)};
+  const falling=()=>{const L=list(),h=weigh(L);return L.filter(o=>h.get(o)<.2&&inside(o.x,o.z,2.9))};
 
   /* ---------------- where the next piece can go ---------------- */
   const near=(x,z,r)=>list().filter(o=>hypot(o.x-x,o.z-z)<r);
   // a base's top: on its highest corner, or level with the one beside it
   const rest=(x,z,a)=>low(x,z,a)[1]+.16*M;
-  function spots(p,x,z){const k=PIECES[p].k,sort=PIECES[p].sort,L=[],add=(X,Z,Y,a,q=0,o)=>L.push({x:X,z:Z,y:Y,a:wrap(a),q,p,...o}),N=near(x,z,6*M);
+  function spots(p,x,z,e){const k=PIECES[p].k,sort=PIECES[p].sort,L=[],add=(X,Z,Y,a,q=0,o)=>L.push({x:X,z:Z,y:Y,a:wrap(a),q,p,...o}),N=near(x,z,6*M);
+    // against a trunk: a bit above you if you stand on something, or at your feet if you are up the tree
+    if(k==='floor'&&e)for(const t of trees){if(!(hypot(t.x-x,t.z-z)<3.4*M)||e.up&&e.up.t!==t||!trunkHold(t))continue;const a0=round(Math.atan2(e.x-t.x,e.z-t.z)/(PI/8)),Ys=e.up?[e.y-.12*M]:[];if(!e.up)for(let n=2;n<30;n++){const Y=t.y+n*.55*M;if(Y>e.y+.9*M&&Y<e.y+2.4*M)Ys.push(Y)}
+      for(const Y of Ys)if(Y<t.y+t.h*.78&&Y>t.y+.8*M)for(let j=-2;j<3;j++){const a=(a0+j)*PI/8,[u,v]=OUT(a),d=t.r+(S/2+.02)*M;add(t.x+u*d,t.z+v*d,Y,a,abs(j)*.1)}}
     for(const o of N){const K=kind(o).k,Y=bottom(o),deck=K==='base'||K==='floor',wall=K==='wall'||K==='door'||K==='corner'||K==='fence',E=edgesOf(o);
       if(k==='base'&&(K==='base'))for(const[X,Z,a]of E){const[u,v]=OUT(a),cx=X+u*S/2*M,cz=Z+v*S/2*M;for(const d of[0,.5,-.5,1,-1])add(cx,cz,Y+d*M,o.a,abs(d)*.6)}
       if(k==='floor'){if(deck&&K==='floor')for(const[X,Z,a]of E){const[u,v]=OUT(a);add(X+u*S/2*M,Z+v*S/2*M,Y,o.a)}if(wall&&K!=='fence')for(const[X,Z,a]of wallsOf(o)){const[u,v]=OUT(a);add(X-u*S/2*M,Z-v*S/2*M,Y+H*M,a);if(K!=='corner')add(X+u*S/2*M,Z+v*S/2*M,Y+H*M,a,.2)}}
@@ -137,7 +142,7 @@ export function build(G){
           // the other half of a tent
           if(k==='lean'){const cx=X-c*S*M,cz=Z-d*S*M;add(cx,cz,up(cx,cz),a+PI)}}}
       if(sort==='corner'){if(deck)for(let i=0;i<4;i++)add(o.x,o.z,Y,o.a+i*PI/2,i*.01);if(wall)for(const[X,Z,a]of wallsOf(o)){const[u,v]=ALONG(a),[c,d]=OUT(a);for(const i of[-1,1]){const cx=X+(u*S*i-c*S/2)*M,cz=Z+(v*S*i-d*S/2)*M,g=ht(cx,cz);add(cx,cz,abs(Y-g)<.55*M?g:Y,i>0?a:a-PI/2)}}}
-      if(k==='ladder'&&deck&&Y-ht(o.x,o.z)>.5*M)for(const[X,Z,a]of E)add(X,Z,Y,a);
+      if(k==='ladder'&&deck&&Y-ht(o.x,o.z)>.5*M&&Y-ht(o.x,o.z)<5.2*M)for(const[X,Z,a]of E)add(X,Z,Y,a);
     }
     return L}
   // whether it could stand there. free: nothing to do with what is already there
@@ -155,7 +160,7 @@ export function build(G){
     const L=[...near(s.x,s.z,9*M),s];return(weigh(L).get(s)||0)>=.2}
   // the best place for piece p, for someone looking from E along dir. turn: how many times they have pressed Turn it
   function aim(p,e,E,dir,turn){const fx=-sin(e.yaw),fz=-cos(e.yaw);let b=null,bs=1.25;const k=PIECES[p].k,sort=PIECES[p].sort;
-    for(const s of spots(p,e.x+fx*2.4*M,e.z+fz*2.4*M)){const Y=s.y??ht(s.x,s.z),m=PIECES[s.p].k==='base'?0:k==='floor'?0:k==='roof'?.5:k==='ladder'?-.5:1,X=(s.x-E.x)*U,Z=(s.z-E.z)*U,h=(Y-E.y)*U+m,d=hypot(X,h,Z);if(d>6.5)continue;const t=X*dir.x+h*dir.y+Z*dir.z;if(t<0)continue;
+    for(const s of spots(p,e.x+fx*2.4*M,e.z+fz*2.4*M,e)){const Y=s.y??ht(s.x,s.z),m=PIECES[s.p].k==='base'?0:k==='floor'?0:k==='roof'?.5:k==='ladder'?-.5:1,X=(s.x-E.x)*U,Z=(s.z-E.z)*U,h=(Y-E.y)*U+m,d=hypot(X,h,Z);if(d>6.5)continue;const t=X*dir.x+h*dir.y+Z*dir.z;if(t<0)continue;
       const q=sqrt(max(0,d*d-t*t))*(1+.05*d)+s.q*.6+max(0,d-3.5)*.12;if(q<bs){const f=fits(s);if(f){bs=q;b=s}}}
     if(b){b.snap=1;if(turn){const n=EDGE.has(sort)?2:4,s={...b,a:wrap(b.a+(turn%n)*2*PI/n)};if(PIECES[b.p].k!=='leanto'&&fits(s))b=s;else b.stuck=1}return b}
     // nothing to join on to: on the ground in front of you, facing you, turned an eighth at a time
@@ -176,7 +181,10 @@ export function build(G){
       im.setMatrixAt(i,m4.compose(p3.set(x,y,z),q4.setFromEuler(e3.set(rx,a,rz,'YXZ')),s3.set(1,sy,1)));n.set(id,i+1)};
     for(const o of L){const k=kind(o).k,Y=bottom(o),neat=(o.s||0)>1,w=1-clamp(o.hp/strength(o)),sh=(o.sh||0)*.03*sin(G.time()*40),t=EDGE.has(kind(o).sort)?w*.22+sh:w*.05+sh;
       if(k==='ladder'){const g=ht(o.x,o.z),l=(Y-g)*U,f=l*.42,[u,v]=OUT(o.a),L=hypot(l,f);put(k,neat,o.x+u*f*M,g-.02*M,o.z+v*f*M,o.a,L,-Math.atan2(f,l));continue}
-      put(k,neat,o.x,Y,o.z,o.a,1,t,w*.03);if(k==='door'){const[u,v]=ALONG(o.a),[c,d]=OUT(o.a);if(o.d)put('hurdle',neat,o.x+c*.1*M,Y,o.z+d*.1*M,o.a);else put('hurdle',neat,o.x+(u*.98+c*.16)*M,Y,o.z+(v*.98+d*.16)*M,o.a)}
+      put(k,neat,o.x,Y,o.z,o.a,1,t,w*.03);
+      // props from the trunk out to a floor that is lashed to it
+      if(k==='floor'&&o.tr!==undefined&&!G.down?.(o.tr)){const q=trees.find(q=>q.id===o.tr);if(q&&Y>ht(o.x,o.z)+1.2*M){const d=hypot(o.x-q.x,o.z-q.z)||1,u=(o.x-q.x)/d,v=(o.z-q.z)/d;for(const i of[-1,1]){const X=q.x+(u*.6-v*i*.8)*q.r,Z=q.z+(v*.6+u*i*.8)*q.r,y0=Y-1.25*M,ex=o.x+(u*.45-v*i*.75)*M,ez=o.z+(v*.45+u*i*.75)*M,h=1.1*M,l=hypot(ex-X,ez-Z);put('leg',neat,X,y0,Z,Math.atan2(ex-X,ez-Z),hypot(l,h)*U,Math.atan2(l,h))}}}
+      if(k==='door'){const[u,v]=ALONG(o.a),[c,d]=OUT(o.a);if(o.d)put('hurdle',neat,o.x+c*.1*M,Y,o.z+d*.1*M,o.a);else put('hurdle',neat,o.x+(u*.98+c*.16)*M,Y,o.z+(v*.98+d*.16)*M,o.a)}
       // posts down to the ground, however far that is
       if(k==='base')for(const i of[-1,1])for(const j of[-1,1]){const[u,v]=ALONG(o.a),[c,d]=OUT(o.a),X=o.x+(u*i+c*j)*.98*M,Z=o.z+(v*i+d*j)*.98*M,g=ht(X,Z)-.25*M,l=(Y-.1*M-g)*U;if(l>.1)put('leg',neat,X,g,Z,o.a+i+j,l)}
       // the high side of a roof with nothing under it stands on two props
