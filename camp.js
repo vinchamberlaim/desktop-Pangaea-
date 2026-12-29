@@ -1,14 +1,14 @@
 // Living off the land on foot: gathering, making, fire, food, walls and weapons. The numbers are in rules.js; this puts them in the world.
 // life.js calls camp() once with what it needs to know about the world, and then the functions at the bottom.
 import * as T from 'three';
-import {swelter,felt,exposure,soaking,burning,missing,SMOKE,SNOW,WINTER} from './winter.js?v=1803300000';
-import {skilled,knack,shin,LIMBS,ROPE_AT,TREETOP,BREAK,SPRAIN,THINGS,HOLD,some,MAKE,lacking,HUNGER,FOODCAP,BASKETCAP,COOK,BURN,isGrub,age,fill,risk,stateOf,foodName,pieces,wound,CELL,looseAt,EMBERS,BURNS,FUELS,burnStep,flame,coalHeat,unlit,HAND,OILS,WICKS,torchOf,fatOf,HARDEN,MUD,daunt,masked,boneYards,YARDR,BONEBACK,PAINTS,LUMP,SKILLS,DAB,level,RUB,rubbing,SOAK,DRY,TEND,LIGHTNING,DAY,CHILL,GREENS,eats,reach,emberSecs,fungusAt,spotLuck,spotId,GRATE,FLESH,fleshStep,tough as hardy,wane,bones,laden,strain,winded,tank,swift,padded,stifled,FELL,fellSecs} from './rules.js?v=1803300000';
-import {grove,SEEDS,SOAKED,SOAKING,SINK,FEED as RICHER,DIG,GROW,AGAIN,bears,isNut} from './grove.js?v=1803300000';
-import {build,shapes,trunkHold,hearthShape,PIECES,P as PC,strength} from './build.js?v=1803300000';
-import {easel,redraw,swatches,PW,PH} from './paint.js?v=1803300000';
-import {icon} from './wheel.js?v=1803300000';
-import {THIRST,drying,slowed,germs,ROT,reaches,BOIL,heated,cool as settle,DIRT,WOUND,newWound,wash as treat,fester,worst} from './water.js?v=1803300000';
-import {toughness} from './toughness.js?v=1803300000';
+import {swelter,felt,exposure,soaking,burning,missing,SMOKE,SNOW,WINTER} from './winter.js?v=1804300000';
+import {skilled,knack,shin,LIMBS,ROPE_AT,TREETOP,BREAK,SPRAIN,THINGS,HOLD,some,MAKE,lacking,HUNGER,FOODCAP,BASKETCAP,COOK,BURN,isGrub,age,fill,risk,stateOf,foodName,pieces,wound,CELL,looseAt,EMBERS,BURNS,FUELS,burnStep,flame,coalHeat,unlit,HAND,OILS,WICKS,torchOf,fatOf,HARDEN,MUD,daunt,masked,boneYards,YARDR,BONEBACK,PAINTS,LUMP,SKILLS,DAB,level,RUB,rubbing,SOAK,DRY,TEND,LIGHTNING,DAY,CHILL,GREENS,eats,reach,emberSecs,fungusAt,spotLuck,spotId,GRATE,FLESH,fleshStep,tough as hardy,wane,bones,laden,strain,winded,tank,swift,padded,stifled,FELL,fellSecs} from './rules.js?v=1804300000';
+import {grove,SEEDS,SOAKED,SOAKING,SINK,FEED as RICHER,DIG,GROW,AGAIN,bears,isNut} from './grove.js?v=1804300000';
+import {build,shapes,trunkHold,hearthShape,PIECES,P as PC,strength} from './build.js?v=1804300000';
+import {easel,redraw,swatches,PW,PH} from './paint.js?v=1804300000';
+import {icon} from './wheel.js?v=1804300000';
+import {THIRST,drying,slowed,germs,ROT,reaches,BOIL,heated,cool as settle,DIRT,WOUND,newWound,wash as treat,fester,worst,VENOM,strength as sting,sicken} from './water.js?v=1804300000';
+import {toughness} from './toughness.js?v=1804300000';
 const {sin,cos,PI,hypot,min,max,abs,random,floor,exp}=Math,U=22,M=1/U,clamp=(v,a=0,b=1)=>min(b,max(a,v)),rnd=(a,b)=>a+random()*(b-a),lerp=(a,b,t)=>a+(b-a)*t,$=i=>document.getElementById(i);
 const wrap=a=>Math.atan2(sin(a),cos(a)),el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e};
 // animals keep this far from a fire that is burning well: 7 metres
@@ -71,7 +71,7 @@ SHAPE.stump=()=>fuse([paint(new T.CylinderGeometry(1,1.12,.55,14).translate(0,.2
 SHAPE.notch=()=>fuse([paint(new T.CylinderGeometry(1.03,1.03,.16,14,1,false,-1,2).translate(0,.75,0),PALE,.25),paint(new T.CylinderGeometry(1.04,1.04,.05,14,1,false,-.8,1.6).translate(0,.75,0),'#8b6a48',.2)]);
 export function camp(G){
   const {ht,hw,wl,trees,plants,beasts,solid,wor,HUMANS}=G,KEY='camp1'+(G.world||'');
-  const fresh=()=>({t:0,bag:{},food:[],belly:.8,flesh:1,surplus:0,water:.8,bowl:null,cuts:[],held:'',fires:[],baskets:[],walls:[],piles:[],ground:[],taken:{},extra:[],eaten:{},killed:{},ember:0,emberK:'fibre',hand:null,made:[],mud:0,yards:{},told:{},used:{},skill:{},damp:0,struck:[],next:0,hadFire:0,gone:[],felled:[],grove:[],soil:[],wet:0});
+  const fresh=()=>({t:0,bag:{},food:[],belly:.8,flesh:1,surplus:0,water:.8,bowl:null,cuts:[],venom:null,held:'',fires:[],baskets:[],walls:[],piles:[],ground:[],taken:{},extra:[],eaten:{},killed:{},ember:0,emberK:'fibre',hand:null,made:[],mud:0,yards:{},told:{},used:{},skill:{},damp:0,struck:[],next:0,hadFire:0,gone:[],felled:[],grove:[],soil:[],wet:0});
   // in a friend's world you start with nothing but what you've learnt
   let api=null,D=fresh();if(G.world)try{const s=JSON.parse(localStorage.getItem('camp1'));D.skill={...s?.skill};D.flesh=s?.flesh??1}catch{}try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.bag){D={...D,...s};/* legs broke far more easily before there were sprains */if(D.leg>0&&!D.splint&&D.sprain===undefined){D.sprain=min(D.leg,SPRAIN.secs);D.leg=0}D.sprain??=0}}catch{}if(!(D.flesh>=0&&D.flesh<=FLESH.most))D.flesh=1;if(!(D.surplus>=0))D.surplus=0;
   // a camp from before fires were made of anything
@@ -396,7 +396,7 @@ export function camp(G){
     if(cold>1&&e.hp>WINTER.floor)e.hp=max(WINTER.floor,e.hp-dt*WINTER.harm*(cold-1)/.4);
     if(cold>.5&&!D.told.cold){D.told.cold=1;G.tell('You can’t stop shivering.',5000)}}
   // your weight, your strength and what you're carrying, for everything on foot that goes by them. went: every ten metres counts as practice, at running, at swimming, and at hauling if you have a real load
-  const lv=k=>skilled(k,D.skill[k]),load=()=>laden(D.bag,D.food.length);let went=0;
+  const lv=k=>skilled(k,D.skill[k]),load=()=>(laden(D.bag,D.food.length)+(D.bag.bowl?(D.bowl?.w||0)*1.2:0));let went=0;
   // how fast you're burning food: 1 at rest. Your stomach and your weight both go by it
   const effort=()=>{const e=G.me();return e?burning({run:e.v>.09,going:e.v>.02?min(1,e.v/.12):0,still,winter:max(bite(),G.snowAt(e.x,e.z)*.8),cold,snug:cold<.25})*(ill>0?1.6:1)*(1+lv('strong')/150):1};
   const body={effort,tough:()=>hardy(D.flesh),load:()=>bones(D.flesh,load()),strain:()=>strain(D.flesh,load(),lv('strong')),winded:()=>winded(body.strain(),D.flesh,lv('fit'))*body.stifled(),stifled:()=>stifled(D.flesh,hot_),tank:()=>tank(lv('fit')),swift:()=>swift(body.strain(),lv('fit')),flesh:()=>D.flesh,
@@ -413,7 +413,7 @@ export function camp(G){
   function waterAt(x,z){if(G.salt(x,z))return{g:GERM_SEA,salt:1};const at=G.stream(x,z);let v=0;for(const q of rot.values())v=max(v,reaches(q.at,at,hypot(q.x-x,q.z-z))*(1-q.t/ROT.lasts[q.at.l>=0?'lake':'river']));return{g:germs(at.l>=0||at.r<0,v),salt:0}}
   const GERM_SEA=.05;
   // water within reach of your hands, as [x, z]
-  function shore(e){for(const s of[0,.6,1.2]){const x=e.x-sin(e.yaw)*s*M,z=e.z-cos(e.yaw)*s*M;if(hw(x,z)<-.0008)return[x,z]}return null}
+  function shore(e){for(const s of[0,.6,1.2]){const x=e.x-sin(e.yaw)*s*M,z=e.z-cos(e.yaw)*s*M;if(hw(x,z)<-.0008&&!G.iced(x,z))return[x,z]}return null}
   const open_=()=>D.cuts.some(c=>D.t-c.w>WOUND.again),bathe=q=>{for(const c of D.cuts)if(D.t-c.w>WOUND.again)treat(c,q,D.t);snd('splash',.5);touch()};
   function gulp(q,n){D.water=clamp(q.salt?D.water-.12:D.water+n);if(q.salt)got('Salt');else{if(random()<q.g*(.5+n)&&!illIn&&!(ill>0))illIn=rnd(20,45);if(D.water>.97)got('That’s enough')}touch()}
   const sip=o=>{if(doing||!o||!(o.w>0))return;act('Drinking',1.5,'sip',()=>{const n=min(o.w,.5);if(!(n>0)||D.bowl!==o)return;o.w-=n;gulp(o,n*2*THIRST.drink)})};
@@ -426,10 +426,13 @@ export function camp(G){
   // something has broken your skin. Deep wounds and shallow ones go bad alike: it is what gets in that matters
   function cut(d,g){if(D.cuts.length>=WOUND.most){const c=D.cuts.reduce((a,b)=>b.d<a.d?b:a);c.d=max(c.d,d);c.g=max(c.g,g);c.w=-1e9}else D.cuts.push(newWound(d,g));dirty=1}
   const bitten=(b,k)=>cut(k*2,b.P.diet==='meat'?DIRT.bite+(HUMANS[b.id]?.food?.match(/scrap|carr/)?DIRT.scavenger:0):DIRT.tusk);
-  let rest=0;const fever=()=>worst(D.cuts);
+  // some teeth carry more than dirt. An animal like that bites what treads on it, or what won't leave it be
+  const bitAt=new WeakMap;function fangs(e){for(const b of G.nearL()){const V=VENOM[b.id];if(!V||b.dead||b.bad||b.den&&b.pose==="sleep"||G.now()<(bitAt.get(b)||0)||(b.grow||1)<.4)continue;const near=V.near*M+b.size*.3;if(hypot(b.x-e.x,b.z-e.z)>near||abs(b.y-e.y)>.03)continue;bitAt.set(b,G.now()+V.again);if(!G.take(b,1))continue;
+      e.hp-=hurts(V.bite);e.red=max(e.red||0,.7);doing=null;cut(V.bite*4,DIRT.bite*.6);D.venom={d:min(1,(D.venom?.d||0)+V.dose),t:D.venom?.t||0};b.met={w:'run',t:0,off:0,nx:G.now()+1.5};b.q=[{pose:'bite',t:.7,txt:'Biting you'}];G.sound('chomp',b.row[2],1,[b.x,b.y+.01,b.z]);try{navigator.vibrate?.([50,40,90])}catch{}if(e.hp<=0)return G.die('Killed by '+(/^[AEIOU]/.test(b.id)?'an ':'a ')+b.id,'')}}
+  let rest=0;const fever=()=>max(worst(D.cuts),sting(D.venom));
   function thirst(dt){const e=G.me();if(!e||e.dead)return;const q=fever();D.water=max(0,D.water-dt/THIRST.secs*drying(toil(e),sultry(e),q,ill>0));dirty=1;if(D.water<=0){e.hp-=hurts(dt*THIRST.harm);if(e.hp<=0)return G.die('Died of thirst','')}
-    rest=clamp(rest+(e.v<.01&&!doing?dt/8:-dt/4));if(!D.cuts.length)return;const b={fed:clamp(D.belly*2.5),watered:clamp(D.water*2.5),resting:rest*(warm(e)||G.night()<.4?1:.6)};for(let i=D.cuts.length;i--;)if(!fester(D.cuts[i],dt,b)){D.cuts.splice(i,1);touch()}
-    if(q>=1){e.hp-=hurts(dt*WOUND.harm);if(e.hp<=0)G.die('Died of a wound','It had gone bad.')}}
+    rest=clamp(rest+(e.v<.01&&!doing?dt/8:-dt/4));if(!e.vr)fangs(e);if(e.dead)return;if(D.venom){e.hp-=hurts(sicken(D.venom,dt,{resting:rest,watered:clamp(D.water*2.5),work:toil(e)}));if(D.venom.d<.02)D.venom=null;if(e.hp<=0)return G.die("Died of a bite","")}if(!D.cuts.length)return;const b={fed:clamp(D.belly*2.5),watered:clamp(D.water*2.5),resting:rest*(warm(e)||G.night()<.4?1:.6)};for(let i=D.cuts.length;i--;)if(!fester(D.cuts[i],dt,b)){D.cuts.splice(i,1);touch()}
+    if(worst(D.cuts)>=1){e.hp-=hurts(dt*WOUND.harm);if(e.hp<=0)G.die('Died of a wound','It had gone bad.')}}
 
   /* ---------------- doing things that take time ---------------- */
   let doing=null,placing=null;
@@ -561,7 +564,7 @@ export function camp(G){
   function enter(){for(const i of['acts','kit','belly','thirst','got'])$(i).hidden=false;glint.visible=true;cell='';sig='-';ill=illIn=0;cool=.3;doing=null;hud()}
   function leave(){PA.close();G.shut?.();$('more').hidden=true;for(const i of['acts','kit','belly','thirst','got','bag','prog'])$(i).hidden=true;$('fever').style.opacity=0;glint.visible=HH.visible=false;$('got').style.opacity=0;doing=null;cancel();end_();haze=0;$('smoke').style.opacity=0;save()}
   // what you had on you stays where you fell. The camp is still there
-  function died(e){G.shut?.();end_();buttons([]);delete D.bag.embers;delete D.bag.torch;D.hand=over=null;D.ember=D.mud=0;const kept=D.made;D.made=[];if(Object.values(D.bag).some(v=>v)||D.food.length){let x=e.x,z=e.z;if(hw(x,z)<.001){let bd=9;for(let i=0;i<200;i++){const a=rnd(0,6.3),r=rnd(0,.7),X=e.x+cos(a)*r,Z=e.z+sin(a)*r;if(r<bd&&G.inside(X,Z,2.95)&&hw(X,Z)>.006){bd=r;x=X;z=Z}}}const p={x,z,...upon(x,z),a:random()*6,bag:{...D.bag},food:D.food,made:kept};D.piles.push(p);show(p,'pile');if(D.piles.length>(G.friends()?12:3))hide(D.piles.shift())}D.bag={};D.food=[];D.held='';D.belly=.7;D.surplus=0;D.flesh=max(.8,D.flesh);D.water=.8;D.cuts=[];D.bowl=null;save()}
+  function died(e){G.shut?.();end_();buttons([]);delete D.bag.embers;delete D.bag.torch;D.hand=over=null;D.ember=D.mud=0;const kept=D.made;D.made=[];if(Object.values(D.bag).some(v=>v)||D.food.length){let x=e.x,z=e.z;if(hw(x,z)<.001){let bd=9;for(let i=0;i<200;i++){const a=rnd(0,6.3),r=rnd(0,.7),X=e.x+cos(a)*r,Z=e.z+sin(a)*r;if(r<bd&&G.inside(X,Z,2.95)&&hw(X,Z)>.006){bd=r;x=X;z=Z}}}const p={x,z,...upon(x,z),a:random()*6,bag:{...D.bag},food:D.food,made:kept};D.piles.push(p);show(p,'pile');if(D.piles.length>(G.friends()?12:3))hide(D.piles.shift())}D.bag={};D.food=[];D.held='';D.belly=.7;D.surplus=0;D.flesh=max(.8,D.flesh);D.water=.8;D.cuts=[];D.venom=null;D.bowl=null;save()}
   /* ---------------- shared with friends ----------------
      Everything standing or lying about in the world is the same for everyone: camps, food put down, paintings, what has been picked up.
      Rather than report each thing as it happens, this looks over the lists a few times a second and passes on what has changed. What you carry stays yours */

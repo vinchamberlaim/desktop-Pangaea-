@@ -10,6 +10,8 @@
 // night: Out of 100 nights near your camp, how often it [comes for your food, goes for you]. The first is used now, for food left in a basket (camp.js); the second waits for sleeping
 // food:  what it would take
 const RATED=[
+{of:'Uatchitodon',awake:[30,25,45,0],at:3,how:'fang',pack:0,night:[30,0],food:'meat and eggs',from:'guess',why:'Rated like the living beaded lizards: slow, sure of itself, and best left alone.'},
+{of:'Microzemiotes',awake:[85,15,0,0],at:1.5,how:'bolt',pack:0,night:[25,0],food:'grubs',from:'living',why:'It fits in your palm, and hides from you unless you put a hand or a foot on it.'},
 /* ---------------- hunters on land ---------------- */
 {of:'Postosuchus Teratosaurus Polonosuchus Smok Vivaron Rauisuchus',awake:[2,23,20,55],at:17,how:'stalk',pack:0,night:[60,45],food:'meat',from:'fossil',why:'Top hunters, and you are the size of their usual prey. Stomach contents and droppings show big animals eaten bones and all.'},
 {of:'Fasolasuchus',awake:[0,35,5,60],at:19,how:'stalk',pack:0,night:[45,45],food:'meat',from:'living',why:'Nothing on land frightens it. You might be too small to bother with, as a rabbit is to a lion.'},
