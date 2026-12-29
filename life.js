@@ -1,30 +1,30 @@
 import * as T from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
-import {BUGGROUP,RARITY} from './cast.js?v=1801300000';
-import {SCENES} from './scenes.js?v=1801300000';
-import * as LAND from './land.js?v=1801300000';
-import {den,CAVES} from './caves.js?v=1801300000';
-import {caveView,CUTGL,cutUniforms} from './cave-view.js?v=1801300000';
-import {ground as makeGround} from './ground.js?v=1801300000';
-import {far as makeFar} from './far.js?v=1801300000';
-import {HUMANS,humanLine} from './humans.js?v=1801300000';
-import {windSeed,wind as W1,TOP,blow,windWord,shed,drift,clearScent,cloud,whiff,scentAt,track,carry} from './scent.js?v=1801300000';
-import {rate,senseLine} from './senses.js?v=1801300000';
-import {camp} from './camp.js?v=1801300000';import {wheel} from './wheel.js?v=1801300000';
-import {tracks as makeTracks,heading} from './tracks.js?v=1801300000';
-import {sheets} from './traits.js?v=1801300000';
-import {foodweb} from './foodweb.js?v=1801300000';
-import {winterOf,turning,snowOf,SNOWGL,SNOW,stormy,sleeps,asleep} from './winter.js?v=1801300000';
-import {herds} from './herds.js?v=1801300000';
-import {wildfire} from './wild.js?v=1801300000';
-import {stalk,WADE,STANCE} from './stalk.js?v=1801300000';
-import {SPRAIN,spring,knack,slips,catches,rockNeed,trunkNeed,HANDHOLD,LIMBS,BREATH,pull,hang} from './rules.js?v=1801300000';
-import {sight as makeSight} from './sight.js?v=1801300000';
-import {seen as makeSeen} from './seen.js?v=1801300000';
-import {sky as makeSky,veil} from './sky.js?v=1801300000';
-import {net} from './net.js?v=1801300000';
-import {crew,COLOURS} from './crew.js?v=1801300000';
-import {toggleSound,soundOn,listen,cry,mood,anchorBeds,foley,hasBank} from './sound.js?v=1801300000';
+import {BUGGROUP,RARITY} from './cast.js?v=1802300000';
+import {SCENES} from './scenes.js?v=1802300000';
+import * as LAND from './land.js?v=1802300000';
+import {den,CAVES} from './caves.js?v=1802300000';
+import {caveView,CUTGL,cutUniforms} from './cave-view.js?v=1802300000';
+import {ground as makeGround} from './ground.js?v=1802300000';
+import {far as makeFar} from './far.js?v=1802300000';
+import {HUMANS,humanLine} from './humans.js?v=1802300000';
+import {windSeed,wind as W1,TOP,blow,windWord,shed,drift,clearScent,cloud,whiff,scentAt,track,carry} from './scent.js?v=1802300000';
+import {rate,senseLine} from './senses.js?v=1802300000';
+import {camp} from './camp.js?v=1802300000';import {wheel} from './wheel.js?v=1802300000';
+import {tracks as makeTracks,heading} from './tracks.js?v=1802300000';
+import {sheets} from './traits.js?v=1802300000';
+import {foodweb} from './foodweb.js?v=1802300000';
+import {winterOf,turning,snowOf,SNOWGL,SNOW,stormy,sleeps,asleep} from './winter.js?v=1802300000';
+import {herds} from './herds.js?v=1802300000';
+import {wildfire} from './wild.js?v=1802300000';
+import {stalk,WADE,STANCE} from './stalk.js?v=1802300000';
+import {SPRAIN,spring,knack,slips,catches,rockNeed,trunkNeed,HANDHOLD,LIMBS,BREATH,pull,hang} from './rules.js?v=1802300000';
+import {sight as makeSight} from './sight.js?v=1802300000';
+import {seen as makeSeen} from './seen.js?v=1802300000';
+import {sky as makeSky,veil} from './sky.js?v=1802300000';
+import {net} from './net.js?v=1802300000';
+import {crew,COLOURS} from './crew.js?v=1802300000';
+import {toggleSound,soundOn,listen,cry,mood,anchorBeds,foley,hasBank} from './sound.js?v=1802300000';
 // which moment to show: the part after # in the address
 const SC=SCENES.find(s=>s.key===decodeURIComponent(location.hash.slice(1)))||SCENES[0],{BIG,BUGS,LOOK}=SC,SENSES=rate([...BIG,...BUGS].filter(r=>HUMANS[r[0]]));
 const $=i=>document.getElementById(i),{sin,cos,PI,hypot,min,max,abs,random,sqrt,floor}=Math;
@@ -1116,11 +1116,11 @@ function footing(m,dt,run){if(m.up||m.face){m.vy=0;m.peak=m.y;return}const water
   // on a bank too steep to stand on you slither, and all of it counts as one fall if you came down it at a run
   const e=.008,st=hypot(ht(m.x+e,m.z)-ht(m.x-e,m.z),ht(m.x,m.z+e)-ht(m.x,m.z-e))/(2*e);if(!deep&&st>1.25&&m.v>.01&&m.y<=(m.peak??m.y)){m.slid=1;return}
   const drop=((m.peak??m.y)-m.y)*U*(m.slid?m.tumble||run?.8:m.st==='sneak'?.25:.5:1);m.peak=m.y;m.slid=0;m.tumble=m.leap=null;if(deep||m.vr)return;if(drop>.6)CAMP?.practise('jump',min(3,drop));if(drop>FALL().safe)fell(m,drop)}
-function fell(m,d){const F=FALL();if(m.vr||m.dead)return;m.hp-=clamp((d-F.safe)*.075,.04,.7)/(CAMP?CAMP.tough():1);m.red=1;try{navigator.vibrate?.([60,30,120])}catch{}if(soundOn())foley('step',1.75,2,()=>toW([m.x,m.y,m.z]));
+function fell(m,d){const F=FALL();if(m.vr||m.dead)return;m.hp-=clamp((d-F.safe)*.075,.04,.7)/(CAMP?CAMP.tough():1);m.red=1;CAMP?.grazed(d);try{navigator.vibrate?.([60,30,120])}catch{}if(soundOn())foley('step',1.75,2,()=>toW([m.x,m.y,m.z]));
   if(d>F.dead||m.hp<=0)return die('Killed by a fall','You came down about '+Math.round(d)+' metres.');
   const w=d*(CAMP?.load?.()??1);if(w>F.leg&&random()<.12+.88*clamp((w-F.leg)/(F.sure-F.leg))){CAMP?.snap();tell('Something in your leg snaps. It won’t hold you up.',6000)}else if(w>F.sprain&&random()<.2+.8*clamp((w-F.sprain)/(F.leg-F.sprain))&&CAMP?.twist())tell('You’ve twisted your ankle.',4000);else tell('That was a hard landing.',2500)}
 const limping=()=>CAMP?.data.leg>0||CAMP?.data.sprain>0,crawling=()=>!!CAMP?.crawling();
-function hurt(b,k){if(!ME||ME.dead)return;ME.hp-=k/(CAMP?CAMP.tough():1);ME.red=1;scrape(1);if(ME.hp>0&&!ME.vr&&k>.2&&random()<k*SPRAIN.rough&&CAMP?.twist())tell('You’ve twisted your ankle.',4000);try{navigator.vibrate?.([80,40,160])}catch{}const a=Math.atan2(ME.x-b.x,ME.z-b.z);ME.vx+=sin(a)*.12;ME.vz+=cos(a)*.12;fol('chomp',b.row[2],2,ME.x,ME.y+.04,ME.z);if(ME.hp<=0){splash(ME.x,ME.y+.03,ME.z,.5,26);die((b.P.diet==='meat'?'Eaten by ':'Killed by ')+an(b.id),'')}}
+function hurt(b,k){if(!ME||ME.dead)return;ME.hp-=k/(CAMP?CAMP.tough():1);ME.red=1;CAMP?.bitten(b,k);scrape(1);if(ME.hp>0&&!ME.vr&&k>.2&&random()<k*SPRAIN.rough&&CAMP?.twist())tell('You’ve twisted your ankle.',4000);try{navigator.vibrate?.([80,40,160])}catch{}const a=Math.atan2(ME.x-b.x,ME.z-b.z);ME.vx+=sin(a)*.12;ME.vz+=cos(a)*.12;fol('chomp',b.row[2],2,ME.x,ME.y+.04,ME.z);if(ME.hp<=0){splash(ME.x,ME.y+.03,ME.z,.5,26);die((b.P.diet==='meat'?'Eaten by ':'Killed by ')+an(b.id),'')}}
 function die(title,why){if(ME.dead)return;if(CAMP)CAMP.data.leg=CAMP.data.splint=CAMP.data.bent=CAMP.data.sprain=0;ME.dead=2.2;CAMP?.died(ME);const nw=ME.t>best;if(nw){best=ME.t;try{localStorage.setItem('lasted',best)}catch{}}ME.end=[title,(why?why+' ':'')+'You lasted '+mmss(ME.t)+'. '+(nw?'That’s your longest yet.':'Your longest is '+mmss(best)+'.')+(CAMP?.lost()?' What you were carrying is lying where you fell, and your camp is still there.':'')]}
 // can it see you, with trunks and boulders in the way?
 const lineTo=b=>{if(DEN.near.length&&DEN.hides(b.x,b.z,ME.x,ME.z))return false;const d=hypot(b.x-ME.x,b.z-ME.z),n=Math.ceil(d/.035);for(let i=1;i<n;i++){const t=i/n,o=solid(lerp(ME.x,b.x,t),lerp(ME.z,b.z,t),0,.5);if(o&&o.r>.012)return false}return true};
@@ -1391,7 +1391,7 @@ const bar=v=>$('load').querySelector('b').style.width=v*100+'%',tick=()=>new Pro
     VIEW=makeSky({GR,kx,kz,toward:(x,z)=>heading(Math.atan2(-z,x)),cam,W,wor,S,OFF,ht,wl,clip,beasts,dome,fogs,told,tell,look,metre,sight:SIGHT,pals:PALS,book:BOOK,light:mistCol,me:()=>ME,now:()=>time,night:()=>night,busy:()=>!!CAMP?.busy(),body:b=>bodyGeo(b.row,2,b.vr),fit:n=>fitWin(n,n),walkFov,replant:()=>{plantAt=null},menu:()=>menu(false),aim:y=>ctl.target.set(0,y,0),camera:()=>inAR?R.xr.getCamera():cam,head:()=>PP,headYaw:()=>yawOf(PQ),shut:()=>!!CAMP?.easel.isOpen||[...document.querySelectorAll('.dlg')].some(d=>!d.hidden),
       // small things in the air and underfoot, that would give away what is under the cloud
       hush(){for(const o of[drifts,puffs,fluff,rain,TRACKS?.mesh,...swarms.map(w=>w.im)])if(o)o.visible=false},shown(){for(const o of[drifts,puffs,TRACKS?.mesh])if(o)o.visible=true;try{localStorage.setItem('skytold',JSON.stringify(told))}catch{}}})}
-  if(SC.BUGS.length)WHEEL=wheel({me:()=>ME,camp:()=>CAMP,stance}),CAMP=camp({winter:()=>WIN.value,snowAt:snowOn,cover:(x,z)=>CAMP?.cover?.(x,z),lead:()=>!NET?.on||NET.leading(),replant:()=>{plantAt=null},burnt:(x,z)=>WILD?WILD.charAt(x,z):0,hot:(x,z)=>!!WILD?.hot(x,z),inside,shut:()=>WHEEL.shut(),ht,hw,wl,slope,woodAt,wetAt:(x,z)=>at(FR,x,z),salt:(x,z,d=.1)=>coast(x,z)<d,bones:bonesG,skeletons:()=>[...relics.map(r=>r.o),...beasts.filter(b=>b.bn).map(b=>b.bn)],wetSeason:()=>wetSeason(today()),DEN,trees,plants,beasts,solid,wor,W,S,OFF,HUMANS,clip,PX,TIME,WD,WX,light:mistCol,extra:readTracks,climbTree,learn:(...a)=>STALK?.learn(...a),keep:()=>STALK?.keep(),carry,nose:b=>noseOf(b),disturb:(...a)=>STALK?.disturb(...a),noise:(...a)=>SEEN?.noise(...a),ripple,rain:()=>rainLv,night:()=>night,dark:()=>max(night,gloom),now:()=>time,me:()=>ME,nearL:()=>nearL,blocked:()=>{obsG=null},crew:()=>NET?.on?NET.awake().filter(p=>p.walk):[],send:(...a)=>NET?.tell(...a),mine,take,friends,myName:()=>CREW.name,world:CREW.world,
+  if(SC.BUGS.length)WHEEL=wheel({me:()=>ME,camp:()=>CAMP,stance}),CAMP=camp({winter:()=>WIN.value,snowAt:snowOn,cover:(x,z)=>CAMP?.cover?.(x,z),lead:()=>!NET?.on||NET.leading(),replant:()=>{plantAt=null},burnt:(x,z)=>WILD?WILD.charAt(x,z):0,hot:(x,z)=>!!WILD?.hot(x,z),inside,shut:()=>WHEEL.shut(),ht,hw,wl,slope,woodAt,wetAt:(x,z)=>at(FR,x,z),salt:(x,z,d=.1)=>coast(x,z)<d,stream:LAND.stream,bones:bonesG,skeletons:()=>[...relics.map(r=>r.o),...beasts.filter(b=>b.bn).map(b=>b.bn)],wetSeason:()=>wetSeason(today()),DEN,trees,plants,beasts,solid,wor,W,S,OFF,HUMANS,clip,PX,TIME,WD,WX,light:mistCol,extra:readTracks,climbTree,learn:(...a)=>STALK?.learn(...a),keep:()=>STALK?.keep(),carry,nose:b=>noseOf(b),disturb:(...a)=>STALK?.disturb(...a),noise:(...a)=>SEEN?.noise(...a),ripple,rain:()=>rainLv,night:()=>night,dark:()=>max(night,gloom),now:()=>time,me:()=>ME,nearL:()=>nearL,blocked:()=>{obsG=null},crew:()=>NET?.on?NET.awake().filter(p=>p.walk):[],send:(...a)=>NET?.tell(...a),mine,take,friends,myName:()=>CREW.name,world:CREW.world,
     sound:(k,m,v,p)=>{if(soundOn()&&onT(p,1.05))foley(k,m,v,()=>toW(p))},splash,call,flee,after,tell,die,press,tends,stone:(x,z)=>stand(x,z,-9),eyeAt:()=>({x:ME.x,y:ME.y+(ME.eh||EYEH),z:ME.z}),
     look:()=>(ME.vr?vc.set(0,0,-1).applyQuaternion(PQ).applyAxisAngle(Yx,-ME.wy):cam.getWorldDirection(vc)).clone(),// Your arms hang from shoulders, not from the screen: they face where you face, never lean over with the phone, and follow you only part of the way as you look up and down. aim: 0 at rest, 1 striking, when they go right where you look.
     // Answers how much to draw them in, across and down, so that they stay in sight whichever way up the phone is
