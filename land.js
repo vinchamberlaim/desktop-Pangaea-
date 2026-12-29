@@ -45,7 +45,8 @@ export const rainy=(x,z)=>clamp(.52-.0036*z+(fbm(x*.045+80,z*.045+11,3)-.5)*1.15
 
 /* ---------------- fresh water ---------------- */
 // pieces of river as [x, z, half its width, x, z, half its width], sorted into squares so that only nearby ones are ever looked at
-const SEG=[];for(const r of RIV)for(let i=0;i<r.length-1;i++)SEG.push([...r[i],.075,...r[i+1],.075]);for(const r of RIVERS)for(let i=0;i+5<r.length;i+=3)SEG.push([r[i]/100,r[i+1]/100,r[i+2]/1000,r[i+3]/100,r[i+4]/100,r[i+5]/1000]);
+// Each piece also knows which river it is part of and how far down that river it starts. Both lists run from the source to the mouth
+const SEG=[];{let n=0,far=0;const add=(...s)=>{SEG.push([...s,n,far]);far+=hypot(s[3]-s[0],s[4]-s[1])};for(const r of RIV){for(let i=0;i<r.length-1;i++)add(...r[i],.075,...r[i+1],.075);n++;far=0}for(const r of RIVERS){for(let i=0;i+5<r.length;i+=3)add(r[i]/100,r[i+1]/100,r[i+2]/1000,r[i+3]/100,r[i+4]/100,r[i+5]/1000);n++;far=0}}
 const POOL=[...LAK,...LAKES.map(l=>[l[0]/100,l[1]/100,l[2]/100])];
 const toSeg=(px,pz,s)=>{const dx=s[3]-s[0],dz=s[4]-s[1],t=clamp(((px-s[0])*dx+(pz-s[1])*dz)/(dx*dx+dz*dz));return hypot(px-s[0]-dx*t,pz-s[1]-dz*t)-s[2]-(s[5]-s[2])*t};
 const BOX=2,BR=BOX*Math.SQRT1_2+.45,NEAR=new Map;
@@ -53,6 +54,8 @@ function close(x,z){const i=floor(x/BOX),j=floor(z/BOX),k=i*4096+j;let L=NEAR.ge
 // distance to the nearest river or lake. Under 0 is in it
 export function fresh(x,z){const wx=x+(noise(x*3+4,z*3)-.5)*.3,wz=z+(noise(x*3,z*3+8)-.5)*.3,[S,P]=close(x,z);let d=99;for(const s of S)d=min(d,toSeg(wx,wz,s));for(const l of P)d=min(d,hypot(wx-l[0],wz-l[1])-l[2]);
   return d<.2?d+(fbm(x*10+3,z*10,3)-.5)*.075*smooth((.2-d)/.1):d}
+// Which fresh water a place is in or beside: r is the river and s how far down it, l the lake, -1 for neither. within is how far from the edge still counts
+export function stream(x,z,within=.1){const wx=x+(noise(x*3+4,z*3)-.5)*.3,wz=z+(noise(x*3,z*3+8)-.5)*.3,o={r:-1,s:0,l:-1};let b=within;for(const s of close(x,z)[0]){const d=toSeg(wx,wz,s);if(d<b){b=d;const dx=s[3]-s[0],dz=s[4]-s[1],L=hypot(dx,dz);o.r=s[6];o.s=s[7]+clamp(((wx-s[0])*dx+(wz-s[1])*dz)/(L*L))*L}}b=within;for(const l of close(x,z)[1]){const d=hypot(wx-l[0],wz-l[1])-l[2];if(d<b){b=d;o.l=POOL.indexOf(l)}}return o}
 const isLake=(x,z)=>{for(const l of close(x,z)[1])if(hypot(x-l[0],z-l[1])<l[2]+.2)return true;return false};
 
 /* ---------------- how high the ground is ---------------- */
