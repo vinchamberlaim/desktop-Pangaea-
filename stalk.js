@@ -14,7 +14,7 @@ export const WADE=.055;
 // crawl is dragging a broken leg: as slow as sneaking, and louder than walking
 // what each way of moving does: pace, how easily you are seen, how loud your steps are, how far you crouch in metres
 export const STANCE={sneak:{pace:.45,seen:.8,heard:.4,low:.62},walk:{pace:1,seen:1,heard:1,low:0},loud:{pace:.8,seen:1.6,heard:1.6,low:0},crawl:{pace:.45,seen:.8,heard:3.8,low:1.1},lie:{pace:0,seen:.8,heard:.4,low:1.24},
-  /* limp: on the ground and unable to move. lame: dragging yourself, but in a bed. held: in something's jaws */limp:{pace:0,seen:.8,heard:.2,low:1.36},lame:{pace:0,seen:.8,heard:.4,low:1.24},held:{pace:0,seen:1,heard:1,low:0}};
+  /* limp: on the ground and unable to move. lame: dragging yourself, but in a bed. held: in something's jaws */limp:{pace:0,seen:.8,heard:.2,low:1.36},lame:{pace:0,seen:.8,heard:.4,low:1.24},held:{pace:0,seen:1,heard:1,low:0},dance:{pace:.45,seen:1.5,heard:1.5,low:0}};
 
 export function stalk(G){
   const {ht,hw,ok,beasts,plants,HUMANS,SENSES}=G,me=()=>G.me(),lvl=()=>G.skill();
@@ -71,7 +71,7 @@ export function stalk(G){
     b.mine=b.trail=null;b.with=null;b.lk=0;b.panic=now+5*k;b.met={w:'run',t:0,off:0,nx:now+1.4};b.q=g?[{go:g,txt,run:2.3},{pose:'look',t:rnd(3,6),txt:'Checking the danger has gone'}]:[{pose:'look',t:2,txt:'Frozen, watching'}]}
   function backOff(b,e){const now=G.now();learn(b,'cowed',e);b.mine=b.trail=null;b.met={w:'stay',t:0,off:0,nx:now+25};b.full=now+rnd(28,48);for(const k of[.55,.35,.8,.2]){b.bolt(e,'Backing off from all that noise',1.5,k);if(b.q[0]?.go)break}}
   // the chance that one shout turns a hunter away. Big, bold, starving or in company, and it hardly cares. A burning branch helps
-  function cowed(b,H){const pals=G.nearL().filter(o=>o!==b&&o.id===b.id&&!o.dead&&hypot(o.x-b.x,o.z-b.z)<.6).length;return clamp((.5-H.awake[3]*.0035+.25*(b.mem?.fear||0)-.25*(b.mem?.bold||0)-(b.size>.25?.24:b.size>.13?.12:0)-(b.hunger>.9?.18:0)-.06*min(3,pals)-(b.mine?.on?.08:0))*(G.torch()?1.6:1)*(1+.35*(crew().length-1)),.02,.8)*.62**(b.numb||0)}
+  function cowed(b,H){const pals=G.nearL().filter(o=>o!==b&&o.id===b.id&&!o.dead&&hypot(o.x-b.x,o.z-b.z)<.6).length;return clamp((.5-H.awake[3]*.0035+.25*(b.mem?.fear||0)-.25*(b.mem?.bold||0)-(b.size>.25?.24:b.size>.13?.12:0)-(b.hunger>.9?.18:0)-.06*min(3,pals)-(b.mine?.on?.08:0))*(G.torch()?1.6:1)*(1+.35*G.nerve())*(1+.35*(crew().length-1)),.02,.8)*.62**(b.numb||0)}
   function shout(){const e=me(),now=G.now();e.din=now+1.5;e.voc=now+.8;G.cry();
     for(const b of G.nearL()){if(b.dead||b.bad||b.P.swim||b.prey_||now<(b.deaf||0))continue;const H=HUMANS[b.id],s=SENSES[b.id];if(!H||!s||b.q[0]?.hot)continue;
       // with somebody in its jaws it has its mouth full and can't fight you as well, so it is a little readier to let go
@@ -137,4 +137,4 @@ export function stalk(G){
     if(e.st==='loud'){e.yell=(e.yell??.3)-dt;if(e.yell<=0){if(e.air>.14){e.air-=.085;e.yell=rnd(1.5,2.2);shout();if(wet)G.splash()}else e.yell=.8}}
     // you learn it by getting near things that don't know you're there
     if(e.st==='sneak'&&(sec+=dt)>1){sec=0;if(G.nearL().some(b=>!b.dead&&!b.bad&&!b.met&&!b.mine&&!b.sc&&!(b.tame>.3)&&b.pose!=='sleep'&&b.size>.02&&HUMANS[b.id]&&hypot(b.x-e.x,b.z-e.z)<HUMANS[b.id].at*M*1.15))G.practise()}}
-  return{back,crew,mates,learn,ease,odds,sour,haunt,remember,keep,recall,mind,step,stride,cover,under,spook,fish,disturb,dart,drift,shout,drive,brink,tumble,cowed}}
+  return{backOff,back,crew,mates,learn,ease,odds,sour,haunt,remember,keep,recall,mind,step,stride,cover,under,spook,fish,disturb,dart,drift,shout,drive,brink,tumble,cowed}}
