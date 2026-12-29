@@ -1,6 +1,6 @@
 // Who is online, your friends and your one team. Talks to the lobby in the relay folder (lobby.js there has the rules), and draws the Friends page of the panel in crew.js.
 // Your friends and team are kept on this phone and nowhere else. The relay only tells people who have both said yes about each other.
-import {cleanName} from './net.js?v=1813300000';
+import {cleanName} from './net.js?v=1814300000';
 const {min,max,random,floor}=Math,CODE=/^[a-z0-9-]{12,48}$/,KEY=/^[a-z0-9]{20}$/,PUB=/^[\w-]{16}$/,TEAM=8,DAYS=864e5;
 // a name to start with, so that nobody has to give their own
 export const madeUp=()=>{const p=L=>L[floor(random()*L.length)];return p(['Mossy','Quiet','Swift','Dusty','Bold','Sleepy','Muddy','Lucky','Brave','Stormy','Sunny','Windy'])+' '+p(['Fern','Cycad','Ginkgo','Ember','Flint','Pebble','Reed','River','Cliff','Cone','Moss','Cloud'])+' '+(10+floor(random()*90))};
