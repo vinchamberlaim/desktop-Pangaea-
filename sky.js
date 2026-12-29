@@ -5,7 +5,7 @@
 import * as T from 'three';
 const {sin,cos,tan,PI,hypot,min,max,abs}=Math,clamp=(v,a=0,b=1)=>min(b,max(a,v)),lerp=(a,b,t)=>a+(b-a)*t,smooth=t=>{t=clamp(t);return t*t*(3-2*t)},$=i=>document.getElementById(i);
 export const SKY={
-  window:2.2,        // how much of the land is laid out at once, each way from the middle: 48 m
+  window:2.2,        // how much of the land is laid out at once: a circle reaching 48 m from the middle
   edge:2.2,          // how far the view can be moved from the middle of the land the phone is holding, which ends at 3.1
   near:.4,out:3.3,   // closest and furthest the view goes, above the ground
   start:1.5,         // where it starts
@@ -17,21 +17,24 @@ export const SKY={
    Everything solid in the world goes through three.js's own fog step when it is drawn, so that is where this is added, once for all of it.
    The values below are handed over by reference: change them here and every material sees it */
 const byRef=t=>{t.clone=()=>t;return t},blank=byRef(new T.DataTexture(new Uint8Array(2),1,1,T.RGFormat,T.UnsignedByteType));
-const VEIL={fwT:{value:blank},fwC:{value:{x:.7,y:.72,z:.74,w:0}},fwO:{value:{x:0,y:0,z:1,w:1}},fwM:{value:{elements:new Float32Array(16)}},fwS:{value:{x:0,y:3.1,z:0,w:0}}};
+const VEIL={fwT:{value:blank},fwC:{value:{x:.7,y:.72,z:.74,w:0}},fwO:{value:{x:0,y:0,z:1,w:1}},fwM:{value:{elements:new Float32Array(16)}},fwS:{value:{x:0,y:3.1,z:0,w:0}},fwB:{value:{x:0,y:0}}};
 export function veil(tex){byRef(tex);VEIL.fwT.value=tex;
   for(const k of['physical','standard','lambert','basic','points'])Object.assign(T.ShaderLib[k].uniforms,VEIL);
   const add=(k,s)=>{T.ShaderChunk[k]+='\n#ifdef USE_FOG\n'+s+'\n#endif\n'};
   add('fog_pars_vertex','uniform mat4 fwM;varying vec3 vFw;');
-  add('fog_vertex','vFw=(fwM*(inverse(viewMatrix)*mvPosition)).xyz;');
-  add('fog_pars_fragment',`uniform mat4 fwM;uniform sampler2D fwT;uniform vec4 fwC,fwO;uniform vec4 fwS;varying vec3 vFw;
+  // three.js thickens fog by how far ahead a thing is. By how far away it is, the haze is a ring round you, and hides the square edge of the land off to the sides
+  add('fog_vertex','vFogDepth=length(mvPosition.xyz);vFw=(fwM*(inverse(viewMatrix)*mvPosition)).xyz;');
+  add('fog_pars_fragment',`uniform mat4 fwM;uniform sampler2D fwT;uniform vec4 fwC,fwO;uniform vec4 fwS;uniform vec2 fwB;varying vec3 vFw;
     float fwH(vec2 p){return fract(sin(dot(p,vec2(12.98,78.2)))*43758.5);}
     float fwN(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(fwH(i),fwH(i+vec2(1.,0.)),f.x),mix(fwH(i+vec2(0.,1.)),fwH(i+1.),f.x),f.y);}`);
   // fwC: the colour of the cloud, and how far up you are, 0 to 1. fwO: the middle of the table, and its size
-  add('fog_fragment',`if(fwC.w>0.){vec2 p=vFw.xz+fwO.xy,e=abs(vFw.xz)/fwO.zw;vec2 k=texture2D(fwT,(p+3.1)/(2.*fwS.y)).rg*step(max(abs(p.x-fwS.z),abs(p.y-fwS.w)),fwS.y-.03);float rim=1.-smoothstep(.84,.98,max(e.x,e.y));
+  add('fog_fragment',`if(fwC.w>0.){vec2 p=vFw.xz+fwO.xy,e=vFw.xz/fwO.zw;vec2 k=texture2D(fwT,(p+3.1)/(2.*fwS.y)).rg*step(max(abs(p.x-fwS.z),abs(p.y-fwS.w)),fwS.y-.03);float rim=1.-smoothstep(.84,.98,length(e));
+    // the phone holds a square of land. All of it that shows is a circle, and what is round your body
+    k*=max(1.-smoothstep(2.7,3.02,length(p-fwS.zw)),1.-smoothstep(.95,1.15,length(p-fwB)));
     float n=fwN(p*3.1+fwS.x*.05)*.6+fwN(p*8.3-fwS.x*.07)*.4,open=smoothstep(.22,.78,k.g+(n-.5)*.55*step(.004,k.g))*rim;
     vec3 c=gl_FragColor.rgb;float g=dot(c,vec3(.3,.59,.11));vec3 old=mix(vec3(g),c,.4)*.56+fwC.rgb*.13;c=mix(old,c,smoothstep(.05,.95,k.r));
     // the billows are worked out where your line of sight meets one flat layer, so the hills underneath don't show through as edges
-    vec3 cp=(fwM*vec4(cameraPosition,1.)).xyz,r=vFw-cp;vec2 q=cp.xz+r.xz*((.3-cp.y)/min(r.y,-.05))+fwO.xy;float b=fwN(q*2.7+fwS.x*.04)*.6+fwN(q*7.1-fwS.x*.06)*.4,rm=1.-smoothstep(.7,.95,max(abs(q.x-fwO.x)/fwO.z,abs(q.y-fwO.y)/fwO.w));
+    vec3 cp=(fwM*vec4(cameraPosition,1.)).xyz,r=vFw-cp;vec2 q=cp.xz+r.xz*((.3-cp.y)/min(r.y,-.05))+fwO.xy;float b=fwN(q*2.7+fwS.x*.04)*.6+fwN(q*7.1-fwS.x*.06)*.4,rm=1.-smoothstep(.7,.95,length((q-fwO.xy)/fwO.zw));
     c=mix(fwC.rgb*mix(1.,.86+.24*b,rm),c,open);gl_FragColor.rgb=mix(gl_FragColor.rgb,c,max(fwC.w,1.-rim));}`)}
 
 /* ---------------- you, seen from above ---------------- */
@@ -50,8 +53,10 @@ export function sky(G){
 
   /* ---------------- memories ---------------- */
   const ghosts=new Map,ochre=new T.Color('#8e4a26');
+  // inside the ring of land that shows
+  const shows=(x,z)=>hypot(x-OFF.x,z-OFF.z)<SKY.window*.92&&hypot(x-G.GR.x,z-G.GR.z)<2.9;
   function remember(){for(const[key,o]of ghosts)if(!sight.seen.has(key)){wor.remove(o);o.material.dispose();ghosts.delete(key)}
-    for(const[key,m]of sight.seen){let o=ghosts.get(key);const show=!m.b.insight;if(!show){if(o)o.visible=false;continue}
+    for(const[key,m]of sight.seen){let o=ghosts.get(key);const show=!m.b.insight&&shows(m.x,m.z);if(!show){if(o)o.visible=false;continue}
       if(!o){o=new T.Mesh(G.body(m.b),new T.MeshBasicMaterial({transparent:true,fog:false,clippingPlanes:clip}));o.frustumCulled=false;o.renderOrder=6;wor.add(o);ghosts.set(key,o)}
       o.visible=true;o.position.set(m.x,max(m.y,wl(m.x,m.z)-.004),m.z);o.rotation.y=m.yaw;o.scale.setScalar(m.b.k*m.g);o.material.color.copy(ochre).multiplyScalar(lerp(1,.4,G.night()));o.material.opacity=k*lerp(.8,.2,sight.fade(m))}}
 
@@ -76,10 +81,11 @@ export function sky(G){
     vr=null;G.shown();G.replant();sight.save()}
 
   /* ---------------- moving about up there ---------------- */
-  const near=(v,m)=>clamp(v,m-SKY.edge,m+SKY.edge);
+  // no further out than SKY.edge from the middle of the land held here, whichever way
+  const aim=(x,z)=>{const g=G.GR,l=hypot(x-g.x,z-g.z),q=l>SKY.edge?SKY.edge/l:1;OFF.x=g.x+(x-g.x)*q;OFF.z=g.z+(z-g.z)*q};
   const zoom=f=>{D=clamp(D*f,SKY.near,SKY.out)},perPx=()=>vr?.0022/W.scale.x:2*d*tan(cam.fov*PI/360)/innerHeight;
   // across and away, in the direction you are looking
-  function slide(ax,ay){const h=vr?G.headYaw()-vr.wy+yaw:yaw,c=cos(h),s=sin(h);OFF.x=near(OFF.x+ax*c-ay*s,G.GR.x);OFF.z=near(OFF.z-ax*s-ay*c,G.GR.z);if(tapped)G.look(null),tapped=null}
+  function slide(ax,ay){const h=vr?G.headYaw()-vr.wy+yaw:yaw,c=cos(h),s=sin(h);aim(OFF.x+ax*c-ay*s,OFF.z-ax*s-ay*c);if(tapped)G.look(null),tapped=null}
   const pad=$('skypad'),two=()=>{const L=Object.values(P);if(L.length<2)return null;const[a,b]=L;return{x:(a.x+b.x)/2,y:(a.y+b.y)/2,l:hypot(a.x-b.x,a.y-b.y),t:Math.atan2(b.y-a.y,b.x-a.x)}};
   pad.addEventListener('pointerdown',e=>{if(!on)return;G.menu();try{pad.setPointerCapture(e.pointerId)}catch{}const n=Object.keys(P).length;for(const i in P)P[i].tap=0;P[e.pointerId]={x:e.clientX,y:e.clientY,x0:e.clientX,y0:e.clientY,t:performance.now(),tap:!n&&!e.button,turn:e.button===2}});
   pad.addEventListener('contextmenu',e=>e.preventDefault());
@@ -95,7 +101,7 @@ export function sky(G){
 
   // what is under your finger: an animal in sight, or the memory of one
   const ago=t=>t<50?'a moment ago':t<200?'a little while ago':t<300?'about a day ago':'days ago';
-  function tap(x,y){let best=null,bs=34;const c=G.camera(),test=(o,px,py,pz,s)=>{v.set(px-OFF.x,py+s*.2,pz-OFF.z);if(max(abs(v.x),abs(v.z))>SKY.window)return;v.applyMatrix4(W.matrixWorld);const f=v.distanceTo(at0.setFromMatrixPosition(c.matrixWorld));v.project(c);if(v.z>1)return;const r=hypot((v.x+1)/2*innerWidth-x,(1-v.y)/2*innerHeight-y)-min(60,s*W.scale.x/f*innerHeight*.5);if(r<bs){bs=r;best=o}};
+  function tap(x,y){let best=null,bs=34;const c=G.camera(),test=(o,px,py,pz,s)=>{v.set(px-OFF.x,py+s*.2,pz-OFF.z);if(!shows(px,pz))return;v.applyMatrix4(W.matrixWorld);const f=v.distanceTo(at0.setFromMatrixPosition(c.matrixWorld));v.project(c);if(v.z>1)return;const r=hypot((v.x+1)/2*innerWidth-x,(1-v.y)/2*innerHeight-y)-min(60,s*W.scale.x/f*innerHeight*.5);if(r<bs){bs=r;best=o}};
     for(const b of[...G.beasts,...G.pals])if(b.insight&&b.root.visible)test({b},b.x,b.y,b.z,b.size);for(const m of sight.seen.values())if(!m.b.insight)test({m},m.x,m.y,m.z,m.b.size);
     if(best?.b){tapped=best.b;G.look(best.b);return}G.look(null);tapped=null;if(best){const m=best.m;G.tell((G.book[m.id]?m.id:'Something '+G.metre(m.b.row[2])+' long')+' was here '+ago(G.now()-m.t)+'.',4500)}}
 
@@ -121,14 +127,14 @@ export function sky(G){
     G.aim(gy);if(!m.vr){cloud.setRGB(c.x,c.y,c.z,T.SRGBColorSpace);S.background=cloud}
     if(!m.seek)rest(m);you.ring.material.opacity=.45+.3*sin(G.now()*2.4);you.ring.scale.setScalar(max(1,d*.9));sight.paint(dt);remember()}
   // the last thing before drawing: where the table has ended up
-  function place(){if(!on)return;W.updateWorldMatrix(true,false);VEIL.fwM.value.elements.set(mt.copy(W.matrixWorld).invert().elements);const o=VEIL.fwO.value;o.x=OFF.x;o.y=OFF.z;o.z=o.w=SKY.window;const s=VEIL.fwS.value;s.x=G.now();s.y=sight.H;s.z=G.GR.x;s.w=G.GR.z}
+  function place(){if(!on)return;W.updateWorldMatrix(true,false);VEIL.fwM.value.elements.set(mt.copy(W.matrixWorld).invert().elements);const o=VEIL.fwO.value;o.x=OFF.x;o.y=OFF.z;o.z=o.w=SKY.window;const s=VEIL.fwS.value;s.x=G.now();s.y=sight.H;s.z=G.GR.x;s.w=G.GR.z;const m=G.me(),b=VEIL.fwB.value;if(m){b.x=m.x;b.y=m.z}}
 
   /* ---------------- the little map: ground you haven't been near is blank on it ---------------- */
   const mc=document.createElement('canvas');mc.width=mc.height=sight.N;const mg=mc.getContext('2d'),im=mg.createImageData(sight.N,sight.N);
   function map(c){const px=im.data,h=2*sight.H/sight.N;for(let j=0,i=0;j<sight.N;j++)for(let q=0;q<sight.N;q++,i+=4){const x=G.GR.x-sight.H+(q+.5)*h,z=G.GR.z-sight.H+(j+.5)*h,e=sight.ever(x,z);px[i]=e?10:150;px[i+1]=e?12:154;px[i+2]=e?10:156;px[i+3]=!e?255:sight.now(x,z)?0:95}mg.putImageData(im,0,0);c.drawImage(mc,0,0,208,208);
     const m=G.me(),p=u=>(u-G.GR.x+sight.H)/(2*sight.H)*208,pz=u=>(u-G.GR.z+sight.H)/(2*sight.H)*208;c.fillStyle='#fff';c.strokeStyle='#22261f';c.lineWidth=3;c.beginPath();c.arc(p(m.x),pz(m.z),8,0,7);c.fill();c.stroke();
     if(on){c.strokeStyle='#fff';c.lineWidth=4;c.beginPath();c.arc(p(OFF.x),pz(OFF.z),clamp(d*.42)*208/(2*sight.H),0,7);c.stroke()}}
-  const go=(x,z)=>{if(on){set.x=OFF.x=near(x,G.GR.x);set.z=OFF.z=near(z,G.GR.z);G.look(null);tapped=null}};
+  const go=(x,z)=>{if(on){aim(x,z);set.x=OFF.x;set.z=OFF.z;G.look(null);tapped=null}};
   // asked for by name, in the book: the nearest one in sight, or else the last place you saw one
   function find(id){const m=G.me();let b=null,e=999;for(const o of sight.seen.values())if(o.id===id){const q=hypot(o.x-m.x,o.z-m.z)+(o.b.insight?0:5);if(q<e){e=q;b=o}}if(!b)return false;if(!G.GR.inside(b.x,b.z,3)){G.tell(id+' was '+G.metre(Math.hypot(b.x-m.x,b.z-m.z)*22)+' to the '+G.toward(b.x-m.x,b.z-m.z)+', '+ago(G.now()-b.t)+'.',4500);return true}go(b.x,b.z);if(b.b.insight){tapped=b.b;G.look(b.b)}else G.tell(id+' was here '+ago(G.now()-b.t)+'.',4500);return true}
   // moved to another part of the world, between lives
