@@ -1,30 +1,30 @@
 import * as T from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
-import {BUGGROUP,RARITY} from './cast.js?v=1804300000';
-import {SCENES} from './scenes.js?v=1804300000';
-import * as LAND from './land.js?v=1804300000';
-import {den,CAVES} from './caves.js?v=1804300000';
-import {caveView,CUTGL,cutUniforms} from './cave-view.js?v=1804300000';
-import {ground as makeGround} from './ground.js?v=1804300000';
-import {far as makeFar} from './far.js?v=1804300000';
-import {HUMANS,humanLine} from './humans.js?v=1804300000';
-import {windSeed,wind as W1,TOP,blow,windWord,shed,drift,clearScent,cloud,whiff,scentAt,track,carry} from './scent.js?v=1804300000';
-import {rate,senseLine} from './senses.js?v=1804300000';
-import {camp} from './camp.js?v=1804300000';import {wheel} from './wheel.js?v=1804300000';
-import {tracks as makeTracks,heading} from './tracks.js?v=1804300000';
-import {sheets} from './traits.js?v=1804300000';
-import {foodweb} from './foodweb.js?v=1804300000';
-import {winterOf,turning,snowOf,SNOWGL,SNOW,stormy,sleeps,asleep} from './winter.js?v=1804300000';
-import {herds} from './herds.js?v=1804300000';
-import {wildfire} from './wild.js?v=1804300000';
-import {stalk,WADE,STANCE} from './stalk.js?v=1804300000';
-import {SPRAIN,spring,knack,slips,catches,rockNeed,trunkNeed,HANDHOLD,LIMBS,BREATH,pull,hang,LIVES} from './rules.js?v=1804300000';
-import {sight as makeSight} from './sight.js?v=1804300000';
-import {seen as makeSeen} from './seen.js?v=1804300000';
-import {sky as makeSky,veil} from './sky.js?v=1804300000';
-import {net} from './net.js?v=1804300000';
-import {crew,COLOURS} from './crew.js?v=1804300000';
-import {toggleSound,soundOn,listen,cry,mood,anchorBeds,foley,hasBank} from './sound.js?v=1804300000';
+import {BUGGROUP,RARITY} from './cast.js?v=1806300000';
+import {SCENES} from './scenes.js?v=1806300000';
+import * as LAND from './land.js?v=1806300000';
+import {den,CAVES} from './caves.js?v=1806300000';
+import {caveView,CUTGL,cutUniforms} from './cave-view.js?v=1806300000';
+import {ground as makeGround} from './ground.js?v=1806300000';
+import {far as makeFar} from './far.js?v=1806300000';
+import {HUMANS,humanLine} from './humans.js?v=1806300000';
+import {windSeed,wind as W1,TOP,blow,windWord,shed,drift,clearScent,cloud,whiff,scentAt,track,carry} from './scent.js?v=1806300000';
+import {rate,senseLine} from './senses.js?v=1806300000';
+import {camp} from './camp.js?v=1806300000';import {wheel} from './wheel.js?v=1806300000';
+import {tracks as makeTracks,heading} from './tracks.js?v=1806300000';
+import {sheets} from './traits.js?v=1806300000';
+import {foodweb} from './foodweb.js?v=1806300000';
+import {winterOf,turning,snowOf,SNOWGL,SNOW,stormy,sleeps,asleep} from './winter.js?v=1806300000';
+import {herds} from './herds.js?v=1806300000';
+import {wildfire} from './wild.js?v=1806300000';
+import {stalk,WADE,STANCE} from './stalk.js?v=1806300000';
+import {SPRAIN,spring,knack,slips,catches,rockNeed,trunkNeed,HANDHOLD,LIMBS,BREATH,pull,hang,LIVES} from './rules.js?v=1806300000';
+import {sight as makeSight} from './sight.js?v=1806300000';
+import {seen as makeSeen} from './seen.js?v=1806300000';
+import {sky as makeSky,veil} from './sky.js?v=1806300000';
+import {net} from './net.js?v=1806300000';
+import {crew,COLOURS} from './crew.js?v=1806300000';
+import {toggleSound,soundOn,listen,cry,mood,anchorBeds,foley,hasBank} from './sound.js?v=1806300000';
 // which moment to show: the part after # in the address
 const SC=SCENES.find(s=>s.key===decodeURIComponent(location.hash.slice(1)))||SCENES[0],{BIG,BUGS,LOOK}=SC,SENSES=rate([...BIG,...BUGS].filter(r=>HUMANS[r[0]]));
 const $=i=>document.getElementById(i),{sin,cos,PI,hypot,min,max,abs,random,sqrt,floor}=Math;
@@ -900,12 +900,12 @@ $('full').hidden=!document.documentElement.requestFullscreen;$('full').onclick=(
 $('all').onclick=openList;$('list').querySelector('h2').textContent='Who’s here';if(BUGS.length)lab('all','My book');setTimeout(()=>{const f=()=>$('top').classList.add('gone');$('invite').hidden?f():setTimeout(f,16000)},9000);
 // the other parts of this world
 $('places').onclick=()=>{const b=$('pb');b.replaceChildren();const now=reg(OFF.x,OFF.z);for(const k in REG){const r=REG[k],q=el('button','mo');q.append(el('span','',r.n),el('small','',r.s[0].toUpperCase()+r.s.slice(1)));q.setAttribute('aria-pressed',k===now);q.onclick=()=>{$('placesD').hidden=true;look(null);travel(...r.at);cardFor=''};b.append(q)}
-  if(BIGLAND){const add=(n,s,p)=>{const q=el('button','mo');q.append(el('span','',n),el('small','',s));q.onclick=()=>{$('placesD').hidden=true;look(null);travel(...p());cardFor=''};b.append(q)};for(const p of NET?.on?NET.awake():[])add(p.name,'Where your friend is',()=>p.walk?[p.x,p.z]:[p.ox,p.oz]);const c=CAMP?.home();if(c)add('Your camp','Where you last made a fire or put down a basket',()=>[c.x,c.z]);
+  if(BIGLAND){const add=(n,s,p)=>{const q=el('button','mo');q.append(el('span','',n),el('small','',s));q.onclick=()=>{$('placesD').hidden=true;look(null);travel(...p());cardFor=''};b.append(q)};for(const p of NET?.on?NET.awake().filter(CREW.knows):[])add(p.name,'Where your friend is',()=>p.walk?[p.x,p.z]:[p.ox,p.oz]);const c=CAMP?.home();if(c)add('Your camp','Where you last made a fire or put down a basket',()=>[c.x,c.z]);
     b.append(el('h3','','Further off'));for(const[k,n,s]of LAND.NAMED)if(LAND.WILDS.includes(k))add(n,s[0].toUpperCase()+s.slice(1),()=>LAND.nearest(k,OFF.x,OFF.z))}$('pn').textContent=inAR?'You can also drag the box on the little map, or slide the land with two fingers.':ME?'Where you are now, you could also just walk.':'You can also drag the box on the little map.';$('placesD').hidden=false};$('placesD').querySelector('.ok').onclick=()=>$('placesD').hidden=true;
 $('how').onclick=()=>say('How do we know?','Known: '+SC.known+' Guesswork: '+SC.guess+' The big voices are mixed from slowed-down recordings of cattle, pigs, crows, dogs and snoring.');
 $('clock').onclick=()=>{day=night>.5?.36:.9;NET?.tell('day',day)};
 const mapC=$('map').getContext('2d');function drawMap(){mapC.drawImage(mini,0,0);mapC.strokeStyle='#fff';mapC.lineWidth=4;const p=v=>(v-GR.x+PERIOD/2)/PERIOD*208,pz=v=>(v-GR.z+PERIOD/2)/PERIOD*208;if(ME&&VIEW)VIEW.map(mapC);else mapC.strokeRect(p(OFF.x-1),pz(OFF.z-1),416/PERIOD,416/PERIOD);if(CAMP)for(const f of CAMP.places()){mapC.fillStyle=f.food&&!f.bag?'#ff8a3c':'#fff';mapC.beginPath();mapC.arc(p(f.x),pz(f.z),6,0,7);mapC.fill()}if(CAMP)for(const y of CAMP.known()){mapC.strokeStyle='#efe6cf';mapC.lineWidth=3;mapC.beginPath();for(const s of[1,-1]){mapC.moveTo(p(y.x)-5,pz(y.z)-5*s);mapC.lineTo(p(y.x)+5,pz(y.z)+5*s)}mapC.stroke()}
-  if(NET?.on)for(const q of NET.awake()){mapC.fillStyle=mapC.strokeStyle=COLOURS[q.n-1];mapC.lineWidth=4;if(q.walk){mapC.beginPath();mapC.arc(p(q.x),pz(q.z),8,0,7);mapC.fill();mapC.strokeStyle='#000';mapC.lineWidth=2;mapC.stroke()}else mapC.strokeRect(p(q.ox-1),pz(q.oz-1),416/PERIOD,416/PERIOD)}}
+  if(NET?.on)for(const q of NET.awake().filter(CREW.knows)){mapC.fillStyle=mapC.strokeStyle=COLOURS[q.n-1];mapC.lineWidth=4;if(q.walk){mapC.beginPath();mapC.arc(p(q.x),pz(q.z),8,0,7);mapC.fill();mapC.strokeStyle='#000';mapC.lineWidth=2;mapC.stroke()}else mapC.strokeRect(p(q.ox-1),pz(q.oz-1),416/PERIOD,416/PERIOD)}}
 const mapGo=e=>{const r=$('map').getBoundingClientRect();if(ME&&!VIEW?.on)return;look(null);OFF.x=kx(GR.x+((e.clientX-r.left)/r.width-.5)*PERIOD);OFF.z=kz(GR.z+((e.clientY-r.top)/r.height-.5)*PERIOD)};$('map').addEventListener('pointerdown',e=>{$('map').setPointerCapture(e.pointerId);mapGo(e)});$('map').addEventListener('pointermove',e=>{if(e.buttons)mapGo(e)});
 let dn=null,moved=0;R.domElement.addEventListener('pointerdown',e=>{dn=[e.clientX,e.clientY,performance.now()]});
 R.domElement.addEventListener('pointerup',e=>{if(!dn||hypot(e.clientX-dn[0],e.clientY-dn[1])>9||performance.now()-dn[2]>450)return;let best=null,bd=34;const test=(o,x,y,z,s)=>{va.set(x-OFF.x,y+s*.15,z-OFF.z);if(abs(va.x)>1||abs(va.z)>1)return;const far=va.distanceTo(cam.position);va.project(cam);if(va.z>1)return;const d=hypot((va.x+1)/2*innerWidth-e.clientX,(1-va.y)/2*innerHeight-e.clientY)-min(70,s/far*innerHeight*.42);if(d<bd){bd=d;best=o}};for(const b of[...beasts,...PALS])if(b.root.visible)test(b,b.x,b.y,b.z,b.size);if(cam.position.distanceTo(ctl.target)<.6)for(const w of swarms)for(const b of w.L)if(b.ok)test({L:1,row:w.row,size:w.size,b,get x(){return b.x},get z(){return b.z},get y(){return b.y??0}},b.x,b.y??0,b.z,w.size);look(best)});
@@ -1363,25 +1363,26 @@ function puppet(b,dt,near){if(b.bad&&!b.dead||!NET.show(b,dt,near))return;if(b.d
 const LOOKS=['#7a5a3a','#6b4a2e','#8a6b48','#5c4a38','#7d5d44','#6a5038','#8c7048','#584030'];
 function tag(name,col){const c=document.createElement('canvas');c.width=256;c.height=64;const g=c.getContext('2d');g.font='700 34px "Alegreya Sans",sans-serif';g.textAlign='center';g.textBaseline='middle';const w=min(250,g.measureText(name).width+30);g.fillStyle='rgba(18,21,17,.72)';g.beginPath();g.roundRect(128-w/2,8,w,48,24);g.fill();g.fillStyle=col;g.fillText(name,128,33,230);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;const s=new T.Sprite(new T.SpriteMaterial({map:t,transparent:true,depthWrite:false,fog:false}));s.renderOrder=10;return s}
 function pal(p){let b=PALS.find(b=>b.slot===p.n);if(!b){const m=C(LOOKS[p.n-1]),dk=k=>'#'+m.clone().multiplyScalar(k).getHexString(),id='Friend '+p.n;LOOK['friend'+p.n]=[dk(.7),dk(1),dk(1.1),dk(.4),''];
-    b=new Beast([id,'man',1.72,Object.keys(REG)[0],1,'friend'+p.n,{tone:[.5,.25,.7,.4,.85,.15,.6,.35][p.n-1],say:'On foot, like you'},'People','A friend, sharing this world with you.'],0);Object.assign(b,{size:1.72/U,pal:1,insight:true,slot:p.n,kindN:-3-p.n,near:true,bad:0,dead:0,grow:1,dom:'land',q:[]});PALS.push(b)}
+    b=new Beast([id,'man',1.72,Object.keys(REG)[0],1,'friend'+p.n,{tone:[.5,.25,.7,.4,.85,.15,.6,.35][p.n-1],say:'On foot, like you'},'People','Someone sharing this world with you.'],0);Object.assign(b,{size:1.72/U,pal:1,insight:true,slot:p.n,kindN:-3-p.n,near:true,bad:0,dead:0,grow:1,dom:'land',q:[]});PALS.push(b)}
   if(b.name!==p.name){b.name=p.name;b.row[0]=p.name;if(b.tg){b.root.remove(b.tg);b.tg.material.map.dispose();b.tg.material.dispose()}b.root.add(b.tg=tag(p.name,COLOURS[p.n-1]))}return b}
 function palStep(b,p,dt){const a=min(.5,(performance.now()/1000-p.t)),yaw=p.yaw+PI/2,X=p.x+(p.vx||0)*a,Z=p.z+(p.vz||0)*a,far=hypot(X-b.x,Z-b.z)>.3||p.fresh;
   if(far){b.x=X;b.z=Z;b.yaw=yaw;b.v=p.v;p.fresh=0;for(const l of b.legs)l.p=null}else{const k=min(1,dt*8);b.x+=(X-b.x)*k;b.z+=(Z-b.z)*k;b.yaw+=wrap(yaw-b.yaw)*min(1,dt*9);b.v+=(p.v-b.v)*min(1,dt*7)}
-  const vr=buildOf(p.flesh??1);if(vr!==b.vr){b.vr=vr;b.lod=-1}b.pose=p.st==='sneak'?'stalk':p.st==='crawl'?'crawl':p.up?'blank':'';b.txt=p.v>.09&&!p.up?'Running':p.st==='crawl'?'Dragging a broken leg':p.up?'Standing there, staring at nothing':p.v<.01?'Standing still':p.st==='sneak'?'Sneaking':'Walking';b.root.visible=VIEW?.on||abs(b.x-OFF.x)<1.02&&abs(b.z-OFF.z)<1.02;if(!b.root.visible)return;b.body(dt);
+  const vr=buildOf(p.flesh??1);if(vr!==b.vr){b.vr=vr;b.lod=-1}b.pose=p.st==='sneak'?'stalk':p.st==='crawl'?'crawl':p.up?'blank':'';b.txt=p.v>.09&&!p.up?'Running':p.st==='crawl'?'Dragging a broken leg':p.up?'Standing there, staring at nothing':p.v<.01?'Standing still':p.st==='sneak'?'Sneaking':'Walking';// from above only friends and your team show. On foot you see whoever is really there
+  const knew=CREW.knows(p);b.root.visible=VIEW?.on?knew:(knew||!!ME)&&abs(b.x-OFF.x)<1.02&&abs(b.z-OFF.z)<1.02;if(!b.root.visible)return;b.body(dt);
   // the name keeps its size as you back away, up to a point
   va.set(b.x-OFF.x,b.y,b.z-OFF.z).applyMatrix4(W.matrixWorld);const d=VIEW?.on?VIEW.d:va.distanceTo((inAR?R.xr.getCamera():cam).position)/W.scale.x,s=clamp(d*.16,.035,.32);b.tg.scale.set(s,s/4,1);b.tg.material.depthTest=!VIEW?.on;b.tg.position.set(0,b.size*1.12+s*.12,0);
   const h=CAMP.HOLDS[p.held]||'';if(h!==b.holds){b.holds=h;if(b.prop)b.prop.parent.remove(b.prop);b.prop=null;const l=b.legs.find(l=>l.arm&&l.s>0);if(h&&l){b.prop=CAMP.prop(h);b.prop.scale.multiplyScalar(1/b.k);const q=b.P.J[b.P.legs.find(L=>L.L.arm&&L.s>0).ix[2]];b.prop.position.set(.03,-.07,0);b.prop.rotation.set(0,0,-.9);l.a.add(b.prop)}}}
 let palT=0;function together(dt){if(!NET?.on){if(PALS.length)for(const b of PALS)b.root.visible=false;return}NET.step(dt);const L=NET.awake().filter(p=>p.walk);
-  for(const p of L)palStep(pal(p),p,dt);for(const b of PALS)if(!L.some(p=>p.n===b.slot)){b.root.visible=false;if(focus===b)look(null)}
+  for(const p of L){const b=pal(p);palStep(b,p,dt);if(focus===b&&!b.root.visible&&!CREW.knows(p))look(null)}for(const b of PALS)if(!L.some(p=>p.n===b.slot)){b.root.visible=false;if(focus===b)look(null)}
   // animals and fish notice friends as well as you
   if(STALK){STALK.mates.length=0;for(const p of L){p.eh=EYEH-(STANCE[p.st]?.low||0)/U;STALK.mates.push(p)}}if((palT-=dt)<0){palT=.5;const w=WILD?.changes();if(w)NET.tell('wild',w)}}
 function died(b,fresh){b.dead=1;b.dt=0;b.q=[];b.v=0;b.txt='Dead';if(fresh&&b.near){splash(b.x,b.y+b.size*.16,b.z,clamp(b.size/.14,.3,2),40);pool(b.x,b.z,clamp(b.size*.34,.014,.2))}}
 let met=0;function connect(){NET=net({flesh:()=>CAMP?CAMP.flesh():1,wintering:b=>b.dom==='amph'?snowOn(b.x,b.z)>.3:!!WEB?.asleep(b),inside,moves:()=>GR.moves,treeAt:LAND.treeAt,land:[LAND.WORLD,...[-90,-50,-10,20,60].map(v=>Math.round(LAND.height(v,v*.7)*1e4))],beasts,trees,me:()=>ME,view:()=>OFF,above:()=>!!VIEW?.on,time:()=>time,day:()=>day,setDay:v=>{day=v},
     // clocks only ever go forward, to whoever's is furthest on
     clock:(t,d)=>{const e=t-time;if(e>1.5)time=t;else if(e>.02)time+=e*.15;if(d!==null){const q=((d-day+1.5)%1)-.5;if(abs(q)>.004)day=(day+(abs(q)>.03?q:q*.15)+1)%1}},
-    sky:windSeed,held:()=>max(0,CAMP.HOLDS.indexOf(CAMP.holding())),name:()=>CREW.name,mend:(p,q)=>CAMP.mended(p,q),camp:CAMP,wild:WILD,died,born:b=>b.revive(),fresh:b=>b.anew(b.x,b.z,b.home,.45),web:WEB,
+    sky:windSeed,held:()=>max(0,CAMP.HOLDS.indexOf(CAMP.holding())),name:()=>CREW.name,line:()=>CREW.line,mend:(p,q)=>CAMP.mended(p,q),camp:CAMP,wild:WILD,died,born:b=>b.revive(),fresh:b=>b.anew(b.x,b.z,b.home,.45),web:WEB,
     called:(b,type,loud,mean)=>{b.voc=time+(type==='chirp'?.35:type==='talk'?1.4:.9);spread(b,loud,mean,0);voiceOf(b,type,loud)},bolt:thunder,
-    came:p=>{tell(p.name+' is here',5000);if(CREW.guest&&!met&&!NET.ready){met=1;if(!ME)travel(p.walk?p.x:p.ox,p.walk?p.z:p.oz)}},left:p=>{if(p.ok)tell(p.name+' has gone',5000)},differs:p=>CREW.differs(p),changed:s=>CREW.changed(s)});CREW.start(NET)}
+    came:p=>{tell(p.name+' is here',5000);CREW.came(p);if(CREW.guest&&!met&&!NET.ready){met=1;if(!ME)travel(p.walk?p.x:p.ox,p.walk?p.z:p.oz)}},left:p=>{CREW.left(p);if(p.ok)tell(p.name+' has gone',5000)},differs:p=>CREW.differs(p),changed:s=>CREW.changed(s)});CREW.start(NET)}
 const CREW=crew({$,on:!!SC.BUGS.length,tell:(t,ms)=>tell(t,ms),metres:d=>Math.round(d*U),me:()=>ME,menu:v=>menu(v)});
 // In high country the slab under the table comes up with the land, so that you look at the ground and not at a tower of rock. Only from above: on foot, high is high
 let BASE=0;function floorUp(dt){if(!BIGLAND)return;let h=0;if(!ME)for(let i=0;i<9;i++)h+=max(0,ht(OFF.x+(i%3-1)*.8,OFF.z+((i/3|0)-1)*.8))/9;const t=ME?0:max(0,h-.3),b=ME||dt===0?t:abs(t-BASE)<1e-4?t:lerp(BASE,t,min(1,dt*3)),d=b-BASE;BASE=b;uB.value=b-(inAR?LIFT:DEEP);plinth.position.y=b-DEEP-.015;if(!ME&&!inAR&&d){cam.position.y+=d;ctl.target.y+=d}}
@@ -1416,7 +1417,7 @@ const bar=v=>$('load').querySelector('b').style.width=v*100+'%',tick=()=>new Pro
       seen:(x,z)=>{const by=(X,Z)=>abs(x-X)<1.1&&abs(z-Z)<1.1;if(by(OFF.x,OFF.z)||VIEW?.on&&SIGHT.now(x,z))return true;if(NET?.on)for(const p of NET.peers.values())if(p.ok&&p.awake&&(p.walk?by(p.x,p.z):by(p.ox,p.oz)))return true;return false},
       lost:b=>{if(focus===b)look(null);if(NET?.on&&mine(b))NET.full(b)}})}let n=0;for(const row of BIG){const L=WEB?WEB.cast(row):Array.from({length:row[4]});for(let i=0;i<L.length;i++){const b=new Beast(row,i);if(WEB){b.away=0;b.wt=0;b.age=b.span=b.sex=b.hpl=b.quarry=undefined;b.child=b.tried=b.truce=b.again=b.tries=0;b.packT=b.pack=0}if(L[i]===0)b.bad=b.away=1;else if(L[i])b.kept=L[i];beasts.push(b)}if(++n%8===0){bar(.94+.05*n/BIG.length);await tick()}}muster();makeBugs();home();
   if(SC.BUGS.length){const told=(()=>{try{return JSON.parse(localStorage.getItem('skytold'))||{}}catch{return{}}})();
-    SIGHT=makeSight({GR,ht,wl,solid,beasts,key:'seen'+SC.key+CREW.world,night:()=>night,rain:()=>rainLv,now:()=>time,fires:()=>CAMP?CAMP.data.fires:[],viewers:()=>STALK?STALK.crew().map(e=>({x:e.x,z:e.z,eye:e.y+(e.eh||EYEH)})):[]});veil(SIGHT.tex);
+    SIGHT=makeSight({GR,ht,wl,solid,beasts,key:'seen'+SC.key+CREW.world,night:()=>night,rain:()=>rainLv,now:()=>time,fires:()=>CAMP?CAMP.data.fires:[],viewers:()=>STALK?STALK.crew().filter(e=>e===ME||CREW.knows(e)).map(e=>({x:e.x,z:e.z,eye:e.y+(e.eh||EYEH)})):[]});veil(SIGHT.tex);
     VIEW=makeSky({GR,kx,kz,toward:(x,z)=>heading(Math.atan2(-z,x)),cam,W,wor,S,OFF,ht,wl,clip,beasts,dome,fogs,told,tell,look,metre,sight:SIGHT,pals:PALS,book:BOOK,light:mistCol,me:()=>ME,now:()=>time,night:()=>night,busy:()=>!!CAMP?.busy(),body:b=>bodyGeo(b.row,2,b.vr),fit:n=>fitWin(n,n),walkFov,replant:()=>{plantAt=null},menu:()=>menu(false),aim:y=>ctl.target.set(0,y,0),settle,camera:()=>inAR?R.xr.getCamera():cam,head:()=>PP,headYaw:()=>yawOf(PQ),shut:()=>!!CAMP?.easel.isOpen||[...document.querySelectorAll('.dlg')].some(d=>!d.hidden),
       // small things in the air and underfoot, that would give away what is under the cloud
       hush(){for(const o of[drifts,puffs,fluff,rain,TRACKS?.mesh,...swarms.map(w=>w.im)])if(o)o.visible=false},shown(){for(const o of[drifts,puffs,TRACKS?.mesh])if(o)o.visible=true;try{localStorage.setItem('skytold',JSON.stringify(told))}catch{}}})}
@@ -1431,7 +1432,7 @@ const bar=v=>$('load').querySelector('b').style.width=v*100+'%',tick=()=>new Pro
       for(let i=0;i<7&&(abs(.44*X*c-.48*Y*s)>tx*.84||abs(.44*X*s+.48*Y*c)>ty*.84);i++)X*=.8;return[X,Y]}});
   if(SC.BUGS.length&&CAMP)SEEN=makeSeen({GR,ht,hw,SENSES,HUMANS,mine,near:thingsBy,woodAt,char:(x,z)=>WILD?WILD.charAt(x,z):0,me:()=>ME,nearL:()=>nearL,now:()=>time,night:()=>night,moon:moonlit,cloud:()=>clamp((WX.value.x-.5)*2),rain:()=>rainLv,haze:()=>clamp((mists.dawn?.value||0)*(1-night)),fires:()=>CAMP.data.fires,torch:()=>CAMP.flaming(),blaze:(x,z)=>WILD?.burning.size?WILD.nearest(x,z,.5)?.d??9:9}),SEEN.dark.push((x,z)=>DEN.dark(x,z)),SEEN.walls.push((a,b,c,d)=>DEN.near.length>0&&!ME.top&&DEN.hides(a,b,c,d));
   if(SC.BUGS.length&&CAMP)STALK=stalk({cover:(...a)=>SEEN.cover(...a),light:(...a)=>SEEN.light(...a),noise:(...a)=>SEEN.noise(...a),inside,mine,take,ht,hw,wl,beasts,plants,HUMANS,SENSES,EYE,woodAt,wetAt:(x,z)=>at(FR,x,z),wetness:()=>WX.value.w,rain:()=>rainLv,now:()=>time,me:()=>ME,nearL:()=>nearL,loose:()=>CAMP.near,torch:()=>CAMP.flaming()>.2,skill:()=>CAMP.skill('stalk'),practise:()=>CAMP.practise('stalk',1),harm:CAMP.harm,splash:()=>CAMP.splash(1),press,flee,noticed,standoff,sound:(k,m,v,p)=>{if(soundOn()&&onT(p,1.05))foley(k,m,v,()=>toW(p))},cry:()=>{if(soundOn())cry('you','shout',.8,1.75,()=>toW([ME.x-sin(ME.yaw)*.02,ME.y+.07,ME.z-cos(ME.yaw)*.02]))}});
-  TRACKS=makeTracks({friend:k=>PALS.find(b=>b.slot===k)?.name||NET?.peers.get(k)?.name,ht,hw,BIG,TIME,uO,uS,light:mistCol,wor,OFF,sizeOf,wetAt:(x,z)=>at(FR,x,z),felt:(x,z)=>at(TM,x,z),strand:()=>strand,high:()=>HIGHT,wetSeason:()=>wetSeason(today()),wetness:()=>WX.value.w,rain:()=>rainLv,now:()=>time,snowAt:SC.snowfall?snowAt:null,snowOn});beasts.forEach((b,i)=>b.no=i);if(CAMP)STALK?.recall(CAMP.data.mem);
+  TRACKS=makeTracks({ht,hw,BIG,TIME,uO,uS,light:mistCol,wor,OFF,sizeOf,wetAt:(x,z)=>at(FR,x,z),felt:(x,z)=>at(TM,x,z),strand:()=>strand,high:()=>HIGHT,wetSeason:()=>wetSeason(today()),wetness:()=>WX.value.w,rain:()=>rainLv,now:()=>time,snowAt:SC.snowfall?snowAt:null,snowOn});beasts.forEach((b,i)=>b.no=i);if(CAMP)STALK?.recall(CAMP.data.mem);
   if(SC.BUGS.length&&BIGLAND)CAVE=caveView({DEN,wor,W,clip,uH:{value:hTex},uO,uD:()=>({value:dTex}),HLSL,noise,me:()=>ME&&!ME.dead&&!ME.top?{x:ME.x,z:ME.z,torch:CAMP?.flaming()>.2}:null,fires:()=>CAMP?CAMP.data.fires.filter(f=>f.fuel>0):[],bug:bugGeo('roach',['#2a1a10','#5a3a20'])});
   if(SC.BUGS.length){HERDS=herds({mine,beasts,REG,ht,slope,coast,solid,wetAt:(x,z)=>at(FR,x,z),felt:(x,z)=>at(TM,x,z),today,year:TIDE.year,wettest:TIDE.wettest});WEB.start();HERDS.start();
     const veg=(x,z)=>{const d=vTex.image.data,q=GR.cell(VM,x,z)*4,i=GR.cell(N,x,z),lit=max(0,T.DataUtils.fromHalfFloat(hTex.image.data[i*2+1]));return d[q]/255*.95+d[q+1]/255*.25+lit*.6-1.2*snowOn(x,z)};
