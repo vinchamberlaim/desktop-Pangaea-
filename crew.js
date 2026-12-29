@@ -1,7 +1,7 @@
 // Playing with friends, as the page shows it: inviting with a QR code, joining from one, the list of who is here, and the compass strip.
 // Who runs which animal is in net.js, and what friends look like in the world is in life.js.
-import {RELAY} from './relay.js?v=1798960000';
-import {cleanName} from './net.js?v=1798960000';
+import {RELAY} from './relay.js?v=1';
+import {cleanName} from './net.js?v=1';
 // one colour each, for the name over a friend's head, the dot on the map and the mark on the compass
 export const COLOURS=['#ffb079','#8fd3ff','#c8e87a','#ffd76a','#e3a8ff','#7fe6c4','#ff9db0','#cfd6e6'];
 const QR='https://cdn.jsdelivr.net/npm/qrcode-generator@2.0.4/dist/qrcode.mjs',{PI,atan2,abs,hypot,round,min,max}=Math;

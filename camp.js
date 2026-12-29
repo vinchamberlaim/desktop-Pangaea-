@@ -9,6 +9,8 @@ import {toughness} from './toughness.js?v=1';
 const {sin,cos,PI,hypot,min,max,abs,random,floor,exp}=Math,U=22,M=1/U,clamp=(v,a=0,b=1)=>min(b,max(a,v)),rnd=(a,b)=>a+random()*(b-a),lerp=(a,b,t)=>a+(b-a)*t,$=i=>document.getElementById(i);
 const wrap=a=>Math.atan2(sin(a),cos(a)),el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e};
 // animals keep this far from a fire that is burning well: 7 metres
+// how far off the noise of your work turns heads
+const LOUD={knock:.9,knap:.7,dig:.35,whittle:.3};
 const FEAR=.32,WARM=.1,WALL=2.2*M;
 
 /* ---------------- shapes, all in metres ---------------- */
@@ -111,7 +113,7 @@ export function camp(G){
   const drop=(k,x,z)=>{D.extra.push({k,x:+x.toFixed(4),z:+z.toFixed(4),a:random()*6.3,s:1});if(D.extra.length>40)D.extra.shift();cell=''};
 
   /* ---------------- telling you things ---------------- */
-  let gotT=0;const got=t=>{const g=$('got');g.textContent=t;g.style.opacity=1;gotT=1.8},snd=(k,v=1,m=1)=>{const e=G.me();if(e)G.sound(k,m,v,[e.x-sin(e.yaw)*.02,e.y+.05,e.z-cos(e.yaw)*.02])};
+  let gotT=0;const got=t=>{const g=$('got');g.textContent=t;g.style.opacity=1;gotT=1.8},snd=(k,v=1,m=1)=>{const e=G.me();if(e){G.sound(k,m,v,[e.x-sin(e.yaw)*.02,e.y+.05,e.z-cos(e.yaw)*.02]);const r=LOUD[k];if(r)G.noise(e.x,e.z,r*min(1,v))}};
   const cap=s=>s[0].toUpperCase()+s.slice(1);
   function give(k,n=1){const c=THINGS[k].cap,h=D.bag[k]||0,a=min(n,c-h);if(a<=0){got('You can’t carry any more '+THINGS[k].many);return 0}D.bag[k]=h+a;if(!D.held&&HOLD.includes(k))D.held=k;got('+ '+some(k,a));touch();return a}
   const use=(k,n=1)=>{D.bag[k]=max(0,(D.bag[k]||0)-n);if(!D.bag[k]&&D.held===k)D.held=HOLD.find(q=>D.bag[q])||'';touch()};
@@ -254,7 +256,7 @@ export function camp(G){
   const inWater=e=>hw(e.x,e.z)<-.004;let wet_=0;
   // splashing about: with your hands, or harder with whatever you could hit the water with
   function splash(loud){const e=G.me();if(!e||e.dead||doing||placing||!inWater(e)||!loud&&cool>0)return;const k=D.held,bash=k==='stick'||k==='axe'||/spear/.test(k||''),v=G.look(),l=hypot(v.x,v.z)||1,q=(bash?1.3:.75)*M,x=e.x+v.x/l*q,z=e.z+v.z/l*q;if(!loud)cool=.55;swing=1;if(!bash)scoop=1;wash(x,z,bash?1:.6);G.disturb(x,z,bash?.7:.38,bash?1:.75,1)}
-  function flying(dt){for(let i=fly.length;i--;){const f=fly[i],p=f.o.position;f.t+=dt;f.v.y-=.445*dt;const n=3;let end=0;for(let s=0;s<n&&!end;s++){p.addScaledVector(f.v,dt/n);for(const b of G.nearL())if(!b.dead&&!b.bad&&hypot(p.x-b.x,p.y-b.y-b.size*.16,p.z-b.z)<b.size*.26+.006){hit(b,'stone');end=1;break}if(!end&&(p.y<ht(p.x,p.z)+.002||solid(p.x,p.z,.002,.3)&&p.y<ht(p.x,p.z)+.15))end=2}f.o.rotation.x+=dt*9;if(end||f.t>5){wor.remove(f.o);fly.splice(i,1);if(hw(p.x,p.z)>.001){if(end===2)G.sound('knock',1,.7,[p.x,p.y,p.z]);drop('stone',p.x,p.z)}else if(hw(p.x,p.z)<=0){G.sound('splash',1,1,[p.x,p.y,p.z]);G.splash(p.x,wl(p.x,p.z)+.002,p.z,.4,12,1);G.ripple(p.x,p.z,.9);G.disturb(p.x,p.z,.3,.8)}dirty=1}}}
+  function flying(dt){for(let i=fly.length;i--;){const f=fly[i],p=f.o.position;f.t+=dt;f.v.y-=.445*dt;const n=3;let end=0;for(let s=0;s<n&&!end;s++){p.addScaledVector(f.v,dt/n);for(const b of G.nearL())if(!b.dead&&!b.bad&&hypot(p.x-b.x,p.y-b.y-b.size*.16,p.z-b.z)<b.size*.26+.006){hit(b,'stone');end=1;break}if(!end&&(p.y<ht(p.x,p.z)+.002||solid(p.x,p.z,.002,.3)&&p.y<ht(p.x,p.z)+.15))end=2}f.o.rotation.x+=dt*9;if(end||f.t>5){wor.remove(f.o);fly.splice(i,1);if(hw(p.x,p.z)>.001){if(end===2)G.sound('knock',1,.7,[p.x,p.y,p.z]);G.noise(p.x,p.z,.7);drop('stone',p.x,p.z)}else if(hw(p.x,p.z)<=0){G.sound('splash',1,1,[p.x,p.y,p.z]);G.splash(p.x,wl(p.x,p.z)+.002,p.z,.4,12,1);G.ripple(p.x,p.z,.9);G.disturb(p.x,p.z,.3,.8)}dirty=1}}}
 
   /* ---------------- growing things ---------------- */
   // The rules are in grove.js. Nothing here explains any of it
