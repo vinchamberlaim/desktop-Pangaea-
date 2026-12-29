@@ -6,7 +6,7 @@
 // the one the game had before the world grew. That land is still here, unchanged, as a headland on the coast of the Tethys.
 // The country follows what is thought of the Late Triassic: monsoon rain off the Tethys to the east, wetter to the north, dry to the south,
 // and a rain shadow behind the mountains. How far apart things are is not real: a few kilometres stand for a continent.
-import {RIVERS,LAKES} from './map.js?v=1809300000';
+import {RIVERS,LAKES} from './map.js?v=1811300000';
 const {hypot,min,max,abs,sqrt,floor,exp,sin,round}=Math;
 const lerp=(a,b,t)=>a+(b-a)*t,clamp=(v,a=0,b=1)=>min(b,max(a,v)),smooth=t=>{t=clamp(t);return t*t*(3-2*t)};
 
