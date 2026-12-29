@@ -21,7 +21,7 @@ function voice(dst,o){const t=ac.currentTime+(o.at||0)+.01,D=o.dur,g=ac.createGa
 const hiss=(dst,o)=>{const t=ac.currentTime+(o.at||0)+.01,s=nz(t,o.dur+.05),f=ac.createBiquadFilter(),g=ac.createGain();f.type='bandpass';f.frequency.setValueAtTime(o.f[0],t);f.frequency.linearRampToValueAtTime(o.f[1],t+o.dur);f.Q.value=o.q||1;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(o.vol,t+o.dur*.15);g.gain.exponentialRampToValueAtTime(.0008,t+o.dur);s.connect(f).connect(g).connect(dst);return(o.at||0)+o.dur};
 // real animals underneath the big voices: cattle, pigs, crows, dogs and snoring, slowed to the size of the caller and layered
 let bank=null;const CUT={"moo":[[0.1,1.74],[1.96,1.16],[3.24,2.03],[5.39,1.95],[7.46,1.34],[8.92,1.22]],"growl":[[10.26,2.08],[12.46,0.78],[13.36,1.27],[14.75,1.27]],"grunt":[[16.14,0.32],[16.58,0.3],[17.0,0.3],[17.42,0.3]],"squeal":[[17.84,1.06],[19.02,1.73],[20.87,1.4],[22.39,0.52]],"rattle":[[23.03,1.6],[24.75,1.14],[26.01,1.45]],"croak":[[27.58,0.63],[28.33,0.83],[29.28,0.42],[29.82,0.47]],"bark":[[30.41,0.27],[30.8,0.35]]},used={};
-async function loadBank(){try{const r=await fetch('voices.mp3?v=1800300000');if(r.ok)bank=await ac.decodeAudioData(await r.arrayBuffer())}catch{}}
+async function loadBank(){try{const r=await fetch('voices.mp3?v=1801300000');if(r.ok)bank=await ac.decodeAudioData(await r.arrayBuffer())}catch{}}
 function smp(dst,kind,rate,vol,at=0,bend=[1,1,.9],cut=9000){const L=CUT[kind];let i=Math.random()*L.length|0;if(i===used[kind])i=(i+1)%L.length;used[kind]=i;const[o,d]=L[i],D=d/rate/((bend[0]+bend[1]+bend[2])/3),t=ac.currentTime+at+.01,q=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();q.buffer=bank;const R=q.playbackRate;R.setValueAtTime(rate*bend[0],t);R.linearRampToValueAtTime(rate*bend[1],t+D*.35);R.linearRampToValueAtTime(rate*bend[2],t+D);
   f.type='lowpass';f.frequency.value=cut;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol*2.6,t+.02);g.gain.setValueAtTime(vol*2.6,t+D*.8);g.gain.linearRampToValueAtTime(0,t+D);q.connect(f).connect(g).connect(dst);q.start(t,o,d);q.stop(t+D+.05);return at+D}
 function beast(dst,type,m,s){const r=Math.min(1.5,Math.max(.4,Math.pow(2.4/m,.42)))*s,R=(a,b)=>a+Math.random()*(b-a),sub=(D,v)=>voice(dst,{dur:D,pitch:[62*r,74*r,58*r],rough:.3,rate:13,throat:[[110,.8,1]],sub:1.2,vol:v,up:.3});let e=0;
@@ -92,6 +92,7 @@ let small=0;export function foley(type,m,vol,get){if(!on||!ac||ac.state!=='runni
   case'dig':for(let i=0;i<3;i++)e=hiss(g,{at:i*.2,dur:.14,f:[1000,420],q:.9,vol:1});break;
   case'chomp':hiss(g,{dur:.05,f:[2600,900],q:.8,vol:1.6});thump(150-70*big,.09,1.2);e=hiss(g,{at:.07,dur:.16,f:[900,400],q:1.4,vol:.7});break;
   case'sniff':for(let i=0;i<2;i++)e=hiss(g,{at:i*.17,dur:.1,f:[2300,3100],q:1.2,vol:.45});break;
+  case'pant':hiss(g,{dur:.26,f:[900,1500],q:1.1,vol:.5});e=hiss(g,{at:.34,dur:.34,f:[1300,600],q:.9,vol:.6});break;
   case'knock':thump(190,.07,1.3);hiss(g,{dur:.04,f:[2600,1200],q:2,vol:.9});break;
   case'twig':hiss(g,{dur:.03,f:[3400,1500],q:2.5,vol:2});thump(240,.05,.9);hiss(g,{at:.05,dur:.03,f:[2600,1300],q:3,vol:.9});break;
   case'knap':hiss(g,{dur:.035,f:[5200,3600],q:5,vol:1.5});hiss(g,{at:.012,dur:.05,f:[2900,1900],q:3,vol:.8});break;

@@ -3,7 +3,7 @@
 // Read for this: Klein and Lucas 2021 on Triassic footprints, New Mexico Museum of Natural History and Science Bulletin 83.
 // The shapes follow the footprints found in rocks of this age. Which animal made which is only certain down to the family, so two
 // kinds with the same sort of foot leave the same print here too, and telling them apart goes by size.
-// No snow: the only sign of ice from this time is lake ice near the north pole of the day (Olsen and others 2022), far from this place.
+// Snow only up high and in the far north, in winter (winter.js). The only sign of ice from this time is lake ice near the north pole of the day (Olsen and others 2022), far from this place.
 import * as T from 'three';
 const {sin,cos,PI,hypot,min,max,abs,floor}=Math,U=22,clamp=(v,a=0,b=1)=>min(b,max(a,v)),smooth=t=>{t=clamp(t);return t*t*(3-2*t)};
 const TAU=2*PI,CELLS=16,SCUFFS=1500,MANY=SCUFFS+15000,PATCH=.012; // the same on every phone, because a trail is something to follow. Scuffs on dry ground have their own few places, so they never push out prints in mud
@@ -66,6 +66,7 @@ export function tracks(G){
   // what the ground is like just here. hold: how clear a print is, last: seconds until it has gone if nothing washes it out
   // Mud by fresh water is best and holds for days, and there is more of it in the wet season. Wet sand is as good until the tide comes back. Dry ground takes a scuff at most
   function soft(x,z){const h=ht(x,z),sea=G.felt(x,z),w=G.wetness();if(G.snowAt)return G.snowAt(x,z)>.35?{hold:-.7,last:300}:{hold:.3,last:110};
+    if(G.snowOn?.(x,z)>.35)return{hold:-.75,last:1100};
     if(sea>.05&&h<G.high()*sea+.004){const up=h-G.strand()*sea;return up<.0015?{hold:.95,last:700,sand:1}:{hold:.4,last:90,sand:1}}
     const mud=1-smooth((G.wetAt(x,z)-.03)/(.08+.12*G.wetSeason())),k=max(mud,w*.55);return k>.4?{hold:.45+.5*k,last:mud>.4?300+560*mud:220}:{hold:.4,last:80}}
   function put(x,z,yaw,foot,s,kind,who,hand){const q=soft(x,z),F=FEET[foot],i=slot(x,z,abs(q.hold)>.5),e=.01,h=ht(x,z);X[i]=x;Z[i]=z;Y[i]=yaw;T0[i]=G.now();L[i]=q.last;A[i]=q.hold;SZ[i]=hand?s/F.hand:s;KIND[i]=kind;WHO[i]=who;

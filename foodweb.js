@@ -12,8 +12,9 @@
 // Plants, bugs and small water life are only numbers, one of each for every patch, where 1 is the usual amount. The animals nobody is near:
 // each is looked at about once a second, and a hunter's search for prey happens only when it's hungry.
 // Hunger: 0 is full, 1 is hungry and looking, 2 is dead. All times are in days of this world, and a day is about five minutes.
-import {tenant} from './caves.js?v=1800300000';
-import {TRAITS,COUNTRY,fits} from './traits.js?v=1800300000';
+import {sleeps,asleep,SLEEP} from './winter.js?v=1801300000';
+import {tenant} from './caves.js?v=1801300000';
+import {TRAITS,COUNTRY,fits} from './traits.js?v=1801300000';
 const {hypot,min,max,abs,random,floor,sin,cos,round,ceil,sqrt,exp,PI}=Math,rnd=(a,b)=>a+random()*(b-a),clamp=(v,a=0,b=1)=>min(b,max(a,v)),M=1/22;
 export const RULES={
   scale:1,          // every territory times this. They are far smaller than in life, so that a place with its own animals is never far off
@@ -125,7 +126,7 @@ export function foodweb(G){
     const usual=mouths(KNOWN.filter(q=>hope[q.id]).map(q=>[q.s,here(q.r[3]),hope[q.id]])),ratio=(g,k)=>base[g][k]?(D[g][k]+.12*base[g][k])/(usual[g][k]+.12*base[g][k]):1;
     let dead=0;for(const b of beasts)if(b.dead&&b.meat>0&&!b.bn&&b.row[3]!=='W')dead+=min(1,b.row[2]/3)/3;
     const eat={plants:ratio('L','plants'),insects:ratio('L','insects'),water:ratio('L','waterlife'),sea:ratio('W','waterlife')};for(const q of INFO)q.mood+=(-q.mood*.35)*d+.22*sqrt(d)*(random()+random()+random()-1.5)*2;
-    for(const p of HERE){if(!G.keeps(p.x,p.z))continue;p.green=grow(p.green,d,.1,.84+.32*wet,.4,.8*eat.plants+.2*crawl(p,'plants',false),1.5);p.fry=grow(p.fry,d,.35,1,.6,eat.water,2);p.salt=grow(p.salt,d,.35,1,.6,eat.sea,2);
+    for(const p of HERE){if(!G.keeps(p.x,p.z))continue;p.green=grow(p.green,d,.1,.84+.32*wet-.12*(G.winter?.()||0),.4,.8*eat.plants+.2*crawl(p,'plants',false),1.5);p.fry=grow(p.fry,d,.35,1,.6,eat.water,2);p.salt=grow(p.salt,d,.35,1,.6,eat.sea,2);
       for(const q of INFO){const s=q.s,f=s.plants*(q.sea?1:p.green)+s.insects*p.insects+s.waterlife*(q.sea?p.sea:p.water),rains=.16*(wet-.5),rot=s.eatsCarrion&&!q.wet?.25*min(4,dead):0,k=q.wet?'waterlife':'insects',hunters=.75*(q.sea?eat.sea:q.wet?eat.water:eat.insects)+.25*crawl(p,k,q.sea);
         p.bugs[q.i]=grow(p.bugs[q.i],d,s.young/100,f+rot+rains+q.mood,.75,hunters,2)}tally(p)}}
 
@@ -139,7 +140,7 @@ export function foodweb(G){
   // how far off, in map units, it picks up something this long. Hungry animals pay more attention. With little about, it has to walk until it meets something
   const finds=(b,o)=>{const s=sheet(b);return RULES.senses*(s.see+s.hear+s.smell)*(.5+.5*min(1.6,sqrt(sheet(o).length)))*(1+.6*want(b))*M};
   // the nearest thing on land it would hunt. life.js does the stalking and the chase
-  function prey(b){const R=max(.3,reach(b)*1.25);let g=null,d=R;const L=sheet(b).length;for(const o of beasts){if(o===b||!alive(o)||o.dom!=='land'&&o.dom!=='amph'||o.P.top)continue;if(abs(o.x-b.x)>R||abs(o.z-b.z)>R)continue;const k=takes(b,o);if(!k||worth(b,o)<.02*(1-want(b))||b.dom==='amph'&&!G.bank(o.x,o.z))continue;
+  function prey(b){const R=max(.3,reach(b)*1.25);let g=null,d=R;const L=sheet(b).length;for(const o of beasts){if(o===b||!alive(o)||o.dom!=='land'&&o.dom!=='amph'||o.P.top||o.den&&o.pose==='sleep'&&hypot(o.x-b.x,o.z-b.z)>.04)continue;if(abs(o.x-b.x)>R||abs(o.z-b.z)>R)continue;const k=takes(b,o);if(!k||worth(b,o)<.02*(1-want(b))||b.dom==='amph'&&!G.bank(o.x,o.z))continue;
       const far=hypot(o.x-b.x,o.z-b.z),e=far*(1.4-min(.7,sheet(o).length/L))/k/b.airs(o);if(e<d&&far<finds(b,o)){d=e;g=o}}return g}
   // how much hunger a carcass of this weight can take away, all told
   const mass=b=>sheet(b).weight*min(1,b.grow||1)**3,worth=(b,c)=>mass(c)/(mass(b)*RULES.meal);
@@ -207,7 +208,9 @@ export function foodweb(G){
     if(!mates&&random()<.6)settle(lose);return lose}
 
   /* ---------------- one animal, about once a second ---------------- */
-  function live(b,el){const s=sheet(b),d=el/DAY,a=income(share(s,land(b.x,b.z)));
+  // small burrowers sleep the winter away. They hardly get hungry, and little finds them
+  const slept=b=>b.dom==='land'&&!b.child&&(b.tame||0)<.55&&sleeps(b.row[1],sheet(b).weight)&&asleep(G.winter?.()||0,(b.seed||0)%1);
+  function live(b,el){const s=sheet(b),d=el/DAY*(b.den&&b.pose==='sleep'?SLEEP.burn:1),a=income(share(s,land(b.x,b.z)));
     // up to hungry at one pace, then on towards starving at another. What it gathers sets against that
     if(b.hpl!==undefined){const full=s.hp*max(.15,(b.grow||1)**1.8);b.hpl+=full*d*.25;if(b.hpl>=full)b.hpl=undefined}
     const net=1-a*min(1,max(0,b.hunger)/.9);b.hunger+=d*net/(b.hunger>1&&net>0?s.starve:s.hungry);b.hunger=max(RULES.gorge,b.hunger);
@@ -285,4 +288,4 @@ export function foodweb(G){
   // how many of a kind of bug there are at (x,z), where 1 is as usual
   let mx=9e9,mz=0,blend=null;const nthBug=new Map(INFO.map(q=>[q.id,q]));
   function many(id,x,z){if(!blend||hypot(x-mx,z-mz)>.15){mx=x;mz=z;blend=G.country(x,z)}const q=nthBug.get(id);return q?land(x,z).bugs[q.i]*clamp(1.5*fits(id,blend),q.wet?.5:.1,1.2):1}
-  return{danger,drift,stalked,peopled,flight,trod,eye,everything,changes,hear,forget,step,start,arrived,haunt,invite,where,cast,enter,fill,prey,chew,worth,killed,leave,stow,state,keep,log,count,recount,total,room,reach,living,LAND,patch,land,survey,get here(){return HERE},get hope(){return hope},get at(){return old?.at},touchy,outcome,rut,peak,dry:()=>1.6-G.wetSeason()*1.2,bold:b=>(1+.6*want(b))*(1+.6*touchy(b)),hunts:b=>sheet(b).eatsMeat,scavenges:b=>sheet(b).eatsCarrion,many,want}}
+  return{asleep:slept,danger,drift,stalked,peopled,flight,trod,eye,everything,changes,hear,forget,step,start,arrived,haunt,invite,where,cast,enter,fill,prey,chew,worth,killed,leave,stow,state,keep,log,count,recount,total,room,reach,living,LAND,patch,land,survey,get here(){return HERE},get hope(){return hope},get at(){return old?.at},touchy,outcome,rut,peak,dry:()=>1.6-G.wetSeason()*1.2,bold:b=>(1+.6*want(b))*(1+.6*touchy(b)),hunts:b=>sheet(b).eatsMeat,scavenges:b=>sheet(b).eatsCarrion,many,want}}
