@@ -36,13 +36,15 @@ export function seen(G){
   /* ---------------- light ----------------
      1 is open sunlight, about .2 a moonlit night, 0 pitch dark. dark holds extra things that shut out the light, such as caves: each is (x,z) => 0 to 1 */
   const dark=[];
+  // extra walls the ground heights don't know about, such as those of caves: each is (x,z of the animal, x,z of you) => true if one is in the way
+  const walls=[];
   function light(x,z){const n=G.night(),sky=lerp(1-.3*G.cloud()-.15*G.rain(),lerp(.1,.26,G.moon())*(1-.45*G.cloud()),n);let L=sky*(1-.5*shade(x,z));for(const f of dark)L*=1-clamp(f(x,z));
     let F=0;for(const f of G.fires())if(f.fuel>0){const d=hypot(f.x-x,f.z-z);if(d<.36)F=max(F,(1-d/.36)**1.3)}const w=G.blaze(x,z);if(w<.5)F=max(F,1-w/.5);const t=G.torch();if(t>.02)F=max(F,.55+.35*min(1,t));
     return clamp(max(L,F*.95),.004)}
 
   /* ---------------- how much of you shows ---------------- */
   // from the eye of b to each part of you: ground in the way hides it, so do trunks, rocks and walls, and leaves hide some of it. Gives 0 to 1
-  function shows(b,e){const hd=b.hw!==undefined&&b.dom==='land'?b.hw:b.yaw,k=b.size*.35,ex=b.x+cos(hd)*k,ez=b.z-sin(hd)*k,ey=b.y+max(.01,k),dx=e.x-ex,dz=e.z-ez,d=hypot(dx,dz);if(d<.02)return 1;
+  function shows(b,e){const hd=b.hw!==undefined&&b.dom==='land'?b.hw:b.yaw,k=b.size*.35,ex=b.x+cos(hd)*k,ez=b.z-sin(hd)*k,ey=b.y+max(.01,k),dx=e.x-ex,dz=e.z-ez,d=hypot(dx,dz);for(const f of walls)if(f(b.x,b.z,e.x,e.z))return 0;if(d<.02)return 1;
     const px=-dz/d,pz=dx/d,tall=(e.eh||.0736)+.005,foot=e.y,ln=clamp(e.lean||0,-.6,.6)*M,rx=cos(e.yaw)*ln,rz=-sin(e.yaw)*ln;const n=clamp(ceil(d/.05),2,14);
     // the ground: the lowest thing at your end of the line that still clears every rise in between
     let low=-9;for(let i=1;i<n;i++){const t=i/n;low=max(low,ey+(ht(ex+dx*t,ez+dz*t)-ey)/t)}
@@ -98,4 +100,4 @@ export function seen(G){
 
   // out of sight behind something, as a hunter that is after you sees it
   const hides=b=>{const now=G.now();if(now>(b.vwT||0)){b.vwT=now+.24;b.vw=shows(b,me())}return b.vw<.09};
-  return{cover,shade,light,dark,shows,facing,reach,heard,look,noise,hides}}
+  return{cover,shade,light,dark,walls,shows,facing,reach,heard,look,noise,hides}}
