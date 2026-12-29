@@ -1,0 +1,31 @@
+# The keeper: animals run by a server
+
+Without a keeper, each player's phone runs the animals nearest to it. With one, a server does, and phones only show them.
+
+The keeper is the game itself (`life.js` and the rest, not a copy), started in Node with nobody playing and nothing drawn. It joins a world like a player, but in a seat of its own, and animals on its ground are handed to it. So a change to how animals behave reaches the server by restarting it with the new files.
+
+- **Several places at once.** One keeper looks after a square about 100 metres across round the players in it. Start as many as there are likely to be groups of players far apart, up to eight. They share the groups out between them. Anyone out of reach of a keeper has their animals run by their own phone, as before.
+- **If it stops,** the phones take the animals over within a moment, and hand them back when it returns.
+- **While nobody is there** the world waits, using next to nothing.
+- **What an animal does to you** is still worked out on your own phone, which borrows it for as long as that takes, so there is no delay.
+
+## Starting one
+
+The relay and the keeper need the same secret of 24 characters or more. Never put it in the repository or in a web page: whoever has it can run every animal.
+
+```
+export KEEP=$(openssl rand -hex 24)
+npm install
+GAME=1 npm run local                                 # in one terminal
+ROOM=<the world's name, after ?with= in the link> npm run keeper    # in another, with the same KEEP
+```
+
+`RELAY` is where the relay is, `ws://localhost:8787` if not given. `STATS=1` prints how hard it is working every ten seconds. The keeper only makes a connection out to the relay and listens for nothing. The Cloudflare version of the relay (`worker.js`) has no seats for keepers.
+
+`player.mjs` is a pretend player for testing: `ROOM=... AT=30,20 node keeper/player.mjs`.
+
+## Not done yet
+
+- The world is forgotten when the last keeper and player have gone: nothing is saved.
+- All groups share one list of about 1,150 animals, so the more places there are players, the fewer animals each has.
+- A phone can still take an animal over whenever it likes. The server doesn't yet check that it had reason to.

@@ -1,30 +1,30 @@
 import * as T from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
-import {BUGGROUP,RARITY} from './cast.js?v=1809300000';
-import {SCENES} from './scenes.js?v=1809300000';
-import * as LAND from './land.js?v=1809300000';
-import {den,CAVES} from './caves.js?v=1809300000';
-import {caveView,CUTGL,cutUniforms} from './cave-view.js?v=1809300000';
-import {ground as makeGround} from './ground.js?v=1809300000';
-import {far as makeFar} from './far.js?v=1809300000';
-import {HUMANS,humanLine} from './humans.js?v=1809300000';
-import {windSeed,wind as W1,TOP,blow,windWord,shed,drift,clearScent,cloud,whiff,scentAt,track,carry} from './scent.js?v=1809300000';
-import {rate,senseLine} from './senses.js?v=1809300000';
-import {camp} from './camp.js?v=1809300000';import {wheel} from './wheel.js?v=1809300000';
-import {tracks as makeTracks,heading} from './tracks.js?v=1809300000';
-import {sheets} from './traits.js?v=1809300000';
-import {foodweb} from './foodweb.js?v=1809300000';
-import {winterOf,turning,snowOf,SNOWGL,SNOW,stormy,sleeps,asleep} from './winter.js?v=1809300000';
-import {herds} from './herds.js?v=1809300000';
-import {wildfire} from './wild.js?v=1809300000';
-import {stalk,WADE,STANCE} from './stalk.js?v=1809300000';
-import {SPRAIN,spring,knack,slips,catches,rockNeed,trunkNeed,HANDHOLD,LIMBS,BREATH,pull,hang,LIVES} from './rules.js?v=1809300000';
-import {sight as makeSight} from './sight.js?v=1809300000';
-import {seen as makeSeen} from './seen.js?v=1809300000';
-import {sky as makeSky,veil} from './sky.js?v=1809300000';
-import {net} from './net.js?v=1809300000';
-import {crew,COLOURS} from './crew.js?v=1809300000';
-import {toggleSound,soundOn,listen,cry,mood,anchorBeds,foley,hasBank} from './sound.js?v=1809300000';
+import {BUGGROUP,RARITY} from './cast.js?v=1812300000';
+import {SCENES} from './scenes.js?v=1812300000';
+import * as LAND from './land.js?v=1812300000';
+import {den,CAVES} from './caves.js?v=1812300000';
+import {caveView,CUTGL,cutUniforms} from './cave-view.js?v=1812300000';
+import {ground as makeGround} from './ground.js?v=1812300000';
+import {far as makeFar} from './far.js?v=1812300000';
+import {HUMANS,humanLine} from './humans.js?v=1812300000';
+import {windSeed,wind as W1,TOP,blow,windWord,shed,drift,clearScent,cloud,whiff,scentAt,track,carry} from './scent.js?v=1812300000';
+import {rate,senseLine} from './senses.js?v=1812300000';
+import {camp} from './camp.js?v=1812300000';import {wheel} from './wheel.js?v=1812300000';
+import {tracks as makeTracks,heading} from './tracks.js?v=1812300000';
+import {sheets} from './traits.js?v=1812300000';
+import {foodweb} from './foodweb.js?v=1812300000';
+import {winterOf,turning,snowOf,SNOWGL,SNOW,stormy,sleeps,asleep} from './winter.js?v=1812300000';
+import {herds} from './herds.js?v=1812300000';
+import {wildfire} from './wild.js?v=1812300000';
+import {stalk,WADE,STANCE} from './stalk.js?v=1812300000';
+import {SPRAIN,spring,knack,slips,catches,rockNeed,trunkNeed,HANDHOLD,LIMBS,BREATH,pull,hang,LIVES} from './rules.js?v=1812300000';
+import {sight as makeSight} from './sight.js?v=1812300000';
+import {seen as makeSeen} from './seen.js?v=1812300000';
+import {sky as makeSky,veil} from './sky.js?v=1812300000';
+import {net} from './net.js?v=1812300000';
+import {crew,COLOURS} from './crew.js?v=1812300000';
+import {toggleSound,soundOn,listen,cry,mood,anchorBeds,foley,hasBank} from './sound.js?v=1812300000';
 // which moment to show: the part after # in the address
 const SC=SCENES.find(s=>s.key===decodeURIComponent(location.hash.slice(1)))||SCENES[0],{BIG,BUGS,LOOK}=SC,SENSES=rate([...BIG,...BUGS].filter(r=>HUMANS[r[0]]));
 const $=i=>document.getElementById(i),{sin,cos,PI,hypot,min,max,abs,random,sqrt,floor}=Math;
@@ -683,7 +683,7 @@ class Beast{
   fade(txt){this.dead=1;this.quiet=1;this.dt=0;this.q=[];this.v=0;this.txt=txt;if(this.with){this.with.with=null;this.with=null}}
   // a new animal of this kind takes this place in the list, with nothing left over from the last one
   anew(x,z,home,grow){this.unrot();for(const k of['with','prey_','chaser','mine','trail','met','sc','back','home_','calm','brave','puff','pin','panic','fall','lame','numb','deaf','hpl','mem','trek','quarry','again','to','stuck','stress','wary','used','shy','full','eater','oops','air','tide','mz_','nof','come'])this[k]=undefined;this.air=0;this.stress=0;this.q=[];this.bad=0;this.x=x;this.z=z;this.home=home;this.grow=grow;this.hunger=rnd(.2,.5);this.v=0;this.yaw=rnd(0,6.3);this.blood=0;this.stam=1;this.pose='';this.txt='Looking about';this.lk=0;this.lf=-9;this.owed=0;this.child=0;this.tried=0;if(this.tame){this.tame=0;this.learn(0)}
-    if(this.dom==='tree'){const L=trees.filter(t=>hypot(t.x-x,t.z-z)<.6);this.tr=pick(L.length?L:trees);this.x=this.tr.x;this.z=this.tr.z;this.a=rnd(0,6.3);this.t=rnd(2,7);this.hh=rnd(.15,.5)}this.y=this.dom==='air'?.25:max(wl(this.x,this.z),ht(this.x,this.z))}
+    if(this.dom==='tree'){const L=trees.filter(t=>hypot(t.x-x,t.z-z)<.6);this.tr=pick(L.length?L:trees)||{id:0,x,z,y:0,h:.3,r:.01};this.x=this.tr.x;this.z=this.tr.z;this.a=rnd(0,6.3);this.t=rnd(2,7);this.hh=rnd(.15,.5)}this.y=this.dom==='air'?.25:max(wl(this.x,this.z),ht(this.x,this.z))}
   unrot(){this.dead=0;this.quiet=0;this.dn=null;this.root.rotation.set(0,this.yaw,0);this.meat=1;this.roll=0;this.root.visible=true;if(this.wd)this.wd.visible=false;for(const l of this.legs)l.p=null;for(const b of this.bones)b.quaternion.identity()}
   // one of a column on a track: keep your place, close up on whoever is ahead, wait when they stop
   march(dt,near){if(this.stress>0)this.stress=max(0,this.stress*(1-dt/16)-dt*.004);const M=column,gap=((this.ahead.s-this.s)%M.len+M.len)%M.len,el=!!this.P.eleph;this.halt=(this.halt||0)-dt;if(this.mired>0)this.mired-=dt;else if(this.P.o.mule&&near&&random()<dt*.02&&this.halt<-60&&ht(this.x,this.z)>.33){this.halt=this.mired=rnd(9,13);call(this,'snort',.6,'contact');beasts.filter(b=>b.P.man&&b.dom==='march'&&!b.help&&!(b.halt>0)&&hypot(b.x-this.x,b.z-this.z)<.4).sort((a,b)=>hypot(a.x-this.x,a.z-this.z)-hypot(b.x-this.x,b.z-this.z)).slice(0,2).forEach((b,i)=>{b.help={m:this,s:i?-1:1};if(!i)call(b,'shout',.4,'contact');b.halt=this.mired+.6})}
