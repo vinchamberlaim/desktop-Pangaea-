@@ -12,25 +12,19 @@ export const FEET={bare:1};
 // deepest you can wade: up to the chest, 1.2 metres
 export const WADE=.055;
 // what each way of moving does: pace, how easily you are seen, how loud your steps are, how far you crouch in metres
-export const STANCE={sneak:{pace:.45,seen:.62,heard:.4,low:.62},walk:{pace:1,seen:1,heard:1,low:0},loud:{pace:.8,seen:1.6,heard:1.6,low:0}};
+export const STANCE={sneak:{pace:.45,seen:.8,heard:.4,low:.62},walk:{pace:1,seen:1,heard:1,low:0},loud:{pace:.8,seen:1.6,heard:1.6,low:0}};
 
 export function stalk(G){
   const {ht,hw,ok,beasts,plants,HUMANS,SENSES}=G,me=()=>G.me(),lvl=()=>G.skill();
   /* ---------------- cover, and the ground under your feet ---------------- */
-  const CN=134,CS=6/CN,cell=(x,z)=>clamp(floor((z+3)/CS),0,CN-1)*CN+clamp(floor((x+3)/CS),0,CN-1);let grid=null;
-  const TALL={fern:1,cycad:1.1,treefern:.7,horsetail:1,conifer:.3,log:.4};
-  function sow(){grid=new Float32Array(CN*CN);for(const k in TALL)for(const p of plants[k]?.list||[])grid[cell(p[0],p[2])]+=min(p[3],.1)/.04*.3*TALL[k]}
-  // 0 in the open to 1 deep in the undergrowth
-  function cover(x,z){if(!grid)sow();return clamp(grid[cell(x,z)]+.2*(grid[cell(x+CS,z)]+grid[cell(x-CS,z)]+grid[cell(x,z+CS)]+grid[cell(x,z-CS)]))}
+  const cover=G.cover;
   // Dry litter and twigs under trees are loud, and damp hushes them. Mud and bare wet ground are quiet. Pushing through plants rustles
   function under(x,z){const h=hw(x,z);if(h<-.002)return 1.15;const wet=clamp(max(G.wetness(),G.rain()*.8,h<.01&&G.wetAt(x,z)<.1?1:0)),wood=G.woodAt(x,z);return(.7+.75*wood)*(1-.55*wet)+.7*cover(x,z)}
-  // the shape of the land between an animal's eye and the top of your head
-  function hidden(b){const e=me(),top=e.y+(e.eh||.0736)+.004,by=b.y+max(.01,b.size*.35),n=7;for(let i=1;i<n;i++){const t=i/n;if(ht(lerp(b.x,e.x,t),lerp(b.z,e.z,t))>lerp(by,top,t)+.001)return true}return false}
   function stride(){const e=me();if(!e||e.dead||hw(e.x,e.z)<0)return;const sneak=e.st==='sneak';let snap=0;
     // a stick you could have seen and stepped round, or one under the leaves that you couldn't
     for(const o of G.loose())if(o.k==='stick'&&hypot(o.x-e.x,o.z-e.z)<.011)snap=1;
     const dry=1-clamp(max(G.wetness(),G.rain()));if(!snap&&random()<.03*G.woodAt(e.x,e.z)*dry*(sneak?.5-.12*lvl():1))snap=1;
-    if(snap){e.din=max(e.din||0,G.now()+.9);G.sound('twig',1,1,[e.x,ht(e.x,e.z)+.004,e.z])}}
+    if(snap){e.din=max(e.din||0,G.now()+.9);G.noise(e.x,e.z,.75);G.sound('twig',1,1,[e.x,ht(e.x,e.z)+.004,e.z])}}
 
   /* ---------------- fish ---------------- */
   // k: how badly it is scared, 0 to 1
@@ -42,7 +36,7 @@ export function stalk(G){
     const R=H.at*M*(1-.8*(b.tame||0))*ease(b)*(e.st==='sneak'?.62:1)*(wet?.32+.33*(1-calm)+.75*go:.22+.28*go);if(d>R||now<(b.brave||0))return;
     if(b.sc&&b.sc.t>now+.8)return;if(random()*100>H.awake[0]){b.brave=now+rnd(2,5);return}if(!G.take(b))return;spook(b,e.x,e.z,clamp(.25+.45*go+(wet?.1:0)))}
   // something hits the water
-  function disturb(x,z,r,k,who){const e=me(),now=G.now();if(e&&who)e.din=max(e.din||0,now+.8);
+  function disturb(x,z,r,k,who){const e=me(),now=G.now();if(e&&who)e.din=max(e.din||0,now+.8);G.noise(x,z,r*2.2);
     for(const b of beasts){if(!b.near||b.dead||b.bad||b.dom!=='sea'&&b.dom!=='lake'&&b.dom!=='amph')continue;const d=hypot(b.x-x,b.z-z),H=HUMANS[b.id];if(!H)continue;
       if(b.P.fishy){const q=r*clamp(H.at/4,.7,1.4);if(d<q&&random()*100<H.awake[0]*1.15&&G.take(b))spook(b,x,z,k*(1-.5*d/q))}
       // the hunters that lie in the water come to splashing
@@ -97,7 +91,7 @@ export function stalk(G){
     if(drop<max(.07,b.size*.12))return 0;b.edge=now+1.6;let push=0;for(const o of G.nearL())if(o!==b&&o.id===b.id&&o.panic>now&&hypot(o.x-b.x,o.z-b.z)<.3)push++;
     if(random()>clamp(.35+b.size*1.1+.12*min(3,push)))return 0;b.fall={a,h:h0,t:0};b.q=[];b.pose='';b.txt='Over the edge';return 1}
   function tumble(b,dt){const f=b.fall;f.t+=dt;b.yaw+=clamp(wrap(f.a-b.yaw),-3*dt,3*dt);b.v=max(b.v,.13);const n=3;let end=f.t>2.2;for(let i=0;i<n&&!end;i++){const x=b.x+cos(f.a)*b.v*dt/n,z=b.z-sin(f.a)*b.v*dt/n;if(!G.inside(x,z,3)||hw(x,z)<-.03||f.t>.35&&f.h-ht(b.x,b.z)>.03&&ht(b.x,b.z)-ht(x,z)<.35*b.v*dt/n){end=1;break}b.x=x;b.z=z}b.txt='Over the edge';if(!end)return;
-    b.fall=null;b.v=0;b.lk=0;const h=(f.h-ht(b.x,b.z))*U,len=b.size*U*(b.grow||1),hurt=clamp(.085*(h-1)*max(.05,len)**.75,0,1.5)*(hw(b.x,b.z)<-.02?.4:1)*rnd(.8,1.2);b.panic=0;if(h>1){G.sound('thud',max(2,b.row[2]),1.8,[b.x,b.y,b.z]);G.press(b.x,b.z,b.size*.2,.5,.6)}
+    b.fall=null;b.v=0;b.lk=0;const h=(f.h-ht(b.x,b.z))*U,len=b.size*U*(b.grow||1),hurt=clamp(.085*(h-1)*max(.05,len)**.75,0,1.5)*(hw(b.x,b.z)<-.02?.4:1)*rnd(.8,1.2);b.panic=0;if(h>1){G.sound('thud',max(2,b.row[2]),1.8,[b.x,b.y,b.z]);G.press(b.x,b.z,b.size*.2,.5,.6);G.noise(b.x,b.z,.6+b.size)}
     if(hurt<.04){b.q=[{pose:'look',t:2,txt:'Shaken, but on its feet'}];return}if(G.harm(b,hurt)){b.txt='Killed by the fall';return}b.lame=G.now()+70*hurt;b.met={w:'run',t:0,off:0,nx:G.now()+3};b.q=[{pose:'look',t:2+5*hurt,txt:hurt>.35?'Badly hurt by the fall':'Hurt by the fall'}]}
 
   /* ---------------- what each animal remembers of you ----------------
@@ -130,9 +124,9 @@ export function stalk(G){
   let t=0,sec=0;
   function step(dt){const e=me();if(!e||e.dead)return;e.st??='walk';const S=STANCE[e.st],wet=hw(e.x,e.z)<-.004;e.still=e.v<.006?(e.still||0)+dt:max(0,(e.still||0)-dt*4);
     if((t-=dt)<0){t=.15;const c=cover(e.x,e.z),low=e.st==='sneak'?1:0,k=lvl();e.cov=c;
-      // shade counts a little. The dark is dealt with where each animal's eyes are
-      e.vis=S.seen*(1-.08*k*low)*(1-(low?e.still>1.5?.8:.6:.22)*c)*(1-.12*G.woodAt(e.x,e.z));e.noise=S.heard*(1-.13*k*low)*under(e.x,e.z)*FEET.bare}
+      // how well lit you are, and how smoothly you move. What shows of you past leaves, trunks and rises is worked out for each animal, in seen.js
+      e.lit=G.light(e.x,e.z);e.poise=S.seen*(1-.08*k*low);e.noise=S.heard*(1-.13*k*low)*under(e.x,e.z)*FEET.bare}
     if(e.st==='loud'){e.yell=(e.yell??.3)-dt;if(e.yell<=0){if(e.air>.14){e.air-=.085;e.yell=rnd(1.5,2.2);shout();if(wet)G.splash()}else e.yell=.8}}
     // you learn it by getting near things that don't know you're there
     if(e.st==='sneak'&&(sec+=dt)>1){sec=0;if(G.nearL().some(b=>!b.dead&&!b.bad&&!b.met&&!b.mine&&!b.sc&&!(b.tame>.3)&&b.pose!=='sleep'&&b.size>.02&&HUMANS[b.id]&&hypot(b.x-e.x,b.z-e.z)<HUMANS[b.id].at*M*1.15))G.practise()}}
-  return{crew,mates,learn,ease,odds,sour,haunt,remember,keep,recall,mind,step,stride,cover,under,hidden,spook,fish,disturb,dart,drift,shout,drive,brink,tumble,cowed,regrow:()=>grid=null}}
+  return{crew,mates,learn,ease,odds,sour,haunt,remember,keep,recall,mind,step,stride,cover,under,spook,fish,disturb,dart,drift,shout,drive,brink,tumble,cowed}}
