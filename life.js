@@ -1,25 +1,25 @@
 import * as T from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
-import {BUGGROUP,RARITY} from './cast.js?v=1798950000';
-import {SCENES} from './scenes.js?v=1798950000';
-import * as LAND from './land.js?v=1798950000';
-import {ground as makeGround} from './ground.js?v=1798950000';
-import {far as makeFar} from './far.js?v=1798950000';
-import {HUMANS,humanLine} from './humans.js?v=1798950000';
-import {windSeed,wind as W1,TOP,blow,windWord,shed,drift,clearScent,cloud,whiff,scentAt,track,carry} from './scent.js?v=1798950000';
-import {rate,senseLine} from './senses.js?v=1798950000';
-import {camp} from './camp.js?v=1798950000';import {wheel} from './wheel.js?v=1798950000';
-import {tracks as makeTracks,heading} from './tracks.js?v=1798950000';
-import {sheets} from './traits.js?v=1798950000';
-import {foodweb} from './foodweb.js?v=1798950000';
-import {herds} from './herds.js?v=1798950000';
-import {wildfire} from './wild.js?v=1798950000';
-import {stalk,WADE,STANCE} from './stalk.js?v=1798950000';
-import {sight as makeSight} from './sight.js?v=1798950000';
-import {sky as makeSky,veil} from './sky.js?v=1798950000';
-import {net} from './net.js?v=1798950000';
-import {crew,COLOURS} from './crew.js?v=1798950000';
-import {toggleSound,soundOn,listen,cry,mood,anchorBeds,foley,hasBank} from './sound.js?v=1798950000';
+import {BUGGROUP,RARITY} from './cast.js?v=1798960000';
+import {SCENES} from './scenes.js?v=1798960000';
+import * as LAND from './land.js?v=1798960000';
+import {ground as makeGround} from './ground.js?v=1798960000';
+import {far as makeFar} from './far.js?v=1798960000';
+import {HUMANS,humanLine} from './humans.js?v=1798960000';
+import {windSeed,wind as W1,TOP,blow,windWord,shed,drift,clearScent,cloud,whiff,scentAt,track,carry} from './scent.js?v=1798960000';
+import {rate,senseLine} from './senses.js?v=1798960000';
+import {camp} from './camp.js?v=1798960000';import {wheel} from './wheel.js?v=1798960000';
+import {tracks as makeTracks,heading} from './tracks.js?v=1798960000';
+import {sheets} from './traits.js?v=1798960000';
+import {foodweb} from './foodweb.js?v=1798960000';
+import {herds} from './herds.js?v=1798960000';
+import {wildfire} from './wild.js?v=1798960000';
+import {stalk,WADE,STANCE} from './stalk.js?v=1798960000';
+import {sight as makeSight} from './sight.js?v=1798960000';
+import {sky as makeSky,veil} from './sky.js?v=1798960000';
+import {net} from './net.js?v=1798960000';
+import {crew,COLOURS} from './crew.js?v=1798960000';
+import {toggleSound,soundOn,listen,cry,mood,anchorBeds,foley,hasBank} from './sound.js?v=1798960000';
 // which moment to show: the part after # in the address
 const SC=SCENES.find(s=>s.key===decodeURIComponent(location.hash.slice(1)))||SCENES[0],{BIG,BUGS,LOOK}=SC,SENSES=rate([...BIG,...BUGS].filter(r=>HUMANS[r[0]]));
 const $=i=>document.getElementById(i),{sin,cos,PI,hypot,min,max,abs,random,sqrt,floor}=Math;
@@ -1056,7 +1056,7 @@ function landing(){const c=CAMP?.home();if(c&&abs(c.x-OFF.x)<1&&abs(c.z-OFF.z)<1
 function land(w){let b=null,bs=-9;for(let i=0;i<(w>1?900:260);i++){const x=kx(OFF.x+rnd(-w,w)),z=kz(OFF.z+rnd(-w,w)),h=ht(x,z);if(h-HIGHT*at(TM,x,z)<.01||h>(LAND.beyond(x,z)>.5?9:.3)||slope(x,z)>.45||solid(x,z,.05,.3)||CAMP?.yards.some(y=>hypot(y.x-x,y.z-z)<.5))continue;let d=min(.9,danger(x,z)),open=w>1?-.12*hypot(x-OFF.x,z-OFF.z):0;for(let a=0;a<6;a++)if(!solid(x+cos(a)*.1,z+sin(a)*.1,.02,.3))open+=.03;open-=min(h,.3)*.8;if(w>1&&d+open+.3>bs){let n=0;for(const o of beasts)if(!o.dead&&o.dom==='land'&&hypot(o.x-x,o.z-z)<1)n++;open+=.025*min(12,n)}if(d+open>bs){bs=d+open;b=[x,z]}}return b} // somewhere safe, but not somewhere empty
 const noRoom=()=>say('No room to stand here','Slide the land to somewhere drier and try again.');
 function goDown(){const p=landing();if(!p)return noRoom();feed(null);menu(false);for(const o of beasts)if(o.q[0]?.cur){o.q=[];o.mind=0}let a=0,bd=9;for(const o of beasts)if(!o.dead&&o.near&&o.dom==='land'&&o.size>.12){const d=hypot(o.x-p[0],o.z-p[1]);if(d<bd&&d>.12){bd=d;a=Math.atan2(-(o.x-p[0]),-(o.z-p[1]))}}
-  look(null);auto=0;ME={x:p[0],z:p[1],y:max(wl(...p),ht(...p)),yaw:a,pit:-.04,v:0,vx:0,vz:0,hp:1,air:1,st:'walk',t:0,step:0,mx:0,my:0};ctl.enabled=false;const k=inAR?U:1;if(inAR){ME.vr=1;ME.win=[uS.value.x,uS.value.y];fitWin(1,1);plantAt=null;W.scale.setScalar(U);frameM.visible=ret.visible=false;$('dot').hidden=$('pad').hidden=true;showTools(false);$('corners').hidden=$('down').hidden=true;cam.near=.1;cam.far=600}else{fit();tiltOn()}S.fog=new T.Fog('#aab',.3*k,1*k);dome.scale.setScalar(k);S.add(dome);plinth.visible=false;document.body.classList.add('walk');$('walk').hidden=$('up').hidden=$('puff').hidden=$('wind').hidden=false;$('sky').hidden=!VIEW;SIGHT?.step(0,true);chipT=0;plantAt=null;CAMP?.enter();stance('walk');clearScent();$('top').classList.add('gone');eP=null;news=performance.now()+6500;hold='\0';roll.hidden=true;$('msg').hidden=false;$('msg').textContent=matchMedia('(pointer:coarse)').matches?'Left thumb walks, push further to run. Drag on the right to look round'+(GYRO?', or turn the phone':'')+'. Hold the round button for everything else.':'W A S D to walk, Shift to run, C to sneak, X to be loud, drag to look. Space uses what you’re holding, B opens your bag, V looks down from above, R opens the menu.';if(CAMP)setTimeout(()=>{if(ME&&!ME.dead&&CAMP.lost())tell('What you were carrying is still lying where you fell.',8000)},7000)}
+  look(null);auto=0;ME={x:p[0],z:p[1],y:max(wl(...p),ht(...p)),yaw:a,pit:-.04,v:0,vx:0,vz:0,hp:1,air:1,st:'walk',t:0,step:0,mx:0,my:0};ctl.enabled=false;const k=inAR?U:1;if(inAR){ME.vr=1;ME.win=[uS.value.x,uS.value.y];fitWin(1,1);plantAt=null;W.scale.setScalar(U);frameM.visible=ret.visible=false;$('dot').hidden=$('pad').hidden=true;showTools(false);$('corners').hidden=$('down').hidden=true;cam.near=.1;cam.far=600}else{fit();tiltOn()}S.fog=new T.Fog('#aab',.3*k,1*k);dome.scale.setScalar(k);S.add(dome);plinth.visible=false;document.body.classList.add('walk');$('walk').hidden=$('up').hidden=$('puff').hidden=$('wind').hidden=false;$('sky').hidden=!VIEW;SIGHT?.step(0,true);chipT=0;plantAt=null;CAMP?.enter();stance('walk');clearScent();$('top').classList.add('gone');eP=null;news=performance.now()+6500;hold='\0';roll.hidden=true;$('msg').hidden=false;$('msg').textContent=matchMedia('(pointer:coarse)').matches?'Left thumb walks, push further to run. Drag on the right to look round'+(GYRO?', or turn the phone. Tilt it to lean out from behind a tree':'')+'. Hold the round button for everything else.':'W A S D to walk, Shift to run, C to sneak, X to be loud, Z and E to lean, drag to look. Space uses what you’re holding, B opens your bag, V looks down from above, R opens the menu.';if(CAMP)setTimeout(()=>{if(ME&&!ME.dead&&CAMP.lost())tell('What you were carrying is still lying where you fell.',8000)},7000)}
 const stance=s=>{if(!ME||ME.dead)return;ME.st=s;for(const b of $('stance').children)b.setAttribute('aria-pressed',b.dataset.s===s)};for(const b of $('stance').children)b.onclick=()=>stance(b.dataset.s);
 addEventListener('keydown',e=>{if(!ME||e.repeat||e.ctrlKey||e.metaKey||e.altKey||document.querySelector('.dlg:not([hidden])')||CAMP?.easel.isOpen)return;const s={c:'sneak',x:'loud'}[e.key.toLowerCase()];if(s)stance(ME.st===s?'walk':s)});
 const tell=(t,ms)=>{news=performance.now()+ms;hold='\0';roll.hidden=true;$('msg').hidden=false;$('msg').textContent=t;$('tick').classList.remove('rare')};
@@ -1185,6 +1185,18 @@ function airNow(dt){const v=W1.v+max(0,gustAt(ME.x,ME.z)-gusty())*.4,u=.004+.32*
   fluff.visible=true;DR.value.x+=W1.x*u*dt;DR.value.z+=W1.z*u*dt;EY.value.set(ME.x,ME.y+EYEH,ME.z);
   // up on the pointer is straight ahead of you
   const w=$('wind'),fy=VIEW?.on?VIEW.yaw:ME.yaw,a=Math.atan2(W1.x*cos(fy)-W1.z*sin(fy),-W1.x*sin(fy)-W1.z*cos(fy)),l=windWord(v),k=w.firstElementChild;k.style.transform='rotate('+(a*180/PI).toFixed(1)+'deg)';k.style.opacity=l==='Still'?.25:1;k.style.setProperty('--w',(1.4+2.2*clamp(v)).toFixed(2));if(w.dataset.l!==l){w.dataset.l=l;w.lastElementChild.textContent=l;w.setAttribute('aria-label','Wind: '+l+'. The arrow shows the way it blows, and takes your smell')}}
+// Tilting the phone to one side leans your head and shoulders out that way, to look round a tree without stepping out. It never turns you, and your feet stay where they are.
+// ME.lean: how far your head has gone, in metres, to the right of the way you face when above 0. Degrees of tilt: nothing under from, all the way at full.
+// The tilt is measured from the nearest way of holding the phone, upright or on its side. Going from one to the other is no lean, so it waits until the phone is level the new way
+const LEAN={from:9,full:32,most:.45};
+function leaning(m,dt){let k=0;if(TLT.ok&&m.tq){const D=180/PI,u=va.set(0,1,0).applyQuaternion(qB.copy(TLT.q).invert()),a=wrap(Math.atan2(-u.x,u.y)-(screen.orientation?.angle??window.orientation??0)/D)*D,s=m.ln||(m.ln={base:Math.round(a/90)*90,a,wait:0,rate:0});
+    s.rate=lerp(s.rate,abs(wrap((a-s.a)/D)*D)/max(dt,.001),min(1,dt*12));s.a=a;let l=wrap((a-s.base)/D)*D;if(abs(l)>62){const q=90*Math.sign(l);s.base+=q;l-=q;s.wait=1}if(abs(l)<LEAN.from)s.wait=0;
+    // held flat there is no telling which way it tilts
+    if(!s.wait&&hypot(u.x,u.y)>.35&&s.rate<110)k=Math.sign(l)*smooth((abs(l)-LEAN.from)/(LEAN.full-LEAN.from))}
+  k=clamp(k+(keys.e?1:0)-(keys.z?1:0),-1,1);if(m.dead||VIEW?.on||m.climb||m.air_)k=0;
+  // your head doesn't go through trunks, rocks or a bank
+  let to=0;const c=cos(m.yaw),s=sin(m.yaw),eye=m.y+(m.eh||EYEH),q=Math.sign(k);for(let i=1;i<=6;i++){const d=abs(k)*LEAN.most*i/6,x=m.x+c*q*(d+.12)/U,z=m.z-s*q*(d+.12)/U;if(stem(x,z,.002)||stand(x,z)>eye-.15/U)break;to=q*d}
+  m.lean=lerp(m.lean||0,to,min(1,dt*9));if(abs(m.lean)<.002&&!to)m.lean=0;return m.lean}
 let aimed=null,aimT=0;function walk(dt){const m=ME;let hx=0,hz=0;
   if(m.vr){if(!m.seen)return;const y=yawOf(PQ);if(!m.p0){m.p0=PP.clone();m.pl=PP.clone();m.wy=y-m.yaw}m.yaw=y-m.wy;
     // a real step is a real step: this place is life size. A sudden jump is the phone losing its place, so that is ignored
@@ -1203,7 +1215,7 @@ let aimed=null,aimT=0;function walk(dt){const m=ME;let hx=0,hz=0;
   const mv=hypot(m.x-ox,m.z-oz);m.v=lerp(m.v,mv/max(dt,.001),min(1,dt*8));const a0=m.step;m.step+=mv/(run?.052:.034);if(floor(m.step)!==floor(a0)&&!wet&&mv>0)TRACKS?.you(m.x,m.z,Math.atan2(-(m.z-oz),m.x-ox),floor(m.step)%2?1:-1);if(floor(m.step)!==floor(a0)&&mv>0)STALK?.stride();if(floor(m.step)!==floor(a0)&&soundOn())foley(wet?'splash':'step',1.75,(run?1:.55)*(m.st==='sneak'?.4:1)*clamp(m.noise||1,.5,1.5),()=>toW([m.x,m.y,m.z]));
   if(!m.dead)shed(m.x,m.z,(CAMP?CAMP.smell():1)*(1-.7*(WILD?WILD.smoky(m.x,m.z):0)),dt);drift(dt,max(0,gustAt(m.x,m.z)-gusty()),rainLv);airNow(dt);footing(m,dt,run);const bob=sin(m.step*2*PI)*min(1,m.v*14)*(run?.0016:.0009);if(!m.dead)m.hp=min(1,m.hp+dt*.014*(CAMP?CAMP.heal():1));m.red=max(0,(m.red||0)-dt*.8);$('hurt').style.opacity=m.dead?1:clamp((1-m.hp)*.8+m.red*.6);$('puff').firstChild.style.transform='scaleX('+m.air.toFixed(2)+')';$('puff').style.opacity=m.air>.99?0:1;
   if(m.dead){m.dead-=dt;m.fall=min(1,(m.fall||0)+dt*1.6);if(m.dead<=0){const e=m.end;goUp();fromDesk?say(...e,'Back to my desk',()=>onDesk(true)):say(...e)}if(!ME)return}
-  OFF.x=kx(m.x);OFF.z=kz(m.z);m.cr=lerp(m.cr||0,S_.low,min(1,dt*7));if(m.vr&&m.p0)m.eh=EYEH+(PP.y-m.p0.y)/U;const eh=lerp(m.vr?clamp(EYEH+(PP.y-m.p0.y)/U,.25/U,2.6/U):m.eh=max(EYEH-m.cr/U,.26/U+max(0,wl(m.x,m.z)-m.y)),.018,m.fall||0);E3.set(m.x-OFF.x,m.y+eh+(m.vr?0:bob),m.z-OFF.z);
+  OFF.x=kx(m.x);OFF.z=kz(m.z);m.cr=lerp(m.cr||0,S_.low,min(1,dt*7));const out=m.vr?0:leaning(m,dt);if(m.vr&&m.p0)m.eh=EYEH+(PP.y-m.p0.y)/U;const eh=lerp(m.vr?clamp(EYEH+(PP.y-m.p0.y)/U,.25/U,2.6/U):m.eh=max(EYEH-m.cr/U-(1-sqrt(1-out*out))/U,.26/U+max(0,wl(m.x,m.z)-m.y)),.018,m.fall||0);E3.set(m.x-OFF.x+cos(m.yaw)*out/U,m.y+eh+(m.vr?0:bob),m.z-OFF.z-sin(m.yaw)*out/U);
   if(m.vr){W.quaternion.setFromAxisAngle(Yx,m.wy);W.scale.setScalar(U);W.position.copy(E3).multiplyScalar(-U).applyQuaternion(W.quaternion).add(PP);dome.position.copy(PP);dome.quaternion.copy(W.quaternion);vb.set(0,0,-1).applyQuaternion(PQ).applyAxisAngle(Yx,-m.wy)}
   else{cam.position.copy(E3);if(m.tq){// the drag's up and down is about a level line, however the phone is held, and never tips you over backwards
       const p=pitchOf(m.tq),y=yawOf(m.tq);m.tp=clamp(m.tp,min(0,-STEEP-p),max(0,STEEP-p));cam.quaternion.setFromAxisAngle(Yx,m.ty).multiply(qA.setFromAxisAngle(va.set(cos(y),0,-sin(y)),m.tp)).multiply(m.tq).multiply(qA.setFromAxisAngle(Zx,(m.fall||0)*1.1))}else cam.rotation.set(m.pit,m.yaw,(m.fall||0)*1.1,'YXZ');cam.updateMatrixWorld();cam.getWorldDirection(vb);dome.position.copy(E3)}
