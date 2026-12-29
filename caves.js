@@ -4,8 +4,8 @@
 //
 // The places in LIST were found by tools/make-caves.mjs: dry spots at the foot of steep slopes with enough rock overhead. [x, z, way in, seed, sort]
 // sort: 0 a short shelter, 1 a cave with one room, 2 a longer one with a low back part
-import {LIST} from './cave-list.js?v=1798700000';
-import {height,fbm} from './land.js?v=1798700000';
+import {LIST} from './cave-list.js?v=1798900000';
+import {height,fbm} from './land.js?v=1798900000';
 const {hypot,min,max,abs,sqrt,sin,cos,PI,exp,floor}=Math;
 const lerp=(a,b,t)=>a+(b-a)*t,clamp=(v,a=0,b=1)=>min(b,max(a,v)),smooth=t=>{t=clamp(t);return t*t*(3-2*t)};
 const M=1/22; // one metre
@@ -57,6 +57,8 @@ export function den(surface){let near=[];
     roof(x,z){const o=near.length?at(x,z):null;if(!o)return 9;const r=o.c.roof(o,x,z);return surface(x,z)>r?r:9},
     // how far in from the mouth, 0 out of doors
     depth(x,z){const o=near.length?at(x,z):null;return o?max(0,o.t-o.c.tm)*o.c.len:0},
+    // how dark it is on account of being in a cave, 0 out of doors to nearly 1. It fades the same way as the light does in cave-view.js
+    dark(x,z){return 1-exp(-D.depth(x,z)/(3.4*M))},
     // is there a rock wall between two spots that are close together?
     wall(ax,az,bx,bz){if(!near.length)return false;const a=at(ax,az)?.c,b=at(bx,bz)?.c;return a!==b&&!!(a&&D.under(ax,az)||b&&D.under(bx,bz))},
     // or anywhere along the line between two spots further apart?

@@ -1,27 +1,27 @@
 import * as T from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
-import {BUGGROUP,RARITY} from './cast.js?v=1798700000';
-import {SCENES} from './scenes.js?v=1798700000';
-import * as LAND from './land.js?v=1798700000';
-import {den,CAVES} from './caves.js?v=1798700000';
-import {caveView,CUTGL,cutUniforms} from './cave-view.js?v=1798700000';
-import {ground as makeGround} from './ground.js?v=1798700000';
-import {far as makeFar} from './far.js?v=1798700000';
-import {HUMANS,humanLine} from './humans.js?v=1798700000';
-import {windSeed,wind as W1,TOP,blow,windWord,shed,drift,clearScent,cloud,whiff,scentAt,track,carry} from './scent.js?v=1798700000';
-import {rate,senseLine} from './senses.js?v=1798700000';
-import {camp} from './camp.js?v=1798700000';import {wheel} from './wheel.js?v=1798700000';
-import {tracks as makeTracks,heading} from './tracks.js?v=1798700000';
-import {sheets} from './traits.js?v=1798700000';
-import {foodweb} from './foodweb.js?v=1798700000';
-import {herds} from './herds.js?v=1798700000';
-import {wildfire} from './wild.js?v=1798700000';
-import {stalk,WADE,STANCE} from './stalk.js?v=1798700000';
-import {sight as makeSight} from './sight.js?v=1798700000';
-import {sky as makeSky,veil} from './sky.js?v=1798700000';
-import {net} from './net.js?v=1798700000';
-import {crew,COLOURS} from './crew.js?v=1798700000';
-import {toggleSound,soundOn,listen,cry,mood,anchorBeds,foley,hasBank} from './sound.js?v=1798700000';
+import {BUGGROUP,RARITY} from './cast.js?v=1798900000';
+import {SCENES} from './scenes.js?v=1798900000';
+import * as LAND from './land.js?v=1798900000';
+import {den,CAVES} from './caves.js?v=1798900000';
+import {caveView,CUTGL,cutUniforms} from './cave-view.js?v=1798900000';
+import {ground as makeGround} from './ground.js?v=1798900000';
+import {far as makeFar} from './far.js?v=1798900000';
+import {HUMANS,humanLine} from './humans.js?v=1798900000';
+import {windSeed,wind as W1,TOP,blow,windWord,shed,drift,clearScent,cloud,whiff,scentAt,track,carry} from './scent.js?v=1798900000';
+import {rate,senseLine} from './senses.js?v=1798900000';
+import {camp} from './camp.js?v=1798900000';import {wheel} from './wheel.js?v=1798900000';
+import {tracks as makeTracks,heading} from './tracks.js?v=1798900000';
+import {sheets} from './traits.js?v=1798900000';
+import {foodweb} from './foodweb.js?v=1798900000';
+import {herds} from './herds.js?v=1798900000';
+import {wildfire} from './wild.js?v=1798900000';
+import {stalk,WADE,STANCE} from './stalk.js?v=1798900000';
+import {sight as makeSight} from './sight.js?v=1798900000';
+import {sky as makeSky,veil} from './sky.js?v=1798900000';
+import {net} from './net.js?v=1798900000';
+import {crew,COLOURS} from './crew.js?v=1798900000';
+import {toggleSound,soundOn,listen,cry,mood,anchorBeds,foley,hasBank} from './sound.js?v=1798900000';
 // which moment to show: the part after # in the address
 const SC=SCENES.find(s=>s.key===decodeURIComponent(location.hash.slice(1)))||SCENES[0],{BIG,BUGS,LOOK}=SC,SENSES=rate([...BIG,...BUGS].filter(r=>HUMANS[r[0]]));
 const $=i=>document.getElementById(i),{sin,cos,PI,hypot,min,max,abs,random,sqrt,floor}=Math;
@@ -218,7 +218,7 @@ function makePlants(){
   // where things grow
   if(BIGLAND){stockPlants();return}
   let s=3;const r=()=>(s=(s*16807)%2147483647)/2147483647;
-  for(let k=0;k<90000;k++){const x=(r()*2-1)*2.9,z=(r()*2-1)*2.9,h=ht(x,z);if(h<.0035||slope(x,z)>1.6)continue;const put=(t,sz,sy=1)=>plants[t].list.push([x,h,z,sz,r()*6.3,sy]);SC.sow(r,put,{x,z,h,sl:slope(x,z),H:HX},(t,sz)=>{if(trees.length>1500||trees.some(t=>hypot(t.x-x,t.z-z)<.036))return;put(t,sz);trees.push({x,z,y:h,h:sz,r:sz*.03})})}}
+  for(let k=0;k<90000;k++){const x=(r()*2-1)*2.9,z=(r()*2-1)*2.9,h=ht(x,z);if(h<.0035||slope(x,z)>1.6)continue;const put=(t,sz,sy=1)=>plants[t].list.push([x,h,z,sz,r()*6.3,sy]);SC.sow(r,put,{x,z,h,sl:slope(x,z),H:HX},(t,sz)=>{if(trees.length>1500||trees.some(t=>hypot(t.x-x,t.z-z)<.036))return;put(t,sz);trees.push({x,z,y:h,h:sz,r:sz*.03,k:t})})}}
 // everything growing on the ground held here, from the tiles it came with
 const nook=(x,z)=>{if(DEN.at(x,z))return true;for(const c of DEN.near)if(hypot(x-c.front[0],z-c.front[1])<.11)return true;return false}; // nothing grows in a cave or right in its mouth
 function stockPlants(){for(const k in plants)plants[k].list.length=0;trees.length=0;for(const t of GR.held){for(const k in t.plants){const L=plants[k].list;for(const p of t.plants[k])if(!DEN.near.length||!nook(p[0],p[2]))L.push(p)}for(const o of t.trees)if(!DEN.near.length||!nook(o.x,o.z))trees.push(o)}obsG=null;plantAt=null}
@@ -1210,7 +1210,7 @@ function died(b,fresh){b.dead=1;b.dt=0;b.q=[];b.v=0;b.txt='Dead';if(fresh&&b.nea
 let met=0;function connect(){NET=net({inside,moves:()=>GR.moves,treeAt:LAND.treeAt,land:[LAND.WORLD,...[-90,-50,-10,20,60].map(v=>Math.round(LAND.height(v,v*.7)*1e4))],beasts,trees,me:()=>ME,view:()=>OFF,above:()=>!!VIEW?.on,time:()=>time,day:()=>day,setDay:v=>{day=v},
     // clocks only ever go forward, to whoever's is furthest on
     clock:(t,d)=>{const e=t-time;if(e>1.5)time=t;else if(e>.02)time+=e*.15;if(d!==null){const q=((d-day+1.5)%1)-.5;if(abs(q)>.004)day=(day+(abs(q)>.03?q:q*.15)+1)%1}},
-    sky:windSeed,held:()=>max(0,CAMP.HOLDS.indexOf(CAMP.data.held||'')),name:()=>CREW.name,camp:CAMP,wild:WILD,died,born:b=>b.revive(),fresh:b=>b.anew(b.x,b.z,b.home,.45),web:WEB,
+    sky:windSeed,held:()=>max(0,CAMP.HOLDS.indexOf(CAMP.holding())),name:()=>CREW.name,camp:CAMP,wild:WILD,died,born:b=>b.revive(),fresh:b=>b.anew(b.x,b.z,b.home,.45),web:WEB,
     called:(b,type,loud,mean)=>{b.voc=time+(type==='chirp'?.35:type==='talk'?1.4:.9);spread(b,loud,mean,0);voiceOf(b,type,loud)},bolt:thunder,
     came:p=>{tell(p.name+' is here',5000);if(CREW.guest&&!met&&!NET.ready){met=1;if(!ME)travel(p.walk?p.x:p.ox,p.walk?p.z:p.oz)}},left:p=>{if(p.ok)tell(p.name+' has gone',5000)},differs:p=>CREW.differs(p),changed:s=>CREW.changed(s)});CREW.start(NET)}
 const CREW=crew({$,on:!!SC.BUGS.length,tell:(t,ms)=>tell(t,ms),metres:d=>Math.round(d*U),me:()=>ME,menu:v=>menu(v)});
@@ -1254,12 +1254,12 @@ const bar=v=>$('load').querySelector('b').style.width=v*100+'%',tick=()=>new Pro
   if(SC.BUGS.length)WHEEL=wheel({me:()=>ME,camp:()=>CAMP,stance}),CAMP=camp({inside,shut:()=>WHEEL.shut(),ht,hw,wl,slope,woodAt,wetAt:(x,z)=>at(FR,x,z),salt:(x,z,d=.1)=>coast(x,z)<d,bones:bonesG,skeletons:()=>[...relics.map(r=>r.o),...beasts.filter(b=>b.bn).map(b=>b.bn)],wetSeason:()=>wetSeason(today()),DEN,trees,plants,beasts,solid,wor,W,S,OFF,HUMANS,clip,PX,TIME,WD,WX,light:mistCol,extra:readTracks,learn:(...a)=>STALK?.learn(...a),keep:()=>STALK?.keep(),carry,nose:b=>noseOf(b),disturb:(...a)=>STALK?.disturb(...a),ripple,rain:()=>rainLv,night:()=>night,dark:()=>max(night,gloom),now:()=>time,me:()=>ME,nearL:()=>nearL,blocked:()=>{obsG=null},mine,take,friends,myName:()=>CREW.name,world:CREW.world,
     sound:(k,m,v,p)=>{if(soundOn()&&onT(p,1.05))foley(k,m,v,()=>toW(p))},splash,call,flee,after,tell,die,press,wide:()=>ME?.vr?1:min(1,innerWidth/innerHeight*1.15),
     look:()=>(ME.vr?vc.set(0,0,-1).applyQuaternion(PQ).applyAxisAngle(Yx,-ME.wy):cam.getWorldDirection(vc)).clone(),eye:o=>{if(VIEW?.on)o.scale.setScalar(1e-6);else if(ME.vr){o.position.copy(PP);o.quaternion.copy(PQ);o.scale.setScalar(U)}else{o.position.copy(cam.position);o.quaternion.copy(cam.quaternion);o.scale.setScalar(1)}}});
-  if(SC.BUGS.length&&CAMP)STALK=stalk({inside,mine,take,ht,hw,wl,beasts,plants,HUMANS,SENSES,EYE,woodAt,wetAt:(x,z)=>at(FR,x,z),wetness:()=>WX.value.w,rain:()=>rainLv,now:()=>time,me:()=>ME,nearL:()=>nearL,loose:()=>CAMP.near,torch:()=>!!CAMP.data.bag.torch,skill:()=>CAMP.skill('stalk'),practise:()=>CAMP.practise('stalk',1),harm:CAMP.harm,splash:()=>CAMP.splash(1),press,flee,noticed,standoff,sound:(k,m,v,p)=>{if(soundOn()&&onT(p,1.05))foley(k,m,v,()=>toW(p))},cry:()=>{if(soundOn())cry('you','shout',.8,1.75,()=>toW([ME.x-sin(ME.yaw)*.02,ME.y+.07,ME.z-cos(ME.yaw)*.02]))}});
+  if(SC.BUGS.length&&CAMP)STALK=stalk({inside,mine,take,ht,hw,wl,beasts,plants,HUMANS,SENSES,EYE,woodAt,wetAt:(x,z)=>at(FR,x,z),wetness:()=>WX.value.w,rain:()=>rainLv,now:()=>time,me:()=>ME,nearL:()=>nearL,loose:()=>CAMP.near,torch:()=>CAMP.flaming()>.2,skill:()=>CAMP.skill('stalk'),practise:()=>CAMP.practise('stalk',1),harm:CAMP.harm,splash:()=>CAMP.splash(1),press,flee,noticed,standoff,sound:(k,m,v,p)=>{if(soundOn()&&onT(p,1.05))foley(k,m,v,()=>toW(p))},cry:()=>{if(soundOn())cry('you','shout',.8,1.75,()=>toW([ME.x-sin(ME.yaw)*.02,ME.y+.07,ME.z-cos(ME.yaw)*.02]))}});
   TRACKS=makeTracks({friend:k=>PALS.find(b=>b.slot===k)?.name||NET?.peers.get(k)?.name,ht,hw,BIG,TIME,uO,uS,light:mistCol,wor,OFF,sizeOf,wetAt:(x,z)=>at(FR,x,z),felt:(x,z)=>at(TM,x,z),strand:()=>strand,high:()=>HIGHT,wetSeason:()=>wetSeason(today()),wetness:()=>WX.value.w,rain:()=>rainLv,now:()=>time,snowAt:SC.snowfall?snowAt:null});beasts.forEach((b,i)=>b.no=i);if(CAMP)STALK?.recall(CAMP.data.mem);
-  if(SC.BUGS.length&&BIGLAND)CAVE=caveView({DEN,wor,W,clip,uH:{value:hTex},uO,uD:()=>({value:dTex}),HLSL,noise,me:()=>ME&&!ME.dead&&!ME.top?{x:ME.x,z:ME.z,torch:!!CAMP?.data.bag.torch}:null,fires:()=>CAMP?CAMP.data.fires.filter(f=>f.fuel>0):[],bug:bugGeo('roach',['#2a1a10','#5a3a20'])});
+  if(SC.BUGS.length&&BIGLAND)CAVE=caveView({DEN,wor,W,clip,uH:{value:hTex},uO,uD:()=>({value:dTex}),HLSL,noise,me:()=>ME&&!ME.dead&&!ME.top?{x:ME.x,z:ME.z,torch:CAMP?.flaming()>.2}:null,fires:()=>CAMP?CAMP.data.fires.filter(f=>f.fuel>0):[],bug:bugGeo('roach',['#2a1a10','#5a3a20'])});
   if(SC.BUGS.length){HERDS=herds({mine,beasts,REG,ht,slope,coast,solid,wetAt:(x,z)=>at(FR,x,z),felt:(x,z)=>at(TM,x,z),today,year:TIDE.year,wettest:TIDE.wettest});WEB.start();HERDS.start();
     const veg=(x,z)=>{const d=vTex.image.data,q=GR.cell(VM,x,z)*4,i=GR.cell(N,x,z),lit=max(0,T.DataUtils.fromHalfFloat(hTex.image.data[i*2+1]));return d[q]/255*.95+d[q+1]/255*.25+lit*.6};
     WILD=wildfire({mine,friends,tends,GR,ht,hw,veg,salt:(x,z)=>coast(x,z)<.05,wetAt:(x,z)=>at(FR,x,z),worn:(x,z)=>TRF[GR.cell(TN,x,z)*2+1],wetness:()=>WX.value.w,wetSeason:()=>wetSeason(today()),rising:()=>wetSeason(today()+1)>wetSeason(today()),daySecs:TIDE.daySecs,rain:()=>rainLv,night:()=>night,wind:W1,carry,beasts,me:()=>ME,OFF,wor,PX,TIME,WD,WX,uO,uS,light:mistCol,scale:()=>W.scale.x,die,
       camp:()=>CAMP.data,dry:(x,z)=>hw(x,z)>-.025&&slope(x,z)<1,hadFire:()=>{const D=CAMP.data;return!!(D.hadFire||D.fires.some(f=>f.fuel>0)||D.bag.embers||D.bag.torch)},strikeTree:(x,z)=>CAMP.strike(x,z),
       fires:()=>CAMP.data.fires,walls:()=>CAMP.data.walls,charred:()=>{charT=1},thunder:p=>{thunder(p);NET?.tell('bolt',...p)},sound:(k,m,v,p)=>{if(soundOn()&&onT(p,1.05))foley(k,m,v,()=>toW(p))}});uF.value=WILD.tex;CAMP.sources.push(WILD.sources);CAMP.clock=false;connect()}
-  window.P={walkT:dt=>walk(dt),LAND,GR,DEN,CAVES,get CAVE(){return CAVE},R,travel,SIGHT,VIEW,get NET(){return NET},PALS,CREW,WEB,shift:d=>{tideShift+=d},today,TRAITS:WEB&&sheets(BIG,BUGS),quick(dt){time+=dt;tideShift+=dt/TIDE.daySecs;day=(day+dt*(day>.8||day<.22?.42/48:.58/DAY))%1;light();nearL=[];for(const b of beasts){b.near=false;if(b.away)continue;try{b.step(dt,false)}catch(e){slip(b,e)}}HERDS?.step(dt);WEB?.step(dt)},CAMP,STALK,stance,quietAt,omens,get prowlers(){return PROWLERS},danger,landing,tell,get day(){return day},get ME(){return ME},TIDE,TM,tideAt,tideTxt,today,wl,hw,get sea(){return SEA*U},get surge(){return surge},set tideShift(d){tideShift=d},get tideShift(){return tideShift},goDown,goUp,prowl,meets,noticed,aware,HUMANS,SENSES,clear,solid,BOOK,spot,openList,haunt,TRF,carpet,relics,TRACKS,HERDS,WILD,wetSeason,setQ,wor,holdFood,get food(){return food},feed,get time(){return time},voiceOf,gustAt,eyes,noses,tracks,noseOf,wind:W1,cloud,whiff,scentAt,WD,hasBank,call,setOnCall,WX,beasts,swarms,OFF,cam,ctl,goTo,look,sim,BIG,BUGS,ht,set day(v){day=v},W,R,S,frame,bodyGeo,get focus(){return focus}};$('load').hidden=true;GR.onMove=groundMoved;{let d=0;try{d=sessionStorage.getItem('desk');sessionStorage.removeItem('desk')}catch{}if(d){say(SC.title+' is ready','Point the phone at your desk again.');const o=$('say').children[2],f=o.onclick;o.textContent='Put it on my desk';o.onclick=()=>{o.textContent='OK';o.onclick=f;$('say').hidden=true;$('ar').click()}}}R.setAnimationLoop(frame)})().catch(e=>{$('load').firstElementChild.textContent='Something went wrong: '+e.message;console.error(e.stack||e)});
+  window.P={walkT:dt=>walk(dt),DEN,CAVES,get CAVE(){return CAVE},R,trees,plants,LAND,GR,travel,SIGHT,VIEW,get NET(){return NET},PALS,CREW,WEB,shift:d=>{tideShift+=d},today,TRAITS:WEB&&sheets(BIG,BUGS),quick(dt){time+=dt;tideShift+=dt/TIDE.daySecs;day=(day+dt*(day>.8||day<.22?.42/48:.58/DAY))%1;light();nearL=[];for(const b of beasts){b.near=false;if(b.away)continue;try{b.step(dt,false)}catch(e){slip(b,e)}}HERDS?.step(dt);WEB?.step(dt)},CAMP,STALK,stance,quietAt,omens,get prowlers(){return PROWLERS},danger,landing,tell,get day(){return day},get ME(){return ME},TIDE,TM,tideAt,tideTxt,today,wl,hw,get sea(){return SEA*U},get surge(){return surge},set tideShift(d){tideShift=d},get tideShift(){return tideShift},goDown,goUp,prowl,meets,noticed,aware,HUMANS,SENSES,clear,solid,BOOK,spot,openList,haunt,TRF,carpet,relics,TRACKS,HERDS,WILD,wetSeason,setQ,wor,holdFood,get food(){return food},feed,get time(){return time},voiceOf,gustAt,eyes,noses,tracks,noseOf,wind:W1,cloud,whiff,scentAt,WD,hasBank,call,setOnCall,WX,beasts,swarms,OFF,cam,ctl,goTo,look,sim,BIG,BUGS,ht,set day(v){day=v},W,R,S,frame,bodyGeo,get focus(){return focus}};$('load').hidden=true;GR.onMove=groundMoved;{let d=0;try{d=sessionStorage.getItem('desk');sessionStorage.removeItem('desk')}catch{}if(d){say(SC.title+' is ready','Point the phone at your desk again.');const o=$('say').children[2],f=o.onclick;o.textContent='Put it on my desk';o.onclick=()=>{o.textContent='OK';o.onclick=f;$('say').hidden=true;$('ar').click()}}}R.setAnimationLoop(frame)})().catch(e=>{$('load').firstElementChild.textContent='Something went wrong: '+e.message;console.error(e.stack||e)});
