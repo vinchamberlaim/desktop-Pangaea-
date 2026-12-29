@@ -28,7 +28,7 @@ import {sky as makeSky,veil} from './sky.js?v=1822300000';
 import {net} from './net.js?v=1822300000';
 import {crew,colour} from './crew.js?v=1822300000';
 import {faces,head as faceOf,told as faceTold,MOOD} from './face.js?v=1822300000';
-import {toggleSound,soundOn,listen,cry,mood,anchorBeds,foley as foley_,hasBank} from './sound.js?v=1822300000';
+import {keepSound,soundOn,listen,cry,mood,anchorBeds,foley as foley_,hasBank} from './sound.js?v=1822300000';
 // which moment to show: the part after # in the address
 const SC=SCENES.find(s=>s.key===decodeURIComponent(location.hash.slice(1)))||SCENES[0],{BIG,BUGS,LOOK}=SC,SENSES=rate([...BIG,...BUGS].filter(r=>HUMANS[r[0]]));
 const $=i=>document.getElementById(i),{sin,cos,PI,hypot,min,max,abs,random,sqrt,floor}=Math;
@@ -1070,7 +1070,7 @@ const EYE=[0,9,0];let eP=null,eV=0,eT=0,minds=0;const eW=new T.Vector3;function 
   minds=0;for(const b of beasts)if(b.q[0]?.mind)minds++;const far2=inAR&&!ME?2:1.15;for(const b of beasts)if(b.near&&!b.dead&&!b.bad){const q=hypot(b.x-e[0],(b.y||0)-e[1],b.z-e[2])-b.size*.4,k=clamp(1-q/rch),a=clamp(1-q/far2);try{if(a>0)b.notice(a,eV,d);if(k>0||a>.22||a>0&&b.q[0]?.cur||b.wary>0)b.eyed(EYE,k,eV,d,a)}catch(x){slip(b,x)}}}
 const earM=new T.Matrix4;function hear(){const c=inAR?R.xr.getCamera():cam,up=VIEW?.on; // your ears stay with your body
   if(up)earM.makeRotationY(ME.yaw).setPosition(ME.x-OFF.x,ME.y+EYEH,ME.z-OFF.z).premultiply(W.matrixWorld);listen(up?earM:c.matrixWorld,W.scale.x*(inAR&&!ME?1:2.4));anchorBeds(toW);busy(min(1,(performance.now()-folP)/1000));folP=performance.now();if(time<moodT)return;moodT=time+.2;const x=up?ME.x:focus?focus.x:OFF.x,z=up?ME.z:focus?focus.z:OFF.z;const hush=up&&!ME.top?Math.exp(-DEN.depth(x,z)*7):1;mood({wind:hush*clamp((ht(x,z)-.2)*1.6+(SC.snowfall?.45:0)),bugs:SC.BUGS.length?(night*.8+.05)*(1-.92*quietAt(x,z)):0,rain:rainLv*hush,gust:p=>p?gustAt(p[0],p[2])+rainLv*.18:gustAt(x,z),find:findSpot,still:(k,p)=>onT(p,1)})}
-$('snd').onclick=async()=>{const on=await toggleSound();lab('snd',on?'Sound on':'Sound');$('snd').setAttribute('aria-pressed',on)};
+const sndLab=()=>{lab('snd',soundOn()?'Sound on':'Sound off');$('snd').setAttribute('aria-pressed',soundOn())};sndLab();$('snd').onclick=()=>{keepSound();sndLab()};
 /* ---------------- down there: you, at your true size, on foot ---------------- */
 let ME=null,best=0;try{best=+localStorage.getItem('lasted')||0}catch{}
 const CALM=matchMedia('(prefers-reduced-motion: reduce)'),EYEH=1.62/U,keys={},clear=(x,z)=>{const h=hw(x,z);return inside(x,z,REACH)&&h>-WADE&&!stem(x,z,.012)};
