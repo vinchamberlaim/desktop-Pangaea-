@@ -55,12 +55,15 @@ export function sky(G){
       if(!o){o=new T.Mesh(G.body(m.b),new T.MeshBasicMaterial({transparent:true,fog:false,clippingPlanes:clip}));o.frustumCulled=false;o.renderOrder=6;wor.add(o);ghosts.set(key,o)}
       o.visible=true;o.position.set(m.x,max(m.y,wl(m.x,m.z)-.004),m.z);o.rotation.y=m.yaw;o.scale.setScalar(m.b.k*m.g);o.material.color.copy(ochre).multiplyScalar(lerp(1,.4,G.night()));o.material.opacity=k*lerp(.8,.2,sight.fade(m))}}
 
+  // on your feet, or flat on your back in bed with your head the way the bed lies
+  function rest(m){const l=m.lie,r=you.ring;if(l){you.position.set(m.x-sin(l.yaw)*.86/22,m.y+(l.top+.12)/22,m.z-cos(l.yaw)*.86/22);you.rotation.set(PI/2,l.yaw,0,'YXZ');r.position.set(0,.86,-.1);r.rotation.x=-PI/2}else{you.position.set(m.x,ht(m.x,m.z),m.z);you.rotation.set(0,saved.yaw,0,'YXZ');r.position.set(0,.1,0);r.rotation.x=0}}
+
   /* ---------------- going up and coming down ---------------- */
   // choosing: your last character is dead, and you are looking for where the next one starts
   function up(choosing){const m=G.me();if(on||!m||m.dead&&!choosing||!choosing&&G.busy())return false;on=true;leaving=false;k=0;hp0=m.hp;saved={yaw:m.yaw,fogs:G.fogs.map(o=>o.visible),near:S.fog.near,far:S.fog.far,bg:S.background};
     d=D=SKY.start*(m.vr?1:innerWidth<innerHeight?1.35:1);yaw=m.yaw;m.mx=m.my=0;for(const i in keys)delete keys[i];for(const i in P)delete P[i];
     G.look(null);G.fit(SKY.window);G.replant();for(const o of G.fogs)o.visible=false;S.fog.near=1e3;S.fog.far=2e3;G.dome.visible=false;document.body.classList.add('sky');$('skypad').hidden=false;$('up').hidden=!m.seek;document.body.classList.toggle('seek',!!m.seek);label(true);
-    q0.copy(cam.quaternion);set={x:OFF.x,z:OFF.z};you.visible=true;you.position.set(m.x,ht(m.x,m.z),m.z);you.rotation.y=m.yaw;
+    q0.copy(cam.quaternion);set={x:OFF.x,z:OFF.z};you.visible=true;rest(m);
     if(m.vr){const e=G.head();vr={x:e.x-sin(m.yaw+m.wy)*.9,y:e.y-1.05,z:e.z-cos(m.yaw+m.wy)*.9,wy:m.wy};yaw=0}
     sight.step(0,true);sight.paint(0,true);if(m.seek)for(const o of you.children)o.visible=o===you.ring;else if(!G.told.sky){G.told.sky=1;G.tell(matchMedia('(pointer:coarse)').matches?'Drag to look across the land, pinch to rise or sink, twist to turn.':'W A S D or drag to move, wheel to rise or sink, Q and E to turn, V to come down.',7000)}return true}
   const label=u=>{$('sky').setAttribute('aria-pressed',u);$('sky').lastElementChild.textContent=!u?'Look down from above':G.me()?.seek?'Start here':'Back down'};
@@ -116,7 +119,7 @@ export function sky(G){
     // the cloud takes the colour of the light on it
     const c=VEIL.fwC.value,l=G.light;c.x=lerp(clamp(l.x*.92),.1,n*.55);c.y=lerp(clamp(l.y*.95),.13,n*.55);c.z=lerp(clamp(l.z*.97),.2,n*.55);c.w=smooth(k*1.6);
     G.aim(gy);if(!m.vr){cloud.setRGB(c.x,c.y,c.z,T.SRGBColorSpace);S.background=cloud}
-    if(!m.seek)you.position.y=ht(m.x,m.z);you.ring.material.opacity=.45+.3*sin(G.now()*2.4);you.ring.scale.setScalar(max(1,d*.9));sight.paint(dt);remember()}
+    if(!m.seek)rest(m);you.ring.material.opacity=.45+.3*sin(G.now()*2.4);you.ring.scale.setScalar(max(1,d*.9));sight.paint(dt);remember()}
   // the last thing before drawing: where the table has ended up
   function place(){if(!on)return;W.updateWorldMatrix(true,false);VEIL.fwM.value.elements.set(mt.copy(W.matrixWorld).invert().elements);const o=VEIL.fwO.value;o.x=OFF.x;o.y=OFF.z;o.z=o.w=SKY.window;const s=VEIL.fwS.value;s.x=G.now();s.y=sight.H;s.z=G.GR.x;s.w=G.GR.z}
 

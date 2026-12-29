@@ -23,7 +23,7 @@ export function wheel({me,camp,stance}){
   const B=$('held'),R=$('ring'),btn=(k,n,f,sub)=>({k,n,f,sub});let open=null,on=-1,press=null,skip=0;
   const things=()=>[btn('hand','Empty hands',()=>camp().takeUp('')),...camp().holds().map(h=>btn(h.k,h.n,()=>camp().takeUp(h.k)))];
   // eight places, always in the same spot so that your thumb can learn them. null leaves a gap. The first is straight up, then clockwise
-  const spots=()=>{const st=me().st,more=camp().acts;return[
+  const spots=()=>{const st=me().lie?'crawl':me().st,more=camp().acts;return[
     more.length?btn('here','Do here',0,()=>camp().acts.map((o,i)=>btn('hand',o.n,()=>camp().pick(o.n)))):null,
     camp().holds().length?btn(camp().data.held||'hand','Hold',0,things):null,
     btn('bag','Bag',()=>$('pack').click()),

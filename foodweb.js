@@ -12,9 +12,9 @@
 // Plants, bugs and small water life are only numbers, one of each for every patch, where 1 is the usual amount. The animals nobody is near:
 // each is looked at about once a second, and a hunter's search for prey happens only when it's hungry.
 // Hunger: 0 is full, 1 is hungry and looking, 2 is dead. All times are in days of this world, and a day is about five minutes.
-import {sleeps,asleep,SLEEP} from './winter.js?v=1807300000';
-import {tenant} from './caves.js?v=1807300000';
-import {TRAITS,COUNTRY,fits} from './traits.js?v=1807300000';
+import {sleeps,asleep,SLEEP} from './winter.js?v=1809300000';
+import {tenant} from './caves.js?v=1809300000';
+import {TRAITS,COUNTRY,fits} from './traits.js?v=1809300000';
 const {hypot,min,max,abs,random,floor,sin,cos,round,ceil,sqrt,exp,PI}=Math,rnd=(a,b)=>a+random()*(b-a),clamp=(v,a=0,b=1)=>min(b,max(a,v)),M=1/22;
 export const RULES={
   scale:1,          // every territory times this. They are far smaller than in life, so that a place with its own animals is never far off
@@ -80,13 +80,13 @@ export function foodweb(G){
   // it has been left to itself for a while: what was eaten has grown back, and there are about as many animals as such a place holds
   function rest(p){const d=max(0,today()-p.t);p.t=today();if(d<.05)return;const to=(v,y)=>1+(v-1)*exp(-d*y);p.green=to(p.green,.1);p.fry=to(p.fry,.35);p.salt=to(p.salt,.35);for(let i=0;i<p.bugs.length;i++)p.bugs[i]=to(p.bugs[i],.5);tally(p);if(d<1)return;
     survey(p);const n={},k=1-exp(-d/15);for(const o of p.notes.values()){n[o.id]=(n[o.id]||0)+1;if(n[o.id]>(p.hope[o.id]||0)+1&&random()<k)drop(p,o)}
-    p.homes.forEach(([id,x,z,far])=>{if((n[id]||0)<p.hope[id]&&random()<k){n[id]=(n[id]||0)+1;write(p,{q:G.name(),id,x,z,far,n:1})}})}
+    p.homes.forEach(([id,x,z,far])=>{if(G.lived?.(x,z))return;if((n[id]||0)<p.hope[id]&&random()<k){n[id]=(n[id]||0)+1;write(p,{q:G.name(),id,x,z,far,n:1})}})}
   const TELL=[];const write=(p,o)=>{p.notes.set(o.q,o);TELL.push({a:[p.k,jot(o)]})},drop=(p,o)=>{if(p.notes.delete(o.q))TELL.push({d:[p.k,o.q]})};
   const f3=v=>+v.toFixed(3),jot=o=>o.n?[o.q,o.id,f3(o.x),f3(o.z),o.far]:[o.q,o.id,f3(o.x),f3(o.z),0,f3(o.t),...[o.grow,o.hunger,...o.home,o.child,o.age,o.sex,o.span,o.tame||0].map(f3),o.at?o.at==='wet'?2:1:0,...(o.at?o.sh.map(f3):o.mem?[0,0,0]:[]),...(o.mem||[]).map(f3)];
   const num=(v,a,b)=>typeof v==='number'&&v>=a&&v<=b,open=L=>{if(!Array.isArray(L)||typeof L[0]!=='string'||L[0].length>24||!Object.hasOwn(row,L[1])||!L.slice(2).every(v=>num(v,-1e9,1e9))||!num(L[2],-130,130)||!num(L[3],-130,130))return null;const[q,id,x,z,far,t,grow,hunger,hx,hz,hr,child,age,sex,span,tame,at,sx,sz,sr,...mem]=L;if(far)return{q,id,x,z,far:clamp(far,.1,2),n:1};
     return L.length>16&&num(hx,-130,130)&&num(hz,-130,130)?{q,id,x,z,t,grow:clamp(grow,.2,1.1),hunger:clamp(hunger,-.5,1.99),home:[hx,hz,clamp(hr,.05,3)],child:child?1:0,age:max(0,age),sex:sex?1:0,span:clamp(span,.5,1.5),tame:clamp(tame),...(at&&sr?{at:at===2?'wet':'dry',sh:[sx,sz,sr]}:{}),...(mem.length>2&&mem.length<16&&mem.length%3===0&&mem.every(v=>num(v,-130,130))?{mem}:{})}:null};
   // out of the notes and onto its feet. Gives false if there is no room for it just now
-  function wake(p,o){const s=sheet(o),probe=kin[o.id][0],h=o.home||[o.x,o.z],r0=o.n?o.far:.05;let w=null;const spare=kin[o.id].some(b=>b.away);if(!spare||total_>=RULES.top)return false;
+  function wake(p,o){if(o.n&&o.far<.1&&G.lived?.(o.x,o.z))return false;const s=sheet(o),probe=kin[o.id][0],h=o.home||[o.x,o.z],r0=o.n?o.far:.05;let w=null;const spare=kin[o.id].some(b=>b.away);if(!spare||total_>=RULES.top)return false;
     if(s.realm==='tree')w=G.mineAt(o.x,o.z)&&G.treeNear(o.x,o.z)?[o.x,o.z]:null;else for(let i=0;i<30&&!w;i++){const a=rnd(0,2*PI),d=sqrt(random())*(r0+i*.012),X=o.x+cos(a)*d,Z=o.z+sin(a)*d;if(probe.always(X,Z)&&G.mineAt(X,Z))w=[X,Z]}
     if(!w){o.tries=(o.tries||0)+1;if(o.tries>8&&o.n){drop(p,o);return true}return false}
     const R=s.range*M*RULES.scale,el=o.n?0:max(0,today()-o.t),b=enter(o.id,w[0],w[1],o.home?[...o.home]:[o.far>.5?w[0]:h[0],o.far>.5?w[1]:h[1],max(s.realm==='land'?.14:.3,R)],1);if(!b)return false;drop(p,o);
@@ -178,7 +178,7 @@ export function foodweb(G){
     if(s.realm!=='tree'&&s.realm!=='air')for(let i=0,bd=-9;i<80;i++){const E=RULES.edge,e=rnd(-E,E),q=[[mx+e,mz-E],[mx+e,mz+E],[mx-E,mz+e],[mx+E,mz+e]][i%4];if(!probe.always(...q)||G.seen(...q))continue;const d=fits(id,G.country(...q))+rnd(0,.3);if(d>bd){bd=d;p=q}}
     p??=hidden(probe,mx+rnd(-2,2),mz+rnd(-2,2),1);if(!p)return;
     // it makes for one of the places its kind lives in here. Settling where they walked in, they would all end up in a ring round the edge
-    const E=RULES.edge-.3,L=HERE.flatMap(q=>(q.homes||[]).filter(h=>h[0]===id&&abs(h[1]-mx)<E&&abs(h[2]-mz)<E)),to=L.length?L[random()*L.length|0].slice(1,3):p;
+    const E=RULES.edge-.3,L=HERE.flatMap(q=>(q.homes||[]).filter(h=>h[0]===id&&!G.lived?.(h[1],h[2])&&abs(h[1]-mx)<E&&abs(h[2]-mz)<E)),to=L.length?L[random()*L.length|0].slice(1,3):p;
     const b=enter(id,p[0],p[1],[...to,s.range*M*RULES.scale],rnd(.84,1));if(!b)return;b.child=0;b.age=rnd(0,.5)*s.life;settle(b,1);b.hunger=rnd(.4,.9);note('came',id);
     if(b.dom==='land'){for(let i=1;i<=3;i++)b.q.push({go:[p[0]+(b.home[0]-p[0])*i/3,p[1]+(b.home[1]-p[1])*i/3],txt:'New here, looking for a place of its own',run:1})}G.came?.(b)}
   // is there a living here for one more of this kind? 1 is as usual

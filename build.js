@@ -121,11 +121,18 @@ export function build(G){
     return h}
   const falling=()=>{const L=list(),h=weigh(L);return L.filter(o=>h.get(o)<.2&&inside(o.x,o.z,2.9))};
 
+  /* ---------------- caves ---------------- */
+  // The rock closes in on whatever stands in a cave, so a wall there only has to stand where there is room for it. clear: is this spot open floor?
+  const clear=(x,z)=>{const o=G.den?.at(x,z);return!!o&&o.s>.12};
+  // across the way in, a stride inside the mouth and a bit further back: a door's width in the middle, and one more each side if it takes that to reach the rock
+  function mouths(x,z,add){for(const c of G.den?.near||[]){if(hypot(c.P[0].x-x,c.P[0].z-z)>9*M)continue;const st=c.len/c.K,i0=Math.ceil(c.tm*c.K+.5*M/st);for(const d of[0,1.3,2.6]){const i=min(c.K-5,round(i0+d*M/st));if(d&&i>c.K-9)continue;const p=c.P[i],a=Math.atan2(-cos(p.a),sin(p.a)),[u,v]=ALONG(a),Y=c.near(p.x,p.z).f;for(const j of[0,-1,1])if(!j||p.w>(S/2+.15)*M)add(p.x+u*j*S*M,p.z+v*j*S*M,Y,a,d*.04)}}}
+  // how much of the way in is closed off between a spot in a cave and the open air, 0 to 1, and whether a door stands open in it. Anything creeping along would find the gap, so it is tried in lanes from wall to wall
+  function closed(c,x,z){const end=c.near(x,z).t*c.K,from=max(0,Math.floor(c.tm*c.K)-1),N=list().filter(o=>hypot(o.x-c.cx,o.z-c.cz)<c.R+S*M&&wallsOf(o).length);let n=0,air=0;if(N.length)for(let l=-3;l<=3;l++){let hit=0;for(let i=from;i<end&&!hit;i+=.5){const k=min(c.K-1,floor(i)),f=i-k,p=c.P[k],q=c.P[k+1],w=(p.w+(q.w-p.w)*f)*l*.27,X=p.x+(q.x-p.x)*f+sin(p.a)*w,Z=p.z+(q.z-p.z)*f+cos(p.a)*w,y=c.near(p.x,p.z).f+.3*M;for(const o of N){const door=kind(o).k==='door';if(bars(door?{...o,d:1}:o,y,.9).some(b=>off(b,X,Z)[0]<.32)){hit=1;if(door&&!o.d)air=1;break}}}n+=hit}return{shut:n/7,air}}
   /* ---------------- where the next piece can go ---------------- */
   const near=(x,z,r)=>list().filter(o=>hypot(o.x-x,o.z-z)<r);
   // a base's top: on its highest corner, or level with the one beside it
   const rest=(x,z,a)=>low(x,z,a)[1]+.16*M;
-  function spots(p,x,z,e){const k=PIECES[p].k,sort=PIECES[p].sort,L=[],add=(X,Z,Y,a,q=0,o)=>L.push({x:X,z:Z,y:Y,a:wrap(a),q,p,...o}),N=near(x,z,6*M);
+  function spots(p,x,z,e){const k=PIECES[p].k,sort=PIECES[p].sort,L=[],add=(X,Z,Y,a,q=0,o)=>L.push({x:X,z:Z,y:Y,a:wrap(a),q,p,...o}),N=near(x,z,6*M);if(sort==='edge'&&k!=='lean')mouths(x,z,add);
     // against a trunk: a bit above you if you stand on something, or at your feet if you are up the tree
     if(k==='floor'&&e)for(const t of trees){if(!(hypot(t.x-x,t.z-z)<3.4*M)||e.up&&e.up.t!==t||!trunkHold(t))continue;const a0=round(Math.atan2(e.x-t.x,e.z-t.z)/(PI/8)),Ys=e.up?[e.y-.12*M]:[];if(!e.up)for(let n=2;n<30;n++){const Y=t.y+n*.55*M;if(Y>e.y+.9*M&&Y<e.y+2.4*M)Ys.push(Y)}
       for(const Y of Ys)if(Y<t.y+t.h*.78&&Y>t.y+.8*M)for(let j=-2;j<3;j++){const a=(a0+j)*PI/8,[u,v]=OUT(a),d=t.r+(S/2+.02)*M;add(t.x+u*d,t.z+v*d,Y,a,abs(j)*.1)}}
@@ -154,7 +161,7 @@ export function build(G){
       if((K.sort==='edge'||K.sort==='corner')&&q.k==='base'&&mine.some(a=>{const[u,v]=local(o,a[0],a[1]);return abs(u)<S/2-.35&&abs(v)<S/2-.35}))return false}
     if(k==='floor'||k==='roof'||k==='ladder'){if(G.wet(s.x,s.z)>.5*M+Y)return false}
     else if(k==='base'){const[l,h]=low(s.x,s.z,s.a);if(h>Y-.04*M||(Y-l)*U>LEVEL+.16)return false;if(G.wet(s.x,s.z)-l>1*M)return false;for(let i=-2;i<3;i++)for(let j=-2;j<3;j++)if(G.stone(s.x+(cos(s.a)*i+sin(s.a)*j)*.5*M,s.z+(cos(s.a)*j-sin(s.a)*i)*.5*M)>Y+.3*M)return false;for(const t of trees)if(hypot(t.x-s.x,t.z-s.z)<S*.62*M+t.r)return false}
-    else{if(Y-g<.55*M){for(const[x,z,a]of k==='leanto'?[[s.x,s.z,s.a]]:wallsOf(s)){const[u,v]=ALONG(a);if(G.wet(x,z)>ht(x,z)-.002)return false;let l=9,h=-9;for(const i of[-1,-.5,0,.5,1]){const X=x+u*i*S/2*M,Z=z+v*i*S/2*M,e=ht(X,Z);l=min(l,e);h=max(h,e);for(const t of trees)if(hypot(t.x-X,t.z-Z)<t.r+.06*M)return false}
+    else{if(Y-g<.55*M){for(const[x,z,a]of k==='leanto'?[[s.x,s.z,s.a]]:wallsOf(s)){const[u,v]=ALONG(a);if(G.wet(x,z)>ht(x,z)-.002)return false;let l=9,h=-9;const I=[-1,-.75,-.5,-.25,0,.25,.5,.75,1],cave=I.some(i=>clear(x+u*i*S/2*M,z+v*i*S/2*M));for(const i of I){const X=x+u*i*S/2*M,Z=z+v*i*S/2*M,e=ht(X,Z);if(cave&&!clear(X,Z)&&e>Y+.3*M)continue;l=min(l,e);h=max(h,e);for(const t of trees)if(hypot(t.x-X,t.z-Z)<t.r+.06*M)return false}
           // it needs ground it can stand on: about 1 up in 2 along. Anything steeper wants a base first
           if((s.y===null||abs(Y-g)<.02*M)&&(h-l)*U>1.15||(Y-l)*U>1.05)return false}}}
     const L=[...near(s.x,s.z,9*M),s];return(weigh(L).get(s)||0)>=.2}
@@ -168,7 +175,7 @@ export function build(G){
 
   /* ---------------- the space inside ---------------- */
   // cover: how much is overhead. shut: how far it is closed in all round, 0 to 1. air: whether a doorway stands open. Worked out once a second for each spot anybody asks about
-  function room(x,z,y=ht(x,z)){const k=round(x*U*2)+','+round(z*U*2)+','+round(y*U),t=G.now();let r=rooms.get(k);if(r&&t-r.t<1&&t>=r.t)return r;let c=0,s=0,air=0;if(by(x,z).length||near(x,z,4*M).length){for(const[i,j]of[[0,0],[.7,0],[-.7,0],[0,.7],[0,-.7]])if(ceil(x+i*M,z+j*M,y+.2*M)<8)c+=.2;
+  function room(x,z,y=ht(x,z)){const k=round(x*U*2)+','+round(z*U*2)+','+round(y*U),t=G.now();let r=rooms.get(k);if(r&&t-r.t<1&&t>=r.t)return r;let c=0,s=0,air=0;const cv=G.den?.near.length&&G.den.under(x,z);if(cv&&y<cv.roof(cv.near(x,z),x,z)){const q=closed(cv,x,z);c=1;s=q.shut;air=q.air}else if(by(x,z).length||near(x,z,4*M).length){for(const[i,j]of[[0,0],[.7,0],[-.7,0],[0,.7],[0,-.7]])if(ceil(x+i*M,z+j*M,y+.2*M)<8)c+=.2;
       const N=near(x,z,6*M),Y=y+.2*M,n=16;for(const o of N)if(kind(o).k==='door'&&!o.d&&hypot(o.x-x,o.z-z)<4*M)air=1;for(let i=0;i<n;i++){const a=i*2*PI/n,u=cos(a),v=sin(a);let hit=0;for(let d=.3;d<4.2&&!hit;d+=.2){const X=x+u*d*M,Z=z+v*d*M;for(const o of N){const C=kind(o).k;if((C==='leanto'||C==='lean')&&ceil(X,Z,y-.4*M)<y+.6*M){hit=1;break}for(const b of bars(o,Y,.9))if(off(b,X,Z)[0]<.13){hit=1;break}if(hit)break}if(!hit&&ht(X,Z)>y+1.1*M)hit=1}s+=hit/n}}
     r={t,cover:c,shut:s,air};if(rooms.size>200)rooms.clear();rooms.set(k,r);return r}
   // whether something at a spot is out of the rain, 0 to 1
@@ -193,7 +200,7 @@ export function build(G){
   // a roof meets another at the ridge, or rests on something, or needs props
   function ridge(){const L=list();for(const o of L)if(kind(o).k==='roof'){const[c,d]=OUT(o.a),hx=o.x+c*S*M,hz=o.z+d*S*M;o.met=L.some(q=>q!==o&&kind(q).k==='roof'&&same(q.x,q.z,hx,hz)&&abs(bottom(q)-bottom(o))<.3*M&&cos(q.a-o.a)<-.9)}}
   let drawn=-1,dx=9,dz=9;function show(c,shaking){if(drawn===ver&&!shaking&&max(abs(c.x-dx),abs(c.z-dz))<.35)return;if(drawn!==ver)ridge();drawn=ver;dx=c.x;dz=c.z;draw(c)}
-  return{changed,show,top,ceil,blocks,posts,weigh,falling,spots,fits,aim,room,dry,near,bottom,kind,wallsOf,edgesOf,rest,by,
+  return{changed,show,top,ceil,blocks,posts,weigh,falling,spots,fits,aim,room,closed,dry,near,bottom,kind,wallsOf,edgesOf,rest,by,
     // the middle of a piece, for sounds, sparks and looking at it
     mid:o=>[o.x,bottom(o)+(['wall','door','corner','lean','leanto'].includes(kind(o).k)?1:.2)*M,o.z],
     redraw:()=>{drawn=-1}}}

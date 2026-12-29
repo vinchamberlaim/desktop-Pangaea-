@@ -2,8 +2,8 @@
 // Nothing in here draws anything, so it can be run and changed on its own. Distances are in the game's units (1 unit = 22 m), times in seconds.
 // A day in this world is about 288 seconds.
 
-import {SEEDS,isNut,kernelOf} from './grove.js?v=1807300000';
-import {SMOKE} from './winter.js?v=1807300000';
+import {SEEDS,isNut,kernelOf} from './grove.js?v=1809300000';
+import {SMOKE} from './winter.js?v=1809300000';
 /* ---------------- things ---------------- */
 // cap: the most you can carry. reach in metres. power: hit points a good hit takes off (a person has 100). point: the toughest hide it gets through (see toughness.js)
 export const THINGS={
@@ -53,6 +53,7 @@ export const MAKE=[
   {k:'bowl',n:'Bark bowl',need:{bark:2,fibre:1},have:{},t:9,how:'whittle',say:'Bark, folded up at the corners and tied. It holds water.'},
   {k:'kindling',n:'Kindling',tend:1,need:{stick:1},have:{knife:1},t:6,how:'whittle',say:'A stick shaved into thin curls.'},
   {k:'basket',n:'Food basket',need:{stick:2,fibre:5},have:{},t:5,how:'whittle',put:1,say:'Woven, for storing food at camp. In the shade it keeps longer, and it isn’t on you, smelling.'},
+  {k:'bed',n:'Fern bed',need:{fibre:8},have:{},t:6,how:'whittle',put:1,say:'Fern and soft leaves, heaped up as long as you are.'},
   // paints. art: how good an artist you must be. fire: only beside a lit fire
   {k:'green',n:'Leaf green',art:1,need:{fibre:3},have:{stone:1},t:4,how:'knap',say:'Leaves, pounded to a wet mush.'},
   {k:'orange',n:'Burnt orange',art:2,fire:1,need:{yellow:1},have:{},t:6,how:'whittle',say:'Yellow clay turns red as it bakes. Take it out halfway.'},
@@ -158,6 +159,15 @@ export const TEND={stick:1,cook:1,light:2,fail:3,rub:6};
 // Fire comes from lightning. The first one turns up on a random day of your first week, and after that it's rare, so losing your fire hurts. Times are in play seconds: nothing burns down or comes round while the game is shut.
 // smoulder: how long a struck tree goes on burning. again: the average wait for another. retry: days until the next one if you missed the first
 export const DAY=288,LIGHTNING={first:[1,6],smoulder:5*DAY,again:14*DAY,retry:[1,3]};
+
+/* ---------------- lying down ---------------- */
+// A bed is a heap of fern, or the same laid thick over poles to keep it off the ground. Beds of leaves on the ground are known from very early people; hides would come next, once there are any.
+// Lying in one mends you faster than standing or sitting about. good: how much faster at best, added to 1. top: how high you lie, in metres. warm: how much of the cold it keeps off
+// The rest is where the bed is and what state you're in: bare is what a bed in the open is worth, and a roof, walls and a fire make it up to 1. settle: seconds until it does its full work
+// mending burns food and dries you out: food and water are how much more, against an ordinary hour of standing about. All guesses
+export const BED={good:[0,1.2,2.2],top:[0,.16,.36],warm:[0,.15,.3],bare:.45,roof:.25,walls:.1,fire:.2,settle:6,food:.7,water:.5,poles:{stick:5,fibre:6},wounds:.35,venom:.2};
+// how many times faster than ordinary rest. g: which bed. Everything else goes from 0 to 1. Never below 1
+export const restful=({g,roof=0,walls=0,fire=0,cold=0,wet=0,fed=1,watered=1})=>1+BED.good[g]*(BED.bare+BED.roof*roof+BED.walls*walls+BED.fire*fire)*(1-.6*Math.min(1,cold))*(1-.4*wet)*(.25+.75*Math.min(fed,watered));
 
 /* ---------------- a night without fire ---------------- */
 // A guess: it was a warm world, but clear nights far inland can still turn chilly. It wears you down and never kills you by itself.
