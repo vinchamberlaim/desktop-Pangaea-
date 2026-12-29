@@ -3,7 +3,7 @@ import WebSocket from 'ws';
 import assert from 'node:assert/strict';
 const base=process.argv[2]||'ws://localhost:8787',room='test-'+Date.now().toString(36)+'-aaaaaaaa',origin=process.argv[3]||'https://vinchamberlaim.github.io';
 const wait=(f,ms=4000)=>new Promise((ok,no)=>{const t=Date.now(),i=setInterval(()=>{if(f()){clearInterval(i);ok()}else if(Date.now()-t>ms){clearInterval(i);no(new Error('Waited too long for '+f))}},10)});
-async function come(id,r=room){const w=new WebSocket(base+'/r/'+r+'?id='+id,{headers:{Origin:origin}}),p={w,said:[],got:[],shut:0};w.on('message',(m,bin)=>bin?p.got.push([...m]):p.said.push(m.toString()==='.'?'.':JSON.parse(m)));w.on('close',c=>p.shut=c);w.on('error',()=>{});await wait(()=>p.said.length||p.shut);return p}
+async function come(id,r=room,more){const w=new WebSocket(base+'/r/'+r+'?id='+id,{headers:{Origin:origin,...more}}),p={w,said:[],got:[],shut:0};w.on('message',(m,bin)=>bin?p.got.push([...m]):p.said.push(m.toString()==='.'?'.':JSON.parse(m)));w.on('close',c=>p.shut=c);w.on('error',()=>{});await wait(()=>p.said.length||p.shut);return p}
 const a=await come('aaaaaaaa1'),b=await come('bbbbbbbb1'),c=await come('cccccccc1');
 assert.deepEqual(a.said[0],{t:'hi',you:1,who:[]});assert.equal(c.said[0].you,3);assert.deepEqual(c.said[0].who.sort(),[1,2]);await wait(()=>a.said.length===3);
 a.w.send(Buffer.from([0,7,8]));await wait(()=>b.got.length&&c.got.length);assert.deepEqual(b.got[0],[1,7,8]);          // to everyone else, marked with who sent it
@@ -15,4 +15,7 @@ const L=[];for(let i=0;i<6;i++)L.push(await come('dddddddd'+i));assert.equal(L.a
 const alone=await come('aaaaaaaa1',room+'x');assert.deepEqual(alone.said[0].who,[]);                                     // another room hears nothing of this one
 for(let i=0;i<300;i++)L[0].w.send(Buffer.from([0,1]));await wait(()=>L[0].shut);assert.equal(L[0].shut,4003);
 const hog=await come('hhhhhhhh1',room+'y');for(let i=0;i<50;i++)hog.w.send(Buffer.alloc(190000));await wait(()=>hog.shut);assert.equal(hog.shut,4003);                                                         // and nobody can swamp a room with a few huge messages
-for(const p of[a,b2,alone,...L])p.w.close();console.log('The relay does what it should');process.exit(0);
+for(const p of[a,b2,alone,...L])p.w.close();// a server that runs the animals, if this relay was started with KEEP: it has a seat of its own, however full the room, and nobody gets one without the secret
+if(process.env.KEEP){const r=room+'z',P=[];for(let i=0;i<8;i++)P.push(await come('ffffffff'+i,r));const k=await come('kkkkkkkk1',r,{'x-pangaea-keep':process.env.KEEP}),k2=await come('kkkkkkkk2',r,{'x-pangaea-keep':process.env.KEEP});assert.equal(k.said[0].you,9);assert.equal(k2.said[0].you,10);
+  const no=await come('kkkkkkkk3',r,{'x-pangaea-keep':process.env.KEEP+'x'}).catch(()=>null);assert.ok(!no||no.shut&&!no.said.length)}
+console.log('The relay does what it should');process.exit(0);
