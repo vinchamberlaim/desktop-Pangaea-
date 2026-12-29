@@ -2,8 +2,8 @@
 // Nothing in here draws anything, so it can be run and changed on its own. Distances are in the game's units (1 unit = 22 m), times in seconds.
 // A day in this world is about 288 seconds.
 
-import {SEEDS,isNut,kernelOf} from './grove.js?v=1825300000';
-import {SMOKE} from './winter.js?v=1825300000';
+import {SEEDS,isNut,kernelOf} from './grove.js?v=1826300000';
+import {SMOKE} from './winter.js?v=1826300000';
 /* ---------------- things ---------------- */
 // cap: the most you can carry. reach in metres. power: hit points a good hit takes off (a person has 100). point: the toughest hide it gets through (see toughness.js)
 export const THINGS={
@@ -256,13 +256,22 @@ export const MUD=240,masked=m=>1-.83*Math.sqrt(m);
 export const HUNGER=2400,STARVE=.0008,FOODCAP=6,BASKETCAP=12,COOK=26,BURN=62;
 const LASTS=[600,1500,3000];
 export const isGrub=p=>p.from==='grub';
-export function age(p,dt,k=1){p.f=Math.max(0,p.f-dt*k/(isGrub(p)?500:isNut(p)?6000:LASTS[p.c]*(p.s?SMOKE.keeps:1)))}
-export const fill=p=>isNut(p)?kernelOf(p.from).kernel*(p.f>0?1:.5):isGrub(p)?.16:[.28,.42,.16][p.c]*(p.f>0?1:.5);
+// Small things you can catch with your bare hands. n: what you call it. fill: how much of a stomach it is, where a handful of grubs is .16. bad: the chance that eating it raw makes you ill. quick: how often you get it once it's running
+// All guesses, from their living relatives. Crayfish carry lung flukes and cockroaches live in muck, so those are the risky ones raw. Anything under four millimetres isn't here: you couldn't pick it up. Flying ones, and shells, aren't either
+const cr=(n,fill,bad,quick)=>({n,fill,bad,quick});
+export const CRITTERS={Notocupes:cr('beetle',.05,.02,.85),Ademosyne:cr('beetle',.03,.02,.85),Obrienia:cr('weevil',.02,.02,.85),Holcoptera:cr('water beetle',.03,.03,.5),Triassonepa:cr('water bug',.06,.03,.5),Triassoblatta:cr('cockroach',.08,.08,.35),
+  Protogryllus:cr('cricket',.07,.02,.3),Cascadelcana:cr('cricket',.06,.02,.3),Hylicella:cr('leaf bug',.03,.02,.4),Triassaraneus:cr('spider',.02,.02,.5),Argyrarachne:cr('spider',.02,.02,.5),Friularachne:cr('spider',.04,.02,.5),Enoploclytia:cr('crayfish',.18,.2,.4),Triops:cr('tadpole shrimp',.07,.1,.6)};
+// CATCH: reach and slip are how far off you can go for one, and how far it may get while your hand is on its way, in metres. most: the longest animal, in metres, you could hold on to with your hands. The rest are the chances: still for one that hasn't run, quick for a small animal that has, asleep, and what sneaking and each level of Stalker add
+export const CATCH={reach:1.5,slip:1.9,secs:.35,most:.25,still:.92,quick:.25,awake:.45,asleep:.95,sneak:.2,skill:.015,back:70};
+export const critter=p=>Object.hasOwn(CRITTERS,p.from||'')?CRITTERS[p.from]:null,isBug=p=>isGrub(p)||!!critter(p);
+export const catchOdds=(base,sneaking,skill)=>Math.min(.97,base+(sneaking?CATCH.sneak:0)+CATCH.skill*skill);
+export function age(p,dt,k=1){p.f=Math.max(0,p.f-dt*k/(isBug(p)&&!p.c?500:isNut(p)?6000:LASTS[p.c]*(p.s?SMOKE.keeps:1)))}
+export const fill=p=>isNut(p)?kernelOf(p.from).kernel*(p.f>0?1:.5):isGrub(p)?.16:critter(p)?critter(p).fill*[1,1.15,.5][p.c]*(p.f>0?1:.5):[.28,.42,.16][p.c]*(p.f>0?1:.5);
 // the chance it makes you ill. Animals that eat other animals pick up their parasites; cooking right through kills most of them, but does little for rotten meat. Fresh grubs are always safe, because you may go days without a fire
 const RISK={plant:.1,root:.12,bug:.12,any:.25,meat:.5};
-export function risk(p){if(isNut(p))return p.f>0?kernelOf(p.from).kbad:.6;if(isGrub(p))return p.f>0?0:.4;if(p.f<=0)return p.c?.75:.95;return Math.min(.95,(RISK[p.diet]??.25)*(1+1.6*(1-p.f))*[1,.05,.02][p.c])}
+export function risk(p){if(isNut(p))return p.f>0?kernelOf(p.from).kbad:.6;if(isGrub(p))return p.f>0?0:.4;if(critter(p))return p.f>0?critter(p).bad*[1,.05,.02][p.c]:.4;if(p.f<=0)return p.c?.75:.95;return Math.min(.95,(RISK[p.diet]??.25)*(1+1.6*(1-p.f))*[1,.05,.02][p.c])}
 export const stateOf=p=>p.f<=0?'rotten':p.f<.3?'going off':p.f<.7?'a day or two old':'fresh';
-export const foodName=p=>isNut(p)?'Roasted '+THINGS[p.from].n:isGrub(p)?'Grubs':(p.s?'Smoked ':['Raw ','Cooked ','Burnt '][p.c])+p.from+' meat';
+export const foodName=p=>isNut(p)?'Roasted '+THINGS[p.from].n:isGrub(p)?'Grubs':critter(p)?['','Cooked ','Burnt '][p.c]+(p.c?critter(p).n:critter(p).n[0].toUpperCase()+critter(p).n.slice(1)):(p.s?'Smoked ':['Raw ','Cooked ','Burnt '][p.c])+p.from+' meat';
 // how many pieces a carcass has in it when nobody has eaten any
 /* ---------------- food lying on the ground ---------------- */
 // What each kind eats is in humans.js. Seeds and shoots are found by eye from close by. Meat is found by smell, further off the older it is and the better the nose.
@@ -270,8 +279,8 @@ export const foodName=p=>isNut(p)?'Roasted '+THINGS[p.from].n:isGrub(p)?'Grubs':
 export const GREENS=[...Object.keys(SEEDS),'soakseed','shoot','fibre','cup','badcup'];
 const seedy=k=>k in SEEDS||k==='soakseed';
 const fungal=k=>k==='cup'||k==='badcup';
-export const eats=(food='',p)=>fungal(p.k)?false:isNut(p)?/seed|anything/.test(food):p.k?seedy(p.k)?/seed|anything/.test(food):/plant|anything/.test(food):isGrub(p)?/grub|insect|bug|anything/.test(food):/meat|scrap|anything|carr/.test(food);
-export const reach=(p,nose=.3)=>isNut(p)?9:p.k?seedy(p.k)?9:7:isGrub(p)?5:(8+30*nose*nose)*(1+1.2*(1-p.f))*(p.c?.8:1);
+export const eats=(food='',p)=>fungal(p.k)?false:isNut(p)?/seed|anything/.test(food):p.k?seedy(p.k)?/seed|anything/.test(food):/plant|anything/.test(food):isBug(p)?/grub|insect|bug|anything/.test(food):/meat|scrap|anything|carr/.test(food);
+export const reach=(p,nose=.3)=>isNut(p)?9:p.k?seedy(p.k)?9:7:isBug(p)?5:(8+30*nose*nose)*(1+1.2*(1-p.f))*(p.c?.8:1);
 export const pieces=kg=>Math.round(Math.min(30,Math.max(1,kg*.35)));
 
 /* ---------------- weapons ---------------- */

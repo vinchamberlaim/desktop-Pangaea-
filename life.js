@@ -1,34 +1,34 @@
 import * as T from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
-import {BUGGROUP,RARITY} from './cast.js?v=1825300000';
-import {SCENES} from './scenes.js?v=1825300000';
-import * as LAND from './land.js?v=1825300000';
-import {den,CAVES} from './caves.js?v=1825300000';
-import {caveView,CUTGL,cutUniforms} from './cave-view.js?v=1825300000';
-import {ground as makeGround} from './ground.js?v=1825300000';
-import {far as makeFar} from './far.js?v=1825300000';
-import {HUMANS,humanLine} from './humans.js?v=1825300000';
-import {windSeed,wind as W1,TOP,blow,windWord,shed,drift,clearScent,cloud,whiff,scentAt,track,carry} from './scent.js?v=1825300000';
-import {rate,senseLine} from './senses.js?v=1825300000';
-import {camp} from './camp.js?v=1825300000';import {wheel} from './wheel.js?v=1825300000';
-import {tracks as makeTracks,heading} from './tracks.js?v=1825300000';
-import {sheets,TRAITS} from './traits.js?v=1825300000';
-import {foodweb} from './foodweb.js?v=1825300000';
-import {winterOf,turning,snowOf,SNOWGL,SNOW,stormy,sleeps,asleep} from './winter.js?v=1825300000';
-import {herds} from './herds.js?v=1825300000';
-import {wildfire} from './wild.js?v=1825300000';
-import {stalk,WADE,STANCE} from './stalk.js?v=1825300000';
-import {mob} from './mob.js?v=1825300000';
-import {SPRAIN,spring,knack,slips,catches,rockNeed,trunkNeed,HANDHOLD,LIMBS,BREATH,pull,hang,LIVES,GRAB} from './rules.js?v=1825300000';
-import {sight as makeSight} from './sight.js?v=1825300000';
-import {seen as makeSeen} from './seen.js?v=1825300000';
-import {grab as makeGrab} from './grab.js?v=1825300000';
-import {JAWS,told} from './maim.js?v=1825300000';
-import {sky as makeSky,veil} from './sky.js?v=1825300000';
-import {net} from './net.js?v=1825300000';
-import {crew,colour} from './crew.js?v=1825300000';
-import {faces,head as faceOf,told as faceTold,MOOD} from './face.js?v=1825300000';
-import {keepSound,soundOn,listen,cry,mood,anchorBeds,foley as foley_,hasBank} from './sound.js?v=1825300000';
+import {BUGGROUP,RARITY} from './cast.js?v=1826300000';
+import {SCENES} from './scenes.js?v=1826300000';
+import * as LAND from './land.js?v=1826300000';
+import {den,CAVES} from './caves.js?v=1826300000';
+import {caveView,CUTGL,cutUniforms} from './cave-view.js?v=1826300000';
+import {ground as makeGround} from './ground.js?v=1826300000';
+import {far as makeFar} from './far.js?v=1826300000';
+import {HUMANS,humanLine} from './humans.js?v=1826300000';
+import {windSeed,wind as W1,TOP,blow,windWord,shed,drift,clearScent,cloud,whiff,scentAt,track,carry} from './scent.js?v=1826300000';
+import {rate,senseLine} from './senses.js?v=1826300000';
+import {camp} from './camp.js?v=1826300000';import {wheel} from './wheel.js?v=1826300000';
+import {tracks as makeTracks,heading} from './tracks.js?v=1826300000';
+import {sheets,TRAITS} from './traits.js?v=1826300000';
+import {foodweb} from './foodweb.js?v=1826300000';
+import {winterOf,turning,snowOf,SNOWGL,SNOW,stormy,sleeps,asleep} from './winter.js?v=1826300000';
+import {herds} from './herds.js?v=1826300000';
+import {wildfire} from './wild.js?v=1826300000';
+import {stalk,WADE,STANCE} from './stalk.js?v=1826300000';
+import {mob} from './mob.js?v=1826300000';
+import {SPRAIN,spring,knack,slips,catches,rockNeed,trunkNeed,HANDHOLD,LIMBS,BREATH,pull,hang,LIVES,GRAB} from './rules.js?v=1826300000';
+import {sight as makeSight} from './sight.js?v=1826300000';
+import {seen as makeSeen} from './seen.js?v=1826300000';
+import {grab as makeGrab} from './grab.js?v=1826300000';
+import {JAWS,told} from './maim.js?v=1826300000';
+import {sky as makeSky,veil} from './sky.js?v=1826300000';
+import {net} from './net.js?v=1826300000';
+import {crew,colour} from './crew.js?v=1826300000';
+import {faces,head as faceOf,told as faceTold,MOOD} from './face.js?v=1826300000';
+import {keepSound,soundOn,listen,cry,mood,anchorBeds,foley as foley_,hasBank} from './sound.js?v=1826300000';
 // which moment to show: the part after # in the address
 const SC=SCENES.find(s=>s.key===decodeURIComponent(location.hash.slice(1)))||SCENES[0],{BIG,BUGS,LOOK}=SC,SENSES=rate([...BIG,...BUGS].filter(r=>HUMANS[r[0]]));
 const $=i=>document.getElementById(i),{sin,cos,PI,hypot,min,max,abs,random,sqrt,floor}=Math;
@@ -853,7 +853,7 @@ function makeBugs(){for(const row of BUGS){const[n,kind,cm,where,cnt,cols]=row,g
     const im=new T.InstancedMesh(g,m,min(60,cnt*5));im.frustumCulled=false;im.castShadow=cm>1.5;im.receiveShadow=true;wor.add(im);swarms.push({row,im,size:sizeOf(cm/100),cnt,L:Array.from({length:min(60,cnt*5)},()=>({t:0,s:random()*100})),where,H:HUMANS[n]})}}
 function bugSpot(w,b,edge){for(let i=0;i<40;i++){const x=OFF.x+rnd(-.97,.97),z=OFF.z+rnd(-.97,.97),h=hw(x,z),sea=coast(x,z)<-.03;if(w!=='sea'&&w!=='water'&&WIN.value&&snowOn(x,z)>.3)continue;if(w==='land'?h>.006:w==='shore'?h>.001&&h<.012:w==='water'?h<-.004&&!sea:w==='sea'?h<-.03&&sea:h>-.05&&at(FR,x,z)<.4){b.x=x;b.z=z;b.ok=1;return}}b.ok=0}
 function stepBugs(dt){hearing(dt);for(const w of swarms){let n=0;const{L,im,size,where}=w,air=where==='air';w.live=0;const many=WEB?min(w.L.length,Math.round(w.cnt*WEB.many(w.row[0],OFF.x,OFF.z))):w.cnt;for(let i=0;i<many;i++){const b=w.L[i];b.t-=dt;if(b.x===undefined||abs(b.x-OFF.x)>1.02||abs(b.z-OFF.z)>1.02||!b.ok){if(b.t<0||b.ok){bugSpot(where,b);b.t=rnd(.4,2);b.yaw=rnd(0,6.3);b.v=0}if(!b.ok)continue}
-      const fl=w.H&&ME&&!ME.dead&&hypot(b.x-ME.x,b.z-ME.z)<w.H.at/U*(ME.v>.08?1.3:ME.v<.01?.4:1);if(!fl)b.shy=0;else if(!b.shy)b.shy=random()*100<w.H.awake[0]?1:2;if(b.shy===1&&!(b.sct>time)){b.sct=time+rnd(.3,.7);b.yaw=Math.atan2(-(b.z-ME.z),b.x-ME.x)+rnd(-.5,.5);b.tn=rnd(-1,1);b.v=air?1.8:where==='sea'||where==='water'?5:4;b.t=rnd(.5,1.1)}
+      const fl=w.H&&ME&&!ME.dead&&hypot(b.x-ME.x,b.z-ME.z)<w.H.at/U*(ME.v>.08?1.3:ME.v<.01?.4:1)*(ME.st==='sneak'?.5:1);if(!fl)b.shy=0;else if(!b.shy)b.shy=random()*100<w.H.awake[0]?1:2;if(b.shy===1&&!(b.sct>time)){b.sct=time+rnd(.3,.7);b.yaw=Math.atan2(-(b.z-ME.z),b.x-ME.x)+rnd(-.5,.5);b.tn=rnd(-1,1);b.v=air?1.8:where==='sea'||where==='water'?5:4;b.t=rnd(.5,1.1)}
       if(b.t<0){b.t=rnd(.6,3.4);b.v=air||where==='sea'?1:random()<.6?1:0;b.tn=rnd(-1.6,1.6)}b.yaw+=(b.tn||0)*dt;const v=b.v*(air?.055:where==='sea'||where==='water'?.014:.008+size*.5),x=b.x+cos(b.yaw)*v*dt,z=b.z-sin(b.yaw)*v*dt,h=hw(x,z);if(where==='land'&&h<.004||where==='shore'&&(h<0||h>.016)||where==='water'&&h>-.004||where==='sea'&&h>-.03)b.yaw+=2.4;else{b.x=x;b.z=z}
       const g=ht(b.x,b.z),L=wl(b.x,b.z);let y=g+.0004;if(air)y=max(g,L)+.03+.028*sin(time*.9+b.s)+.018*sin(time*2.7+b.s*3);if(where==='water')y=/beetle|roach/.test(w.row[1])&&!(WIN.value&&iceOn(b.x,b.z)>0)?L-size*.12:g+.0006;if(where==='sea')y=/squid|ammo/.test(w.row[1])?lerp(g,L,.55)+.012*sin(time*.6+b.s):g+.0006;
       const e=.006,tz=air||where==='sea'?0:clamp((ht(b.x+cos(b.yaw)*e,b.z-sin(b.yaw)*e)-g)/e,-.8,.8);b.y=y;m4.compose(va.set(b.x,y,b.z),qt.setFromEuler(eu.set(0,b.yaw,tz,'YZX')),vb.setScalar(size));im.setMatrixAt(n++,m4)}im.count=n;w.live=n;im.instanceMatrix.needsUpdate=true}}
@@ -897,7 +897,7 @@ function spot(o){if(!o||o.pal||!SC.BUGS.length)return;const r=o.row,n=r[0];BOOK[
 let eyeOn=null,eyeAt=0;function spotting(){if(news&&performance.now()>news){news=0;hold='';$('msg').hidden=true;roll.hidden=false;$('tick').classList.remove('rare')}if(focus!==eyeOn){eyeOn=focus;eyeAt=performance.now()}else if(focus&&eyeAt&&performance.now()-eyeAt>700){eyeAt=0;spot(focus)}}
 function look(o,fly=true){focus=o;auto=o&&fly&&!inAR?2.2:0;if(o&&!inAR&&!fly)auto=0;card();chips(1)}
 function openList(){const b=$('lb'),bk=!!BUGS.length;b.replaceChildren();if(bk){$('list').querySelector('h2').textContent='Your book: '+seenN()+' of '+KINDS();b.append(el('p','','Point at an animal, or tap one, to add it. Tap a name you haven’t seen yet and you’ll go to the kind of place it lives. How rare each one is comes from how often its fossils are found, allowing for how easily each kind gets missed.'))}
-  const mk=r=>{const q=el('button',bk&&!BOOK[r[0]]?'un':'');q.append(el('span','',(bk&&BOOK[r[0]]?'✓ ':'')+r[0]));if(r.rare!==undefined)q.append(el('i','r'+r.rare,rareTxt(r)));q.onclick=()=>{$('list').hidden=true;if(VIEW?.on){if(!VIEW.find(r[0]))tell('You haven’t seen one lately.',3500);return}if(bk&&!BOOK[r[0]]&&r.length!==7)haunt(r);else goTo(r)};return q};
+  const mk=r=>{const q=el('button',bk&&!BOOK[r[0]]?'un':'');q.append(el('span','',(bk&&BOOK[r[0]]?'✓ ':'')+r[0]));{const n=bk&&CAMP?.data.eaten[r[0]];if(n)q.append(el('i','','Eaten '+(n===1?'once':n+' times')))}if(r.rare!==undefined)q.append(el('i','r'+r.rare,rareTxt(r)));q.onclick=()=>{$('list').hidden=true;if(VIEW?.on){if(!VIEW.find(r[0]))tell('You haven’t seen one lately.',3500);return}if(bk&&!BOOK[r[0]]&&r.length!==7)haunt(r);else goTo(r)};return q};
   const v=onTable();if(v.length)b.append(el('h3','','In view now'),...v.map(a=>mk(a[1].row)));for(const g of[...new Set(BIG.map(r=>r[7]))]){const L=BIG.filter(r=>r[7]===g);b.append(el('h3','',g+(bk?' ('+L.filter(r=>BOOK[r[0]]).length+' of '+L.length+')':'')),...L.sort((a,b)=>(a.rare||0)-(b.rare||0)).map(mk))}if(bk)b.append(el('h3','',BUGGROUP),...BUGS.map(mk));b.scrollTop=0;$('list').hidden=false}
 $('list').querySelector('.ok').onclick=()=>$('list').hidden=true;
 const say=(h,p,label='OK',f)=>{const s=$('say'),o=s.children[2];s.children[0].textContent=h;s.children[1].textContent=p;o.textContent=label;o.onclick=()=>{s.hidden=true;f?.()};s.hidden=false;o.focus()};$('say').children[2].onclick=()=>$('say').hidden=true;
@@ -1526,7 +1526,7 @@ const bar=v=>$('load').querySelector('b').style.width=v*100+'%',tick=()=>new Pro
     VIEW=makeSky({GR,kx,kz,toward:(x,z)=>heading(Math.atan2(-z,x)),cam,W,wor,S,OFF,ht,wl,clip,beasts,dome,fogs,told,tell,look,metre,sight:SIGHT,pals:PALS,book:BOOK,light:mistCol,me:()=>ME,now:()=>time,night:()=>night,busy:()=>!!CAMP?.busy(),body:b=>bodyGeo(b.row,2,b.vr),fit:n=>fitWin(n,n),walkFov,replant:()=>{plantAt=null},menu:()=>menu(false),aim:y=>ctl.target.set(0,y,0),settle,camera:()=>inAR?R.xr.getCamera():cam,head:()=>PP,headYaw:()=>yawOf(PQ),shut:()=>!!CAMP?.easel.isOpen||[...document.querySelectorAll('.dlg')].some(d=>!d.hidden),
       // small things in the air and underfoot, that would give away what is under the cloud
       hush(){for(const o of[drifts,puffs,fluff,rain,TRACKS?.mesh,...swarms.map(w=>w.im)])if(o)o.visible=false},shown(){for(const o of[drifts,puffs,TRACKS?.mesh])if(o)o.visible=true;try{localStorage.setItem('skytold',JSON.stringify(told))}catch{}}})}
-  if(SC.BUGS.length)WHEEL=wheel({me:()=>ME,camp:()=>CAMP,stance}),CAMP=camp({landAt:(x,z)=>LAND.height(x,z),winter:()=>WIN.value,snowAt:snowOn,cover:(x,z)=>CAMP?.cover?.(x,z),lead:()=>!NET?.on||NET.leading(),replant:()=>{plantAt=null},burnt:(x,z)=>WILD?WILD.charAt(x,z):0,hot:(x,z)=>!!WILD?.hot(x,z),inside,shut:()=>WHEEL.shut(),ht,hw,wl,slope,woodAt,wetAt:(x,z)=>at(FR,x,z),salt:(x,z,d=.1)=>coast(x,z)<d,stream:LAND.stream,iced:(x,z)=>iceOn(x,z)>SNOW.crack,bones:bonesG,skeletons:()=>[...relics.map(r=>r.o),...beasts.filter(b=>b.bn).map(b=>b.bn)],wetSeason:()=>wetSeason(today()),DEN,trees,plants,beasts,thingsBy,solid,wor,W,S,OFF,HUMANS,clip,PX,TIME,WD,WX,light:mistCol,extra:readTracks,freed,yell:()=>STALK?.shout(),stance,calm:()=>CALM.matches,place:(x,y,z)=>toW([x,y,z]),screen:v=>{const c=inAR?R.xr.getCamera():cam;return v.clone().project(c)},fov:()=>inAR?1.1:2*Math.atan(Math.tan(cam.fov*PI/360)*cam.aspect),tripping:p=>p.face?.m===MOOD.away&&p.face.k>.2,scare:b=>STALK?.backOff(b,ME),climbTree,stepOff,treeGone,treeMesh,isTree:(id,x,z)=>{const q=LAND.treeAt(id);return abs(q[0]-x)<.8&&abs(q[1]-z)<.8},here:()=>NET?.on?NET.awake().map(p=>p.name):[],learn:(...a)=>STALK?.learn(...a),grabbed:()=>MOB?.on>0,shove:()=>MOB.shove(),struck:b=>MOB?.struck(b),keep:()=>STALK?.keep(),carry,nose:b=>noseOf(b),disturb:(...a)=>STALK?.disturb(...a),noise:(...a)=>SEEN?.noise(...a),ripple,rain:()=>rainLv,night:()=>night,dark:()=>max(night,gloom),now:()=>time,me:()=>ME,nearL:()=>nearL,blocked:()=>{obsG=null},crew:()=>NET?.on?NET.awake().filter(p=>p.walk):[],send:(...a)=>NET?.tell(...a),mine,take,friends,myName:()=>CREW.name,world:CREW.world,
+  if(SC.BUGS.length)WHEEL=wheel({me:()=>ME,camp:()=>CAMP,stance}),CAMP=camp({landAt:(x,z)=>LAND.height(x,z),winter:()=>WIN.value,snowAt:snowOn,cover:(x,z)=>CAMP?.cover?.(x,z),lead:()=>!NET?.on||NET.leading(),replant:()=>{plantAt=null},burnt:(x,z)=>WILD?WILD.charAt(x,z):0,hot:(x,z)=>!!WILD?.hot(x,z),inside,shut:()=>WHEEL.shut(),ht,hw,wl,slope,woodAt,wetAt:(x,z)=>at(FR,x,z),salt:(x,z,d=.1)=>coast(x,z)<d,stream:LAND.stream,iced:(x,z)=>iceOn(x,z)>SNOW.crack,bones:bonesG,skeletons:()=>[...relics.map(r=>r.o),...beasts.filter(b=>b.bn).map(b=>b.bn)],wetSeason:()=>wetSeason(today()),DEN,trees,plants,beasts,thingsBy,solid,wor,W,S,OFF,HUMANS,clip,PX,TIME,WD,WX,light:mistCol,extra:readTracks,freed,yell:()=>STALK?.shout(),stance,calm:()=>CALM.matches,place:(x,y,z)=>toW([x,y,z]),screen:v=>{const c=inAR?R.xr.getCamera():cam;return v.clone().project(c)},fov:()=>inAR?1.1:2*Math.atan(Math.tan(cam.fov*PI/360)*cam.aspect),tripping:p=>p.face?.m===MOOD.away&&p.face.k>.2,scare:b=>STALK?.backOff(b,ME),climbTree,stepOff,treeGone,treeMesh,isTree:(id,x,z)=>{const q=LAND.treeAt(id);return abs(q[0]-x)<.8&&abs(q[1]-z)<.8},here:()=>NET?.on?NET.awake().map(p=>p.name):[],learn:(...a)=>STALK?.learn(...a),grabbed:()=>MOB?.on>0,shove:()=>MOB.shove(),struck:b=>MOB?.struck(b),keep:()=>STALK?.keep(),carry,nose:b=>noseOf(b),disturb:(...a)=>STALK?.disturb(...a),noise:(...a)=>SEEN?.noise(...a),ripple,rain:()=>rainLv,night:()=>night,dark:()=>max(night,gloom),now:()=>time,me:()=>ME,nearL:()=>nearL,bugs:()=>swarms,spotted:row=>spot({row}),carried:b=>{WEB?.killed(b,{id:'you'});WEB?.leave(b)},fewer:(id,x,z)=>WEB?.fewer(id,x,z),blocked:()=>{obsG=null},crew:()=>NET?.on?NET.awake().filter(p=>p.walk):[],send:(...a)=>NET?.tell(...a),mine,take,friends,myName:()=>CREW.name,world:CREW.world,
     sound:(k,m,v,p)=>{if(hearOn()&&onT(p,1.05))foley(k,m,v,()=>toW(p))},splash,call,flee,after,tell,die,press,tends,lie:lieDown,rise,stone:(x,z)=>stand(x,z,-9),eyeAt:()=>({x:ME.x,y:ME.y+(ME.eh||EYEH),z:ME.z}),
     look:()=>(ME.vr?vc.set(0,0,-1).applyQuaternion(PQ).applyAxisAngle(Yx,-ME.wy):cam.getWorldDirection(vc)).clone(),// Your arms hang from shoulders, not from the screen: they face where you face, never lean over with the phone, and follow you only part of the way as you look up and down. aim: 0 at rest, 1 striking, when they go right where you look.
     // Answers how much to draw them in, across and down, so that they stay in sight whichever way up the phone is
