@@ -15,4 +15,12 @@ for(const k in R)console.log(k+': '+pc(R[k])+' live');const v=Object.values(R);a
 const c=X.told(X.code({armR:{s:1},legL:{s:3,peg:1}},2,'armR',{bleeds:1,sore:1}));assert.deepEqual(c,{L:{armR:1,legL:3},neck:2,hold:'armR',bleeds:true,crutch:false,peg:{legL:true,legR:false},sore:true,bad:false});
 for(const a of[null,-1,1.5,'3',1<<19,NaN,{}])assert.equal(X.told(a),null);assert.equal(X.told(1<<10).hold,'','nothing to take off');
 assert.deepEqual(X.sound({armL:{s:9},armR:{s:1},legL:{s:2,q:NaN,heal:.5},tail:{s:1}}),{armR:{s:1},legL:{s:2,heal:.5,fresh:0,good:0,q:0,b:0,r:0}});assert.deepEqual(X.sound('x'),{});
+// a limb you keep: how often it is some use again, and how long that takes once the wound has closed
+const kept=(well,fed,moving)=>{let n=0,t=0,top=0;for(let i=0;i<3000;i++){const o={s:1,u:0,cap:X.promise(well)};for(let s=0;s<30*DAY;s+=20)if(X.backStep(o,20,{fed,watered:fed},moving)){n++;t+=s/DAY;break}for(let s=0;s<30*DAY;s+=200)X.backStep(o,200,{fed:1,watered:1},1);top=Math.max(top,o.u)}return[n/3000,t/n,top]};
+const clean=kept(1,.9,1),foul=kept(0,.9,1),idle=kept(1,.3,0);console.log('A mangled limb kept: '+pc(clean[0])+' get some use back if it stayed clean, after about '+clean[1].toFixed(1)+' more days; '+pc(foul[0])+' if it went bad. Hungry and lying about: '+idle[1].toFixed(1)+' days');
+assert.equal(clean[0],1);assert(foul[0]>.2&&foul[0]<.5);assert(clean[2]<=.8,'never all of it');assert(idle[1]>clean[1]*1.8);
+const m=(...a)=>X.pace(...a);console.log('Pace, new to it and used to it. Crutch '+[m(1,0,[],1,0),m(1,0,[],1,1)].map(pc)+', wooden leg '+[m(0,1,[],0,0),m(0,1,[],0,1)].map(pc)+', with a stick '+[m(0,1,[],1,0),m(0,1,[],1,1)].map(pc)+', weak leg '+[m(0,0,[.4],0,0),m(0,0,[.8],1,1)].map(pc)+'. One-handed work takes '+[X.fumbling(1,0),X.fumbling(1,1)].map(v=>v.toFixed(2))+' times as long');
+assert.equal(m(0,0,[],1,1),1);for(const a of[[1,0,[]],[0,1,[]],[0,2,[]],[0,0,[.4]],[0,0,[.8,.8]],[1,1,[]],[1,0,[.5]]])for(const st of[0,1]){assert(m(...a,st,1)>m(...a,st,0));assert(m(...a,st,1)<1);assert(m(...a,st,0)>.2)}
+assert.equal(X.fumbling(2,0),1);for(const h of[.5,1,1.5]){assert(X.fumbling(h,1)<X.fumbling(h,0));assert(X.fumbling(h,1)>1)}
+assert.deepEqual(X.sound({legL:{s:1,u:.9,cap:.6},legR:{s:1,u:2,cap:7}}),{legL:{s:1,cap:.6,u:.6},legR:{s:1}});assert.deepEqual(X.ways('x'),{leg:0,arm:0});assert.deepEqual(X.ways({leg:9,arm:NaN}),{leg:1,arm:0});
 console.log('Lasting injuries come out as meant');
