@@ -224,7 +224,7 @@ export function foodweb(G){
      The danger of a place is how much of the time something that could kill it is there. People go by the same sum, counted by how likely this animal is to run from them: odds() in stalk.js,
      so what it has learnt of them is already in it. Nothing here says that people are a shelter. If hunters keep clear of a camp, the ground round it comes out safer than the rest, and animals
      that fear people less than hunters end up living there, about as close as they dare. If hunters come anyway, or the people hunt, or the camp is left, it doesn't.
-     Moose in Yellowstone calve near roads that bears avoid (Berger 2007), but in ten places in western Canada there was little of it (2023): it depends on the place */
+     Moose in Grand Teton calve near roads that bears avoid (Berger 2007), but in ten places in western Canada there was little of it (2023): it depends on the place */
   const CELL=.2,cell=v=>floor(v/CELL),spot=(i,j)=>(i+2048)*4096+j+2048,KILLERS=BIG.filter(r=>TRAITS[r[0]].prey>0&&TRAITS[r[0]].eatsMeat&&/land|shore/.test(TRAITS[r[0]].realm)).map(r=>r[0]),killer=new Set(KILLERS),trod=new Map;
   // Later marks count for more, which is the same as old ones fading. A land patch's eye is how long anybody has been about to see who goes there, fading too
   let ink=1,hT=0,sweep=60;
