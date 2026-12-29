@@ -1,6 +1,6 @@
 // Say an idea out loud and pass it on. The recording stays on this phone until the person sends it themselves,
 // through whichever app they pick from the phone's own share sheet, so nothing is uploaded or stored by the game.
-import {toggleSound,soundOn} from './sound.js?v=1798800000';
+import {toggleSound,soundOn} from './sound.js?v=1798900000';
 const MAX=180,$=id=>document.getElementById(id),D=$('idea'),q=s=>D.querySelector(s),go=q('.go'),again=q('.again'),save=q('.save'),who=q('input'),play=q('audio'),say=t=>{q('.how').textContent=t};
 let rec=null,mic=null,file=null,url='',t0=0,clock=0,quiet=false,turn=0,state='';
 const START='Say what you’d change or add. Up to three minutes.';
