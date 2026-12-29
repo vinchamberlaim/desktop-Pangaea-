@@ -1,0 +1,7 @@
+{
+  // The public page on Cloudflare: only the squashed copy in dist goes up, never the source. The relay has its own settings in relay/
+  // In Cloudflare, the build command is: npm ci --prefix tools && node tools/publish.mjs dist https://the.address/
+  "name": "pangaea",
+  "compatibility_date": "2026-12-01",
+  "assets": {"directory": "./dist"}
+}
