@@ -9,10 +9,13 @@
 const {min,max}=Math,clamp=(v,a=0,b=1)=>min(b,max(a,v)),DAY=288;
 
 /* ---------------- thirst ---------------- */
-// secs: how long a full body of water lasts doing nothing in the cool. drink: what one good drink is worth. low: when it starts to slow you
-export const THIRST={secs:620,drink:.4,low:.3,harm:.006};
+// Vin's rule: thirst takes days to kill, never minutes. A real body lasts about three days without water, so that is the least it takes here from full, even running about in the heat (three days is about 15 minutes of play). Taking it easy in the cool you last about six.
+// secs: how long a full body of water lasts doing nothing in the cool. drink: what one good drink is worth. low: when it starts to slow you. harm: share of your hit points a second once you are dry, so there is still over a day left to find water in
+// want: when a drink is the first thing on offer at the water's edge. sea: what a mouthful of the sea costs you. fresh: somebody new dries out this much slower at first, and that wears off over days
+export const THIRST={secs:1300,drink:.4,low:.3,harm:.0025,want:.7,sea:.04,fresh:{by:.5,days:3}};
+export const settling=alive=>1-THIRST.fresh.by*clamp(1-alive/(THIRST.fresh.days*DAY));
 // how much faster you dry out. work and heat go from 0 to 1, fever is how bad an infection is, ill whether your stomach is
-export const drying=(work,heat,fever=0,ill=0)=>1+1.2*work+1.1*heat*(1+.6*work)+.6*fever+(ill?.8:0);
+export const drying=(work,heat,fever=0,ill=0)=>1+.5*work+.4*heat*(1+.25*work)+.4*fever+(ill?.5:0);
 // what thirst does to how fast you go, how fast you heal
 export const parched=w=>clamp((THIRST.low-w)/THIRST.low),slowed=w=>1-.25*parched(w);
 
