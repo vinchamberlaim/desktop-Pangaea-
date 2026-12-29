@@ -2,7 +2,8 @@
 // Nothing in here draws anything, so it can be run and changed on its own. Distances are in the game's units (1 unit = 22 m), times in seconds.
 // A day in this world is about 288 seconds.
 
-import {SEEDS,isNut,kernelOf} from './grove.js?v=1800300000';
+import {SEEDS,isNut,kernelOf} from './grove.js?v=1';
+import {SMOKE} from './winter.js?v=1';
 /* ---------------- things ---------------- */
 // cap: the most you can carry. reach in metres. power: hit points a good hit takes off (a person has 100). point: the toughest hide it gets through (see toughness.js)
 export const THINGS={
@@ -195,13 +196,13 @@ export const MUD=240,masked=m=>1-.83*Math.sqrt(m);
 export const HUNGER=900,FOODCAP=6,BASKETCAP=12,COOK=26,BURN=62;
 const LASTS=[600,1500,3000];
 export const isGrub=p=>p.from==='grub';
-export function age(p,dt,k=1){p.f=Math.max(0,p.f-dt*k/(isGrub(p)?500:isNut(p)?6000:LASTS[p.c]))}
+export function age(p,dt,k=1){p.f=Math.max(0,p.f-dt*k/(isGrub(p)?500:isNut(p)?6000:LASTS[p.c]*(p.s?SMOKE.keeps:1)))}
 export const fill=p=>isNut(p)?kernelOf(p.from).kernel*(p.f>0?1:.5):isGrub(p)?.16:[.28,.42,.16][p.c]*(p.f>0?1:.5);
 // the chance it makes you ill. Animals that eat other animals pick up their parasites; cooking right through kills most of them, but does little for rotten meat. Fresh grubs are always safe, because you may go days without a fire
 const RISK={plant:.1,root:.12,bug:.12,any:.25,meat:.5};
 export function risk(p){if(isNut(p))return p.f>0?kernelOf(p.from).kbad:.6;if(isGrub(p))return p.f>0?0:.4;if(p.f<=0)return p.c?.75:.95;return Math.min(.95,(RISK[p.diet]??.25)*(1+1.6*(1-p.f))*[1,.05,.02][p.c])}
 export const stateOf=p=>p.f<=0?'rotten':p.f<.3?'going off':p.f<.7?'a day or two old':'fresh';
-export const foodName=p=>isNut(p)?'Roasted '+THINGS[p.from].n:isGrub(p)?'Grubs':['Raw ','Cooked ','Burnt '][p.c]+p.from+' meat';
+export const foodName=p=>isNut(p)?'Roasted '+THINGS[p.from].n:isGrub(p)?'Grubs':(p.s?'Smoked ':['Raw ','Cooked ','Burnt '][p.c])+p.from+' meat';
 // how many pieces a carcass has in it when nobody has eaten any
 /* ---------------- food lying on the ground ---------------- */
 // What each kind eats is in humans.js. Seeds and shoots are found by eye from close by. Meat is found by smell, further off the older it is and the better the nose.

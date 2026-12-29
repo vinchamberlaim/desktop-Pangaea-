@@ -101,7 +101,7 @@ export function net(G){
     const ck=v.getFloat64(28),day=v.getFloat32(36);if(p.ok&&isFinite(ck)&&ck>=0&&ck<1e8){const own=G.time();if(own>clockCap()||!ready&&p.n===lead())setCap(max(own,ck))}if(p.ok&&isFinite(ck)&&ck>=0&&ck<=clockCap())G.clock(ck,p.n===lead()&&day>=0&&day<=1?day:null);
     if(p.ok)for(let i=0;i<L;i++)seen(p,v,HEAD+i*REC,t);if(HEAD+L*REC<buf.byteLength){const ev=JSON.parse(D.decode(new Uint8Array(buf,HEAD+L*REC)));if(Array.isArray(ev))for(const e of ev)if(Array.isArray(e))try{hear(p,e)}catch(x){console.error(x)}}}
   function seen(p,v,o,t){const b=beasts[v.getUint16(o)],own=v.getUint8(o+21),T=b?.dom==='tree';if(!b||own!==p.n||!T&&!ok(v.getFloat32(o+4),v.getFloat32(o+8),v.getFloat32(o+12))||newer(b,p,v.getUint16(o+2),own)!==true)return;const a=T?v.getUint32(o+4):v.getFloat32(o+4),c=T?v.getUint32(o+8):v.getFloat32(o+8),e=v.getFloat32(o+12),y=v.getUint16(o+16)/65535*TAU,f=v.getUint8(o+20);
-    b.bad=f&2?1:0;b.lock=f&4;b.pose=POSES[v.getUint8(o+19)]||'';b.nv=v.getUint8(o+18)/400;b.nyaw=y;b.nh=(f&8?1:0)|(f&16?2:0);b.stress=f&64?.7:min(b.stress||0,.4);
+    b.bad=f&2?1:0;b.lock=f&4;b.pose=POSES[v.getUint8(o+19)]||'';b.den=b.pose==='sleep'&&G.wintering?.(b)?1:0;b.nv=v.getUint8(o+18)/400;b.nyaw=y;b.nh=(f&8?1:0)|(f&16?2:0);b.stress=f&64?.7:min(b.stress||0,.4);
     if(T){const w=G.treeAt(a);if(!ok(...w))return;[b.x,b.z]=w;b.nair=f&32?[a,c,clamp(e)]:null;b.ntr=a;b.nhh=c/60000}else{b.nx_=a;b.nz_=c;b.ny=e}
     b.nt=t;if(!!(f&1)!==!!b.dead){if(f&1){G.died(b,!(f&128));b.quiet=f&128?1:0}else G.born(b)}}
   function learn(p,o){if(!o||typeof o!=='object')return;const b=beasts[o.i];if(!b||!num(o.e,0,65535)||!Number.isInteger(o.e)||!num(o.o,1,8))return;const r=newer(b,p,o.e,o.o);if(!r)return;if(b.away&&!o.away)G.fresh?.(b);
