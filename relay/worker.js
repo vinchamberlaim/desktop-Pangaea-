@@ -1,7 +1,7 @@
 // Passes messages between the phones in one shared world. Runs on Cloudflare: one Durable Object for each room, and one more, the lobby, for who is online.
 // A message is bytes. The first says who it is for (0 is everyone else), and is changed to who it came from on the way through.
 import {DurableObject} from 'cloudflare:workers';
-import {MOST,BIGGEST,RATE,ROOM,ID,seat,allowed} from './room.js';
+import {MOST,BIGGEST,RATE,ROOM,ID,seat,allowed,flow} from './room.js';
 import {lobby,LOBBY,TALK} from './lobby.js';
 
 export default{fetch(req,env){const u=new URL(req.url),m=ROOM.exec(u.pathname),lob=u.pathname===LOBBY;
@@ -13,7 +13,7 @@ export default{fetch(req,env){const u=new URL(req.url),m=ROOM.exec(u.pathname),l
   return env.ROOM.get(env.ROOM.idFromName(m[1])).fetch(req)}};
 
 export class Room extends DurableObject{
-  constructor(ctx,env){super(ctx,env);this.rate=new WeakMap;ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair('.','.'))}
+  constructor(ctx,env){super(ctx,env);this.rate=new WeakMap;this.much=new WeakMap;ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair('.','.'))}
   // sockets that are still open, with the number and id each was given
   all(but){return this.ctx.getWebSockets().filter(w=>w!==but&&w.readyState===1).map(w=>({w,...w.deserializeAttachment()})).filter(q=>q.n)}
   tell(L,o){const s=JSON.stringify(o);for(const q of L)try{q.w.send(s)}catch{}}
@@ -26,6 +26,7 @@ export class Room extends DurableObject{
     else{this.ctx.acceptWebSocket(b);b.serializeAttachment({n,id});b.send(JSON.stringify({t:'hi',you:n,who:L.map(q=>q.n)}));this.tell(L,{t:'in',n})}
     return new Response(null,{status:101,webSocket:a})}
   webSocketMessage(w,m){const me=w.deserializeAttachment();if(!me?.n||typeof m==='string')return;const s=Date.now()/1000|0,r=this.rate.get(w);if(r?.s===s){if(++r.c>RATE)return this.drop(w,4003,'Too much')}else this.rate.set(w,{s,c:1});
+    let f=this.much.get(w);if(!f)this.much.set(w,f={});if(!flow(f,m.byteLength))return this.drop(w,4003,'Too much');
     if(m.byteLength>BIGGEST||m.byteLength<2)return this.drop(w,4004,'Too big');const v=new Uint8Array(m),to=v[0];v[0]=me.n;for(const q of this.all(w))if(!to||q.n===to)try{q.w.send(m)}catch{}}
   webSocketClose(w){this.drop(w,1000,'')}
   webSocketError(w){this.drop(w,1011,'')}}

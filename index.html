@@ -70,6 +70,8 @@ body:not(.walk) #gyro{display:none}@media(pointer:fine){#gyro{display:none!impor
 @media(max-height:480px){.walk.ring:not(.sky) #map,.walk.open:not(.sky) #map{width:90px;height:90px}#ring:not(.list) button{width:74px;height:74px;margin:-37px}}
 #idea{top:50%;transform:translateY(-50%);z-index:6;max-height:96vh;overflow:auto}#idea .how{min-height:45px;font-variant-numeric:tabular-nums}#idea.on .how{color:#ffb79f;font-weight:700}#idea label{display:flex;align-items:center;gap:10px}#idea input{flex:1;font:inherit;color:inherit;background:#363b31;border:1px solid var(--line);border-radius:10px;padding:0 12px;min-height:46px}#idea audio{display:block;width:100%;margin-top:12px}.btns{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 10px}.btns button{background:#363b31;border-radius:12px;padding:0 16px;min-height:48px}#idea .ok{background:#363b31;color:inherit;font-weight:400;margin-left:auto}#idea .go{background:var(--red);font-weight:700;min-width:104px}#idea .fine{margin:0;font-size:14px;color:var(--dim)}
 </style>
+<!-- Only this game's own scripts and the two libraries it uses may run. The sha256 is of the import map below: change one, change the other -->
+<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-7v//oCxXAqFstrYiMQqrjtK9IVdiwRhit5ZQLpcgC3I=' https://cdn.jsdelivr.net/npm/three@0.180.0/ https://cdn.jsdelivr.net/npm/qrcode-generator@2.0.4/;object-src 'none';base-uri 'none';form-action 'none'">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"}}</script>
 </head><body>
 <div id="load"><span>Laying down the Triassic…</span><i><b></b></i></div>

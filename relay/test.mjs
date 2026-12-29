@@ -14,4 +14,5 @@ c.w.close();await wait(()=>a.said.some(m=>m.t==='out'&&m.n===3));
 const L=[];for(let i=0;i<6;i++)L.push(await come('dddddddd'+i));assert.equal(L.at(-1).said[0].you,8);const late=await come('eeeeeeee1');await wait(()=>late.shut);assert.equal(late.said[0].t,'full');assert.equal(late.shut,4002);
 const alone=await come('aaaaaaaa1',room+'x');assert.deepEqual(alone.said[0].who,[]);                                     // another room hears nothing of this one
 for(let i=0;i<300;i++)L[0].w.send(Buffer.from([0,1]));await wait(()=>L[0].shut);assert.equal(L[0].shut,4003);
+const hog=await come('hhhhhhhh1',room+'y');for(let i=0;i<50;i++)hog.w.send(Buffer.alloc(190000));await wait(()=>hog.shut);assert.equal(hog.shut,4003);                                                         // and nobody can swamp a room with a few huge messages
 for(const p of[a,b2,alone,...L])p.w.close();console.log('The relay does what it should');process.exit(0);
