@@ -2,8 +2,8 @@
 // Nothing in here draws anything, so it can be run and changed on its own. Distances are in the game's units (1 unit = 22 m), times in seconds.
 // A day in this world is about 288 seconds.
 
-import {SEEDS,isNut,kernelOf} from './grove.js?v=1802300000';
-import {SMOKE} from './winter.js?v=1802300000';
+import {SEEDS,isNut,kernelOf} from './grove.js?v=1803300000';
+import {SMOKE} from './winter.js?v=1803300000';
 /* ---------------- things ---------------- */
 // cap: the most you can carry. reach in metres. power: hit points a good hit takes off (a person has 100). point: the toughest hide it gets through (see toughness.js)
 export const THINGS={
@@ -98,6 +98,8 @@ export const trunkNeed=(bare,loop,up=0,l=0)=>bare?loop?.14:.6:Math.min(.9,.09+Ma
 export const slips=(need,l,tired,wet)=>Math.min(.9,.5*(need+.22*wet+.35*tired)**1.5*(1-knack(l))**2);
 export const catches=(l,tired)=>(.55+.35*knack(l))*(1-.5*tired);
 // how high the first branches start, as a share of the tree, and the tallest bare trunk you'd try without a rope, in metres. ROPE_AT is the climbing level at which a rope and a trunk give you the idea
+// Felling a tree with a stone axe, in seconds: a start, and then by how much wood there is to get through. a: how strong you are. snag: dead wood goes faster. chip: seconds of chopping at a time. loud, crash: how far off the blows and the fall are heard
+export const FELL={base:15,wood:1900,snag:.5,chip:6,loud:3,crash:9,harm:.55},fellSecs=(h,k,a)=>(FELL.base+FELL.wood*(h*22*.03)**2)*(k==='snag'?FELL.snag:1)/(1+a/25);
 export const LIMBS={conifer:.34,araucaria:.55,ginkgo:.5,snag:.3},shin=l=>1.8*(1+l/20),ROPE_AT=5;
 // what a treetop has on it. Seed-bearing conifers and ginkgo kin are known from the Late Triassic. That these seeds were good to eat is a guess. The names go with the food plants
 export const TREETOP={conifer:'seed',ginkgo:'yellowseed',araucaria:'nut'};
