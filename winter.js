@@ -30,6 +30,9 @@ export const felt=(winter,t,day)=>winter*(.4+.6*clamp(t/(WINTER.ease*day)));
 // 0 is comfortable, 1 is chilled through, and it can go past that. night, wind, soak, roof, walls: 0 to 1. h: height of the ground in units of 22 m
 export function exposure({night,winter,h=0,wind=0,soak=0,roof=0,walls=0,fire=false}){const w=WINTER,air=night*(w.night[0]+w.night[1]*winter)+w.day*winter+w.high*smooth((h-.7)/2.6)*(.4+.6*max(night,winter));
   const chilly=clamp(.35+air);return clamp((air+w.soaked*soak*chilly+w.wind*clamp(wind)*(1-walls)*air)*(1-w.roof*roof-w.walls*walls)-(fire?w.fire:0),0,1.4)}
+// How hot it is where you stand, 0 to 1: worst in the middle of a clear summer day out in the open. Shade, cloud, rain, water and high ground all help. Other rules read it; nothing in here acts on it.
+// noon is 1 by day and 0 at night
+export const swelter=({noon,winter,cloud=0,rain=0,shade=0,soak=0,roof=0,h=0})=>clamp(noon*(1-.85*winter)*(1-.45*cloud)*(1-.8*rain)*(1-.55*max(shade,roof))*(1-.6*soak)*(1-.6*smooth((h-.7)/2.6)));
 // how fast you get wet and dry again, in seconds. Standing by a fire does it far quicker
 export const WET={rain:35,dry:200,fire:30};
 export const soaking=(s,dt,rain,wading,fire)=>clamp(wading?s+dt*.6:s+(rain>.1?rain*dt/WET.rain:0)-(rain>.1&&!fire?0:dt/(fire?WET.fire:WET.dry)));
