@@ -25,7 +25,8 @@ export const PIECES=[
   // dry stone, laid without mud, a course at a time (g, 1 to 3). hp is for each course
   {k:'stone',n:'Stone wall',sort:'edge',hp:9,skill:2,t:7,need:{stone:10}}];
 export const P=Object.fromEntries(PIECES.map((p,i)=>[p.k,i]));
-const kind=o=>PIECES[o.p||0],EDGE=new Set(['edge','ladder']);
+// a camp may hold a piece from a newer version of the game than this one: that counts as a fence
+const kind=o=>PIECES[o.p||0]||PIECES[0],EDGE=new Set(['edge','ladder']);
 // how high a course of stones is, in metres, how many courses make a whole wall, and how good a builder you must be to lay each
 export const COURSE=H/3,COURSES=3,LAY=[2,2,3];
 const isStone=o=>kind(o).k==='stone',whole=o=>!isStone(o)||o.g>=COURSES,tallness=o=>isStone(o)?(o.g||1)/COURSES:1;
