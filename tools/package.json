@@ -1,0 +1,6 @@
+{
+  "private": true,
+  "type": "module",
+  "scripts": {"publish-copy": "node publish.mjs"},
+  "devDependencies": {"esbuild": "0.25.12"}
+}
