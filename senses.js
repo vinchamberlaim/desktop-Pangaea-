@@ -40,8 +40,19 @@ const SAME={
 'Ceratodus Ptychoceratodus Arganodus':S(.25,.4,.8,0,'both','living','Living lungfish have poor eyes and find food by smell and touch.')};
 const BUG={dragon:S(1,.2,.1,0,'day','living','Eyes that wrap right round its head.'),roach:S(.3,.9,.9,1,'night','living','Feels the air you push ahead of you, and finds food by smell.'),fly:S(.8,.3,.9,1,'day','living','Fast eyes, and a nose for food.'),hopper:S(.45,.9,.5,0,'night','living','Hears through its legs, and goes quiet at a footstep.'),spider:S(.4,.9,.3,0,'both','living','Feels your steps through the ground.'),beetle:S(.3,.3,.8,1,'both','living','Finds its way by smell.'),cray:S(.4,.5,.8,1,'night','living','Tastes and smells the water with its feelers.')},BUG0=S(.35,.3,.6,0,'both','living','Simple eyes, and a sense of smell for finding food and mates.');
 const EXTRA={Triassonepa:S(.6,.5,.3,0,'both','living','An ambusher: sees and feels ripples.'),Phragmoteuthis:S(.95,.3,.4,0,'both','living','Eyes as good as a fish’s, or better.'),Prosechamyia:BUG.fly};
+// How wide each kind sees, in degrees round its head. all: everything either eye covers; the rest is blind, behind it. ov: the middle part that both eyes cover.
+// That follows from where the eyes sit. Only a few animals here have skulls whose eyes have been studied for it. "from" says what each rests on: fossil, relatives, or guess.
+//   Stevens 2006, Binocular vision in theropod dinosaurs: about 20 degrees of overlap in the big meat-eaters measured, much like a crocodile, and up to 60 in the later raptors.
+//   Avicranium's eye sockets face forwards (Pritchard and Nesbitt 2017, PMC5666248), so the drepanosaurs get the most overlap here.
+//   Living lizards: eyes at the sides, with a small overlap in front (Lizard visual ecology, 2024, doi 10.3389/famrs.2024.1426675).
+// So plant-eaters do see a little further round than hunters, but no big hunter of the time is known to have looked straight ahead the way a cat or an owl does.
+const V=(ov,all,from)=>({ov,all,from});
+const FIELD={thero:V(26,285,'relatives'),sauro:V(15,315,'guess'),saurq:V(10,320,'guess'),raui:V(20,280,'relatives'),rauiq:V(20,280,'relatives'),popo:V(16,320,'guess'),aeto:V(10,310,'guess'),phyto:V(22,290,'relatives'),
+  cursor:V(22,295,'relatives'),lizard:V(18,310,'relatives'),drep:V(60,230,'fossil'),glider:V(24,300,'relatives'),turtle:V(28,280,'guess'),ptero:V(24,295,'guess'),dicyno:V(12,310,'guess'),cyno:V(30,275,'guess'),
+  amph:V(28,300,'guess'),ichthy:V(14,315,'guess'),plesio:V(30,285,'guess'),placod:V(24,290,'guess'),fish:V(20,325,'relatives')};
+const WIDE={Silesaurus:1,Eucoelophysis:1,Kwanasaurus:1,Sacisaurus:1,Technosaurus:1,Soumyasaurus:1}; // side-facing eyes
 export const SENSES={};
 // rows: the cast, BIG and BUGS together. Fills SENSES by name
-export function rate(rows){const own={...EXTRA};for(const k in SAME)for(const n of k.split(' '))own[n]=SAME[k];for(const r of rows)SENSES[r[0]]=own[r[0]]||(r.length===7?BUG[r[1]==='weevil'?'beetle':r[1]]||BUG0:BUILD[r[1]]);return SENSES}
+export function rate(rows){const own={...EXTRA};for(const k in SAME)for(const n of k.split(' '))own[n]=SAME[k];for(const r of rows){const s=own[r[0]]||(r.length===7?BUG[r[1]==='weevil'?'beetle':r[1]]||BUG0:BUILD[r[1]]),f=WIDE[r[0]]?V(10,322,'guess'):FIELD[r[1]];SENSES[r[0]]=f&&s?{...s,field:f}:s}return SENSES}
 const how=v=>v>.8?'superb':v>.6?'good':v>.4?'fair':v>.2?'poor':'very poor';
-export function senseLine(n){const s=SENSES[n];return s?'Sight '+how(s.see)+', hearing '+how(s.hear)+', smell '+how(s.smell)+(s.from==='guess'?' (a guess)':'')+'. '+s.note:''}
+export function senseLine(n){const s=SENSES[n];return s?'Sight '+how(s.see)+', hearing '+how(s.hear)+', smell '+how(s.smell)+(s.from==='guess'?' (a guess)':'')+'. '+(s.field?'Sees about '+s.field.all+'° round its head, with both eyes on the middle '+s.field.ov+'°'+(s.field.from==='fossil'?'':s.field.from==='guess'?' (a guess)':' (going by its relatives)')+'. ':'')+s.note:''}

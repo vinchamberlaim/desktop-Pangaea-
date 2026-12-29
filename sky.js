@@ -56,7 +56,7 @@ export function sky(G){
       o.visible=true;o.position.set(m.x,max(m.y,wl(m.x,m.z)-.004),m.z);o.rotation.y=m.yaw;o.scale.setScalar(m.b.k*m.g);o.material.color.copy(ochre).multiplyScalar(lerp(1,.4,G.night()));o.material.opacity=k*lerp(.8,.2,sight.fade(m))}}
 
   /* ---------------- going up and coming down ---------------- */
-  function up(){const m=G.me();if(on||!m||m.dead||G.busy())return false;on=true;leaving=false;k=0;hp0=m.hp;saved={yaw:m.yaw,fov:cam.fov,fogs:G.fogs.map(o=>o.visible),near:S.fog.near,far:S.fog.far,bg:S.background};
+  function up(){const m=G.me();if(on||!m||m.dead||G.busy())return false;on=true;leaving=false;k=0;hp0=m.hp;saved={yaw:m.yaw,fogs:G.fogs.map(o=>o.visible),near:S.fog.near,far:S.fog.far,bg:S.background};
     d=D=SKY.start*(m.vr?1:innerWidth<innerHeight?1.35:1);yaw=m.yaw;m.mx=m.my=0;for(const i in keys)delete keys[i];for(const i in P)delete P[i];
     G.look(null);G.fit(SKY.window);G.replant();for(const o of G.fogs)o.visible=false;S.fog.near=1e3;S.fog.far=2e3;G.dome.visible=false;document.body.classList.add('sky');$('skypad').hidden=false;$('up').hidden=true;label(true);
     q0.copy(cam.quaternion);set={x:OFF.x,z:OFF.z};you.visible=true;you.position.set(m.x,ht(m.x,m.z),m.z);you.rotation.y=m.yaw;
@@ -66,7 +66,7 @@ export function sky(G){
   // now: no gliding back, for when something has hold of you
   function down(now){if(!on)return;if(now||G.me()?.vr)return off();leaving=true}
   function off(){if(!on)return;on=leaving=false;const m=G.me();G.look(null);G.fit(1);G.fogs.forEach((o,i)=>o.visible=saved.fogs[i]);S.fog.near=saved.near;S.fog.far=saved.far;S.background=saved.bg;G.dome.visible=true;VEIL.fwC.value.w=0;you.visible=false;for(const o of ghosts.values())o.visible=false;
-    document.body.classList.remove('sky');$('skypad').hidden=true;label(false);if(m){$('up').hidden=false;OFF.x=G.kx(m.x);OFF.z=G.kz(m.z);m.yaw=saved.yaw;m.tq=null;m.p0=null;if(!m.vr){cam.fov=saved.fov;cam.updateProjectionMatrix()}}
+    document.body.classList.remove('sky');$('skypad').hidden=true;label(false);if(m){$('up').hidden=false;OFF.x=G.kx(m.x);OFF.z=G.kz(m.z);m.yaw=saved.yaw;m.tq=null;m.p0=null;if(!m.vr){cam.fov=G.walkFov();cam.updateProjectionMatrix()}}
     vr=null;G.shown();G.replant();sight.save()}
 
   /* ---------------- moving about up there ---------------- */
@@ -109,7 +109,7 @@ export function sky(G){
     if(m.vr){W.scale.setScalar(clamp(1.6/d,.35,3));W.quaternion.setFromAxisAngle(v.set(0,1,0),vr.wy-yaw);W.position.set(vr.x,vr.y-gy*W.scale.x,vr.z)}
     else{look.set(0,gy,0);eye.set(sin(yaw)*cos(t)*d,gy+sin(t)*d,cos(yaw)*cos(t)*d);eye.y=max(eye.y,ht(eye.x+OFF.x,eye.z+OFF.z)+.06);mt.lookAt(eye,look,cam.up);q1.setFromRotationMatrix(mt);
       // your body's eyes, from wherever the table is now
-      v.set(eyeAt.x+bx-OFF.x,eyeAt.y,eyeAt.z+bz-OFF.z);cam.position.lerpVectors(v,eye,e);cam.quaternion.slerpQuaternions(q0,q1,e);const f=lerp(saved.fov,SKY.fov,e);if(abs(f-cam.fov)>.01){cam.fov=f;cam.updateProjectionMatrix()}cam.updateMatrixWorld()}
+      v.set(eyeAt.x+bx-OFF.x,eyeAt.y,eyeAt.z+bz-OFF.z);cam.position.lerpVectors(v,eye,e);cam.quaternion.slerpQuaternions(q0,q1,e);const f=lerp(G.walkFov(),SKY.fov,e);if(abs(f-cam.fov)>.01){cam.fov=f;cam.updateProjectionMatrix()}cam.updateMatrixWorld()}
     // the cloud takes the colour of the light on it
     const c=VEIL.fwC.value,l=G.light;c.x=lerp(clamp(l.x*.92),.1,n*.55);c.y=lerp(clamp(l.y*.95),.13,n*.55);c.z=lerp(clamp(l.z*.97),.2,n*.55);c.w=smooth(k*1.6);
     G.aim(gy);if(!m.vr){cloud.setRGB(c.x,c.y,c.z,T.SRGBColorSpace);S.background=cloud}
