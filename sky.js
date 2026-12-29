@@ -59,16 +59,19 @@ export function sky(G){
   function rest(m){const l=m.lie,r=you.ring;if(l){you.position.set(m.x-sin(l.yaw)*.86/22,m.y+(l.top+.12)/22,m.z-cos(l.yaw)*.86/22);you.rotation.set(PI/2,l.yaw,0,'YXZ');r.position.set(0,.86,-.1);r.rotation.x=-PI/2}else{you.position.set(m.x,ht(m.x,m.z),m.z);you.rotation.set(0,saved.yaw,0,'YXZ');r.position.set(0,.1,0);r.rotation.x=0}}
 
   /* ---------------- going up and coming down ---------------- */
-  function up(){const m=G.me();if(on||!m||m.dead||G.busy())return false;on=true;leaving=false;k=0;hp0=m.hp;saved={yaw:m.yaw,fogs:G.fogs.map(o=>o.visible),near:S.fog.near,far:S.fog.far,bg:S.background};
+  // choosing: your last character is dead, and you are looking for where the next one starts
+  function up(choosing){const m=G.me();if(on||!m||m.dead&&!choosing||!choosing&&G.busy())return false;on=true;leaving=false;k=0;hp0=m.hp;saved={yaw:m.yaw,fogs:G.fogs.map(o=>o.visible),near:S.fog.near,far:S.fog.far,bg:S.background};
     d=D=SKY.start*(m.vr?1:innerWidth<innerHeight?1.35:1);yaw=m.yaw;m.mx=m.my=0;for(const i in keys)delete keys[i];for(const i in P)delete P[i];
-    G.look(null);G.fit(SKY.window);G.replant();for(const o of G.fogs)o.visible=false;S.fog.near=1e3;S.fog.far=2e3;G.dome.visible=false;document.body.classList.add('sky');$('skypad').hidden=false;$('up').hidden=true;label(true);
+    G.look(null);G.fit(SKY.window);G.replant();for(const o of G.fogs)o.visible=false;S.fog.near=1e3;S.fog.far=2e3;G.dome.visible=false;document.body.classList.add('sky');$('skypad').hidden=false;$('up').hidden=!m.seek;document.body.classList.toggle('seek',!!m.seek);label(true);
     q0.copy(cam.quaternion);set={x:OFF.x,z:OFF.z};you.visible=true;rest(m);
     if(m.vr){const e=G.head();vr={x:e.x-sin(m.yaw+m.wy)*.9,y:e.y-1.05,z:e.z-cos(m.yaw+m.wy)*.9,wy:m.wy};yaw=0}
-    sight.step(0,true);sight.paint(0,true);if(!G.told.sky){G.told.sky=1;G.tell(matchMedia('(pointer:coarse)').matches?'Drag to look across the land, pinch to rise or sink, twist to turn.':'W A S D or drag to move, wheel to rise or sink, Q and E to turn, V to come down.',7000)}return true}
-  const label=u=>{$('sky').setAttribute('aria-pressed',u);$('sky').lastElementChild.textContent=u?'Back down':'Look down from above'};
+    sight.step(0,true);sight.paint(0,true);if(m.seek)for(const o of you.children)o.visible=o===you.ring;else if(!G.told.sky){G.told.sky=1;G.tell(matchMedia('(pointer:coarse)').matches?'Drag to look across the land, pinch to rise or sink, twist to turn.':'W A S D or drag to move, wheel to rise or sink, Q and E to turn, V to come down.',7000)}return true}
+  const label=u=>{$('sky').setAttribute('aria-pressed',u);$('sky').lastElementChild.textContent=!u?'Look down from above':G.me()?.seek?'Start here':'Back down'};
   // now: no gliding back, for when something has hold of you
-  function down(now){if(!on)return;if(now||G.me()?.vr)return off();leaving=true}
-  function off(){if(!on)return;on=leaving=false;const m=G.me();G.look(null);G.fit(1);G.fogs.forEach((o,i)=>o.visible=saved.fogs[i]);S.fog.near=saved.near;S.fog.far=saved.far;S.background=saved.bg;G.dome.visible=true;VEIL.fwC.value.w=0;you.visible=false;for(const o of ghosts.values())o.visible=false;
+  function down(now){if(!on||G.me()?.seek)return;if(now||G.me()?.vr)return off();leaving=true}
+  // the choice is made: glide down into whoever is standing there
+  function land(){const m=G.me();if(!on||!m)return;for(const o of you.children)o.visible=true;document.body.classList.remove('seek');$('up').hidden=true;label(true);hp0=0;G.look(null);tapped=null;if(m.vr)return off();q0.setFromEuler(new T.Euler(m.pit,m.yaw,0,'YXZ'));saved.yaw=m.yaw;you.position.set(m.x,ht(m.x,m.z),m.z);you.rotation.y=m.yaw;set.x=OFF.x;set.z=OFF.z;k=1;leaving=true}
+  function off(){if(!on)return;on=leaving=false;const m=G.me();for(const o of you.children)o.visible=true;document.body.classList.remove('seek');G.look(null);G.fit(1);G.fogs.forEach((o,i)=>o.visible=saved.fogs[i]);S.fog.near=saved.near;S.fog.far=saved.far;S.background=saved.bg;G.dome.visible=true;VEIL.fwC.value.w=0;you.visible=false;for(const o of ghosts.values())o.visible=false;
     document.body.classList.remove('sky');$('skypad').hidden=true;label(false);if(m){$('up').hidden=false;OFF.x=G.kx(m.x);OFF.z=G.kz(m.z);m.yaw=saved.yaw;m.tq=null;m.p0=null;if(!m.vr){cam.fov=G.walkFov();cam.updateProjectionMatrix()}}
     vr=null;G.shown();G.replant();sight.save()}
 
@@ -85,10 +88,10 @@ export function sky(G){
   const end=e=>{const p=P[e.pointerId];delete P[e.pointerId];if(p?.tap&&e.type==='pointerup'&&performance.now()-p.t<450)tap(e.clientX,e.clientY)};pad.addEventListener('pointerup',end);pad.addEventListener('pointercancel',end);
   pad.addEventListener('wheel',e=>{e.preventDefault();zoom(Math.exp(clamp(e.deltaY,-120,120)*.0016))},{passive:false});
   // these come before every other key handler, so that nothing you press up here moves or uses your body
-  addEventListener('keydown',e=>{if(!G.me()||e.ctrlKey||e.metaKey||e.altKey||G.shut()&&!on)return;const q=e.key.toLowerCase();if(q==='v'&&!G.shut()){e.stopImmediatePropagation();if(!e.repeat)on?down():up();return}if(!on)return;
+  addEventListener('keydown',e=>{if(!G.me()||e.ctrlKey||e.metaKey||e.altKey||G.shut()&&!on)return;const q=e.key.toLowerCase();if(q==='v'&&!G.shut()){e.stopImmediatePropagation();if(!e.repeat)on?down():up();return}if(!on)return;if(q==='enter'&&G.me().seek&&!e.target.closest?.('button')){e.stopImmediatePropagation();if(!e.repeat&&!G.shut())G.settle();return}
     if(q==='tab'||(q==='enter'||q===' ')&&e.target.closest?.('button'))return;e.stopImmediatePropagation();if(G.shut())return;if(q==='escape')return down();if(q.startsWith('arrow')||q===' ')e.preventDefault();keys[q]=1},true);
   addEventListener('keyup',e=>{delete keys[e.key.toLowerCase()]});addEventListener('blur',()=>{for(const i in keys)delete keys[i]});
-  $('sky').onclick=()=>on?down():up();
+  $('sky').onclick=()=>G.me()?.seek?G.settle():on?down():up();
 
   // what is under your finger: an animal in sight, or the memory of one
   const ago=t=>t<50?'a moment ago':t<200?'a little while ago':t<300?'about a day ago':'days ago';
@@ -101,12 +104,12 @@ export function sky(G){
   // the world goes on round your body, not round where you are looking, so the table goes back under it while the animals have their turn
   function body(){if(!on)return;const m=G.me();if(!m)return;set.x=OFF.x;set.z=OFF.z;OFF.x=G.kx(m.x);OFF.z=G.kz(m.z)}
   // called after your body has had its turn. eyeAt is where its eyes are, on the table
-  function step(dt,eyeAt){const m=G.me();if(!on)return;if(!m||m.dead||m.hp<hp0-.02)return off();hp0=max(hp0,m.hp);
+  function step(dt,eyeAt){const m=G.me();if(!on)return;if(!m||m.dead&&!m.seek||m.hp<hp0-.02)return off();hp0=max(hp0,m.hp);
     k=leaving?k-dt/SKY.down:min(1,k+dt/SKY.up);if(k<=0)return off();
     const bx=OFF.x,bz=OFF.z;OFF.x=set.x;OFF.z=set.z; // the body's own turn put the table back under it
     const run=(keys.shift?1.9:1)*d*.75*dt,ax=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0),ay=(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0);if((ax||ay)&&!leaving){const l=hypot(ax,ay);slide(ax/l*run,ay/l*run)}
     if(keys.q)yaw+=dt*1.3;if(keys.e)yaw-=dt*1.3;if(keys.r||keys['-'])zoom(1+dt*1.2);if(keys.f||keys['=']||keys['+'])zoom(1-dt*1.2);d=lerp(d,D,min(1,dt*9));
-    set.x=OFF.x;set.z=OFF.z;if(tapped&&!tapped.insight){tapped=null;G.look(null)}
+    set.x=OFF.x;set.z=OFF.z;if(m.seek){m.x=OFF.x;m.z=OFF.z;m.y=max(ht(m.x,m.z),wl(m.x,m.z));you.position.set(m.x,m.y,m.z)}if(tapped&&!tapped.insight){tapped=null;G.look(null)}
     for(const b of G.beasts)if(b.root.visible&&!b.insight)b.root.visible=false;G.hush();
     const e=smooth(k),gy=max(ht(OFF.x,OFF.z),wl(OFF.x,OFF.z)),n=G.night(),t=tilt();
     if(m.vr){W.scale.setScalar(clamp(1.6/d,.35,3));W.quaternion.setFromAxisAngle(v.set(0,1,0),vr.wy-yaw);W.position.set(vr.x,vr.y-gy*W.scale.x,vr.z)}
@@ -116,7 +119,7 @@ export function sky(G){
     // the cloud takes the colour of the light on it
     const c=VEIL.fwC.value,l=G.light;c.x=lerp(clamp(l.x*.92),.1,n*.55);c.y=lerp(clamp(l.y*.95),.13,n*.55);c.z=lerp(clamp(l.z*.97),.2,n*.55);c.w=smooth(k*1.6);
     G.aim(gy);if(!m.vr){cloud.setRGB(c.x,c.y,c.z,T.SRGBColorSpace);S.background=cloud}
-    rest(m);you.ring.material.opacity=.45+.3*sin(G.now()*2.4);you.ring.scale.setScalar(max(1,d*.9));sight.paint(dt);remember()}
+    if(!m.seek)rest(m);you.ring.material.opacity=.45+.3*sin(G.now()*2.4);you.ring.scale.setScalar(max(1,d*.9));sight.paint(dt);remember()}
   // the last thing before drawing: where the table has ended up
   function place(){if(!on)return;W.updateWorldMatrix(true,false);VEIL.fwM.value.elements.set(mt.copy(W.matrixWorld).invert().elements);const o=VEIL.fwO.value;o.x=OFF.x;o.y=OFF.z;o.z=o.w=SKY.window;const s=VEIL.fwS.value;s.x=G.now();s.y=sight.H;s.z=G.GR.x;s.w=G.GR.z}
 
@@ -128,4 +131,6 @@ export function sky(G){
   const go=(x,z)=>{if(on){set.x=OFF.x=near(x,G.GR.x);set.z=OFF.z=near(z,G.GR.z);G.look(null);tapped=null}};
   // asked for by name, in the book: the nearest one in sight, or else the last place you saw one
   function find(id){const m=G.me();let b=null,e=999;for(const o of sight.seen.values())if(o.id===id){const q=hypot(o.x-m.x,o.z-m.z)+(o.b.insight?0:5);if(q<e){e=q;b=o}}if(!b)return false;if(!G.GR.inside(b.x,b.z,3)){G.tell(id+' was '+G.metre(Math.hypot(b.x-m.x,b.z-m.z)*22)+' to the '+G.toward(b.x-m.x,b.z-m.z)+', '+ago(G.now()-b.t)+'.',4500);return true}go(b.x,b.z);if(b.b.insight){tapped=b.b;G.look(b.b)}else G.tell(id+' was here '+ago(G.now()-b.t)+'.',4500);return true}
-  return{up,down,off,body,step,place,map,go,find,tap,ghosts,you,zoom,get on(){return on},get k(){return k},get d(){return d},get yaw(){return yaw},set yaw(v){yaw=v}}}
+  // moved to another part of the world, between lives
+  const hop=()=>{if(on){set.x=OFF.x;set.z=OFF.z;tapped=null}};
+  return{up,down,off,land,hop,body,step,place,map,go,find,tap,ghosts,you,zoom,get on(){return on},get k(){return k},get d(){return d},get yaw(){return yaw},set yaw(v){yaw=v}}}
