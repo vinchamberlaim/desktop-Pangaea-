@@ -135,7 +135,7 @@ export function camp(G){
         // fuel is how much is in flames, for everything that only needs to know if a fire is lit and how big it is
         f.fuel=h>.02?min(300,h*40):0;if(!was&&f.fuel){scare();G.sound('crackle',1,1,[f.x,ht(f.x,f.z)+.01,f.z])}if(h>.6&&mine.has(f)){tend(mine.get(f));mine.delete(f)}}
       else if(f.open&&bare&&!f.food.length&&(f.cold=(f.cold||0)+dt)>90){hide(f);D.fires.splice(i,1);dirty=1;continue}
-      const hot=clamp(flame(f)+coalHeat(f.coal),0,1.2);const reek=flame(f)<SMOKE.flame&&f.coal>SMOKE.coal&&!(airAt(f).rain>.15);if(hot>.15)for(const p of f.food){p.k=(p.k||0)+dt*min(1.1,.25+hot);if(reek&&!isGrub(p)&&!isNut(p)){p.k=min(p.k,BURN-1);if(p.c<2&&!p.s&&(p.sm=(p.sm||0)+dt)>SMOKE.secs){p.s=1;p.c=1;p.f=max(p.f,.8);dress(f);dirty=1}}const c=p.k>BURN?2:p.k>COOK?1:0;if(c!==p.c&&!isGrub(p)){p.c=c;if(c===1)p.f=max(p.f,p.f>0?.75:0);dress(f);dirty=1}}
+      const hot=clamp(flame(f)+coalHeat(f.coal),0,1.2);const reek=flame(f)<SMOKE.flame&&f.coal>SMOKE.coal&&!(airAt(f).rain>.15);if(hot>.15)for(const p of f.food){p.k=(p.k||0)+dt*min(1.1,.25+hot);if(reek&&!isGrub(p)&&!isNut(p)){p.k=min(p.k,BURN-1);if(p.c<2&&!p.s&&(p.sm=(p.sm||0)+dt)>SMOKE.secs){p.s=1;p.c=1;p.f=max(p.f,.8);dress(f);dirty=1}}const c=p.k>BURN?2:p.k>COOK||p.s?1:0;if(c!==p.c&&!isGrub(p)){p.c=c;if(c===1)p.f=max(p.f,p.f>0?.75:0);dress(f);dirty=1}}
       if(m){stack(f,m);const h=f.fuel/40,u=m.fl.material.uniforms,c=coalHeat(f.coal);u.on.value=h>0?.3+.8*clamp(h/2.4)**.7:0;u.sm.value=f.srcT>0||f.blow>0?1:c>.1&&unlit(f)?.7:c*.5;m.fl.visible=h>0||u.sm.value>.05;m.ember.material.opacity=clamp(c*1.5*(f.blow>0?1.6:1))*(.8+.2*sin(G.TIME.value*2.3+f.x*90))}
       const d=hypot(f.x-x,f.z-z);if(f.fuel>0&&d<bd){bd=d;bl=f}}
     if(bl){const s=G.W.scale.x;lamp.position.set(bl.x,ht(bl.x,bl.z)+.03,bl.z);lamp.distance=1.1*s;lamp.intensity=(.004+.05*G.dark())*(.8+.13*sin(G.TIME.value*11)+.1*sin(G.TIME.value*17.3))*(.5+.5*clamp(bl.fuel/50))*s*s;if(e&&bd<.5&&random()<dt*1.3)G.sound('crackle',1,1.1,[bl.x,ht(bl.x,bl.z)+.01,bl.z])}else lamp.intensity=0;
@@ -292,10 +292,10 @@ export function camp(G){
   const NONE={roof:0,walls:0},CAVED={roof:1,walls:.85},lid=e=>!e.top&&covered(e)?CAVED:G.cover?.(e.x,e.z)||NONE,bite=()=>felt(G.winter(),D.t,DAY);
   // How cold it is where you stand, and how wet you are, both work on you slowly. All the numbers are in winter.js. Nothing tells you but your own breath and one shiver
   let aim_=0;function chill(dt){const e=G.me();if(!e||e.dead){cold=0;return}const c=lid(e),fire=warm(e),h=ht(e.x,e.z),deep=wl(e.x,e.z)-e.y,snow=G.snowAt(e.x,e.z);D.wet=soaking(D.wet||0,dt,G.rain()*(1-c.roof)*(1-.45*clamp(G.woodAt(e.x,e.z)))*(snow>.5?SNOW.hush:1),deep>.012,fire);
-    aim_=exposure({night:G.night(),winter:max(bite(),snow*.8),h,wind:G.WX.value.z,soak:D.wet,...c,fire});cold+=clamp(aim_-cold,-dt/CHILL.warm*(fire?1:.35),dt/CHILL.after);
+    aim_=exposure({night:G.night(),winter:max(bite(),snow*.8),h,wind:G.WX.value.z,soak:D.wet,...c,fire});cold+=clamp(aim_-cold,-dt/CHILL.warm*(fire?1:.35),dt/CHILL.after*(.5+aim_));
     if(cold>1&&e.hp>WINTER.floor)e.hp=max(WINTER.floor,e.hp-dt*WINTER.harm*(cold-1)/.4);
     if(cold>.5&&!D.told.cold){D.told.cold=1;G.tell('You can’t stop shivering.',5000)}}
-  function hunger(dt){const e=G.me();if(!e||e.dead)return;D.belly=max(0,D.belly-dt/HUNGER*burning({run:e.v>.09,going:e.v>.02?min(1,e.v/.12):0,still,winter:max(bite(),G.snowAt(e.x,e.z)*.8),cold,snug:cold<.35})*(ill>0?1.6:1));if(illIn>0&&(illIn-=dt)<=0){ill=80;G.tell('Your stomach cramps. Something you ate has made you ill.',6000)}if(ill>0)ill-=dt;if(D.belly<=0){e.hp-=dt*.006;if(e.hp<=0)G.die('Starved','You ran out of food.')}}
+  function hunger(dt){const e=G.me();if(!e||e.dead)return;D.belly=max(0,D.belly-dt/HUNGER*burning({run:e.v>.09,going:e.v>.02?min(1,e.v/.12):0,still,winter:max(bite(),G.snowAt(e.x,e.z)*.8),cold,snug:cold<.25})*(ill>0?1.6:1));if(illIn>0&&(illIn-=dt)<=0){ill=80;G.tell('Your stomach cramps. Something you ate has made you ill.',6000)}if(ill>0)ill-=dt;if(D.belly<=0){e.hp-=dt*.006;if(e.hp<=0)G.die('Starved','You ran out of food.')}}
 
   /* ---------------- doing things that take time ---------------- */
   let doing=null,placing=null;

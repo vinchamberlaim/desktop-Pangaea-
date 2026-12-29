@@ -13,7 +13,7 @@ const {min,max}=Math,clamp=(v,a=0,b=1)=>min(b,max(a,v)),smooth=t=>{t=clamp(t);re
 // wet goes from 1 at the height of the rains to 0 in the middle of the dry season. Winter begins to bite at from, and is at its worst below full
 export const WINTER={from:.42,full:.1,turn:.68,   // turn: when the plants start to show it
   ease:3,                                         // a new player's first days, in days of play, when it bites less: nobody should have to start in the worst of it unprepared
-  night:[.5,.6],day:.12,                          // how cold a night is, and how much winter adds to it; and what winter adds in daytime
+  night:[.5,.6],day:.3,                           // how cold a night is, and how much winter adds to it; and what winter adds in daytime
   high:.4,wind:.3,soaked:.45,                     // the most that height, wind and wet clothes and skin each add
   roof:.22,walls:.33,fire:1.15,                   // what each takes off. A cave has both
   harm:.0035,floor:.22,                           // past fully chilled, health lost each second, and where that stops: cold weakens you, and something else finishes you
@@ -49,12 +49,12 @@ export const stormy=(wet,luck)=>luck<.3*smooth((wet-.5)/.3);
 
 /* ---------------- snow and ice ---------------- */
 // high: the height, in units, where snow lies in midwinter at home. north: from this far north it starts to come lower, and by all it lies right down to the lakes
-export const SNOW={high:1.45,north:48,all:80,late:1.2,edge:.3,
+export const SNOW={high:1.45,north:48,all:76,late:1.2,edge:.3,
   bear:.62,crack:.45,                 // how thick ice must be to carry you, and to be there at all
   hole:70,slow:.72,hush:.4};          // seconds a hole stays open. How fast you walk in deep snow. How much of a snowfall soaks you, next to rain
 // how much snow lies at a spot, 0 to 1. The same sum is in the ground's shader, as SNOWGL
-export const snowOf=(winter,z,h)=>winter<=0?0:smooth((h/SNOW.high+1.1*smooth((-z-SNOW.north)/(SNOW.all-SNOW.north))-1-SNOW.late*(1-winter)+SNOW.edge/2)/SNOW.edge);
-export const SNOWGL=`float snowOf(float w,float z,float h){return w<=0.?0.:smoothstep(0.,1.,(h/${SNOW.high.toFixed(3)}+1.1*smoothstep(0.,1.,(-z-${SNOW.north.toFixed(1)})/${(SNOW.all-SNOW.north).toFixed(1)})-1.-${SNOW.late.toFixed(2)}*(1.-w)+${(SNOW.edge/2).toFixed(3)})/${SNOW.edge.toFixed(3)});}`;
+export const snowOf=(winter,z,h)=>winter<=0?0:smooth((h/SNOW.high+1.35*smooth((-z-SNOW.north)/(SNOW.all-SNOW.north))-1-SNOW.late*(1-winter)+SNOW.edge/2)/SNOW.edge);
+export const SNOWGL=`float snowOf(float w,float z,float h){return w<=0.?0.:smoothstep(0.,1.,(h/${SNOW.high.toFixed(3)}+1.35*smoothstep(0.,1.,(-z-${SNOW.north.toFixed(1)})/${(SNOW.all-SNOW.north).toFixed(1)})-1.-${SNOW.late.toFixed(2)}*(1.-w)+${(SNOW.edge/2).toFixed(3)})/${SNOW.edge.toFixed(3)});}`;
 
 /* ---------------- sleeping through it ---------------- */
 // Small animals that live close to the ground and burrow, or whose living kin do. What they burn while asleep is next to nothing

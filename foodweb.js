@@ -140,7 +140,7 @@ export function foodweb(G){
   // how far off, in map units, it picks up something this long. Hungry animals pay more attention. With little about, it has to walk until it meets something
   const finds=(b,o)=>{const s=sheet(b);return RULES.senses*(s.see+s.hear+s.smell)*(.5+.5*min(1.6,sqrt(sheet(o).length)))*(1+.6*want(b))*M};
   // the nearest thing on land it would hunt. life.js does the stalking and the chase
-  function prey(b){const R=max(.3,reach(b)*1.25);let g=null,d=R;const L=sheet(b).length;for(const o of beasts){if(o===b||!alive(o)||o.dom!=='land'&&o.dom!=='amph'||o.P.top||o.den&&hypot(o.x-b.x,o.z-b.z)>.04)continue;if(abs(o.x-b.x)>R||abs(o.z-b.z)>R)continue;const k=takes(b,o);if(!k||worth(b,o)<.02*(1-want(b))||b.dom==='amph'&&!G.bank(o.x,o.z))continue;
+  function prey(b){const R=max(.3,reach(b)*1.25);let g=null,d=R;const L=sheet(b).length;for(const o of beasts){if(o===b||!alive(o)||o.dom!=='land'&&o.dom!=='amph'||o.P.top||o.den&&o.pose==='sleep'&&hypot(o.x-b.x,o.z-b.z)>.04)continue;if(abs(o.x-b.x)>R||abs(o.z-b.z)>R)continue;const k=takes(b,o);if(!k||worth(b,o)<.02*(1-want(b))||b.dom==='amph'&&!G.bank(o.x,o.z))continue;
       const far=hypot(o.x-b.x,o.z-b.z),e=far*(1.4-min(.7,sheet(o).length/L))/k/b.airs(o);if(e<d&&far<finds(b,o)){d=e;g=o}}return g}
   // how much hunger a carcass of this weight can take away, all told
   const mass=b=>sheet(b).weight*min(1,b.grow||1)**3,worth=(b,c)=>mass(c)/(mass(b)*RULES.meal);
@@ -210,7 +210,7 @@ export function foodweb(G){
   /* ---------------- one animal, about once a second ---------------- */
   // small burrowers sleep the winter away. They hardly get hungry, and little finds them
   const slept=b=>b.dom==='land'&&!b.child&&(b.tame||0)<.55&&sleeps(b.row[1],sheet(b).weight)&&asleep(G.winter?.()||0,(b.seed||0)%1);
-  function live(b,el){const s=sheet(b),d=el/DAY*(b.den?SLEEP.burn:1),a=income(share(s,land(b.x,b.z)));
+  function live(b,el){const s=sheet(b),d=el/DAY*(b.den&&b.pose==='sleep'?SLEEP.burn:1),a=income(share(s,land(b.x,b.z)));
     // up to hungry at one pace, then on towards starving at another. What it gathers sets against that
     if(b.hpl!==undefined){const full=s.hp*max(.15,(b.grow||1)**1.8);b.hpl+=full*d*.25;if(b.hpl>=full)b.hpl=undefined}
     const net=1-a*min(1,max(0,b.hunger)/.9);b.hunger+=d*net/(b.hunger>1&&net>0?s.starve:s.hungry);b.hunger=max(RULES.gorge,b.hunger);
