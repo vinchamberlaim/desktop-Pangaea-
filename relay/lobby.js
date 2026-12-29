@@ -30,6 +30,8 @@ export function lobby(all){
         if(here().length>=CROWD)return q.drop(4002,'Full');Object.assign(a,{id,friends:[],no:[],asks:[],put:[],team:''})}
       const was=first?null:ties(q),team=typeof m.team==='string'&&KEY.test(m.team)?m.team:'';
       a.name=nameOf(m.name)||'Player';a.show=m.show!==false;a.friends=ids(m.friends,FRIENDS);a.no=ids(m.no,BLOCKED);a.world=/^[a-f0-9]{8}[1-8]?$/.test(m.world||'')?m.world:'';
+      // which connection to a world is theirs. Only the relay and that phone know it, so nobody can pass for somebody else there
+      a.pass=/^[a-f0-9]{32}$/.test(m.pass||'')?m.pass:'';
       if(team&&team!==a.team&&here(q).filter(o=>o.a.team===team).length>=TEAM){a.team='';q.say({t:'fullteam'})}else a.team=team;
       q.save();if(first)q.say({t:'you',id:a.id,k:a.k});spread(q,was)},
     // the list of everyone online who doesn't mind being on it. find: part of a name
@@ -53,7 +55,7 @@ export function lobby(all){
       if(!asked)return;if(tie(a,o.a))o.say({t:'said',yes:0,kind:m.kind,name:a.name});else a.put=[o.a.id+m.kind,...a.put].slice(0,50);q.save()},
     // who is in the team, passed round between its members so that everyone also knows the ones who are offline
     roster(q,m){const T=q.a.team;if(!T||!Array.isArray(m.L))return;const L=m.L.slice(0,24).filter(e=>Array.isArray(e)&&PUB.test(e[0])&&typeof e[2]==='number'&&isFinite(e[2])).map(e=>[e[0],nameOf(e[1])||'Player',Math.floor(e[2]),e[3]?1:0]);for(const o of here(q))if(o.a.team===T&&!barred(q.a,o.a))o.say({t:'roster',from:q.a.id,L})}};
-  return{
+  return{tie,
     come:()=>({k:randomInt(1,2**47)}),
     hear(q,s){if(s.length>LONGEST)return q.drop(4004,'Too big');let m;try{m=JSON.parse(s)}catch{return}if(!m||typeof m!=='object'||!Object.hasOwn(DO,m.t)||!q.a.id&&m.t!=='me')return;DO[m.t](q,m)},
     left(q){const a=q.a;if(!a.id)return;for(const o of here(q))if(tie(a,o.a))o.say({t:'off',id:a.id});a.id='';q.save()}}}
