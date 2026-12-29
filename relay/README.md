@@ -2,6 +2,8 @@
 
 The game is a set of plain files, so two phones need somewhere to meet. This is that place: it passes messages between the phones in one world, and keeps nothing.
 
+It also knows who is online, for the Add friends list. Others see the name someone chose and nothing else: no address, no place, no lasting number. People find out more about each other only once both have said yes. Friends and teams are kept on each player's own phone, so clearing the browser's data loses them. The rules are in `lobby.js`.
+
 There are two ways to run it. Pick one.
 
 ## On your own server
@@ -23,7 +25,7 @@ If the game moves to another web address, add it to `ORIGINS` in `wrangler.jsonc
 
 ## What Cloudflare costs
 
-At five messages a second for each player, one person playing for an hour uses about 900 of the 100,000 requests that [Cloudflare's free plan](https://developers.cloudflare.com/durable-objects/platform/pricing) allows each day. Past the limit, playing together stops until midnight UTC, and the game carries on alone.
+At five messages a second for each player, one person playing for an hour uses about 900 of the 100,000 requests that [Cloudflare's free plan](https://developers.cloudflare.com/durable-objects/platform/pricing) allows each day. Each look at the list of who is online costs little: with the page left open all hour, about 40 more. Past the limit, playing together stops until midnight UTC, and the game carries on alone.
 
 ## Try it at home
 

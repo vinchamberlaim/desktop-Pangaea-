@@ -6,7 +6,7 @@
     "local": "node local.mjs",
     "dev": "wrangler dev",
     "deploy": "wrangler deploy",
-    "test": "node test.mjs"
+    "test": "node test.mjs && node test-lobby.mjs"
   },
   "devDependencies": {
     "wrangler": "^4.0.0"
