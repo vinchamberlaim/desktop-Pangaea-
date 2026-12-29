@@ -9,7 +9,7 @@ const {cos,sin,hypot,min,max,abs,round,floor}=Math,clamp=(v,a=0,b=1)=>min(b,max(
 const PROTO=2,EVERY=.2,HEAD=42,REC=22,CHUNK=60000,ASLEEP=6,WAIT=4;
 // how near something has to be to a player for them to be sent it often. They see just over 1 in each direction
 const SEEN=1.25;
-const POSES=['','eat','sniff','feed','shake','drink','dig','high','look','nuzzle','groom','spar','display','snap','rub','mired','heave','wallow','sleep','bask','curious','talk','nuzzle2','study','nod','chew','bite','stalk','hunker','lurk'],STANCES=['walk','sneak','loud'];
+const POSES=['','eat','sniff','feed','shake','drink','dig','high','look','nuzzle','groom','spar','display','snap','rub','mired','heave','wallow','sleep','bask','curious','talk','nuzzle2','study','nod','chew','bite','stalk','hunker','lurk'],STANCES=['walk','sneak','loud','crawl'];
 const CALLS=['roar','bellow','contact','alarm','distress','display','chirp','trumpet','snort','shout','talk','reply'];
 // what goes with an animal when it changes hands, besides where it is. Numbers only; times are on the shared clock
 export const FIELDS=['grow','hunger','seed','dt','meat','gone','hpl','tame','blood','stam','depth','full','lame','child','age','span','sex','away','tried'];
@@ -104,7 +104,7 @@ export function net(G){
   function hear(p,e){const[k,a,c]=e;if(k==='hello'){if(a!==PROTO||c!==sig){G.differs?.(p);return}p.name=cleanName(e[3])||'Friend '+p.n;const first=!p.ok;p.ok=true;if(first)G.came?.(p);if(e[4]&&ready)world(p.n);return}if(!p.ok)return;
     if(k==='f')learn(p,a);else if(k==='t'){const b=beasts[a];if(b&&b.own===p.n)b.txt=txt(c,120)}
     else if(k==='c'){const b=beasts[a];if(b&&b.own===p.n&&CALLS.includes(c)&&num(e[3],0,2))G.called(b,c,e[3],CALLS.includes(e[4])?e[4]:c)}
-    else if(k==='camp')G.camp?.apply(a,p);else if(k==='wild')G.wild?.apply(a);else if(k==='web')G.web?.hear(a);else if(k==='bolt'){if(num(a,-EDGE,EDGE)&&num(c,-EDGE,EDGE))G.bolt([a,c])}else if(k==='shout')G.shout?.(p);
+    else if(k==='camp')G.camp?.apply(a,p);else if(k==='wild')G.wild?.apply(a);else if(k==='mend'){if(a===n&&num(c,0,2))G.mend?.(p,c)}else if(k==='web')G.web?.hear(a);else if(k==='bolt'){if(num(a,-EDGE,EDGE)&&num(c,-EDGE,EDGE))G.bolt([a,c])}else if(k==='shout')G.shout?.(p);
     else if(k==='day'){if(num(a,0,1))G.setDay(a)}else if(k==='sky'){if(!ready&&Array.isArray(a)&&a.length===2&&a.every(v=>num(v,0,1000)))G.sky(a)}
     else if(k==='away'){p.awake=false;p.walk=false}else if(k==='end'){p.end=1;if(!ready&&[...peers.values()].every(p=>!p.ok||p.end))begin()}}
   function begin(){ready=true;G.camp?.begin(true);set('on')}

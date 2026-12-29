@@ -24,11 +24,11 @@ export function wheel({me,camp,stance}){
     more.length?btn('here','Do here',0,()=>camp().acts.map((o,i)=>btn('hand',o.n,()=>camp().pick(o.n)))):null,
     camp().holds().length?btn(camp().data.held||'hand','Hold',0,things):null,
     btn('bag','Bag',()=>$('pack').click()),
-    btn('loud',st==='loud'?'Calm down':'Be loud',()=>stance(st==='loud'?'walk':'loud')),
+    st==='crawl'?null:btn('loud',st==='loud'?'Calm down':'Be loud',()=>stance(st==='loud'?'walk':'loud')),
     btn('menu','Menu',()=>$('menu').click()),
     btn('up','Stop walking',()=>$('up').click()),
     $('sky')&&!$('sky').hidden?btn('sky','Look from above',()=>$('sky').click()):null,
-    btn('sneak',st==='sneak'?'Stand up':'Sneak',()=>stance(st==='sneak'?'walk':'sneak'))]};
+    st==='crawl'?null:btn('sneak',st==='sneak'?'Stand up':'Sneak',()=>stance(st==='sneak'?'walk':'sneak'))]};
   function point(i){if(i===on)return;on=i;[...R.children].forEach(b=>b.classList.toggle('on',+b.dataset.i===i));if(i>=0)try{navigator.vibrate?.(8)}catch{}}
   function draw(L,list){open=L;on=-1;R.className=list?'list':'';
     R.replaceChildren(...L.map((o,i)=>{if(!o)return'';const b=document.createElement('button'),s=document.createElement('span');b.dataset.i=i;s.textContent=o.n;if(!list||o.k!=='hand'||L.some(q=>q&&q.k!=='hand'))b.append(icon(o.k));b.append(s);if(!list){const a=i/L.length*2*PI;b.style.left=50+42*sin(a)+'%';b.style.top=50-42*cos(a)+'%'}b.onclick=()=>choose(i);return b}).filter(Boolean));
