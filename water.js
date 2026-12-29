@@ -1,0 +1,52 @@
+// Water, thirst, and wounds that go bad. Only rules and numbers: camp.js puts them in the world.
+// Nobody is told any of this. You find out which water is safe by drinking it, and what a bite needs by having one.
+// Times are in play seconds. A day is about 288 of them.
+//
+// What is real: running water is mostly safer than standing water, a carcass upstream is not good news, boiling makes nearly any fresh water safe, and salt water makes thirst worse.
+// Boiling with hot stones in a bark or hide bowl is an old and widespread way of doing it without pottery. Bites carry far more infection than clean cuts.
+// Guesses: every number, that conifer bark of the time would fold into a bowl that holds water, and that meat eaters of the time had mouths as dirty as today's.
+// Vin's rule: a wound washed in water that hasn't been boiled is more likely to go bad, not less. Today's advice is kinder to clean running water than that.
+const {min,max}=Math,clamp=(v,a=0,b=1)=>min(b,max(a,v)),DAY=288;
+
+/* ---------------- thirst ---------------- */
+// secs: how long a full body of water lasts doing nothing in the cool. drink: what one good drink is worth. low: when it starts to slow you
+export const THIRST={secs:620,drink:.4,low:.3,harm:.006};
+// how much faster you dry out. work and heat go from 0 to 1, fever is how bad an infection is, ill whether your stomach is
+export const drying=(work,heat,fever=0,ill=0)=>1+1.2*work+1.1*heat*(1+.6*work)+.6*fever+(ill?.8:0);
+// what thirst does to how fast you go, how fast you heal
+export const parched=w=>clamp((THIRST.low-w)/THIRST.low),slowed=w=>1-.25*parched(w);
+
+/* ---------------- how good the water is ---------------- */
+// the chance that a drink makes you ill. rot: 0 to 1, how much of a carcass is in it
+export const GERMS={river:.04,lake:.22,rot:.85};
+export const germs=(still,rot)=>clamp(max(still?GERMS.lake:GERMS.river,GERMS.rot*rot),0,.95);
+// A rotting carcass spoils the water it lies in or beside. from: the smallest animal that matters, in kg. In a river it goes downstream only, in a lake all round. lasts: how long the water takes to clear once it has gone
+export const ROT={kg:60,after:40,near:.1,down:3.2,round:1.3,lasts:{river:60,lake:300}};
+// a and b are places in the water, from land.js: {r, s} is which river and how far down it, l which lake, or -1. a is the carcass. d is how far apart they are
+export function reaches(a,b,d){let v=0;if(a.r>=0&&a.r===b.r){const s=b.s-a.s;if(s>-.06&&s<ROT.down)v=1-max(0,s)/ROT.down*.8}if(a.l>=0&&a.l===b.l)v=max(v,1-clamp(d/ROT.round)*.7);return v}
+
+/* ---------------- a bowl of water, and boiling it ---------------- */
+// Heat a few stones in the fire and drop them in. Too soon and it only gets warm. Nothing says when: they start to glow
+// stones: how many it takes. secs: how long they take over a good fire. hold: seconds for boiling water to go cold. crack: the chance that a stone breaks. tend: how good a fire keeper you must be to think of it. stale: how long boiled water takes to be no better than a pool
+export const BOIL={stones:3,secs:26,hold:70,crack:.2,tend:1,stale:5*DAY,scald:.45};
+// heat of the water once stones as hot as t (0 to 1) have gone into it. 1 is boiling
+export const heated=(h,t)=>min(1.15,h+1.2*t);
+// a bowl: {w: how full, g: germs, salt, h: how hot}
+export function cool(b,dt){b.h=max(0,(b.h||0)-dt/BOIL.hold);if(!(b.h>0))b.g=min(max(b.g,GERMS.lake),b.g+GERMS.lake*dt/BOIL.stale)}
+
+/* ---------------- wounds ---------------- */
+// How likely a wound is to go bad if you leave it alone. A bite from something that eats meat is by far the worst, and worse still if it isn't fussy how old the meat is
+export const DIRT={bite:.62,scavenger:.14,tusk:.3,graze:.22,nick:.1};
+// A wound: {d: how deep, g: the chance that it goes bad, age, due: when that is settled, q: how bad it has got, care: how freshly washed, w: when it was last washed}
+export const WOUND={due:[1,3],most:4,again:50,sick:3*DAY,mend:1.3*DAY,start:.06,care:DAY,harm:.0045};
+export const newWound=(d,g,luck=Math.random())=>({d:clamp(d,.1,1),g:clamp(g,0,.95),age:0,due:DAY*(WOUND.due[0]+luck*(WOUND.due[1]-WOUND.due[0])),q:0,care:0,w:-1e9});
+// clean water takes most of the dirt out. Anything else puts more in
+export const CLEAN=.015,cleanEnough=b=>b.g<=CLEAN&&!b.salt;
+export function wash(c,b,now){c.w=now;if(cleanEnough(b)){c.g*=.15;c.care=1}else{c.g=clamp(c.g+.14+.7*b.g,0,.95);c.care=0;if(c.q>0)c.q=min(1,c.q+.05+.2*b.g)}}
+// your body fights it. fed, watered and resting go from 0 to 1. Over 1 and you are winning
+export const fight=(fed,watered,resting,care)=>.45*fed+.3*watered+.5*resting+.75*care;
+// one moment of a wound. Gives false once it has healed
+export function fester(c,dt,b,luck=Math.random){c.age+=dt;c.care=max(0,c.care-dt/WOUND.care);
+  if(!c.q){if(c.age<c.due)return true;if(luck()>=c.g)return false;c.q=WOUND.start;return true}
+  const f=fight(b.fed,b.watered,b.resting,c.care);c.q=min(1,c.q+(f<1?(1-f)*dt/WOUND.sick:-(f-1)*dt/WOUND.mend*2));return c.q>0}
+export const worst=L=>L.reduce((m,c)=>max(m,c.q),0);
