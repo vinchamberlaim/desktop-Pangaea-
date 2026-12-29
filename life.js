@@ -1152,15 +1152,15 @@ let lastFlesh=1;
    ME.held is on from the bite until you come round. How it ends is settled when it throws you down, or sooner if somebody makes it let go */
 const OVER='Standing over you';
 const freed=b=>{if(b.pose==='lift'||b.grip){b.grip=null;if(b.q[0]?.pose==='lift')b.q=[]}};
-function seize(b){const m=ME;if(VIEW?.on)VIEW.down();rise();m.hp=.02;m.up=m.face=m.tumble=m.leap=m.over=null;m.climb=m.vx=m.vz=0;m.held={b,t:0};m.st='held';lastFlesh=CAMP.flesh();CAMP.hush();CAMP.MA.seize();
+function seize(b){const m=ME;if(VIEW?.on)VIEW.down();rise();m.hp=.02;m.up=m.face=m.tumble=m.leap=m.loom=null;m.climb=m.vx=m.vz=0;m.held={b,t:0};m.st='held';lastFlesh=CAMP.flesh();CAMP.hush();CAMP.MA.seize();
   b.mine=b.met=b.trail=null;b.full=time+60;b.shy=time+20;b.wary=0;b.v=0;b.q=[{pose:'lift',t:GRAB.land+.25,txt:'Shaking you in its jaws',cur:1}];b.grip=[...b.q];for(const o of beasts)if(o.mine){o.mine=null;o.q=[]}GRABS.start(b,null,1)}
 function inJaws(m,dt){const H=m.held,b=H.b;H.t+=dt;m.hp=max(m.hp,.02);if(!H.out){const has=!b.dead&&!b.bad&&(b.q[0]?.pose==='lift'||!mine(b)&&b.pose==='lift');if(H.t<GRAB.toss&&(has||H.t<.35&&!b.dead))return;
     const early=H.t<GRAB.toss,r=CAMP.MA.release(min(1,H.t/GRAB.toss));if(early)freed(b);H.t=max(H.t,GRAB.toss);
     if(r.kill){die((early?'Killed by ':'Eaten by ')+an(b.id),'');m.dead=max(.6,(GRABS.mine?.C?GRAB.calm.end+.8:GRAB.end)-H.t);const pl=CAMP.data.piles.at(-1);GRABS.toss(pl);if(!early&&mine(b)){STALK?.learn(b,'fed');b.hunger=WEB?WEB.fill(b,65):0;const l=b.q[0];b.q=[...(l?.pose==='lift'?[l]:[]),{pose:'feed',t:16,txt:'Eating you',...(pl?{raid:pl}:{})}];b.grip=[...b.q]}return}
-    H.out=1;H.say=r.say;m.fall=1;GRABS.toss();if(!early&&mine(b)){const l=b.q[0];b.q=[...(l?.pose==='lift'?[l]:[]),{pose:'look',t:rnd(...JAWS.stands),txt:OVER,cur:1,face:EYE}];m.over=b}return}
+    H.out=1;H.say=r.say;m.fall=1;GRABS.toss();if(!early&&mine(b)){const l=b.q[0];b.q=[...(l?.pose==='lift'?[l]:[]),{pose:'look',t:rnd(...JAWS.stands),txt:OVER,cur:1,face:EYE}];m.loom=b}return}
   const e=H.t-GRAB.end;if(e<0)return;if(GRABS.mine)GRABS.drop();const k=1-e/2.5;$('hurt').style.backgroundColor=k>0?'rgba(0,0,0,'+k.toFixed(3)+')':'';if(k<=0){m.held=null;m.red=1;tell(H.say,8000)}}
 // it looks you over. Then it has another go, or it doesn't. A full one mostly leaves you
-function looked(m){const b=m.over,s=b.q[0];if(b.dead||!mine(b)||s?.txt!==OVER){if(s?.pose!=='lift')m.over=null;return}if(s.t>.3||m.held)return;m.over=null;b.full=0;if(random()<JAWS.leaves[0]+JAWS.leaves[1]*(1-clamp(b.hunger))){b.full=time+rnd(60,100);b.met={w:'stay',t:0,off:0,nx:time+60};b.q=[];for(const k of[.8,.5,.3]){b.bolt(m,'Losing interest in you',.9,k);if(b.q[0]?.go)break}}else after(b,0)}
+function looked(m){const b=m.loom,s=b.q[0];if(b.dead||!mine(b)||s?.txt!==OVER){if(s?.pose!=='lift')m.loom=null;return}if(s.t>.3||m.held)return;m.loom=null;b.full=0;if(random()<JAWS.leaves[0]+JAWS.leaves[1]*(1-clamp(b.hunger))){b.full=time+rnd(60,100);b.met={w:'stay',t:0,off:0,nx:time+60};b.q=[];for(const k of[.8,.5,.3]){b.bolt(m,'Losing interest in you',.9,k);if(b.q[0]?.go)break}}else after(b,0)}
 function die(title,why){if(ME.dead)return;ME.lie=ME.held=null;const t=max(ME.t,CAMP?.data.alive||0),kept=CAMP;ME.dead=2.2;SIGHT?.reset();lastFlesh=CAMP?CAMP.flesh():1;CAMP?.died(ME);const nw=t>best;if(nw){best=t;try{localStorage.setItem('lasted',best)}catch{}}ME.end=[title,(why?why+' ':'')+'You lasted '+mmss(t)+'. '+(nw?'That’s your longest yet.':'Your longest is '+mmss(best)+'.')+(kept?' That was the end of them. The world goes on, with everything they left in it.':'')]}
 /* ---------------- between lives ----------------
    A character is gone for good. You rise off the body into the sky view, look over the whole world with every animal in it, and drop in as somebody new wherever you like the look of.
@@ -1356,7 +1356,7 @@ function afoot(dt){const m=ME;let hx=0,hz=0;if(m.seek){skyNow(cam.getWorldDirect
     // a real step is a real step: this place is life size. A sudden jump is the phone losing its place, so that is ignored
     const ax=PP.x-m.pl.x,az=PP.z-m.pl.z;m.pl.copy(PP);if(hypot(ax,az)<.4&&!VIEW?.on){const c=cos(m.wy),q=sin(m.wy);hx=(ax*c-az*q)/U;hz=(ax*q+az*c)/U}}
   else if(TLT.ok){if(!m.tq){m.tq=TLT.q.clone();m.ty=m.yaw-yawOf(TLT.q);m.tp=0}m.tq.slerp(TLT.q,min(1,dt*22));m.yaw=yawOf(m.tq)+m.ty}
-  m.t+=m.dead?0:dt;let mx=m.mx+(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0),my=m.my+(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0),n=hypot(mx,my);if(n>1){mx/=n;my/=n;n=1}if(m.held)inJaws(m,dt);if(m.over)looked(m);if(m.dead||m.held)mx=my=n=0;if(m.lie&&abed(m,dt,n)){mx=my=n=0;hx=hz=0}
+  m.t+=m.dead?0:dt;let mx=m.mx+(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0),my=m.my+(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0),n=hypot(mx,my);if(n>1){mx/=n;my/=n;n=1}if(m.held)inJaws(m,dt);if(m.loom)looked(m);if(m.dead||m.held)mx=my=n=0;if(m.lie&&abed(m,dt,n)){mx=my=n=0;hx=hz=0}
   {const flat=!!CAMP?.MA.paralysed();if(m.held)m.st='held';else if(flat||crawling()&&!m.vr){m.face=m.up=null;const s=flat?'limp':'crawl';if(m.st!==s)m.st=s}else if(['crawl','limp','held'].includes(m.st))stance('walk');
     // flat on your back you can only turn your head
     if(m.st==='limp'){hx=hz=0;if(!m.lie){m.by??=m.yaw;const o=wrap(m.yaw-m.by),d=clamp(o,-1.2,1.2)-o;if(d&&!m.vr){m.yaw+=d;if(m.tq)m.ty+=d}}}else m.by=undefined;if(m.held)hx=hz=0;else if(!m.dead&&m.fall>0)m.fall=max(0,m.fall-dt*.7)}
