@@ -990,7 +990,7 @@ let sniffed=null,breathT=0,gloom=0;function inCave(dt){const x=ME?ME.x:OFF.x,z=M
   gloom=lerp(gloom,1-Math.exp(-dp*4),min(1,dt*.7));R.toneMappingExposure=1.12*(1+1.5*gloom);if(!ME||!c||ME.dead)return;
   const d=min(hypot(c.front[0]-x,c.front[1]-z),DEN.under(x,z)===c&&!ME.top?0:9),big=beasts.find(b=>b.near&&!b.dead&&b.size>.06&&DEN.under(b.x,b.z)===c);
   if(d<.17&&sniffed!==c&&ME.t>7&&(c.foul>.5||c.sort_==='den')){sniffed=c;tell(c.foul>.5?'A sharp stink is coming out of the dark.':'It smells of animal here, and old meat.',5500)}
-  if(c.art&&dp>0&&CAMP&&!CAMP.data.arts?.[c.art]&&c.artAt&&hypot(c.artAt.x-x,c.artAt.z-z)<.13)(CAMP.data.arts??={})[c.art]=1; // which pictures you've stood in front of, for crafts that may one day need it
+  if(c.art&&dp>0&&CAMP&&!CAMP.data.arts?.[c.art]&&c.artAt&&hypot(c.artAt.x-x,c.artAt.z-z)<.2)(CAMP.data.arts??={})[c.art]=1; // which pictures you've stood in front of, for crafts that may one day need it
   if(big&&d<.4&&(breathT-=dt)<0){breathT=big.pose==='sleep'?rnd(3.4,4.2):rnd(7,12);fol('sniff',big.row[2],big.pose==='sleep'?.9:.6,big.x,big.y+.02,big.z)}}
 // between lives you see animals right across the view, not only round where you stand
 // on a server nobody is looking at the middle of the ground, so relay/keeper says which animals are near somebody

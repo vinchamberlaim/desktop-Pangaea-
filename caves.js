@@ -39,7 +39,9 @@ const hash=(a,b)=>{let h=Math.imul(a+1013,374761393)^Math.imul(b+7,668265263);h=
 for(const c of CAVES){const r=hash(c.seed,1);
   c.sort_=c.n===0?'small':r<.44?'empty':r<.72?'small':r<.86?'foul':c.sort?'den':'empty';c.foul=c.sort_==='foul'?.75+.25*hash(c.seed,2):c.sort_==='small'?.18:c.sort_==='den'?.1:.04;
   // a rare few have old paintings, each showing somebody doing something. Which one is told by the pictures and nothing else
-  c.art=c.sort>0&&(c.sort_==='empty'||c.sort_==='small')&&hash(c.seed,3)<.3?1+floor(hash(c.seed,4)*5):0}
+  c.art=c.sort>0&&(c.sort_==='empty'||c.sort_==='small')&&hash(c.seed,3)<.3?1+floor(hash(c.seed,4)*5):0;
+  // and a few more show somebody seeing to a wound: 6 with resin, 7 with a pale fungus
+  if(!c.art&&c.sort>0&&(c.sort_==='empty'||c.sort_==='small')&&hash(c.seed,5)<.2)c.art=6+floor(hash(c.seed,6)*2)}
 if(!CAVES.some(c=>c.art)&&CAVES[1])CAVES[1].art=1;
 // who lives in it, from the trait sheets. blend is the country round about. [id, how many], or null
 export function tenant(c,TRAITS,fits,blend){if(c.sort_==='empty')return null;const big=c.sort_==='den',L=[];let all=0;for(const id in TRAITS){const s=TRAITS[id];if(!s.suits||s.realm!=='land'||!(s.caves>0)||s.weight<.0005||s.see===undefined)continue;if(big?s.length<1.1||s.length>5:s.length>=1.1||s.length<.08)continue;const w=s.caves*s.caves*(.15+fits(id,blend));L.push([id,w,s]);all+=w}
