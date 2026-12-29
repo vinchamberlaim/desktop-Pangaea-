@@ -126,6 +126,9 @@ export function stalk(G){
   const keep=()=>beasts.filter(b=>b.mem&&!b.dead&&!b.bad&&(b.mem.use>.03||b.mem.fear>.05||b.mem.bold>.05)).map(b=>[b.no,b.id,...['use','fear','bold'].map(k=>+b.mem[k].toFixed(3)),b.mem.pl.map(p=>[+p.x.toFixed(2),+p.z.toFixed(2),+p.v.toFixed(2)])]);
   const recall=L=>{for(const[no,id,use,fear,bold,pl]of L||[]){const b=beasts.find(b=>b.no===no&&b.id===id);if(b)b.mem={use,fear,bold,pl:pl.map(([x,z,v])=>({x,z,v}))}}};
 
+  // one that was out of the way for a while remembers you still, as faintly as if it had been here all along
+  const back=(b,[use,fear,bold,...L],s)=>{const f=Math.exp(-s/1500),u=Math.exp(-s/7000),pl=[];for(let i=0;i+2<L.length;i+=3)if(abs(L[i+2]*f)>.05)pl.push({x:L[i],z:L[i+1],v:clamp(L[i+2]*f,-1,1)});b.mem={use:clamp(use*u),fear:clamp(fear*f),bold:clamp(bold*f),pl}};
+
   /* ---------------- every frame on foot ---------------- */
   let t=0,sec=0;
   function step(dt){const e=me();if(!e||e.dead)return;e.st??='walk';const S=STANCE[e.st],wet=hw(e.x,e.z)<-.004;e.still=e.v<.006?(e.still||0)+dt:max(0,(e.still||0)-dt*4);
@@ -135,4 +138,4 @@ export function stalk(G){
     if(e.st==='loud'){e.yell=(e.yell??.3)-dt;if(e.yell<=0){if(e.air>.14){e.air-=.085;e.yell=rnd(1.5,2.2);shout();if(wet)G.splash()}else e.yell=.8}}
     // you learn it by getting near things that don't know you're there
     if(e.st==='sneak'&&(sec+=dt)>1){sec=0;if(G.nearL().some(b=>!b.dead&&!b.bad&&!b.met&&!b.mine&&!b.sc&&!(b.tame>.3)&&b.pose!=='sleep'&&b.size>.02&&HUMANS[b.id]&&hypot(b.x-e.x,b.z-e.z)<HUMANS[b.id].at*M*1.15))G.practise()}}
-  return{crew,mates,learn,ease,odds,sour,haunt,remember,keep,recall,mind,step,stride,cover,under,hidden,spook,fish,disturb,dart,drift,shout,drive,brink,tumble,cowed,regrow:()=>grid=null}}
+  return{back,crew,mates,learn,ease,odds,sour,haunt,remember,keep,recall,mind,step,stride,cover,under,hidden,spook,fish,disturb,dart,drift,shout,drive,brink,tumble,cowed,regrow:()=>grid=null}}

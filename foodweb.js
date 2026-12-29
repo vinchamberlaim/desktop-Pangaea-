@@ -12,7 +12,7 @@
 // Plants, bugs and small water life are only numbers, one of each for every patch, where 1 is the usual amount. The animals nobody is near:
 // each is looked at about once a second, and a hunter's search for prey happens only when it's hungry.
 // Hunger: 0 is full, 1 is hungry and looking, 2 is dead. All times are in days of this world, and a day is about five minutes.
-import {TRAITS,COUNTRY,fits} from './traits.js?v=1798800000';
+import {TRAITS,COUNTRY,fits} from './traits.js?v=1798900000';
 const {hypot,min,max,abs,random,floor,sin,cos,round,ceil,sqrt,exp,PI}=Math,rnd=(a,b)=>a+random()*(b-a),clamp=(v,a=0,b=1)=>min(b,max(a,v)),M=1/22;
 export const RULES={
   scale:1,          // every territory times this. They are far smaller than in life, so that a place with its own animals is never far off
@@ -29,6 +29,7 @@ export const RULES={
   choosy:1.7,       // how much more a kind is found in the country that suits it best than in country that suits it half as well
   near:2.94,far:3.25, // map units from the middle: animals come out of the notes within the first, and go back into them beyond the second
   kept:120,         // patches remembered between visits
+  recall:3,         // days it takes for where hunters and people have been to stop counting for much. A guess
   save:15};         // seconds between saves
 const PS=3.1,GRID=10; // a patch, in map units, and how many spots along each side of it are looked at
 
@@ -77,9 +78,9 @@ export function foodweb(G){
     survey(p);const n={},k=1-exp(-d/15);for(const o of p.notes.values()){n[o.id]=(n[o.id]||0)+1;if(n[o.id]>(p.hope[o.id]||0)+1&&random()<k)drop(p,o)}
     p.homes.forEach(([id,x,z,far])=>{if((n[id]||0)<p.hope[id]&&random()<k){n[id]=(n[id]||0)+1;write(p,{q:G.name(),id,x,z,far,n:1})}})}
   const TELL=[];const write=(p,o)=>{p.notes.set(o.q,o);TELL.push({a:[p.k,jot(o)]})},drop=(p,o)=>{if(p.notes.delete(o.q))TELL.push({d:[p.k,o.q]})};
-  const f3=v=>+v.toFixed(3),jot=o=>o.n?[o.q,o.id,f3(o.x),f3(o.z),o.far]:[o.q,o.id,f3(o.x),f3(o.z),0,f3(o.t),...[o.grow,o.hunger,...o.home,o.child,o.age,o.sex,o.span,o.tame||0].map(f3),o.at?o.at==='wet'?2:1:0,...(o.at?o.sh.map(f3):[])];
-  const num=(v,a,b)=>typeof v==='number'&&v>=a&&v<=b,open=L=>{if(!Array.isArray(L)||typeof L[0]!=='string'||L[0].length>24||!row[L[1]]||!L.slice(2).every(v=>num(v,-1e9,1e9))||!num(L[2],-130,130)||!num(L[3],-130,130))return null;const[q,id,x,z,far,t,grow,hunger,hx,hz,hr,child,age,sex,span,tame,at,sx,sz,sr]=L;if(far)return{q,id,x,z,far:clamp(far,.1,2),n:1};
-    return L.length>16&&num(hx,-130,130)&&num(hz,-130,130)?{q,id,x,z,t,grow:clamp(grow,.2,1.1),hunger:clamp(hunger,-.5,1.99),home:[hx,hz,clamp(hr,.05,3)],child:child?1:0,age:max(0,age),sex:sex?1:0,span:clamp(span,.5,1.5),tame:clamp(tame),...(at&&sr?{at:at===2?'wet':'dry',sh:[sx,sz,sr]}:{})}:null};
+  const f3=v=>+v.toFixed(3),jot=o=>o.n?[o.q,o.id,f3(o.x),f3(o.z),o.far]:[o.q,o.id,f3(o.x),f3(o.z),0,f3(o.t),...[o.grow,o.hunger,...o.home,o.child,o.age,o.sex,o.span,o.tame||0].map(f3),o.at?o.at==='wet'?2:1:0,...(o.at?o.sh.map(f3):o.mem?[0,0,0]:[]),...(o.mem||[]).map(f3)];
+  const num=(v,a,b)=>typeof v==='number'&&v>=a&&v<=b,open=L=>{if(!Array.isArray(L)||typeof L[0]!=='string'||L[0].length>24||!row[L[1]]||!L.slice(2).every(v=>num(v,-1e9,1e9))||!num(L[2],-130,130)||!num(L[3],-130,130))return null;const[q,id,x,z,far,t,grow,hunger,hx,hz,hr,child,age,sex,span,tame,at,sx,sz,sr,...mem]=L;if(far)return{q,id,x,z,far:clamp(far,.1,2),n:1};
+    return L.length>16&&num(hx,-130,130)&&num(hz,-130,130)?{q,id,x,z,t,grow:clamp(grow,.2,1.1),hunger:clamp(hunger,-.5,1.99),home:[hx,hz,clamp(hr,.05,3)],child:child?1:0,age:max(0,age),sex:sex?1:0,span:clamp(span,.5,1.5),tame:clamp(tame),...(at&&sr?{at:at===2?'wet':'dry',sh:[sx,sz,sr]}:{}),...(mem.length>2&&mem.length<16&&mem.length%3===0&&mem.every(v=>num(v,-130,130))?{mem}:{})}:null};
   // out of the notes and onto its feet. Gives false if there is no room for it just now
   function wake(p,o){const s=sheet(o),probe=kin[o.id][0],h=o.home||[o.x,o.z],r0=o.n?o.far:.05;let w=null;const spare=kin[o.id].some(b=>b.away);if(!spare||total_>=RULES.top)return false;
     if(s.realm==='tree')w=G.mineAt(o.x,o.z)&&G.treeNear(o.x,o.z)?[o.x,o.z]:null;else for(let i=0;i<30&&!w;i++){const a=rnd(0,2*PI),d=sqrt(random())*(r0+i*.012),X=o.x+cos(a)*d,Z=o.z+sin(a)*d;if(probe.always(X,Z)&&G.mineAt(X,Z))w=[X,Z]}
@@ -88,7 +89,7 @@ export function foodweb(G){
     const fresh=o.n||(o.age||0)+el>s.life*o.span;b.hunger=o.n||el>.4?rnd(.15,.95):o.hunger;b.age=o.n?rnd(0,.8)*s.life:fresh?rnd(0,.4)*s.life:o.age+el;b.grow=fresh?s.groups&&random()<.25?rnd(.5,.66):rnd(.84,1.04):min(1.04,o.grow+(o.grow<1?.45*el/s.grown:0));if(!fresh){b.sex=o.sex;b.span=o.span;b.child=o.child&&b.grow<.9?1:0}
     G.joined(b,o);G.came?.(b);return true}
   // back into the notes, out of sight
-  function note_(b){const h=b.home,o={q:G.name(),id:b.id,x:b.x,z:b.z,t:today(),grow:b.grow||1,hunger:b.hunger,home:[...h],child:b.child?1:0,age:b.age||0,sex:b.sex?1:0,span:b.span||1,tame:b.tame||0};if(b.season&&b.season.home){o.at=b.season.at;o.sh=[...b.season.home]}return o}
+  function note_(b){const h=b.home,o={q:G.name(),id:b.id,x:b.x,z:b.z,t:today(),grow:b.grow||1,hunger:b.hunger,home:[...h],child:b.child?1:0,age:b.age||0,sex:b.sex?1:0,span:b.span||1,tame:b.tame||0};if(b.season&&b.season.home){o.at=b.season.at;o.sh=[...b.season.home]}const m=b.mem;if(m&&(m.use>.03||m.fear>.05||m.bold>.05||m.pl.length))o.mem=[m.use,m.fear,m.bold,...m.pl.slice(0,4).flatMap(p=>[p.x,p.z,p.v])];return o}
   function stow(b){if(alive(b)){const p=land(b.x,b.z);p.done=1;write(p,note_(b))}leave(b)}
   const kin={};let HERE=[],hope={},total_=0;
   // which patches are round you, and who ought to be in them
@@ -171,7 +172,10 @@ export function foodweb(G){
   function arrive(id){const s=TRAITS[id],r=row[id],probe=kin[id][0],[mx,mz]=G.middle();if(!probe||total()>=RULES.top)return;let p=null;
     // from the edge of the land round you, on the side with the country that suits it best
     if(s.realm!=='tree'&&s.realm!=='air')for(let i=0,bd=-9;i<80;i++){const E=RULES.edge,e=rnd(-E,E),q=[[mx+e,mz-E],[mx+e,mz+E],[mx-E,mz+e],[mx+E,mz+e]][i%4];if(!probe.always(...q)||G.seen(...q))continue;const d=fits(id,G.country(...q))+rnd(0,.3);if(d>bd){bd=d;p=q}}
-    p??=hidden(probe,mx+rnd(-2,2),mz+rnd(-2,2),1);if(!p)return;const b=enter(id,p[0],p[1],[...p,s.range*M*RULES.scale],rnd(.84,1));if(!b)return;b.child=0;b.age=rnd(0,.5)*s.life;settle(b,1);b.hunger=rnd(.4,.9);note('came',id);
+    p??=hidden(probe,mx+rnd(-2,2),mz+rnd(-2,2),1);if(!p)return;
+    // it makes for one of the places its kind lives in here. Settling where they walked in, they would all end up in a ring round the edge
+    const E=RULES.edge-.3,L=HERE.flatMap(q=>(q.homes||[]).filter(h=>h[0]===id&&abs(h[1]-mx)<E&&abs(h[2]-mz)<E)),to=L.length?L[random()*L.length|0].slice(1,3):p;
+    const b=enter(id,p[0],p[1],[...to,s.range*M*RULES.scale],rnd(.84,1));if(!b)return;b.child=0;b.age=rnd(0,.5)*s.life;settle(b,1);b.hunger=rnd(.4,.9);note('came',id);
     if(b.dom==='land'){for(let i=1;i<=3;i++)b.q.push({go:[p[0]+(b.home[0]-p[0])*i/3,p[1]+(b.home[1]-p[1])*i/3],txt:'New here, looking for a place of its own',run:1})}G.came?.(b)}
   // is there a living here for one more of this kind? 1 is as usual
   function living(id){const s=TRAITS[id];let a=share(s,land(...G.middle()));if(s.prey){let n=0,u=0;for(const o of BIG){const q=TRAITS[o[0]],k=q.length/s.length;if(k<s.preyMin||k>s.preyMax||WATER.test(q.realm)&&!s.eatsFish||!WATER.test(q.realm)&&!s.eatsMeat)continue;n+=count[o[0]];u+=hope[o[0]]||0}a+=s.prey*(u?min(2,n/u):n?1:0)}return a}
@@ -212,12 +216,40 @@ export function foodweb(G){
       if(b.child&&random()<d*3){const k=settle(b);if(k>0){b.child=0;b.tried=0}else if(k<0&&(b.tried=(b.tried||0)+1)>4&&!b.near){note('left',b.id);return leave(b)}}
       const fed=clamp((1.05-b.hunger)/.6),k=bunch(s);if(fed>0&&random()<d*s.young/100*fed*(1+k*cos(2*PI*(G.date()/G.year-G.wettest))))birth(b)}
     if(s.prey&&s.eatsFish)fishing(b,el);
+    if(random()<d)drift(b);
     quarrel(b,d)}
+
+  /* ---------------- which places are safe ----------------
+     An animal lives where it has the least to fear, as living ones do. For each kind that hunts, and for people, this keeps how much of its time was lately spent in each patch.
+     The danger of a place is how much of the time something that could kill it is there. People go by the same sum, counted by how likely this animal is to run from them: odds() in stalk.js,
+     so what it has learnt of them is already in it. Nothing here says that people are a shelter. If hunters keep clear of a camp, the ground round it comes out safer than the rest, and animals
+     that fear people less than hunters end up living there, about as close as they dare. If hunters come anyway, or the people hunt, or the camp is left, it doesn't.
+     Moose in Yellowstone calve near roads that bears avoid (Berger 2007), but in ten places in western Canada there was little of it (2023): it depends on the place */
+  const CELL=.2,cell=v=>floor(v/CELL),spot=(i,j)=>(i+2048)*4096+j+2048,KILLERS=BIG.filter(r=>TRAITS[r[0]].prey>0&&TRAITS[r[0]].eatsMeat&&/land|shore/.test(TRAITS[r[0]].realm)).map(r=>r[0]),killer=new Set(KILLERS),trod=new Map;
+  // Later marks count for more, which is the same as old ones fading. A land patch's eye is how long anybody has been about to see who goes there, fading too
+  let ink=1,hT=0,sweep=60;
+  function mark(dt){ink*=exp(dt/DAY/RULES.recall);const w=dt*ink,put=(k,o)=>{const q=spot(cell(o.x),cell(o.z));let m=trod.get(q);if(!m)trod.set(q,m={});m[k]=(m[k]||0)+w};for(const b of beasts)if(!b.away&&killer.has(b.id)&&alive(b)&&(b.grow||1)>.6)put(b.id,b);for(const p of G.people?.()||[])put('people',p);for(const p of HERE)p.eye=(p.eye||0)+w;
+    if((sweep-=dt)>0)return;sweep=60;const k=ink>1e6?1/ink:1;for(const[q,m]of trod){let n=0;for(const h in m){m[h]*=k;if(m[h]<.5*ink*k)delete m[h];else n++}if(!n)trod.delete(q)}for(const p of LAND.values())if(p.eye)p.eye*=k;ink*=k}
+  const eye=(x,z)=>LAND.get(ix(x)+','+ix(z))?.eye||0,watched=(x,z)=>eye(x,z)/ink>DAY*.4;
+  // which kinds would take a grown one of this kind on an ordinary day, and how readily
+  const foes={},foesOf=id=>foes[id]??=Object.fromEntries(KILLERS.flatMap(h=>{const s=TRAITS[h],q=TRAITS[id],g=s.groups?(1+2*s.social)**.4:1,r=q.length/s.length;return h===id||r<s.preyMin||r>s.preyMax*g||q.prey>.5&&r>.6*g?[]:[[h,1/(1+(q.hide>=4?.7:q.hide>=3?.2:0))]]}));
+  // the share of the time that something which takes this kind spends within a cell and a half of here
+  function stalked(b,x,z){const e=eye(x,z),F=foesOf(b.id),X=cell(x),Z=cell(z);if(!e)return 0;let n=0;for(let j=Z-1;j<=Z+1;j++)for(let i=X-1;i<=X+1;i++){const m=trod.get(spot(i,j));if(m)for(const h in m)if(F[h])n+=F[h]*m[h]}return n/e}
+  // people, by the same sum: how much of the time they are close enough to worry it, times how it feels about them
+  function peopled(b,x,z){const f=G.fears?.(b),e=eye(x,z);if(!f||!e)return 0;const[k,R]=f,c=ceil(R/CELL),X=cell(x),Z=cell(z);let n=0;for(let j=Z-c;j<=Z+c;j++)for(let i=X-c;i<=X+c;i++){const m=trod.get(spot(i,j))?.people;if(m)n+=m*clamp(1.5*(1-hypot((i+.5)*CELL-x,(j+.5)*CELL-z)/(R+CELL)))}
+    let bad=0;for(const p of b.mem?.pl||[])if(p.v<0&&hypot(p.x-x,p.z-z)<.5)bad-=p.v;return k*n/e+.3*bad}
+  const danger=(b,x,z)=>stalked(b,x,z)+peopled(b,x,z);
+  // now and then it moves its home spot a little way to somewhere clearly safer, and takes those that live with it along
+  function drift(b){if(!b.home||b.child||b.dom!=='land'||b.season?.at==='wet')return;const[x0,z0,R]=b.home;if(!watched(x0,z0))return;const c0=danger(b,x0,z0);if(c0<.02)return;const r0=min(1,room(b,x0,z0));let g=null,bs=c0*.7;
+    for(let i=0;i<14;i++){const a=rnd(0,2*PI),d=sqrt(random())*(R*1.4+.3),x=x0+cos(a)*d,z=z0+sin(a)*d;if(!watched(x,z))continue;const c=danger(b,x,z);if(c<bs&&b.always(x,z)&&room(b,x,z)>=r0*.95&&fits(b.id,G.country(x,z))>=fits(b.id,G.country(x0,z0))*.9){bs=c;g=[x,z]}}
+    if(!g)return;const own=sheet(b).social>.3?beasts.filter(o=>o!==b&&o.id===b.id&&alive(o)&&o.home&&hypot(o.home[0]-x0,o.home[1]-z0)<.15&&(!G.mine||G.mine(o))):[];for(const o of[b,...own]){o.home=[...g,o.home[2]];if(o.season)o.season.home=[...o.home]}}
+  // Which way to run from a hunter: mostly straight away from it, but better towards ground its enemies keep off, and not at people it fears. a: straight away. Lowest is best
+  function flight(b,a,o){let n=.35*abs(o);if(!watched(b.x,b.z))return n;const here=stalked(b,b.x,b.z),f=G.fears?.(b);let k=0;for(const r of[.15,.4,.8]){const x=b.x+cos(a+o)*r,z=b.z+sin(a+o)*r;if(r>.2){const h=stalked(b,x,z);n+=.4*h/(h+here+.004)}if(f)for(const p of G.people())k=max(k,clamp(1.5*(1-hypot(p.x-x,p.z-z)/(f[1]+.05))))}return f?n+1.2*f[0]*k:n}
 
   /* ---------------- running it ---------------- */
   let at=0,nT=0,aT=5,cT=0,fT=0,sT=RULES.save;
   function step(dt){const n=beasts.length;let k=min(n,ceil(n*min(1,dt)));const now=G.now();while(k-->0){at=(at+1)%beasts.length;const b=beasts[at],el=now-(b.wt??now);b.wt=now;if(!alive(b)||b.dom==='march'||G.mine&&!G.mine(b)||b.fall||el<=0)continue;live(b,min(el,60))}
-    if((cT-=dt)<=0){cT=5;recount()}if((fT-=dt)<=0){fT=.4;flow()}if((sT-=dt)<=0){sT=RULES.save;keep()}
+    if((hT+=dt)>=2){mark(hT);hT=0}if((cT-=dt)<=0){cT=5;recount()}if((fT-=dt)<=0){fT=.4;flow()}if((sT-=dt)<=0){sT=RULES.save;keep()}
     // what isn't about one animal runs on one phone only for each patch, and the others are told
     if((nT-=dt)<=0){nature(3-nT);nT=3}
     if((aT-=dt)<=0){aT=5;if(!G.keeps(...G.middle()))return;recount();for(const r of BIG){const id=r[0],u=hope[id]||0;if(count[id]>=u-.4)continue;if(random()<5/DAY/RULES.comeback*(u-count[id])*clamp(living(id)*1.3-.3,.03,1.5))arrive(id)}}}
@@ -250,4 +282,4 @@ export function foodweb(G){
   // how many of a kind of bug there are at (x,z), where 1 is as usual
   let mx=9e9,mz=0,blend=null;const nthBug=new Map(INFO.map(q=>[q.id,q]));
   function many(id,x,z){if(!blend||hypot(x-mx,z-mz)>.15){mx=x;mz=z;blend=G.country(x,z)}const q=nthBug.get(id);return q?land(x,z).bugs[q.i]*clamp(1.5*fits(id,blend),q.wet?.5:.1,1.2):1}
-  return{everything,changes,hear,forget,step,start,arrived,haunt,invite,where,cast,enter,fill,prey,chew,worth,killed,leave,stow,state,keep,log,count,recount,total,room,reach,living,LAND,patch,land,survey,get here(){return HERE},get hope(){return hope},get at(){return old?.at},touchy,outcome,rut,peak,dry:()=>1.6-G.wetSeason()*1.2,bold:b=>(1+.6*want(b))*(1+.6*touchy(b)),hunts:b=>sheet(b).eatsMeat,scavenges:b=>sheet(b).eatsCarrion,many,want}}
+  return{danger,drift,stalked,peopled,flight,trod,eye,everything,changes,hear,forget,step,start,arrived,haunt,invite,where,cast,enter,fill,prey,chew,worth,killed,leave,stow,state,keep,log,count,recount,total,room,reach,living,LAND,patch,land,survey,get here(){return HERE},get hope(){return hope},get at(){return old?.at},touchy,outcome,rut,peak,dry:()=>1.6-G.wetSeason()*1.2,bold:b=>(1+.6*want(b))*(1+.6*touchy(b)),hunts:b=>sheet(b).eatsMeat,scavenges:b=>sheet(b).eatsCarrion,many,want}}
