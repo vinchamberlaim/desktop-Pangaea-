@@ -63,16 +63,18 @@ export function foodweb(G){
   const USUAL={sea:55,lake:7,shore:16,air:150,tree:60,land:130};
   const KNOWN=BIG.filter(r=>r[1]!=='man').map((r,n)=>({id:r[0],r,n,s:TRAITS[r[0]],v:Float32Array.from(COUNTRY,c=>TRAITS[r[0]].suits[c]||0)}));
   // who lives in a patch: hope[id] is how many, and spots[id] where each of them, or each herd, has its home. The same on every phone
-  function survey(p){if(p.hope)return p;p.hope={};p.homes=[];let q=0,z_=0;const R=()=>hash(p.i,p.j,++q),few=(id,s)=>{const m=G.menace?.(id);return m?(m>1?RESPITE.few:RESPITE.some)[s.realm]??1:1},Q=()=>hash(p.i,p.j,1e5+ ++z_);
+  function survey(p){if(p.hope)return p;p.hope={};p.homes=[];let q=0,z_=0;const R=()=>hash(p.i,p.j,++q),few=(id,s)=>{const m=G.menace?.(id);return m?(m>1?RESPITE.few:RESPITE.some)[s.realm]??1:1},
+      // which of n hunters are really there, whole groups at a time. The rest of the place comes out the same as if they all were
+      Q=()=>hash(p.i,p.j,1e5+ ++z_),thin=(id,s,n,g)=>{const f=few(id,s);let on=true;return Array.from({length:n},(_,m)=>{if(m%g===0||!s.groups)on=f>=1||Q()<f;return on})};
     // the first map keeps the animals it has always had
-    if(p.i>=0&&p.i<=1&&p.j>=0&&p.j<=1){for(const{id,r,s}of KNOWN){const[x,z]=G.region(r[3]);if(ix(x)!==p.i||ix(z)!==p.j)continue;const N=s.groups?Q()<few(id,s)?r[4]:0:Array.from({length:r[4]}).filter(()=>Q()<few(id,s)).length;if(!N)continue;p.hope[id]=N;const far=r[3]==='W'?1.25:r[2]>3?.95:.75;let a=0,d=0;for(let n=0;n<N;n++){if(!n||!s.groups){a=R()*2*PI;d=sqrt(R())*far}p.homes.push([id,x+cos(a)*d,z+sin(a)*d,r[2]>3?.95:.75])}}}
+    if(p.i>=0&&p.i<=1&&p.j>=0&&p.j<=1){for(const{id,r,s}of KNOWN){const[x,z]=G.region(r[3]);if(ix(x)!==p.i||ix(z)!==p.j)continue;const IN=thin(id,s,r[4],r[4]);if(IN.some(v=>v))p.hope[id]=IN.filter(v=>v).length;const far=r[3]==='W'?1.25:r[2]>3?.95:.75;let a=0,d=0;for(let n=0;n<r[4];n++){if(!n||!s.groups){a=R()*2*PI;d=sqrt(R())*far}if(IN[n])p.homes.push([id,x+cos(a)*d,z+sin(a)*d,r[2]>3?.95:.75])}}}
     const O=[];for(let b=0;b<GRID;b++)for(let a=0;a<GRID;a++){const x=(p.i-1+(a+.5)/GRID)*PS,z=(p.j-1+(b+.5)/GRID)*PS;if(p.homes.length&&hypot(x,z)<2.75)continue;const o=G.look(x,z);o.x=x;o.z=z;o.c=COUNTRY.map(k=>o.blend[k]);O.push(o)}
     const reg=G.regionAt(p.x,p.z),L=[],ON={};for(const k in STANDS)ON[k]=O.filter(STANDS[k]);let all=0;
     for(const{id,r,s,v,n:q}of KNOWN){const on=ON[s.realm];if(!on?.length)continue;let W=0;const w=on.map(o=>{let f=0;for(let k=0;k<v.length;k++)f+=v[k]*o.c[k];return W+=f**RULES.choosy});if(W<.5)continue;
       // the same country a few hundred metres on has some of the same animals and some others
       const n=G.vary(p.x,p.z,q*7.31),e=min(r[4]*1.2,r[4]*W/USUAL[s.realm]*(here(r[3])==='W'||r[3]===reg?1:.45)*(.15+1.9*n));if(e<.03)continue;L.push([id,r,s,on,w,W,e]);all+=e}
     const room=max(0,RULES.crowd-p.homes.length)/max(1,all),k=min(1,room);
-    for(const[id,r,s,on,w,W,e]of L){const g=s.groups?max(2,round(r[4]*.7)):1,n=g*floor(e*k*few(id,s)/g+R());if(!n)continue;p.hope[id]=(p.hope[id]||0)+n;let o=null;for(let m=0;m<n;m++){if(!m||!s.groups){const t=R()*W;o=on[max(0,w.findIndex(v=>v>=t))]}p.homes.push([id,o.x+(R()-.5)*.25,o.z+(R()-.5)*.25,.3])}}
+    for(const[id,r,s,on,w,W,e]of L){const g=s.groups?max(2,round(r[4]*.7)):1,n=g*floor(e*k/g+R());if(!n)continue;const IN=thin(id,s,n,g);if(IN.some(v=>v))p.hope[id]=(p.hope[id]||0)+IN.filter(v=>v).length;let o=null;for(let m=0;m<n;m++){if(!m||!s.groups){const t=R()*W;o=on[max(0,w.findIndex(v=>v>=t))]}const hx=o.x+(R()-.5)*.25,hz=o.z+(R()-.5)*.25;if(IN[m])p.homes.push([id,hx,hz,.3])}}
     // and whoever has the caves here, a few of them, if anybody has: see caves.js
     for(const c of G.caves||[]){const at=c.sort_==='small'?c.deep:c.mid;if(ix(at.x)!==p.i||ix(at.z)!==p.j)continue;const w=tenant(c,TRAITS,fits,G.country(c.x,c.z));if(!w||!row[w[0]])continue;p.hope[w[0]]=(p.hope[w[0]]||0)+w[1];for(let m=0;m<w[1];m++)p.homes.push([w[0],at.x,at.z,.05])}
     return p}
