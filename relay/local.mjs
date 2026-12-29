@@ -1,20 +1,24 @@
 // The same relay for your own server, or for testing on your own computer: npm install, then npm run local.
 // With GAME=1, which npm run local sets, it also serves the game at http://localhost:8787, from the folder above this one. Leave that off on a server. ORIGINS limits which web addresses may connect, and PORT changes the port
+// With TRIAL=1 it serves the game with playing together switched on, to whatever address it is reached at, and lets in only pages from that same address. See trial/README.md
 import {createServer} from 'node:http';
 import {readFile} from 'node:fs/promises';
-import {join,normalize,extname} from 'node:path';
+import {join,normalize,extname,sep} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {WebSocketServer} from 'ws';
 import {MOST,BIGGEST,RATE,ROOM,ID,seat,allowed,flow} from './room.js';
 import {lobby,LOBBY,TALK} from './lobby.js';
-const PORT=+process.env.PORT||8787,ROOT=fileURLToPath(new URL('..',import.meta.url)),TYPE={'.html':'text/html','.js':'text/javascript','.mp3':'audio/mpeg','.txt':'text/plain'};
+const PORT=+process.env.PORT||8787,ROOT=fileURLToPath(new URL('..',import.meta.url)),TYPE={'.html':'text/html','.js':'text/javascript','.mp3':'audio/mpeg','.txt':'text/plain','.png':'image/png','.webmanifest':'application/manifest+json'};
+const TRIAL=!!process.env.TRIAL,GAME=TRIAL||!!process.env.GAME,HERE="export const RELAY=location.origin.replace(/^http/,'ws');\n";
+// in a trial, the page must come from the address it was asked for at
+const home=q=>{try{return new URL(q.headers.origin).host===q.headers.host}catch{return false}};
 const read=s=>{try{const u=new URL(s,'http://x');return{path:decodeURIComponent(u.pathname),id:u.searchParams.get('id')||''}}catch{return{path:'/?',id:''}}};
-const http=createServer(async(q,r)=>{if(!process.env.GAME){r.writeHead(200).end('Pangaea relay');return}let p=read(q.url).path;if(p==='/')p='/index.html';const f=normalize(join(ROOT,p));if(!f.startsWith(ROOT)||!TYPE[extname(f)]){r.writeHead(404).end();return}try{const b=await readFile(f);r.writeHead(200,{'content-type':TYPE[extname(f)]}).end(b)}catch{r.writeHead(404).end()}});
+const http=createServer(async(q,r)=>{if(!GAME){r.writeHead(200).end('Pangaea relay');return}let p=read(q.url).path;if(p==='/')p='/index.html';if(TRIAL&&p==='/relay.js'){r.writeHead(200,{'content-type':TYPE['.js'],'cache-control':'no-store'}).end(HERE);return}const f=normalize(join(ROOT,p));if(!f.startsWith(ROOT)||!TYPE[extname(f)]||TRIAL&&/^(relay|covers|tools|\..*)$/.test(f.slice(ROOT.length).split(sep)[0])){r.writeHead(404).end();return}try{const b=await readFile(f);r.writeHead(200,{'content-type':TYPE[extname(f)]}).end(b)}catch{r.writeHead(404).end()}});
 const MANY=2000; // connections at once
 // somebody who takes too long to read what they are sent is let go, or it would all pile up here
 const post=(w,m)=>{if(w.bufferedAmount>2e7)w.terminate();else w.send(m)};
 const rooms=new Map,wss=new WebSocketServer({noServer:true,maxPayload:BIGGEST}),tell=(L,o)=>{for(const q of L)q.w.send(JSON.stringify(o))};
-http.on('upgrade',(q,s,h)=>{const{path,id}=read(q.url),m=ROOM.exec(path);s.on('error',()=>{});if(path!==LOBBY&&(!m||!ID.test(id))||wss.clients.size>=MANY||!allowed(q.headers.origin,process.env.ORIGINS)){s.destroy();return}if(!m){wss.handleUpgrade(q,s,h,enter);return}wss.handleUpgrade(q,s,h,w=>join_(w,m[1],id))});
+http.on('upgrade',(q,s,h)=>{const{path,id}=read(q.url),m=ROOM.exec(path);s.on('error',()=>{});if(path!==LOBBY&&(!m||!ID.test(id))||wss.clients.size>=MANY||!(TRIAL?home(q):allowed(q.headers.origin,process.env.ORIGINS))){s.destroy();return}if(!m){wss.handleUpgrade(q,s,h,enter);return}wss.handleUpgrade(q,s,h,w=>join_(w,m[1],id))});
 function join_(w,room,id){const L=rooms.get(room)||[];rooms.set(room,L);const out=q=>{const i=L.indexOf(q);if(i<0)return;L.splice(i,1);tell(L,{t:'out',n:q.n});if(!L.length&&rooms.get(room)===L)rooms.delete(room)};
   for(const q of[...L])if(q.id===id){out(q);q.w.close(4001,'Joined again')}rooms.set(room,L);const n=seat(L.map(q=>q.n));if(!n){w.send(JSON.stringify({t:'full',most:MOST}));w.close(4002,'Full');return}
   const me={w,n,id};w.send(JSON.stringify({t:'hi',you:n,who:L.map(q=>q.n)}));tell(L,{t:'in',n});L.push(me);let s=0,c=0;const f={};w.live=1;w.on('pong',()=>w.live=1);
@@ -25,4 +29,4 @@ function enter(w){const q={w,a:LOB.come(),save(){},say(o){if(w.readyState===1)w.
   w.on('message',(m,bin)=>{if(bin||!crowd.has(q))return;m=m.toString();if(m==='.'){w.send('.');return}const t=Date.now()/1000|0;if(t!==s){s=t;c=0}if(++c>TALK){out();w.close(4003,'Too much');return}LOB.hear(q,m)});w.on('close',out);w.on('error',out)}
 // let go of phones that vanished without saying so
 setInterval(()=>{for(const w of wss.clients){if(!w.live)w.terminate();else{w.live=0;w.ping()}}},30000);
-http.listen(PORT,()=>console.log((process.env.GAME?'Game and relay':'Relay')+' on http://localhost:'+PORT));
+http.listen(PORT,()=>console.log((GAME?'Game and relay':'Relay')+' on http://localhost:'+PORT));
