@@ -13,7 +13,7 @@ export const FEET={bare:1};
 export const WADE=.055;
 // crawl is dragging a broken leg: as slow as sneaking, and louder than walking
 // what each way of moving does: pace, how easily you are seen, how loud your steps are, how far you crouch in metres
-export const STANCE={sneak:{pace:.45,seen:.8,heard:.4,low:.62},walk:{pace:1,seen:1,heard:1,low:0},loud:{pace:.8,seen:1.6,heard:1.6,low:0},crawl:{pace:.45,seen:.8,heard:3.8,low:1.1}};
+export const STANCE={sneak:{pace:.45,seen:.8,heard:.4,low:.62},walk:{pace:1,seen:1,heard:1,low:0},loud:{pace:.8,seen:1.6,heard:1.6,low:0},crawl:{pace:.45,seen:.8,heard:3.8,low:1.1},lie:{pace:0,seen:.8,heard:.4,low:1.24}};
 
 export function stalk(G){
   const {ht,hw,ok,beasts,plants,HUMANS,SENSES}=G,me=()=>G.me(),lvl=()=>G.skill();
