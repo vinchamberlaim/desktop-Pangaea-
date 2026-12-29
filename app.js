@@ -1,12 +1,12 @@
 // The game as an app: putting it on the home screen, sharing it, and keeping it up to date.
 // Sharing gives someone the game, with a world of their own. Inviting a friend into your world is in crew.js.
 // Runs before life.js, so that a camp brought over from the browser is in place before the game reads it.
-import {drawQR} from './qr.js?v=1823300000';
+import {drawQR} from './qr.js?v=1824300000';
 const $=i=>document.getElementById(i),C=document.body.classList,D=$('app'),B=$('appB'),el=(t,x,c)=>{const e=document.createElement(t);if(x!==undefined)e.textContent=x;if(c)e.className=c;return e},btn=(x,f,c='wide')=>{const b=el('button',x,c);b.onclick=()=>f(b);return b};
 const mode=m=>matchMedia(`(display-mode:${m})`).matches,framed=self!==top;
 const inApp=!!navigator.standalone||mode('standalone')||mode('fullscreen')&&!document.fullscreenElement;
 const iOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1;
-C.toggle('app',inApp);
+C.toggle('app',inApp);C.toggle('framed',framed);
 const shut=()=>D.hidden=true,open=(t,...x)=>{$('appT').textContent=t;B.replaceChildren(...x);D.hidden=false;(B.querySelector('button')||$('appX')).focus()};
 $('appX').onclick=shut;for(const k of['keydown','keyup'])D.addEventListener(k,e=>{e.stopPropagation();if(k==='keydown'&&e.key==='Escape')shut()});
 
