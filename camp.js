@@ -1,14 +1,14 @@
 // Living off the land on foot: gathering, making, fire, food, walls and weapons. The numbers are in rules.js; this puts them in the world.
 // life.js calls camp() once with what it needs to know about the world, and then the functions at the bottom.
 import * as T from 'three';
-import {swelter,felt,exposure,soaking,burning,missing,SMOKE,SNOW,WINTER} from './winter.js?v=1815300000';
-import {skilled,knack,shin,LIMBS,ROPE_AT,TREETOP,BREAK,SPRAIN,THINGS,HOLD,some,MAKE,lacking,HUNGER,FOODCAP,BASKETCAP,COOK,BURN,isGrub,age,fill,risk,stateOf,foodName,pieces,wound,CELL,looseAt,EMBERS,BURNS,FUELS,burnStep,flame,coalHeat,unlit,HAND,OILS,WICKS,torchOf,fatOf,HARDEN,MUD,daunt,masked,boneYards,YARDR,BONEBACK,PAINTS,LUMP,SKILLS,DAB,level,RUB,rubbing,SOAK,DRY,TEND,LIGHTNING,DAY,CHILL,GREENS,eats,reach,emberSecs,fungusAt,spotLuck,spotId,GRATE,FLESH,fleshStep,tough as hardy,wane,bones,laden,strain,winded,tank,swift,padded,stifled,FELL,fellSecs,BED,restful,LIVES,SOFT,remains} from './rules.js?v=1815300000';
-import {grove,SEEDS,SOAKED,SOAKING,SINK,FEED as RICHER,DIG,GROW,AGAIN,bears,isNut} from './grove.js?v=1815300000';
-import {build,shapes,trunkHold,hearthShape,PIECES,P as PC,strength,COURSES,LAY} from './build.js?v=1815300000';
-import {easel,redraw,swatches,PW,PH} from './paint.js?v=1815300000';
-import {icon} from './wheel.js?v=1815300000';
-import {THIRST,drying,slowed,germs,ROT,reaches,BOIL,heated,cool as settle,DIRT,WOUND,newWound,wash as treat,fester,worst,VENOM,strength as sting,sicken} from './water.js?v=1815300000';
-import {toughness} from './toughness.js?v=1815300000';
+import {swelter,felt,exposure,soaking,burning,missing,SMOKE,SNOW,WINTER} from './winter.js?v=1816300000';
+import {skilled,knack,shin,LIMBS,ROPE_AT,TREETOP,BREAK,SPRAIN,THINGS,HOLD,some,MAKE,lacking,HUNGER,FOODCAP,BASKETCAP,COOK,BURN,isGrub,age,fill,risk,stateOf,foodName,pieces,wound,CELL,looseAt,EMBERS,BURNS,FUELS,burnStep,flame,coalHeat,unlit,HAND,OILS,WICKS,torchOf,fatOf,HARDEN,MUD,daunt,masked,boneYards,YARDR,BONEBACK,PAINTS,LUMP,SKILLS,DAB,level,RUB,rubbing,SOAK,DRY,TEND,LIGHTNING,DAY,CHILL,GREENS,eats,reach,emberSecs,fungusAt,spotLuck,spotId,GRATE,FLESH,fleshStep,tough as hardy,wane,bones,laden,strain,winded,tank,swift,padded,stifled,FELL,fellSecs,BED,restful,LIVES,SOFT,remains} from './rules.js?v=1816300000';
+import {grove,SEEDS,SOAKED,SOAKING,SINK,FEED as RICHER,DIG,GROW,AGAIN,bears,isNut} from './grove.js?v=1816300000';
+import {build,shapes,trunkHold,hearthShape,PIECES,P as PC,strength,COURSES,LAY} from './build.js?v=1816300000';
+import {easel,redraw,swatches,PW,PH} from './paint.js?v=1816300000';
+import {icon} from './wheel.js?v=1816300000';
+import {THIRST,drying,slowed,germs,ROT,reaches,BOIL,heated,cool as settle,DIRT,WOUND,newWound,wash as treat,fester,worst,VENOM,strength as sting,sicken} from './water.js?v=1816300000';
+import {toughness} from './toughness.js?v=1816300000';
 const {sin,cos,PI,hypot,min,max,abs,random,floor,exp}=Math,U=22,M=1/U,clamp=(v,a=0,b=1)=>min(b,max(a,v)),rnd=(a,b)=>a+random()*(b-a),lerp=(a,b,t)=>a+(b-a)*t,$=i=>document.getElementById(i);
 const wrap=a=>Math.atan2(sin(a),cos(a)),el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e};
 // animals keep this far from a fire that is burning well: 7 metres
@@ -89,7 +89,7 @@ SHAPE.bed2=()=>{const L=[pad(.24,.1),...fronds(210,.25,.12)];for(let i=0;i<7;i++
 export function camp(G){
   const {ht,hw,wl,trees,plants,beasts,solid,wor,HUMANS}=G,KEY='camp1'+(G.world||'');
   // person: what goes with a character when they die. The rest is the world, and what you as a player have learnt, and stays
-  const person=()=>({bag:{},food:[],belly:.8,flesh:1,surplus:0,water:.8,bowl:null,cuts:[],venom:null,held:'',ember:0,emberK:'fibre',hand:null,made:[],mud:0,yards:{},used:{},skill:{},hadFire:0,first:{},wet:0,leg:0,splint:0,set:0,bent:0,sprain:0,ran:0,hp:1,hpT:0,alive:0});
+  const person=()=>({bag:{},food:[],belly:.8,flesh:1,surplus:0,water:.8,bowl:null,cuts:[],venom:null,held:'',ember:0,emberK:'fibre',hand:null,made:[],mud:0,yards:{},used:{},skill:{},hadFire:0,first:{},wet:0,leg:0,splint:0,set:0,bent:0,sprain:0,ran:0,hp:1,hpT:0,alive:0,grim:0});
   const fresh=()=>({...person(),t:0,dead:null,lost:[],fires:[],baskets:[],beds:[],walls:[],piles:[],ground:[],taken:{},extra:[],eaten:{},killed:{},told:{},damp:0,struck:[],next:0,gone:[],felled:[],grove:[],soil:[]});
   // in a friend's world you start with nothing but what you've learnt
   let api=null,D=fresh();if(G.world)try{const s=JSON.parse(localStorage.getItem('camp1'));D.skill={...s?.skill};D.flesh=s?.flesh??1}catch{}try{const raw=localStorage.getItem(KEY);let s=null;try{s=JSON.parse(raw)}catch{/* never write over what can't be read */localStorage.setItem(KEY+'-unread',raw)}if(s&&s.bag){D={...D,...s};/* legs broke far more easily before there were sprains */if(D.leg>0&&!D.splint&&D.sprain===undefined){D.sprain=min(D.leg,SPRAIN.secs);D.leg=0}D.sprain??=0}}catch{}if(!(D.flesh>=0&&D.flesh<=FLESH.most))D.flesh=1;if(!(D.surplus>=0))D.surplus=0;

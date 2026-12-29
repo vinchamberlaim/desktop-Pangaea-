@@ -1,31 +1,32 @@
 import * as T from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
-import {BUGGROUP,RARITY} from './cast.js?v=1815300000';
-import {SCENES} from './scenes.js?v=1815300000';
-import * as LAND from './land.js?v=1815300000';
-import {den,CAVES} from './caves.js?v=1815300000';
-import {caveView,CUTGL,cutUniforms} from './cave-view.js?v=1815300000';
-import {ground as makeGround} from './ground.js?v=1815300000';
-import {far as makeFar} from './far.js?v=1815300000';
-import {HUMANS,humanLine} from './humans.js?v=1815300000';
-import {windSeed,wind as W1,TOP,blow,windWord,shed,drift,clearScent,cloud,whiff,scentAt,track,carry} from './scent.js?v=1815300000';
-import {rate,senseLine} from './senses.js?v=1815300000';
-import {camp} from './camp.js?v=1815300000';import {wheel} from './wheel.js?v=1815300000';
-import {tracks as makeTracks,heading} from './tracks.js?v=1815300000';
-import {sheets,TRAITS} from './traits.js?v=1815300000';
-import {foodweb} from './foodweb.js?v=1815300000';
-import {winterOf,turning,snowOf,SNOWGL,SNOW,stormy,sleeps,asleep} from './winter.js?v=1815300000';
-import {herds} from './herds.js?v=1815300000';
-import {wildfire} from './wild.js?v=1815300000';
-import {stalk,WADE,STANCE} from './stalk.js?v=1815300000';
-import {SPRAIN,spring,knack,slips,catches,rockNeed,trunkNeed,HANDHOLD,LIMBS,BREATH,pull,hang,LIVES,GRAB} from './rules.js?v=1815300000';
-import {sight as makeSight} from './sight.js?v=1815300000';
-import {seen as makeSeen} from './seen.js?v=1815300000';
-import {grab as makeGrab} from './grab.js?v=1815300000';
-import {sky as makeSky,veil} from './sky.js?v=1815300000';
-import {net} from './net.js?v=1815300000';
-import {crew,COLOURS} from './crew.js?v=1815300000';
-import {toggleSound,soundOn,listen,cry,mood,anchorBeds,foley,hasBank} from './sound.js?v=1815300000';
+import {BUGGROUP,RARITY} from './cast.js?v=1816300000';
+import {SCENES} from './scenes.js?v=1816300000';
+import * as LAND from './land.js?v=1816300000';
+import {den,CAVES} from './caves.js?v=1816300000';
+import {caveView,CUTGL,cutUniforms} from './cave-view.js?v=1816300000';
+import {ground as makeGround} from './ground.js?v=1816300000';
+import {far as makeFar} from './far.js?v=1816300000';
+import {HUMANS,humanLine} from './humans.js?v=1816300000';
+import {windSeed,wind as W1,TOP,blow,windWord,shed,drift,clearScent,cloud,whiff,scentAt,track,carry} from './scent.js?v=1816300000';
+import {rate,senseLine} from './senses.js?v=1816300000';
+import {camp} from './camp.js?v=1816300000';import {wheel} from './wheel.js?v=1816300000';
+import {tracks as makeTracks,heading} from './tracks.js?v=1816300000';
+import {sheets,TRAITS} from './traits.js?v=1816300000';
+import {foodweb} from './foodweb.js?v=1816300000';
+import {winterOf,turning,snowOf,SNOWGL,SNOW,stormy,sleeps,asleep} from './winter.js?v=1816300000';
+import {herds} from './herds.js?v=1816300000';
+import {wildfire} from './wild.js?v=1816300000';
+import {stalk,WADE,STANCE} from './stalk.js?v=1816300000';
+import {SPRAIN,spring,knack,slips,catches,rockNeed,trunkNeed,HANDHOLD,LIMBS,BREATH,pull,hang,LIVES,GRAB} from './rules.js?v=1816300000';
+import {sight as makeSight} from './sight.js?v=1816300000';
+import {seen as makeSeen} from './seen.js?v=1816300000';
+import {grab as makeGrab} from './grab.js?v=1816300000';
+import {sky as makeSky,veil} from './sky.js?v=1816300000';
+import {net} from './net.js?v=1816300000';
+import {crew,COLOURS} from './crew.js?v=1816300000';
+import {faces,head as faceOf,told as faceTold,MOOD} from './face.js?v=1816300000';
+import {toggleSound,soundOn,listen,cry,mood,anchorBeds,foley,hasBank} from './sound.js?v=1816300000';
 // which moment to show: the part after # in the address
 const SC=SCENES.find(s=>s.key===decodeURIComponent(location.hash.slice(1)))||SCENES[0],{BIG,BUGS,LOOK}=SC,SENSES=rate([...BIG,...BUGS].filter(r=>HUMANS[r[0]]));
 const $=i=>document.getElementById(i),{sin,cos,PI,hypot,min,max,abs,random,sqrt,floor}=Math;
@@ -448,7 +449,7 @@ function bodyGeo(row,lod,vr=0){const key=row[0]+lod+'/'+vr;if(geoCache[key])retu
     else{const M=[[.34,1.17],[.45,1.3],[.56,1.44],[.66,1.53],[.75,1.56]],up=o.mule?.04:.055;S2.sheet([0,1,2].map(r=>M.map(([x,y],i)=>[x-.05*r*(o.mule?.6:1),y-.03+up*r-(r===2&&!o.mule?.05:0),(o.mule?0:.03*r)])),(r,c)=>q.copy(mk).multiplyScalar(.75+.5*noise(c*3.7,r*2)),(r,c)=>c<2?[P.B.n1]:[P.B.n2],.1)}
     if(o.rider==='purple')S2.ball(-.02,1.03,0,.24,.18,.185,(dx,dy)=>dy<-.25?q.copy(md):q.set(abs(dx)>.84||dy<-.1?'#8a6a34':'#4d1c22').multiplyScalar(.75+.4*noise(dx*9,dy*9)),[body],0,hi?20:9);if(o.rider&&lod<2)person(.0,1.14,.78,body,o.rider==='purple'?'#4a1f3c':'#a79d8a',1);else if(o.rider)S2.ball(.02,1.42,0,.1,.3,.13,C(o.rider==='purple'?'#4a1f3c':'#a79d8a'),[body],0,6);
     if(o.load){for(const z of[1,-1])S2.ball(-.08,1.02,z*.25,.24,.19,.12,(dx,dy)=>q.set('#7a6547').multiplyScalar(abs(dx)<.09||abs(dx-.5)<.07?.45:.75+.4*noise(dx*8,dy*8)),[body],0,hi?16:8);S2.ball(-.08,1.24,0,.26,.1,.2,(dx,dy,dz)=>q.set('#8c7a5c').multiplyScalar(.7+.45*noise(dx*7,dz*7)),[body],0,hi?16:8)}}
-  if(P.man){headOf(S2,.045,1.685,1.06,[H],who,lod,C(o.gearC||'#5a4a38').multiplyScalar(.8+.4*who.f(9)));
+  if(P.man){if(!(o.face&&hi))headOf(S2,.045,1.685,1.06,[H],who,lod,C(o.gearC||'#5a4a38').multiplyScalar(.8+.4*who.f(9)));
     const fold=(t,u,w)=>{const a=Math.atan2(w,u),f=1+.05*t*sin(a*7+sd)+.03*t*sin(a*3+sd*2);return[u*f,w*f]};
     S2.tube([[-.01,1.05,0,.118,.092],[.0,.94,0,.135,.108],[.01,.72,0,.158,.132],[.012,o.trews?.66:.52,0,.17,.146]],V(0,0,1),[24,14,8][lod],hi?4:1,(t,A)=>t>2.72&&K[3]&&!o.trews?q.copy(mk).multiplyScalar(.9):q.copy(md).multiplyScalar(who.cloth*(.74+.3*(.5+.5*sin(A*7+sd))+.2*noise(t*4,A*3))),()=>[body],0,uv,fold);
     if(lod<2){S2.tube([[-.006,1.0,0,.124,.098],[-.006,1.045,0,.124,.098]],V(0,0,1),[18,10][lod],1,()=>q.set('#3a281b'),()=>[body],.25,uv);S2.ball(.095,1.022,0,.012,.02,.02,q.clone().set('#9a7a3c'),[body],.75,6);if(vr!==1)S2.ball(.05,.955,.125,.05,.055,.03,q.clone().set('#59422e'),[body],.1,8)}
@@ -679,7 +680,7 @@ class Beast{
     const d=wrap(want-this.yaw),big=clamp(this.size/.3,.3,2.2),tr=min(4.2,(this.P.swim?1:2.4)/big**.45*(sp>this.speed*1.6?1.5:1));this.wz=lerp(this.wz||0,clamp(d/max(dt,.18),-tr,tr),min(1,dt*9));this.yaw+=this.wz*dt;const goal=sp*(abs(d)>1?.3:abs(d)>.5?.7:1)*(1-.45*clamp((this.pi||0)*1.6,-.3,1)),ac=this.speed*1.6/big**.5;this.v+=clamp(goal-this.v,-ac*2.4*dt,ac*dt);
     const t=a=>{const x=this.x+cos(a)*this.v*dt,z=this.z-sin(a)*this.v*dt,l=this.size*.28;if(DEN.near.length&&DEN.wall(this.x,this.z,x,z))return 0;if(this.ok(x,z)&&this.ok(this.x+cos(a)*l,this.z-sin(a)*l)||!this.ok(this.x,this.z)&&(!this.P.swim||hw(x,z)<=max(hw(this.x,this.z),-.03))){this.x=x;this.z=z;return 1}};if(t(this.yaw)){this.stuck=0;return 1}this.v*=.92;this.stuck=(this.stuck||0)+dt;this.lk=min(this.lk,.05);if(abs(d)<.3)this.yaw+=(this.seed>50?1:-1)*dt*1.6;return this.stuck<1.4}
   sep(dt){for(const b of nearL)if(b!==this&&!b.dead&&b.dom===this.dom&&this.prey_!==b&&b.prey_!==this){const dx=this.x-b.x,dz=this.z-b.z;if(abs(dx)>.4||abs(dz)>.4)continue;const d=hypot(dx,dz),r=(this.size+b.size)*.24;if(d<r&&d>1e-5&&(!this.P.swim||abs(b.y-this.y)<(this.size+b.size)*.1)){const k=(r-d)/d*dt*2.4*clamp(b.size/this.size,.1,1),x=this.x+dx*k,z=this.z+dz*k;if(this.ok(x,z)){this.x=x;this.z=z}}}}
-  kill(by){WEB?.killed(this,by);this.dead=1;this.dt=0;this.q=[];this.v=0;this.txt='Killed by '+an(by.id);const r=this.size*.34;splash(this.x,this.y+this.size*.16,this.z,clamp(this.size/.14,.3,2),40);pool(this.x+rnd(-.01,.01),this.z+rnd(-.01,.01),clamp(r,.014,.2))}
+  kill(by){WEB?.killed(this,by);if(by.row)horror(this.x,this.z,gory(this));this.dead=1;this.dt=0;this.q=[];this.v=0;this.txt='Killed by '+an(by.id);const r=this.size*.34;splash(this.x,this.y+this.size*.16,this.z,clamp(this.size/.14,.3,2),40);pool(this.x+rnd(-.01,.01),this.z+rnd(-.01,.01),clamp(r,.014,.2))}
   // died of hunger or age: it lies down, and that is that
   fade(txt){this.dead=1;this.quiet=1;this.dt=0;this.q=[];this.v=0;this.txt=txt;if(this.with){this.with.with=null;this.with=null}}
   // a new animal of this kind takes this place in the list, with nothing left over from the last one
@@ -762,7 +763,7 @@ class Beast{
     const rd=v4.copy(l.j[2]).sub(l.j[0]).normalize(),po=v5.copy(rU).addScaledVector(rd,-rU.dot(rd)).applyQuaternion(q3.setFromUnitVectors(rd,D));po.addScaledVector(D,-po.dot(D)).normalize();const c=clamp((a*a+d*d-b*b)/(2*a*d),-1,1),s=sqrt(1-c*c),K=v6.copy(D).multiplyScalar(a*c).addScaledVector(po,a*s),nL=v7.copy(D).multiplyScalar(d).sub(K).normalize();
     const qh=l.h.quaternion.setFromUnitVectors(rU.normalize(),K.normalize());const qw=q3.setFromUnitVectors(rL.normalize(),nL);l.kn.quaternion.copy(q4.copy(qh).invert()).multiply(qw);l.a.quaternion.copy(q4.copy(qw).invert()).multiply(q5.copy(qi)).multiply(q6.setFromEuler(eu.set(0,0,tip)));return d0-d}
   // what is worth looking at just now: [x,y,z] and how tightly to hold it (2 locked on, 1 watching, 0 a glance)
-  mark(){if(this.pal)return null;const s=this.q[0];if(s?.fd&&food?.at)return[food.at,2];if(s?.mate)return[[s.mate.x,s.mate.y+s.mate.size*.35,s.mate.z],1];if(s?.cur&&!s.fd||s?.eye)return[EYE,s.go?1:2];const h=o=>[o.x,(o.y||0)+o.size*.22,o.z],pr=this.prey_||s?.hunt;if(pr&&!pr.dead)return[h(pr),2];if(this.chaser)return time%2.6<.45?[h(this.chaser),1]:null;if(time<(this.gazeT||0)&&this.gaze)return[this.gaze,1];
+  mark(){if(this.pal)return staring(this);const s=this.q[0];if(s?.fd&&food?.at)return[food.at,2];if(s?.mate)return[[s.mate.x,s.mate.y+s.mate.size*.35,s.mate.z],1];if(s?.cur&&!s.fd||s?.eye)return[EYE,s.go?1:2];const h=o=>[o.x,(o.y||0)+o.size*.22,o.z],pr=this.prey_||s?.hunt;if(pr&&!pr.dead)return[h(pr),2];if(this.chaser)return time%2.6<.45?[h(this.chaser),1]:null;if(time<(this.gazeT||0)&&this.gaze)return[this.gaze,1];
     if(s?.go){const w=abs(wrap(Math.atan2(-(s.go[1]-this.z),s.go[0]-this.x)-this.yaw));if(w>.3&&hypot(s.go[0]-this.x,s.go[1]-this.z)>this.size*.3)return[[s.go[0],this.y+this.P.J[this.P.B.head].p.y*this.k,s.go[1]],1]}
     if(s?.soc)return[h(s.soc),1];if(s?.face)return[[s.face[0],this.y+this.size*.3,s.face[1]],1];
     if(time>(this.intT||0)){this.intT=time+rnd(1.4,this.v>this.speed*.3?3:6);this.int=null;const r=random();if(r<.55){let b=null,e=.75;for(const o of beasts)if(o!==this&&o.near&&!o.dead&&!o.bad&&!o.P.swim){const d=hypot(o.x-this.x,o.z-this.z)*(o.v>.004?.6:1)*rnd(.7,1.4);if(d<e&&abs(wrap(Math.atan2(-(o.z-this.z),o.x-this.x)-this.yaw))<this.neckLim()){e=d;b=o}}this.int=b}else if(r<.82){const L_=this.neckLim(),a=this.yaw+rnd(.25,1)*L_*(random()<.5?-1:1),d=rnd(.3,1);this.int=[this.x+cos(a)*d,this.y+this.size*rnd(.05,.7),this.z-sin(a)*d]}}
@@ -780,7 +781,7 @@ class Beast{
     const ty=this.flick?ey:0,tp=this.flick?ep:0;this.hwv+=(w*w*ty-2*w*this.hwv)*dt;this.hqv+=(w*w*tp-2*w*this.hqv)*dt;this.hw+=this.hwv*dt;this.hq+=this.hqv*dt;{const r=wrap(this.hw-this.yaw);if(abs(r)>lim+.15)this.hw=this.yaw+Math.sign(r)*(lim+.15)}
     // where the head should sit against the body: cancel the bounce, and hold back through each step
     const F=J[I.head].p,n1=J[I.n1].p,n2=J[I.n2].p,A1=this.nz*.55-this.bz*.25,A2=this.nz*.45,H=this.hd-this.nz*(P.biped?.35:.2),bp=b0.rotation.z;const NL=hypot(F.x-n1.x,F.y-n1.y),c1=cos(bp),s1=sin(bp),rx=n1.x-this.rest.x,ry=n1.y-this.rest.y;
-    const rot=(x,y,q)=>[x*cos(q)-y*sin(q),x*sin(q)+y*cos(q)],slp=Math.atan2(P.sp.at(-1)[1]-F.y,P.sp.at(-1)[0]-F.x),sl_=this.sl_=lerp(this.sl_||0,lock?slp*.75:0,min(1,dt*5)),fz=lerp(-this.pi*.7,this.hq-sl_+this.hd*.35-bp-(A1+A2+H),G),e1=A1+fz*.28,e2=e1+A2+fz*.28,sn=(P.sp.at(-1)[0]-F.x)*.9;let cap=.75,dx=0,dy=0,lift=0;
+    const rot=(x,y,q)=>[x*cos(q)-y*sin(q),x*sin(q)+y*cos(q)],slp=P.man?0:Math.atan2(P.sp.at(-1)[1]-F.y,P.sp.at(-1)[0]-F.x),sl_=this.sl_=lerp(this.sl_||0,lock?slp*.75:0,min(1,dt*5)),fz=lerp(-this.pi*.7,this.hq-sl_+this.hd*.35-bp-(A1+A2+H),G),e1=A1+fz*.28,e2=e1+A2+fz*.28,sn=(P.sp.at(-1)[0]-F.x)*.9;let cap=.75,dx=0,dy=0,lift=0;
     // where the head would be if the neck just rode along, against where it has been: the neck makes up the difference
     {const r1=rot(n2.x-n1.x,n2.y-n1.y,e1),r2=rot(F.x-n2.x,F.y-n2.y,e2),yT=this.y/k+b0.position.y+(rx+r1[0]+r2[0])*s1+(ry+r1[1]+r2[1])*c1;if(this.sy===undefined||abs(this.sy-yT)>NL*1.5){this.sy=yT;this.syv=this.svs=0;this.yT_=yT}const q=3.4;this.svs=lerp(this.svs,clamp((yT-this.yT_)/max(dt,.001),-3,3),min(1,dt*2.6));this.yT_=yT;this.syv+=(q*q*(yT-this.sy)-1.8*q*(this.syv-this.svs))*dt;this.sy+=this.syv*dt;lift=clamp(this.sy-yT,-NL*.42,NL*.42)*G}
     // reaching: put the nose on the thing itself, whether that is the phone, food in a hand, or prey
@@ -992,7 +993,7 @@ let sniffed=null,breathT=0,gloom=0;function inCave(dt){const x=ME?ME.x:OFF.x,z=M
 // on a server nobody is looking at the middle of the ground, so relay/keeper says which animals are near somebody
 const KEEP=globalThis.PANGAEA_KEEPER;let nearL=[];function sim(dt){const rg=ME?.seek?1.9:1.05;nearL=beasts.filter(b=>b.near);time+=dt;TIME.value=time;day=(day+dt*(day>.8||day<.22?.42/48:.58/DAY))%1;fr++;weather(dt);tide(dt);for(let i=0;i<beasts.length;i++){const b=beasts[i];if(b.away||b.hid){if(b.near||b.root.parent===wor){b.near=false;b.root.visible=false;wor.remove(b.root)}continue}if(BIGLAND&&!inside(b.x,b.z,2.95)&&(!NET?.on||NET.mine(b))){b.near=false;b.root.visible=false;if(b.root.parent===wor)wor.remove(b.root);continue}const nr=KEEP?KEEP(b):abs(b.x-OFF.x)<rg+b.size*.5&&abs(b.z-OFF.z)<rg+b.size*.5;b.near=nr;const vis=nr||VIEW?.on&&NET?.on&&byPal(b);try{if(NET?.on&&!NET.mine(b)){const ox=b.x,oz=b.z;if(vis||(fr+i)%12===0){puppet(b,vis?dt:min(.5,dt*12),vis);if(!nr)TRACKS?.far(b,ox,oz)}}else if(vis){if((b.px??99)<(inAR?26:16)&&b!==focus){b.owed=(b.owed||0)+dt;if((fr+i)%3===0){b.step(min(.1,b.owed),true);b.owed=0}}else{b.step(dt+(b.owed||0),true);b.owed=0}}else if((fr+i)%12===0){const ox=b.x,oz=b.z;b.step(min(.5,dt*12),false);TRACKS?.far(b,ox,oz)}}catch(e){slip(b,e)}{const v=vis&&!b.bn&&!b.bad;b.root.visible=v;if(v!==(b.root.parent===wor))v?wor.add(b.root):wor.remove(b.root)}}stepBugs(dt);if(CAVE)inCave(dt);if(SC.BUGS.length)omens(dt);CAMP?.step(dt);STALK?.remember(dt);TRACKS?.step(dt);HERDS?.step(dt);WEB?.step(dt);WILD?.step(dt);wildNow(dt);together(dt);
   for(const p of pools){p.t+=dt;p.m.alphaTest=max(.16,.95-p.t*.05);if(p.t>150)p.m.opacity=max(0,1-(p.t-150)/60)}let q=spray.geometry.attributes.position;drops.forEach((d,i)=>{if(d.t>0){d.t-=dt;d.vy-=.95*dt;d.x+=d.vx*dt;d.y+=d.vy*dt;d.z+=d.vz*dt;const g=ht(d.x,d.z);if(d.w&&d.vy<0&&d.y<wl(d.x,d.z))d.t=0;if(d.y<g+.001){d.y=g+.001;d.vx=d.vz=0;d.vy=0}q.setXYZ(i,d.x,d.y,d.z)}else q.setXYZ(i,0,-9,0)});q.needsUpdate=true}
-const lF=new T.Vector3;function lods(cp){const s=W.scale.x,all=PALS.length?[...beasts,...PALS]:beasts;W.updateWorldMatrix(true,false);(inAR?R.xr.getCamera():cam).getWorldDirection(lF);let made=0;for(const b of all){if(!b.root.visible)continue;va.set(b.x-OFF.x,b.y,b.z-OFF.z).applyMatrix4(W.matrixWorld);const d=max(.02,va.distanceTo(cp)),px=b.size*s/d*(inAR?1500*[1,.75,.55,.4][Q]:innerHeight*1.3);let l=px>200?0:px>44?1:2;if(b.lod===0&&px>165)l=0;if(l!==b.lod){if(!geoCache[b.id+l]){if(made||inAR&&time<lodT)continue;made=1;lodT=time+.35}b.mesh.geometry=bodyGeo(b.row,l,b.vr);b.lod=l}b.px=px;b.mesh.castShadow=px>[14,24,40,60][Q];b.mesh.visible=px>(inAR?5:4)*[1,1.6,2.6,4][Q]&&(d<b.size*s*1.6+.05||va.sub(cp).dot(lF)>d*.5)}
+const lF=new T.Vector3;function lods(cp){const s=W.scale.x,all=PALS.length?[...PALS,...beasts]:beasts;W.updateWorldMatrix(true,false);(inAR?R.xr.getCamera():cam).getWorldDirection(lF);let made=0;for(const b of all){if(!b.root.visible)continue;va.set(b.x-OFF.x,b.y,b.z-OFF.z).applyMatrix4(W.matrixWorld);const d=max(.02,va.distanceTo(cp)),px=b.size*s/d*(inAR?1500*[1,.75,.55,.4][Q]:innerHeight*1.3);let l=px>200?0:px>44?1:2;if(b.lod===0&&px>165)l=0;if(l!==b.lod){if(!geoCache[b.id+l]){if(made||inAR&&time<lodT)continue;made=1;lodT=time+.35}b.mesh.geometry=bodyGeo(b.row,l,b.vr);b.lod=l;if(b.pal)faceOn(b)}b.px=px;b.mesh.castShadow=px>[14,24,40,60][Q];b.mesh.visible=px>(inAR?5:4)*[1,1.6,2.6,4][Q]&&(d<b.size*s*1.6+.05||va.sub(cp).dot(lF)>d*.5)}
   for(const w of swarms){const d=max(.05,inAR?vb.setFromMatrixPosition(W.matrixWorld).distanceTo(cp)-.5*s:cp.distanceTo(ctl.target));w.im.visible=w.size*s/d*innerHeight>1.1}}
 // sound: every call comes from the animal that makes it, on the table or off it
 let moodT=0;const heardAt=new Map;
@@ -1383,31 +1384,47 @@ function puppet(b,dt,near){if(b.bad&&!b.dead||!NET.show(b,dt,near))return;if(b.d
 const LOOKS=['#7a5a3a','#6b4a2e','#8a6b48','#5c4a38','#7d5d44','#6a5038','#8c7048','#584030'];
 function tag(name,col){const c=document.createElement('canvas');c.width=256;c.height=64;const g=c.getContext('2d');g.font='700 34px "Alegreya Sans",sans-serif';g.textAlign='center';g.textBaseline='middle';const w=min(250,g.measureText(name).width+30);g.fillStyle='rgba(18,21,17,.72)';g.beginPath();g.roundRect(128-w/2,8,w,48,24);g.fill();g.fillStyle=col;g.fillText(name,128,33,230);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;const s=new T.Sprite(new T.SpriteMaterial({map:t,transparent:true,depthWrite:false,fog:false}));s.renderOrder=10;return s}
 function pal(p){let b=PALS.find(b=>b.slot===p.n);if(!b){const m=C(LOOKS[p.n-1]),dk=k=>'#'+m.clone().multiplyScalar(k).getHexString(),id='Friend '+p.n;LOOK['friend'+p.n]=[dk(.7),dk(1),dk(1.1),dk(.4),''];
-    b=new Beast([id,'man',1.72,Object.keys(REG)[0],1,'friend'+p.n,{tone:[.5,.25,.7,.4,.85,.15,.6,.35][p.n-1],say:'On foot, like you'},'People','Someone sharing this world with you.'],0);Object.assign(b,{size:1.72/U,pal:1,insight:true,slot:p.n,kindN:-3-p.n,near:true,bad:0,dead:0,grow:1,dom:'land',q:[]});PALS.push(b)}
+    b=new Beast([id,'man',1.72,Object.keys(REG)[0],1,'friend'+p.n,{tone:[.5,.25,.7,.4,.85,.15,.6,.35][p.n-1],say:'On foot, like you',face:1},'People','Someone sharing this world with you.'],0);Object.assign(b,{size:1.72/U,pal:1,insight:true,slot:p.n,kindN:-3-p.n,near:true,bad:0,dead:0,grow:1,dom:'land',q:[]});PALS.push(b)}
   if(b.name!==p.name){b.name=p.name;b.row[0]=p.name;if(b.tg){b.root.remove(b.tg);b.tg.material.map.dispose();b.tg.material.dispose()}b.root.add(b.tg=tag(p.name,COLOURS[p.n-1]))}return b}
+/* friends' faces: what they show is worked out in face.js, on their own phone. This puts it on the body here */
+// is there nothing in the way? Finer than lineTo, whose steps can pass over a trunk
+function clearTo(x,z){if(DEN.near.length&&DEN.hides(x,z,ME.x,ME.z))return false;const n=Math.ceil(hypot(x-ME.x,z-ME.z)/.012);for(let i=2;i<n-1;i++){const o=solid(lerp(ME.x,x,i/n),lerp(ME.z,z,i/n),0,.5);if(o&&o.r>.012)return false}return true}
+let faceM;const gory=b=>.42*clamp(b.size/.09,.3,1),LOOKED=faces({me:()=>ME,above:()=>!!VIEW?.on,now:()=>time,night:()=>night,ht,sees:clearTo,near:()=>nearL,fierce:b=>b.size>.03,bodies:()=>CAMP?CAMP.data.piles.filter(p=>p.body).map(p=>({x:p.x,z:p.z,id:p.id,rot:p.meat>.02?(p.rot||0)/LIVES.flesh:1})):[],byFire:m=>!!CAMP?.data.fires.some(f=>f.fuel>0&&hypot(f.x-m.x,f.z-m.z)<.2),say:(...a)=>NET?.on&&NET.tell('face',a),
+  body:{get data(){return CAMP?.data||{}},get grim(){return CAMP?.data.grim||0},set grim(v){if(CAMP)CAMP.data.grim=v},get cold(){return CAMP?.cold||0},get ill(){return CAMP?.ill||0},fever:()=>CAMP?CAMP.fever():0}});
+// Something horrible has happened at x,z. how: 0 to 1, how bad to look at. who: the number of the friend it happened to, if it was one. Keep calling it while it goes on
+function horror(x,z,how,who=0){if(CAMP)LOOKED.horror(x,z,how,who)}
+// the head for close up. The body made for close up has none of its own
+function faceOn(b){const on=b.lod===0,k=b.row[0];if(on&&b.hdOf!==k){b.hdOf=k;if(b.fh){b.fh.G.removeFromParent();b.fh.free()}if(!faceM){faceM=furM.clone();faceM.normalMap=null;/* a head has no grain to lay the bumps along */faceM.onBeforeCompile=q=>{q.fragmentShader=q.fragmentShader.replace('#include <normal_fragment_maps>','');furM.onBeforeCompile(q)};faceM.clippingPlanes=clip}
+    const sd=k.length*13.7+b.row[2]*7,o=b.P.J[b.P.B.head].p;b.fh=faceOf({T,C,noise,L:folk(b.P.o,sd),seed:b.slot/8,mat:faceM,eyeMat:eyeM});b.fh.G.position.set(.045-o.x,1.685-o.y,0);b.fh.G.scale.setScalar(1.06);b.bones[b.P.B.head].add(b.fh.G)}if(b.fh)b.fh.G.visible=on}
+// where a friend turns their head: to whatever has shaken them. At the worst of it they can't keep looking, and half turn away
+function staring(b){const f=b.fc,at=f?.at;if(!at)return null;if(f.m!==MOOD.grimace||f.k<.5)return[at,2];const a=.75*(b.slot%2?1:-1)*(sin(time*.9+b.seed)>.5?.2:1),x=at[0]-b.x,z=at[2]-b.z,c=cos(a),s=sin(a);return[[b.x+x*c-z*s,at[1],b.z+x*s+z*c],2]}
+const CALM={m:0,k:0,at:null},fv=new T.Vector3;
+function faceStep(b,p,dt){const f=b.fc=p.grab?{m:MOOD.scream,k:1,at:null}:p.face||(p.up?{m:MOOD.blank,k:1,at:null}:CALM);if(p.grab)horror(p.x,p.z,1,p.n);else if(f.m===MOOD.pain)horror(p.x,p.z,.38,p.n);if(!b.fh||b.lod!==0||!b.root.visible)return;
+  let l=null;if(f.at)fv.set(f.at[0]-OFF.x,f.at[1],f.at[2]-OFF.z);else if(ME&&!ME.dead&&!VIEW?.on&&f.m!==MOOD.blank&&hypot(b.x-ME.x,b.z-ME.z)<.3&&sin(time*.55+b.seed)>-.35)fv.copy(E3);else fv.x=99;
+  if(fv.x!==99){b.root.updateMatrixWorld(true);W.localToWorld(fv);b.fh.G.worldToLocal(fv);if(f.at||fv.x>abs(fv.z)*1.2)l=[fv.x,fv.y,fv.z]}b.fh.step(dt,f.m,f.k,l,b.mesh.castShadow)}
 const lying=p=>p.st==='lie'||p.st==='lame';
 function palStep(b,p,dt){const a=min(.5,(performance.now()/1000-p.t)),yaw=p.yaw+PI/2,X=p.x+(p.vx||0)*a,Z=p.z+(p.vz||0)*a,far=hypot(X-b.x,Z-b.z)>.3||p.fresh;
   if(far){b.x=X;b.z=Z;b.yaw=yaw;b.v=p.v;p.fresh=0;for(const l of b.legs)l.p=null}else{const k=min(1,dt*8);b.x+=(X-b.x)*k;b.z+=(Z-b.z)*k;b.yaw+=wrap(yaw-b.yaw)*min(1,dt*9);b.v+=(p.v-b.v)*min(1,dt*7)}
   const vr=buildOf(p.flesh??1);if(vr!==b.vr){b.vr=vr;b.lod=-1}b.pose=p.st==='sneak'?'stalk':p.st==='crawl'?'crawl':p.up&&!lying(p)?'blank':'';b.txt=lying(p)?'Lying down':p.v>.09&&!p.up?'Running':p.st==='crawl'?'Dragging a broken leg':p.up?'Standing there, staring at nothing':p.v<.01?'Standing still':p.st==='sneak'?'Sneaking':'Walking';// from above only friends and your team show. On foot you see whoever is really there
-  const knew=CREW.knows(p);b.root.visible=VIEW?.on?knew:(knew||!!ME)&&abs(b.x-OFF.x)<1.02&&abs(b.z-OFF.z)<1.02;if(!b.root.visible)return;b.body(dt);
+  const knew=CREW.knows(p);b.root.visible=VIEW?.on?knew:(knew||!!ME)&&abs(b.x-OFF.x)<1.02&&abs(b.z-OFF.z)<1.02;if(!b.root.visible){faceStep(b,p,dt);return}b.body(dt);faceStep(b,p,dt);
   // flat on their back, head the way the bed lies. A body faces along x and stands along y, so those two are laid over
   const down=lying(p);if(down){const u=sin(p.yaw),w=cos(p.yaw);vm.makeBasis(va.set(0,1,0),vb.set(u,0,w),vc.set(w,0,-u));b.root.quaternion.setFromRotationMatrix(vm);b.root.position.set(p.x-u*.86/U,p.y+.3/U,p.z-w*.86/U)}else if(b.flat)b.root.rotation.set(0,b.yaw,0);b.flat=down;
   // the name keeps its size as you back away, up to a point
   va.set(b.x-OFF.x,b.y,b.z-OFF.z).applyMatrix4(W.matrixWorld);const d=VIEW?.on?VIEW.d:va.distanceTo((inAR?R.xr.getCamera():cam).position)/W.scale.x,s=clamp(d*.16,.035,.32);b.tg.scale.set(s,s/4,1);b.tg.material.depthTest=!VIEW?.on;down?b.tg.position.set(b.size*.35+s*.12,b.size*.6,0):b.tg.position.set(0,b.size*1.12+s*.12,0);
   const h=CAMP.HOLDS[p.held]||'';if(h!==b.holds){b.holds=h;if(b.prop)b.prop.parent.remove(b.prop);b.prop=null;const l=b.legs.find(l=>l.arm&&l.s>0);if(h&&l){b.prop=CAMP.prop(h);b.prop.scale.multiplyScalar(1/b.k);const q=b.P.J[b.P.legs.find(L=>L.L.arm&&L.s>0).ix[2]];b.prop.position.set(.03,-.07,0);b.prop.rotation.set(0,0,-.9);l.a.add(b.prop)}}}
-let palT=0;function together(dt){if(!NET?.on){if(PALS.length)for(const b of PALS)b.root.visible=false;return}NET.step(dt);const L=NET.awake().filter(p=>p.walk);
+let palT=0;function together(dt){if(CAMP)LOOKED.step(dt);if(!NET?.on){if(PALS.length)for(const b of PALS)b.root.visible=false;return}NET.step(dt);const L=NET.awake().filter(p=>p.walk);
   for(const p of L){const b=pal(p);palStep(b,p,dt);if(focus===b&&!b.root.visible&&!CREW.knows(p))look(null)}for(const b of PALS)if(!L.some(p=>p.n===b.slot)){b.root.visible=false;if(focus===b)look(null)}
   // one of them in something's jaws, or just gone
   {const A=NET.awake();for(const p of A)if(p.fell===0&&p.dead){p.fell=time}else if(p.walk)p.fell=0;GRABS.others(dt,A,pal,(p,b)=>{const k=CREW.knows(p);return VIEW?.on?k:(k||!!ME)&&abs(b.x-OFF.x)<1.02&&abs(b.z-OFF.z)<1.02})}
   // animals and fish notice friends as well as you
   if(STALK){STALK.mates.length=0;for(const p of L){p.eh=EYEH-(STANCE[p.st==='lame'?'lie':p.st]?.low||0)/U;STALK.mates.push(p)}}if((palT-=dt)<0){palT=.5;const w=WILD?.changes();if(w)NET.tell('wild',w)}}
-function died(b,fresh){b.dead=1;b.dt=0;b.q=[];b.v=0;b.txt='Dead';if(fresh&&b.near){splash(b.x,b.y+b.size*.16,b.z,clamp(b.size/.14,.3,2),40);pool(b.x,b.z,clamp(b.size*.34,.014,.2))}}
+function died(b,fresh){if(fresh)horror(b.x,b.z,gory(b));b.dead=1;b.dt=0;b.q=[];b.v=0;b.txt='Dead';if(fresh&&b.near){splash(b.x,b.y+b.size*.16,b.z,clamp(b.size/.14,.3,2),40);pool(b.x,b.z,clamp(b.size*.34,.014,.2))}}
 let met=0;function connect(){NET=net({flesh:()=>CAMP?CAMP.flesh():1,wintering:b=>b.dom==='amph'?snowOn(b.x,b.z)>.3:!!WEB?.asleep(b),inside,moves:()=>GR.moves,treeAt:LAND.treeAt,land:[LAND.WORLD,...[-90,-50,-10,20,60].map(v=>Math.round(LAND.height(v,v*.7)*1e4))],beasts,trees,me:()=>ME,view:()=>OFF,above:()=>!!VIEW?.on,time:()=>time,day:()=>day,setDay:v=>{day=v},
     // clocks only ever go forward, to whoever's is furthest on
     clock:(t,d)=>{const e=t-time;if(e>1.5)time=t;else if(e>.02)time+=e*.15;if(d!==null){const q=((d-day+1.5)%1)-.5;if(abs(q)>.004)day=(day+(abs(q)>.03?q:q*.15)+1)%1}},
     sky:windSeed,held:()=>max(0,CAMP.HOLDS.indexOf(CAMP.holding())),name:()=>CREW.name,line:()=>CREW.line,mend:(p,q)=>CAMP.mended(p,q),camp:CAMP,wild:WILD,died,born:b=>b.revive(),fresh:b=>b.anew(b.x,b.z,b.home,.45),web:WEB,
     called:(b,type,loud,mean)=>{b.voc=time+(type==='chirp'?.35:type==='talk'?1.4:.9);spread(b,loud,mean,0);voiceOf(b,type,loud)},bolt:thunder,
-    came:p=>{tell(p.name+' is here',5000);CREW.came(p);if(CREW.guest&&!met&&!NET.ready&&!p.hid){met=1;if(!ME)travel(p.walk?p.x:p.ox,p.walk?p.z:p.oz)}},left:p=>{CREW.left(p);if(p.ok)tell(p.name+' has gone',5000)},differs:p=>CREW.differs(p),changed:s=>CREW.changed(s)});CREW.start(NET)}
+    fell:p=>horror(p.x,p.z,.8,p.n),face:(p,a)=>{p.face=faceTold(a)||p.face},came:p=>{LOOKED.again();tell(p.name+' is here',5000);CREW.came(p);if(CREW.guest&&!met&&!NET.ready&&!p.hid){met=1;if(!ME)travel(p.walk?p.x:p.ox,p.walk?p.z:p.oz)}},left:p=>{CREW.left(p);if(p.ok)tell(p.name+' has gone',5000)},differs:p=>CREW.differs(p),changed:s=>CREW.changed(s)});CREW.start(NET)}
 const CREW=crew({$,on:!!SC.BUGS.length,tell:(t,ms)=>tell(t,ms),metres:d=>Math.round(d*U),me:()=>ME,menu:v=>menu(v)});
 // In high country the slab under the table comes up with the land, so that you look at the ground and not at a tower of rock. Only from above: on foot, high is high
 let BASE=0;function floorUp(dt){if(!BIGLAND)return;let h=0;if(!ME)for(let i=0;i<9;i++)h+=max(0,ht(OFF.x+(i%3-1)*.8,OFF.z+((i/3|0)-1)*.8))/9;const t=ME?0:max(0,h-.3),b=ME||dt===0?t:abs(t-BASE)<1e-4?t:lerp(BASE,t,min(1,dt*3)),d=b-BASE;BASE=b;uB.value=b-(inAR?LIFT:DEEP);plinth.position.y=b-DEEP-.015;if(!ME&&!inAR&&d){cam.position.y+=d;ctl.target.y+=d}}
@@ -1464,4 +1481,4 @@ const bar=v=>$('load').querySelector('b').style.width=v*100+'%',tick=()=>new Pro
     WILD=wildfire({tough:()=>CAMP?CAMP.tough():1,mine,friends,tends,GR,ht,hw,veg,salt:(x,z)=>coast(x,z)<.05,wetAt:(x,z)=>at(FR,x,z),worn:(x,z)=>TRF[GR.cell(TN,x,z)*2+1],wetness:()=>WX.value.w,wetSeason:()=>wetSeason(today()),rising:()=>wetSeason(today()+1)>wetSeason(today()),daySecs:TIDE.daySecs,rain:()=>rainLv,night:()=>night,wind:W1,carry,beasts,me:()=>ME,OFF,wor,PX,TIME,WD,WX,uO,uS,light:mistCol,scale:()=>W.scale.x,die,
       camp:()=>CAMP.data,dry:(x,z)=>hw(x,z)>-.025&&slope(x,z)<1,hadFire:()=>{const D=CAMP.data;return!!(D.hadFire||D.fires.some(f=>f.fuel>0&&!CAMP.unknown(f.x,f.z))||D.bag.embers||D.bag.torch)},strikeTree:(x,z)=>CAMP.strike(x,z),
       fires:()=>CAMP.data.fires,walls:()=>CAMP.data.walls,charred:()=>{charT=1},thunder:p=>{thunder(p);NET?.tell('bolt',...p)},sound:(k,m,v,p)=>{if(soundOn()&&onT(p,1.05))foley(k,m,v,()=>toW(p))}});uF.value=WILD.tex;CAMP.sources.push(WILD.sources);if(CAMP.data.felled.some(o=>o.dn))stockPlants();CAMP.clock=false;connect()}
-  window.P={GRABS,WIN,AUT,snowOn,iceOn,holes,winterDay:v=>{const y=TIDE.year,now=today()%y;tideShift+=((TIDE.wettest+v)*y-now+2*y)%y;weather(0)},walkT:dt=>walk(dt),DEN,CAVES,get CAVE(){return CAVE},R,holds,lean,climbTree,trees,plants,stem,stand,LAND,GR,travel,SIGHT,VIEW,SEEN,get NET(){return NET},PALS,CREW,WEB,shift:d=>{tideShift+=d},today,TRAITS:WEB&&sheets(BIG,BUGS),quick(dt){time+=dt;tideShift+=dt/TIDE.daySecs;day=(day+dt*(day>.8||day<.22?.42/48:.58/DAY))%1;light();nearL=[];for(const b of beasts){b.near=false;if(b.away)continue;try{b.step(dt,false)}catch(e){slip(b,e)}}HERDS?.step(dt);WEB?.step(dt)},CAMP,STALK,stance,quietAt,omens,get prowlers(){return PROWLERS},danger,landing,tell,get day(){return day},get ME(){return ME},TIDE,TM,tideAt,tideTxt,today,wl,hw,get sea(){return SEA*U},get surge(){return surge},set tideShift(d){tideShift=d},get tideShift(){return tideShift},goDown,goUp,prowl,meets,noticed,HUMANS,SENSES,clear,solid,BOOK,spot,openList,haunt,TRF,carpet,relics,TRACKS,HERDS,WILD,wetSeason,setQ,wor,holdFood,get food(){return food},feed,get time(){return time},voiceOf,gustAt,eyes,noses,tracks,noseOf,wind:W1,cloud,whiff,scentAt,WD,hasBank,call,setOnCall,WX,beasts,swarms,OFF,cam,ctl,goTo,look,sim,BIG,BUGS,ht,set day(v){day=v},W,R,S,frame,bodyGeo,get focus(){return focus}};$('load').hidden=true;GR.onMove=groundMoved;{let d=0;try{d=sessionStorage.getItem('desk');sessionStorage.removeItem('desk')}catch{}if(d)say(SC.title+' is ready','Point the phone at your desk again.','Put it on my desk',()=>onDesk())}R.setAnimationLoop(frame)})().catch(e=>{$('load').firstElementChild.textContent='Something went wrong: '+e.message;console.error(e.stack||e)});
+  window.P={GRABS,LOOKED,horror,pal,faceOn,WIN,AUT,snowOn,iceOn,holes,winterDay:v=>{const y=TIDE.year,now=today()%y;tideShift+=((TIDE.wettest+v)*y-now+2*y)%y;weather(0)},walkT:dt=>walk(dt),DEN,CAVES,get CAVE(){return CAVE},R,holds,lean,climbTree,trees,plants,stem,stand,LAND,GR,travel,SIGHT,VIEW,SEEN,get NET(){return NET},PALS,CREW,WEB,shift:d=>{tideShift+=d},today,TRAITS:WEB&&sheets(BIG,BUGS),quick(dt){time+=dt;tideShift+=dt/TIDE.daySecs;day=(day+dt*(day>.8||day<.22?.42/48:.58/DAY))%1;light();nearL=[];for(const b of beasts){b.near=false;if(b.away)continue;try{b.step(dt,false)}catch(e){slip(b,e)}}HERDS?.step(dt);WEB?.step(dt)},CAMP,STALK,stance,quietAt,omens,get prowlers(){return PROWLERS},danger,landing,tell,get day(){return day},get ME(){return ME},TIDE,TM,tideAt,tideTxt,today,wl,hw,get sea(){return SEA*U},get surge(){return surge},set tideShift(d){tideShift=d},get tideShift(){return tideShift},goDown,goUp,prowl,meets,noticed,HUMANS,SENSES,clear,solid,BOOK,spot,openList,haunt,TRF,carpet,relics,TRACKS,HERDS,WILD,wetSeason,setQ,wor,holdFood,get food(){return food},feed,get time(){return time},voiceOf,gustAt,eyes,noses,tracks,noseOf,wind:W1,cloud,whiff,scentAt,WD,hasBank,call,setOnCall,WX,beasts,swarms,OFF,cam,ctl,goTo,look,sim,BIG,BUGS,ht,set day(v){day=v},W,R,S,frame,bodyGeo,get focus(){return focus}};$('load').hidden=true;GR.onMove=groundMoved;{let d=0;try{d=sessionStorage.getItem('desk');sessionStorage.removeItem('desk')}catch{}if(d)say(SC.title+' is ready','Point the phone at your desk again.','Put it on my desk',()=>onDesk())}R.setAnimationLoop(frame)})().catch(e=>{$('load').firstElementChild.textContent='Something went wrong: '+e.message;console.error(e.stack||e)});
