@@ -9,7 +9,7 @@ import {easel,redraw,swatches,cost,PW,PH} from './paint.js?v=1832300000';
 import {icon,pics} from './wheel.js?v=1832300000';
 import {trance,cupAt} from './trance.js?v=1832300000';
 import {CAVES} from './caves.js?v=1832300000';
-import {THIRST,FIND,nearest,settling,drying,slowed,germs,ROT,reaches,BOIL,heated,cool as settle,DIRT,WOUND,newWound,HARMS,harmOf,BLEED,bleeding,wash as treat,fester,cleanEnough,worst,VENOM,strength as sting,sicken} from './water.js?v=1832300000';
+import {THIRST,settling,drying,slowed,germs,ROT,reaches,BOIL,heated,cool as settle,DIRT,WOUND,newWound,HARMS,harmOf,BLEED,bleeding,wash as treat,fester,cleanEnough,worst,VENOM,strength as sting,sicken} from './water.js?v=1832300000';
 import {maims,sound,ways} from './maim.js?v=1832300000';
 import {remedies,pictureOf,CURES} from './remedy.js?v=1832300000';
 import {HIDE,hideOf,RACK,drying as hang_,stage,WEAR,CLOTHES,BARE,turned,PATCH,wardrobe} from './clothes.js?v=1832300000';
@@ -106,8 +106,8 @@ SHAPE.bed2=()=>{const L=[pad(.24,.1),...fronds(210,.25,.12)];for(let i=0;i<7;i++
 export function camp(G){
   const {ht,hw,wl,trees,plants,beasts,solid,wor,HUMANS}=G,KEY='camp1'+(G.world||'');
   // person: what goes with a character when they die. The rest is the world, and what you as a player have learnt, and stays
-  const person=()=>({hearths:[],bag:{},food:[],belly:.8,flesh:1,surplus:0,water:1,bowl:null,cuts:[],venom:null,brine:0,wells:[],held:'',ember:0,emberK:'fibre',hand:null,made:[],mud:0,yards:{},used:{},skill:{},hadFire:0,first:{},wet:0,leg:0,splint:0,set:0,bent:0,sprain:0,ran:0,hp:1,hpT:0,alive:0,grim:0,limb:{},neck:0,crutch:0,ways:{leg:0,arm:0},fate:0,done:{},shown:{},trips:0,nerve:null,belief:0,wear:{body:'',head:''},fit:{},hideT:0});
-  const fresh=()=>({...person(),t:0,dead:null,lost:[],marks:[],fount:{on:1},fires:[],baskets:[],beds:[],walls:[],piles:[],ground:[],taken:{},extra:[],eaten:{},killed:{},told:{},damp:0,struck:[],next:0,gone:[],felled:[],grove:[],soil:[],racks:[]});
+  const person=()=>({hearths:[],bag:{},food:[],belly:.8,flesh:1,surplus:0,water:1,bowl:null,cuts:[],venom:null,brine:0,held:'',ember:0,emberK:'fibre',hand:null,made:[],mud:0,yards:{},used:{},skill:{},hadFire:0,first:{},wet:0,leg:0,splint:0,set:0,bent:0,sprain:0,ran:0,hp:1,hpT:0,alive:0,grim:0,limb:{},neck:0,crutch:0,ways:{leg:0,arm:0},fate:0,done:{},shown:{},trips:0,nerve:null,belief:0,wear:{body:'',head:''},fit:{},hideT:0});
+  const fresh=()=>({...person(),t:0,dead:null,lost:[],marks:[],fires:[],baskets:[],beds:[],walls:[],piles:[],ground:[],taken:{},extra:[],eaten:{},killed:{},told:{},damp:0,struck:[],next:0,gone:[],felled:[],grove:[],soil:[],racks:[]});
   // in a friend's world you start with nothing but what you've learnt
   let api=null,D=fresh();if(G.world)try{const s=JSON.parse(localStorage.getItem('camp1'));D.skill={...s?.skill};D.flesh=s?.flesh??1}catch{}try{const raw=localStorage.getItem(KEY);let s=null;try{s=JSON.parse(raw)}catch{/* never write over what can't be read */localStorage.setItem(KEY+'-unread',raw)}if(s&&s.bag){D={...D,...s};if(!Array.isArray(s.marks))D.marks=null;if(!Array.isArray(s.hearths)&&!G.world)D.hearths=null;/* legs broke far more easily before there were sprains */if(D.leg>0&&!D.splint&&D.sprain===undefined){D.sprain=min(D.leg,SPRAIN.secs);D.leg=0}D.sprain??=0}}catch{}if(!(D.flesh>=0&&D.flesh<=FLESH.most))D.flesh=1;D.wear={body:'',head:'',...D.wear};if(!(D.surplus>=0))D.surplus=0;D.limb=sound(D.limb);D.ways=ways(D.ways);if(![0,1,2].includes(D.neck))D.neck=0;
   // what this person has made or done with their own hands. A camp from before that was kept: go by what is there
@@ -208,18 +208,13 @@ export function camp(G){
   // a camp from before there was a list: whatever this character hasn't found yet. In a friend's world a fire may be anyone's
   function olds(){D.marks=[];const near=o=>D.lost.some(q=>hypot(q.x-o.x,q.z-o.z)<2.1);for(const p of D.piles)if(p.body&&!p.by&&near(p))mark('body',p.x,p.z,{t:max(0,D.t-(p.rot||0))});if(!G.world)for(const f of D.fires)if(near(f))mark('fire',f.x,f.z,{until:0,camp:f.open?0:1})}
   const burning=q=>{const f=fireAt(q);return f?f.fuel>0||f.coal>8:D.t<(q.until||0)};
-  function marks(){if(!D.marks)olds();const h=hearth();return[...(spring&&!G.me()?.dead?[{k:'water',...spring,t:D.t,on:D.fount.on,home:D.water<THIRST.want?2:0,q:D.fount}]:[]),...(D.hearths||[]).map(q=>({k:'fire',x:q.x,z:q.z,t:q.t,lit:q.lit,camp:q.camp,on:q.on??(q===h?1:0),home:q===h?1:0,old:0,q})),...D.marks.map(q=>({...q,lit:q.k==='fire'&&burning(q),old:1,q})).map(q=>q.k==='wild'?{...q,lit:D.t<q.until,on:q.on??(D.t<q.until?1:0)}:q)]}
+  function marks(){if(!D.marks)olds();const h=hearth();return[...(D.hearths||[]).map(q=>({k:'fire',x:q.x,z:q.z,t:q.t,lit:q.lit,camp:q.camp,on:q.on??(q===h?1:0),home:q===h?1:0,old:0,q})),...D.marks.map(q=>({...q,lit:q.k==='fire'&&burning(q),old:1,q})).map(q=>q.k==='wild'?{...q,lit:D.t<q.until,on:q.on??(D.t<q.until?1:0)}:q)]}
   // Fires that nobody made: struck trees and burning ground near enough for you to see the smoke. until is when it will probably be out, going by when you last saw it. It moves on as the fire does
   let wildT=0;function wilds(e){if(D.t<wildT&&wildT-D.t<=1)return;wildT=D.t+1;const near=(o,r)=>hypot(o.x-e.x,o.z-e.z)<r;
     for(const o of[...G.blazes(e.x,e.z,LIVES.smoke),...D.struck.filter(o=>near(o,LIVES.smoke))]){const q=D.marks.find(q=>q.k==='wild'&&hypot(q.x-o.x,q.z-o.z)<1.2),until=D.t+o.left;if(!q)mark('wild',o.x,o.z,{on:undefined,until});else if(until>=q.until-5||D.t>q.until){q.x=r4(o.x);q.z=r4(o.z);q.until=until}}
     const n=D.marks.length;D.marks=D.marks.filter(q=>q.k!=='wild'||D.t<q.until||D.t<q.until+2*DAY&&!near(q,6*M));if(D.marks.length!==n)dirty=1}
-  // Water you can drink: the nearest of the places you know of. Whoever you are now remembers them, and the next of you doesn't
-  let spring=null,wellT=0;const deep=(x,z)=>!G.salt(x,z)&&(G.inside(x,z,1)?hw(x,z)<-.0008&&!G.iced(x,z):G.landAt(x,z)<-.003);
-  function wells(e){if(D.t<wellT&&wellT-D.t<=1)return;wellT=D.t+1;const p=nearest(e.x,e.z,D.water<FIND.low?FIND.dry:FIND.at,G.fresh,deep),L=D.wells,far=q=>hypot(q.x-e.x,q.z-e.z);
-    if(p&&!L.some(q=>hypot(q.x-p[0],q.z-p[1])<FIND.apart)){L.push({x:r4(p[0]),z:r4(p[1])});if(L.length>FIND.most)L.splice(L.reduce((m,q,i)=>far(q)>far(L[m])?i:m,0),1);dirty=1}
-    spring=p?{x:p[0],z:p[1]}:L.filter(q=>!G.inside(q.x,q.z,1)||deep(q.x,q.z)).reduce((a,q)=>!a||far(q)<far(a)?q:a,null)}
   // you have walked up to it
-  function reached(e){if(!D.marks)olds();wilds(e);wells(e);for(const q of[...D.marks])if(q.k!=='wild'&&hypot(q.x-e.x,q.z-e.z)<(q.k==='body'?LIVES.reach:6)*M){D.marks.splice(D.marks.indexOf(q),1);dirty=1;if(q.k==='body')got('You found your old body');else{const f=fireAt(q);if(f){ours(f);const h=D.hearths.find(h=>fireAt(h)===f);if(h)h.on=q.on}}}}
+  function reached(e){if(!D.marks)olds();wilds(e);for(const q of[...D.marks])if(q.k!=='wild'&&hypot(q.x-e.x,q.z-e.z)<(q.k==='body'?LIVES.reach:6)*M){D.marks.splice(D.marks.indexOf(q),1);dirty=1;if(q.k==='body')got('You found your old body');else{const f=fireAt(q);if(f){ours(f);const h=D.hearths.find(h=>fireAt(h)===f);if(h)h.on=q.on}}}}
   // Past the haze a fire still shows, as smoke by day and a glow by night. They are drawn in their true direction but pulled in close, just as far.js draws the hills, so a hill in between hides them. x, y, z is your eye, or nothing when you aren't on foot
   function afar(x,y,z){for(const f of D.fires){const m=live.get(f);if(!m?.fl?.visible)continue;const p=m.fl.position,dx=f.x-x,dz=f.z-z,r=x===undefined?0:hypot(dx,dz);if(r<.9){if(m.fl.scale.x!==1||p.x||p.y||p.z){p.set(0,0,0);m.fl.scale.setScalar(1);m.fl.material.uniforms.far.value=0}continue}
       const far=clamp((r-.9)/.6),k=lerp(1,(1.6+Math.log(max(r,1.01))*1.75)/r,far*(r>1.6?1:0)),s=clamp((r-6)/30),h=(r>1.6?G.landAt(f.x,f.z):lev(f))*(1+.9*s*s*(3-2*s)),u=m.fl.material.uniforms;
@@ -573,7 +568,7 @@ export function camp(G){
   // what people put on wounds, and how they learn of it: remedy.js
   const RE=remedies({data:()=>D,me:()=>G.me(),crew:()=>G.crew(),send:(...a)=>G.send(...a),tell:(...a)=>G.tell(...a),act:(...a)=>act(...a),use,practise,touch:()=>touch(),stumps:()=>MA.stumps(),hands:()=>MA.hands(),down:()=>crawling(),art:()=>art,dark:(x,z)=>G.DEN.dark(x,z)*(D.hand?.t>0||byFire()?.5:1)});
   // water you can get your hands in from where you stand, as [x, z]: whichever way you face, and what you can drink before the sea
-  function shore(e){let sea=null;if(hw(e.x,e.z)>.07)return sea;for(const s of[0,.6,1.2,1.7,FIND.reach])for(const a of s?[0,.5,-.5,1,-1,1.6,-1.6,2.3,-2.3,PI]:[0]){const x=e.x-sin(e.yaw+a)*s*M,z=e.z-cos(e.yaw+a)*s*M;if(hw(x,z)<-.0008&&!G.iced(x,z)){if(!G.salt(x,z))return[x,z];sea??=[x,z]}}return sea}
+  function shore(e){let sea=null;if(hw(e.x,e.z)>.07)return sea;for(const s of[0,.6,1.2,1.7,THIRST.reach])for(const a of s?[0,.5,-.5,1,-1,1.6,-1.6,2.3,-2.3,PI]:[0]){const x=e.x-sin(e.yaw+a)*s*M,z=e.z-cos(e.yaw+a)*s*M;if(hw(x,z)<-.0008&&!G.iced(x,z)){if(!G.salt(x,z))return[x,z];sea??=[x,z]}}return sea}
   const open_=()=>D.cuts.some(c=>D.t-c.w>WOUND.again),bathe=q=>{for(const c of D.cuts)if(D.t-c.w>WOUND.again)treat(c,q,D.t);snd('splash',.5);touch()};
   // one mouthful of the sea is enough to know it by: after that it isn't offered
   function gulp(q,n){D.water=clamp(q.salt?D.water-THIRST.sea:D.water+n);if(q.salt){D.brine=1;got('Salt')}else{if(random()<q.g*(.5+n)&&!illIn&&!(ill>0))illIn=rnd(20,45);if(D.water>.97)got('That’s enough')}touch()}
@@ -785,7 +780,7 @@ export function camp(G){
     // no room on the phone: what was picked up where matters least
     if(!save()){D.taken={};save()}}
   // somebody new, with nothing, who has never seen any of it
-  function born(){Object.assign(D,person());homeT=wellT=0;spring=null;D.hpT=D.t;D.dead=null;cell='';touch();save()}
+  function born(){Object.assign(D,person());homeT=0;D.hpT=D.t;D.dead=null;cell='';touch();save()}
   /* ---------------- shared with friends ----------------
      Everything standing or lying about in the world is the same for everyone: camps, food put down, paintings, what has been picked up.
      Rather than report each thing as it happens, this looks over the lists a few times a second and passes on what has changed. What you carry stays yours */
