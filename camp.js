@@ -1,19 +1,19 @@
 // Living off the land on foot: gathering, making, fire, food, walls and weapons. The numbers are in rules.js; this puts them in the world.
 // life.js calls camp() once with what it needs to know about the world, and then the functions at the bottom.
 import * as T from 'three';
-import {swelter,felt,exposure,soaking,burning,missing,SMOKE,SNOW,WINTER} from './winter.js?v=1832300000';
-import {skilled,knack,shin,LIMBS,ROPE_AT,TREETOP,BREAK,SPRAIN,THINGS,HOLD,some,MAKE,lacking,HUNGER,STARVE,FOODCAP,BASKETCAP,COOK,BURN,isGrub,critter,isBug,CATCH,CRITTERS,catchOdds,age,fill,risk,stateOf,foodName,pieces,wound,CELL,looseAt,EMBERS,BURNS,FUELS,burnStep,flame,coalHeat,unlit,HAND,OILS,WICKS,torchOf,fatOf,HARDEN,MUD,daunt,masked,boneYards,YARDR,BONEBACK,PAINTS,LUMP,SKILLS,DAB,level,RUB,rubbing,SOAK,DRY,TEND,LIGHTNING,DAY,CHILL,GREENS,eats,reach,emberSecs,fungusAt,spotLuck,spotId,GRATE,FLESH,fleshStep,tough as hardy,wane,bones,laden,strain,winded,tank,swift,padded,stifled,FELL,fellSecs,BED,restful,LIVES,SOFT,remains} from './rules.js?v=1832300000';
-import {grove,SEEDS,SOAKED,SOAKING,SINK,FEED as RICHER,DIG,GROW,AGAIN,bears,isNut} from './grove.js?v=1832300000';
-import {build,shapes,trunkHold,hearthShape,PIECES,P as PC,strength,COURSES,LAY} from './build.js?v=1832300000';
-import {easel,redraw,swatches,cost,PW,PH} from './paint.js?v=1832300000';
-import {icon,pics} from './wheel.js?v=1832300000';
-import {trance,cupAt} from './trance.js?v=1832300000';
-import {CAVES} from './caves.js?v=1832300000';
-import {THIRST,settling,drying,slowed,germs,ROT,reaches,BOIL,heated,cool as settle,DIRT,WOUND,newWound,HARMS,harmOf,BLEED,bleeding,wash as treat,fester,cleanEnough,worst,VENOM,strength as sting,sicken} from './water.js?v=1832300000';
-import {maims,sound,ways} from './maim.js?v=1832300000';
-import {remedies,pictureOf,CURES} from './remedy.js?v=1832300000';
-import {HIDE,hideOf,RACK,drying as hang_,stage,WEAR,CLOTHES,BARE,turned,PATCH,wardrobe} from './clothes.js?v=1832300000';
-import {toughness} from './toughness.js?v=1832300000';
+import {swelter,felt,exposure,soaking,burning,missing,SMOKE,SNOW,WINTER} from './winter.js?v=1833300000';
+import {skilled,knack,shin,LIMBS,ROPE_AT,TREETOP,BREAK,SPRAIN,THINGS,HOLD,some,MAKE,lacking,HUNGER,STARVE,FOODCAP,BASKETCAP,COOK,BURN,isGrub,critter,isBug,CATCH,CRITTERS,catchOdds,age,fill,risk,stateOf,foodName,pieces,wound,CELL,looseAt,EMBERS,BURNS,FUELS,burnStep,flame,coalHeat,unlit,HAND,OILS,WICKS,torchOf,fatOf,HARDEN,MUD,daunt,masked,boneYards,YARDR,BONEBACK,PAINTS,LUMP,SKILLS,DAB,level,RUB,rubbing,SOAK,DRY,TEND,LIGHTNING,DAY,CHILL,GREENS,eats,reach,emberSecs,fungusAt,spotLuck,spotId,GRATE,FLESH,fleshStep,tough as hardy,wane,bones,laden,strain,winded,tank,swift,padded,stifled,FELL,fellSecs,BED,restful,LIVES,SOFT,remains} from './rules.js?v=1833300000';
+import {grove,SEEDS,SOAKED,SOAKING,SINK,FEED as RICHER,DIG,GROW,AGAIN,bears,isNut} from './grove.js?v=1833300000';
+import {build,shapes,trunkHold,hearthShape,PIECES,P as PC,strength,COURSES,LAY,STAKES} from './build.js?v=1833300000';
+import {easel,redraw,swatches,cost,PW,PH} from './paint.js?v=1833300000';
+import {icon,pics} from './wheel.js?v=1833300000';
+import {trance,cupAt} from './trance.js?v=1833300000';
+import {CAVES} from './caves.js?v=1833300000';
+import {THIRST,settling,drying,slowed,germs,ROT,reaches,BOIL,heated,cool as settle,DIRT,WOUND,newWound,HARMS,harmOf,BLEED,bleeding,wash as treat,fester,cleanEnough,worst,VENOM,strength as sting,sicken} from './water.js?v=1833300000';
+import {maims,sound,ways} from './maim.js?v=1833300000';
+import {remedies,pictureOf,CURES} from './remedy.js?v=1833300000';
+import {HIDE,hideOf,RACK,drying as hang_,stage,WEAR,CLOTHES,BARE,turned,PATCH,wardrobe} from './clothes.js?v=1833300000';
+import {toughness} from './toughness.js?v=1833300000';
 const {sin,cos,PI,sqrt,hypot,min,max,abs,random,floor,exp}=Math,U=22,M=1/U,clamp=(v,a=0,b=1)=>min(b,max(a,v)),rnd=(a,b)=>a+random()*(b-a),lerp=(a,b,t)=>a+(b-a)*t,$=i=>document.getElementById(i);
 const wrap=a=>Math.atan2(sin(a),cos(a)),el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e};
 // animals keep this far from a fire that is burning well: 7 metres
@@ -399,7 +399,18 @@ export function camp(G){
       const w=D.walls.filter(o=>B.wallsOf(o).length&&hypot(o.x-c.cx,o.z-c.cz)<c.R+M).sort((p,q)=>hypot(p.x-c.x,p.z-c.z)-hypot(q.x-c.x,q.z-c.z))[0];if(!w)continue;const in_=G.DEN.under(b.x,b.z)===c;
       if(hypot(b.x-w.x,b.z-w.z)<b.size*.5+1.2*M){b.lean=in_?1:(b.lean||0)+D_;if(b.lean>45){b.lean=0;const[fx,fz]=c.front;for(let i=0;i<30;i++){const a=rnd(0,6.3),r=rnd(.25,.7),x=fx+cos(a)*r,z=fz+sin(a)*r;if(b.always(x,z)&&!G.DEN.at(x,z)){b.home=[x,z,b.home[2]];b.q=[{go:[x,z],txt:'Giving up on its old cave',run:1}];b.lk=0;break}}}if(!in_)continue}else if(!in_&&hypot(b.x-w.x,b.z-w.z)>1.2)continue;
       if(!b.mine&&!b.met&&!b.prey_&&!b.chaser&&!b.q[0]?.hunt&&!b.q[0]?.lair&&random()<.35){const r=(in_?-1:1)*(b.size*.45+.55*M);b.lk=0;b.q=[{go:[w.x+sin(w.a)*r,w.z+cos(w.a)*r],txt:in_?'Looking for a way out':'Trying to get back into its cave',run:1,lair:1},{pose:'dig',t:9,txt:in_?'Shoving at the wall':'Scratching at the wall across its cave',face:[w.x,w.z],lair:1}]}}}
-  function ram(dt){let sh=0;lairs(dt);for(const w of[...D.walls]){const[x,y,z]=B.mid(w);if(w.sh>0)w.sh=max(0,w.sh-dt*2),sh=1;for(const b of G.nearL())if((b.mine&&b.size>.1||b.lean>0&&b.q[0]?.lair&&b.pose==='dig'&&b.size>=.05)&&!b.dead&&hypot(b.x-w.x,b.z-w.z)<b.size*.5+.06&&B.bottom(w)<ht(w.x,w.z)+b.size*.4){w.hp-=dt*b.size*1.6;w.sh=1;dirty=1;if(random()<dt*2.5)G.sound('knock',b.row[2],1.3,[x,y,z])}
+  // Sharp stakes. An animal that runs onto the points drives them in with its own weight, so the faster and heavier it comes the worse it is. One that walks up goes round them, and thick hide turns them.
+  // Only the phone that looks after the animal works this out. The damage is a guess, set beside what a spear does
+  function impale(dt){for(const w of D.walls){if(B.kind(w).k!=='stakes'||!(w.hp>0))continue;for(const b of G.nearL()){if(b.dead||b.bad||b.dom!=='land'||b.size<.05||!(b.v>b.speed*1.4||b.mine&&(b.v>b.speed*.3||b.pose==='bite'))||G.now()<(b.pricked||0)||!G.mine(b))continue;const len=b.size*U*(b.grow||1);
+      if(hypot(b.x-w.x,b.z-w.z)*U>len*.4+3||b.y-B.bottom(w)>1.2*M)continue;const[u,v]=B.before(w,b.x,b.z);if(abs(u)>1.1+len*.14||v<0||v>len*.32+STAKES.tip)continue;
+      // it has to be coming at the points, not along them or away
+      const into=-(cos(b.yaw)*sin(w.a)-sin(b.yaw)*cos(w.a));if(into<.35)continue;b.pricked=G.now()+1.8;
+      const t=tuf(b),full=t.hp*max(.15,(b.grow||1)**1.8),pace=clamp(b.v/b.speed,.4,2.4),k=26*(max(1,t.kg)/70)**.3*pace*into*(t.hide<=2?1:t.hide===3?.45:.08)*rnd(.75,1.25)*(1+.1*min(3,w.s||0)),share=k/full,at={x:w.x,z:w.z};
+      w.hp-=clamp(.25+len*.09*pace,.3,1.6);w.sh=1;dirty=1;b.v=0;G.sound(t.hide<=3?'chomp':'knock',b.row[2],1.4,[b.x,b.y+b.size*.15,b.z]);const chasing=!!b.mine;
+      if(harm(b,share)){b.txt='Killed on sharp stakes';if((w.by||G.myName())===G.myName())D.killed[b.id]=(D.killed[b.id]||0)+1;continue}G.learn(b,'hurt',at);if(share>.12)b.lame=max(b.lame||0,G.now()+90*min(1,share));
+      // most have had enough. A big one that is hardly scratched may come on again
+      if(!chasing||random()<.3+share*2.5){b.mine=b.trail=null;b.prey_&&(b.prey_.chaser===b&&(b.prey_.chaser=null),b.prey_=null);b.full=G.now()+rnd(25,50);b.met={w:'run',t:0,off:0,nx:G.now()+4};b.q=[];b.bolt(at,'Hurt on sharp stakes, and backing off',1.5,.5)}}}}
+  function ram(dt){let sh=0;lairs(dt);impale(dt);for(const w of[...D.walls]){const[x,y,z]=B.mid(w);if(w.sh>0)w.sh=max(0,w.sh-dt*2),sh=1;for(const b of G.nearL())if((b.mine&&b.size>.1||b.lean>0&&b.q[0]?.lair&&b.pose==='dig'&&b.size>=.05)&&!b.dead&&hypot(b.x-w.x,b.z-w.z)<b.size*.5+.06&&B.bottom(w)<ht(w.x,w.z)+b.size*.4){w.hp-=dt*b.size*1.6;w.sh=1;dirty=1;if(random()<dt*2.5)G.sound('knock',b.row[2],1.3,[x,y,z])}
       if(w.hp<=0&&G.tends(w.x,w.z)&&D.walls.includes(w))gone(w,0)}
     B.show(G.me()||G.OFF,sh)}
   // everything that has to know when something is built, changed or gone
