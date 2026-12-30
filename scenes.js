@@ -1,6 +1,6 @@
 // The moments you can look into. Each one is data plus a few small functions; the engine in life.js runs them all.
 // Leave a field out and the engine uses Pangaea's.
-import * as P0 from './cast.js?v=1829300000';
+import * as P0 from './cast.js?v=1830300000';
 
 const pangaea={key:'pangaea',title:'Desktop Pangaea',sub:'Late Triassic, 215 million years ago',when:'215 million years ago',load:'Laying down the Triassic…',
   blurb:'The first dinosaurs, giant croc relatives and 322 kinds of creature, back when all the land was one.',
