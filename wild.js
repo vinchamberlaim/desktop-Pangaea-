@@ -9,8 +9,12 @@ const {sin,cos,PI,hypot,min,max,abs,random,floor,exp,ceil}=Math,clamp=(v,a=0,b=1
 export const FIRE={
   cell:PERIOD/120,         // one patch of ground, about a metre across
   perDay:[.01,.06],  // chance of a lightning fire each day in the middle of the dry season, and in the storms that end it. None in the wet season
-  first:[.25,.7],    // days: somebody who has never had fire gets their first one to go and find this soon, picked at random, which is one to four minutes. Most lives are short, and it was up to a week, so hardly anybody saw one. After that there is no help
+  first:[.6,1.4],    // days: somebody who has never had fire gets their first one to go and find this soon, picked at random, which is three to seven minutes
+  again:[2.5,4],     // days from that one until another, if they never got to it: twelve to nineteen minutes. After they have had fire there is no help
+  off:[1.8,2.6],     // how far away it comes down, in map units: 40 to 57 metres, at the edge of what you see on foot. Its smoke shows from much further
+  seen:70,           // map units from which the smoke of a wildfire can be made out on foot, about a mile
   stay:1440,         // seconds that first one smoulders for, whatever the weather: about five days
+  embers:[300,1440], // and any other that lightning lights: one to five days. Really a struck tree can smoulder for anything from hours to weeks
   spread:.07,        // chance a second that a burning patch lights a dry one beside it, in still air on the flat
   wind:2.4,slope:2.6,// how much a following wind and a rising slope hurry it
   burn:[9,26],       // seconds a patch flames for, thin to thick
@@ -51,6 +55,27 @@ export function wildfire(G){
   const more=new Map;function plume(k){if(!more.has(k)){const L=[];for(let n=0;n<2&&free.length>20;n++){const s=free.pop();L.push(s);for(let i=0;i<PER;i++)pos.set([cx(k)+rnd(-.008,.008),ht(cx(k),cz(k)),cz(k)+rnd(-.008,.008)],(s*PER+i)*3)}more.set(k,L);g.attributes.position.needsUpdate=true}return more.get(k)}
   function hide(k){for(const s of more.get(k)||[]){for(let i=0;i<PER;i++)how[(s*PER+i)*3+1]=0;free.push(s)}more.delete(k);const s=slot.get(k);if(s===undefined)return;put(k,0);slot.delete(k);free.push(s)}
 
+  /* A fire out past the haze: a column of smoke that stands over the trees and leans with the wind, and a glow at its foot after dark.
+     Like the hills in far.js it keeps its true direction and is pulled in close, so a hill in between hides it. The nearest three, wherever in the world they are */
+  const FAR=[];let farT=0,farL=[];
+  function column(){const n=46,p=new Float32Array(n*3),g=new T.BufferGeometry;for(let i=0;i<n;i++)p.set([random(),i/(n-1),i<n-1?0:1],i*3);g.setAttribute('position',new T.BufferAttribute(p,3));
+    const o=new T.Points(g,new T.ShaderMaterial({transparent:true,depthWrite:false,blending:T.CustomBlending,blendSrc:T.OneFactor,blendDst:T.OneMinusSrcAlphaFactor,uniforms:{PX:G.PX,tm:G.TIME,WD:G.WD,WX:G.WX,lt:{value:G.light},on:{value:0},gl:{value:0}},
+      vertexShader:`uniform float PX,tm,on,gl;uniform vec2 WD;uniform vec4 WX;varying float a,s,b;void main(){s=position.z;float t=fract(tm*.018+position.y),r=position.x*44.;vec3 p=vec3(0.,.06,0.);float z=1.7;b=gl*pow(1.-t,3.);
+        if(s<.5){p.y=t*(2.6-1.1*WX.z);p.xz=WD*t*t*(.5+1.6*WX.z)+vec2(cos(r+t*3.),sin(r+t*3.))*.12*t;z=.14+.5*t;a=on*smoothstep(0.,.06,t)*(1.-t)*.5;}else a=gl*on;
+        vec4 v=modelViewMatrix*vec4(p,1.);gl_Position=projectionMatrix*v;gl_PointSize=a<.004?0.:clamp(PX*length(modelMatrix[0].xyz)*z/-v.z,s<.5?PX*.008:PX*.08,300.);}`,
+      fragmentShader:'uniform vec3 lt;varying float a,s,b;void main(){float d=smoothstep(.5,.0,length(gl_PointCoord-.5));if(s<.5){float k=d*a;gl_FragColor=vec4((lt*.42+vec3(1.3,.45,.1)*b)*k,k);}else gl_FragColor=vec4(vec3(1.,.42,.1)*d*a*1.4,0.);}'}));
+    o.frustumCulled=false;o.renderOrder=7;o.visible=false;G.wor.add(o);return o}
+  const gx=g=>-HALF+(floor(g/16384)-8192+.5)*C,gz=g=>-HALF+(g%16384-8192+.5)*C;
+  // every fire there is to see from (x,z), as {x, z, d: how far, left: seconds it has yet to smoulder}: what burns or smoulders on the ground held here, and what was left smouldering further off
+  function fires(x,z){const L=[],t=G.TIME.value,add=(X,Z,left)=>{const d=hypot(X-x,Z-z),o=L.find(o=>hypot(o.x-X,o.z-Z)<1.5);if(o)o.left=max(o.left,left);else if(d<FIRE.seen)L.push({x:X,z:Z,d,left})};for(const[k,s]of stay)add(cx(k),cz(k),s);if(burning.size>3){const f=nearest(x,z,9);if(f)add(f.x,f.z,FIRE.burn[1])}for(const[g,p]of past)if(p[2]>t-p[1])add(gx(g),gz(g),p[2]-t+p[1]);for(const o of G.camp()?.struck||[])add(o.x,o.z,o.left);return L.sort((a,b)=>a.d-b.d).slice(0,3)}
+  // x, y, z is your eye, or nothing when you aren't on foot
+  function afar(x,y,z,dt=0){if(x===undefined){for(const o of FAR)o.visible=false;return}if((farT-=dt)<0){farT=1;farL=fires(x,z)}
+    for(let i=0;i<3;i++){const f=farL[i];if(!f){if(FAR[i])FAR[i].visible=false;continue}const o=FAR[i]||=column(),dx=f.x-x,dz=f.z-z,r=max(.01,hypot(dx,dz)),k=r>1.6?(1.6+Math.log(r)*1.75)/r:1,s=clamp((r-6)/30),h=G.land(f.x,f.z)*(1+.9*s*s*(3-2*s)),u=o.material.uniforms;
+      // the smoke you see close by is the fire's own. This takes over as that goes out of sight
+      u.on.value=smooth((r-1.3)/.5)*(1-.6*smooth(r/FIRE.seen))*(1-.6*G.rain());u.gl.value=G.night();o.visible=u.on.value>.01;o.position.set(x+dx*k,y+(h-y)*k,z+dz*k);o.scale.setScalar(k*(1+smooth(r/16)))/* drawn bigger than it is, as the far hills are */}}
+  // smoke on the wind, from a fire you may not have seen yet
+  let smellT=0;function smell(dt){if((smellT-=dt)>0)return;smellT=3;const e=G.me();if(!e||e.dead||e.seek)return;const w=G.wind;if(w.v<.08||G.rain()>.3)return;for(const f of fires(e.x,e.z)){const c=((e.x-f.x)*w.x+(e.z-f.z)*w.z)/max(.01,f.d);if(f.d>1.2&&f.d<20&&c>.85){smellT=G.daySecs*1.5;G.tell?.('Smoke on the wind.',5000);return}}}
+
   /* ---------------- burning ---------------- */
   // news: patches lit here that friends' phones haven't been told about
   const news=[],tends=(x,z)=>!G.tends||G.tends(x,z);
@@ -59,7 +84,9 @@ export function wildfire(G){
   // a spot with something dry to burn, near (x,z) if given
   function tinder(x,z,r){let b=-1,bs=.25;for(let i=0;i<60;i++){const k=x===undefined?random()*NN|0:at(x+rnd(-r,r),z+rnd(-r,r));if(k<0)continue;const s=ready(k);if(s>bs){bs=s;b=k}}return b}
   function start(x,z,r=.15){const k=tinder(x,z,r);spent=0;return k>=0&&light(k)?[cx(k),cz(k)]:null}
-  function strike(){const p=start();if(p){G.strikeTree(...p);G.thunder(p)}return p}
+  // what lightning lights goes on smouldering in the heart of the wood for days, whatever the weather
+  const smoulder=(k,s)=>{stay.set(k,s);G.kept?.(name(k),s)};
+  function strike(){const p=start();if(p){const s=rnd(...FIRE.embers);smoulder(at(...p),s);G.strikeTree(...p,s);G.thunder(p)}return p}
   const NEXT=[];for(let v=-1;v<=1;v++)for(let u=-1;u<=1;u++)if(u||v)NEXT.push([u,v,hypot(u,v)]);
   function creep(dt){const d=dryness(),rain=G.rain(),wind=G.wind,v=clamp(wind.v+.4*G.WX.value.z,0,1.1),tired=1-smooth((spent-FIRE.most*.6)/(FIRE.most*.4));
     for(const k of[...burning]){const i=col(k),j=row(k),h=ht(cx(k),cz(k));left[k]-=dt*(1+rain*3);if(left[k]<=0||hw(cx(k),cz(k))<0){out(k);continue}char[k]=max(char[k],.7);if(!tends(cx(k),cz(k)))continue;
@@ -75,11 +102,11 @@ export function wildfire(G){
   function sparks(dt){const o=G.me()||G.OFF;if(!tends(o.x,o.z)||burning.size||G.rain()>.05)return;if(random()<chance()*dt)strike();const d=dryness(),wind=G.wind,e=G.me();if(d<.55||wind.v<.6)return;for(const f of G.fires())if(f.fuel>40&&!(e&&hypot(e.x-f.x,e.z-f.z)<.2)&&random()<dt*.0012){const r=rnd(.07,.2),k=at(f.x+wind.x*r,f.z+wind.z*r);if(k>=0&&ready(k)>.3)light(k)}}
 
   // The first fire anyone has is one they go and find: lightning strikes somewhere they can walk to, and it smokes for days.
-  // Nothing says so, there is only the thunder and the smoke. If they never got to it, another comes within the next day
+  // Nothing says so, there is only the thunder and the smoke. If they never got to it, another comes some days later
   const stay=new Map;let firstT=0;
-  function firstFire(){const e=G.me(),D=G.camp();if(!e||e.dead||!D)return;const F=D.first??={};if(F.done)return;if(G.hadFire()){F.done=1;return}if(stay.size||D.struck.some(o=>hypot(o.x-e.x,o.z-e.z)<3))return;if(F.at===undefined||F.sent){F.at=D.t+rnd(...FIRE.first)*G.daySecs;F.sent=0;return}if(D.t<F.at||G.rain()>.1)return;
-    let k=-1;for(let i=0;i<500&&k<0;i++){const a=rnd(0,2*PI),r=rnd(.36,i<250?.8:1.3),x=e.x+cos(a)*r,z=e.z+sin(a)*r,q=at(x,z);if(q<0||!GR.inside(x,z,2)||fuel[q]<(i<350?.25:.12)||char[q]>.2)continue;let ok=true;for(let t=0;t<1&&ok;t+=.06)ok=G.dry(e.x+(x-e.x)*t,e.z+(z-e.z)*t);if(ok)k=q}
-    if(k<0)return;const x=cx(k),z=cz(k);if(!light(k))return;spent=FIRE.most*.9;stay.set(k,FIRE.stay);F.sent=1;G.kept?.(name(k),FIRE.stay);G.strikeTree(x,z);G.thunder([x,z]);G.tell?.('A crack of lightning out of a dry sky. Something’s burning, not far off.',9000)}
+  function firstFire(){const e=G.me(),D=G.camp();if(!e||e.dead||!D)return;const F=D.first??={};if(F.done)return;if(G.hadFire()){F.done=1;return}if(F.at===undefined)F.at=D.t+rnd(...FIRE.first)*G.daySecs;if(D.t<F.at||G.rain()>.1||stay.size||D.struck.some(o=>hypot(o.x-e.x,o.z-e.z)<3))return;
+    let k=-1;for(let i=0;i<500&&k<0;i++){const a=rnd(0,2*PI),r=i<300?rnd(...FIRE.off):rnd(1.1,2.6),x=e.x+cos(a)*r,z=e.z+sin(a)*r,q=at(x,z);if(q<0||!GR.inside(x,z,2.9)||fuel[q]<(i<350?.25:.12)||char[q]>.2)continue;let ok=true;for(let t=0;t<1&&ok;t+=.03)ok=G.dry(e.x+(x-e.x)*t,e.z+(z-e.z)*t);if(ok)k=q}
+    if(k<0)return;const x=cx(k),z=cz(k);if(!light(k))return;spent=FIRE.most*.9;smoulder(k,FIRE.stay);F.at=D.t+rnd(...FIRE.again)*G.daySecs;G.strikeTree(x,z);G.thunder([x,z]);G.tell?.('A crack of lightning out of a dry sky. Something’s burning, some way off.',9000)}
 
   /* ---------------- what runs from it ---------------- */
   const hot=(x,z)=>{const k=at(x,z);return k>=0&&burning.has(k)};
@@ -90,7 +117,7 @@ export function wildfire(G){
   const smoky=(x,z)=>{if(!burning.size)return 0;const f=nearest(x-G.wind.x*.12,z-G.wind.z*.12,.35);return f?1-f.d/.35:0};
 
   function step(dt){if((T0+=dt)>=.5){const d=T0;T0=0;sparks(d);if(burning.size||embers.size)creep(d);regrow();if(dirty){dirty=false;tex.needsUpdate=true}}
-    if((firstT-=dt)<0){firstT=2;firstFire()}pts.visible=burning.size>0||stay.size>0;if(burning.size&&(scareT-=dt)<0){scareT=.4;scare()}
+    if((firstT-=dt)<0){firstT=2;firstFire()}pts.visible=burning.size>0||stay.size>0;smell(dt);if(burning.size&&(scareT-=dt)<0){scareT=.4;scare()}
     const e=G.me(),x=e?e.x:G.OFF.x,z=e?e.z:G.OFF.z,f=burning.size?nearest(x,z,1.5):null;if(f){const s=G.scale(),w=G.TIME.value;lamp.position.set(f.x,ht(f.x,f.z)+.06,f.z);lamp.distance=1.2*s;lamp.intensity=(.01+.09*G.night())*(.8+.14*sin(w*9)+.1*sin(w*15.7))*s*s;if(random()<dt*(f.d<.5?4:1))G.sound('crackle',1.6,1.5,[f.x,ht(f.x,f.z)+.02,f.z])}else lamp.intensity=0;
     for(const w of G.walls())if(w.hp>0&&!w.g&&(hot(w.x,w.z)||f&&hypot(f.x-w.x,f.z-w.z)<C))w.hp-=dt*.18;
     if(e&&!e.dead&&f&&f.d<.045){e.hp-=dt*(f.d<.028?.3:.09)/G.tough();e.red=max(e.red||0,.55);if(e.hp<=0)G.die('Burnt','The fire caught you.')}}
@@ -109,4 +136,4 @@ export function wildfire(G){
   const all=()=>{news.length=0;const C=[];for(let k=0;k<NN;k++)if(char[k]>.05)C.push(name(k),n1(char[k]));return{lit:[...burning].map(name),left:[...burning].map(k=>n1(left[k])),glow:[...embers].flatMap(k=>[name(k),Math.round(glow[k])]),char:C.slice(0,12000),stay:[...stay].flatMap(([k,s])=>[name(k),s]),spent}};
   function apply(o){if(!o||typeof o!=='object')return;const L=(a,f)=>{if(Array.isArray(a))for(let i=0;i+1<a.length;i+=2)if(cellOk(a[i])&&a[i+1]>0&&a[i+1]<1e5)f(named(a[i]),a[i+1])};if(Array.isArray(o.lit))o.lit.slice(0,4000).forEach((k,i)=>{const q=cellOk(k)?named(k):-1;if(q>=0&&light(q,1)&&o.left?.[i]>0)left[q]=min(60,o.left[i])});
     L(o.stay,(k,s)=>{stay.set(k,s);if(!burning.has(k)){show(k);out(k)}});L(o.glow,(k,g)=>{glow[k]=min(FIRE.glow,g);embers.add(k);mark(k)});L(o.char,(k,c)=>{char[k]=min(1,c);mark(k)});if(o.spent>0)spent=min(1e4,o.spent);if(o.char)G.charred()}
-  return{moved,changes,all,apply,step,hot,stay,firstFire,light:(x,z)=>light(at(x,z)),start,strike,sources,smoky,nearest,dryness,chance,reset,tex,burning,embers,charAt:(x,z)=>{const k=at(x,z);return k<0?0:char[k]},fuelAt:(x,z)=>{const k=at(x,z);return k<0?0:fuel[k]},readyAt:(x,z)=>{const k=at(x,z);return k<0?0:ready(k)},get spent(){return spent},cells:NN,at,cx,cz}}
+  return{afar,fires,moved,changes,all,apply,step,hot,stay,firstFire,light:(x,z)=>light(at(x,z)),start,strike,sources,smoky,nearest,dryness,chance,reset,tex,burning,embers,charAt:(x,z)=>{const k=at(x,z);return k<0?0:char[k]},fuelAt:(x,z)=>{const k=at(x,z);return k<0?0:fuel[k]},readyAt:(x,z)=>{const k=at(x,z);return k<0?0:ready(k)},get spent(){return spent},cells:NN,at,cx,cz}}
