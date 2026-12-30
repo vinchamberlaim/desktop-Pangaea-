@@ -5,6 +5,7 @@ import {RELAY} from './relay.js?v=1831300000';
 import {drawQR} from './qr.js?v=1831300000';
 import {cleanName,keeper} from './net.js?v=1831300000';
 import {friends,madeUp} from './friends.js?v=1831300000';
+import {draw as mark,name as called,TRACK} from './track.js?v=1831300000';
 // one colour each, for the name over a friend's head, the dot on the map and the mark on the compass
 export const COLOURS=['#ffb079','#8fd3ff','#c8e87a','#ffd76a','#e3a8ff','#7fe6c4','#ff9db0','#cfd6e6'],colour=n=>COLOURS[(n-1)%8];
 const {PI,atan2,abs,hypot,round,min,max}=Math;
@@ -46,18 +47,21 @@ export function crew({$,on:here,tell,metres,me,menu}){
   /* ---------------- the compass strip ----------------
      A flat tape, as on an aeroplane's display: what is straight ahead is in the middle, and friends are marked where you'd turn to face them */
   const C=$('compass'),g=C.getContext('2d'),SPAN=PI/3;let was='',nextSay=0;
-  // a small flame, burning or gone out
-  // over two crossed sticks, so that a cold one can't be taken for a drop of water
-  const flame=(x,y,lit)=>{const f=(s,c)=>{g.beginPath();g.moveTo(x,y-9*s);g.bezierCurveTo(x+1.5*s,y-4*s,x+6.5*s,y-2*s,x+6*s,y+3*s);g.bezierCurveTo(x+5.5*s,y+9*s,x-5.5*s,y+9*s,x-6*s,y+3*s);g.bezierCurveTo(x-6*s,y,x-3*s,y-s,x-3*s,y-4*s);g.bezierCurveTo(x-s,y-4*s,x,y-6*s,x,y-9*s);g.fillStyle=c;g.fill()};
-    const up=lit?0:5;g.lineWidth=lit?2.5:3;g.lineCap='round';g.strokeStyle=lit?'#b98a5c':'#a9b0b4';for(const k of[1,-1]){g.beginPath();g.moveTo(x-7*k,y+5-up*1.7);g.lineTo(x+7*k,y+9-up*.6);g.stroke()}if(lit){y-=2;f(.95,'#ff7a1f');y+=2.5;f(.48,'#ffe07a')}};
-  function strip(m,L,H){if(m.dead){C.hidden=true;return}C.hidden=false;const to=p=>({p,d:hypot(p.x-m.x,p.z-m.z),a:wrap(atan2(p.x-m.x,m.z-p.z)+m.yaw)}),P=L.filter(p=>p.walk&&knows(p)).map(to).sort((a,b)=>a.d-b.d),F=H&&to(H),w=C.clientWidth,h=P.length||F?46:26,k=min(3,devicePixelRatio||1),face=-m.yaw,sig=[round(wrap(face)*w),w,k,F&&[H.lit,metres(F.d),round(F.a*w)],...P.map(q=>q.p.n+q.p.name+metres(q.d)+':'+round(q.a*w))].join();if(sig===was)return;was=sig;
-    if(C.width!==round(w*k)||C.height!==round(h*k)){C.width=round(w*k);C.height=round(h*k);C.style.height=h+'px'}g.setTransform(k,0,0,k,0,0);g.clearRect(0,0,w,h);g.fillStyle='rgba(24,27,22,.72)';g.beginPath();g.roundRect(0,0,w,h,10);g.fill();g.textAlign='center';g.textBaseline='middle';
+  // H: the places you are keeping track of, your own fire first
+  function strip(m,L,H=[]){if(m.dead){C.hidden=true;return}C.hidden=false;const to=p=>({p,d:hypot(p.x-m.x,p.z-m.z),a:wrap(atan2(p.x-m.x,m.z-p.z)+m.yaw)}),P=L.filter(p=>p.walk&&knows(p)).map(to).sort((a,b)=>a.d-b.d),F=H.map(to).sort((a,b)=>(b.p.home||0)-(a.p.home||0)||a.d-b.d),w=C.clientWidth,h=P.length||F.length?46:26,k=min(3,devicePixelRatio||1),face=-m.yaw,sig=[round(wrap(face)*w),w,k,...F.map(q=>q.p.k+q.p.lit+metres(q.d)+':'+round(q.a*w)),...P.map(q=>q.p.n+q.p.name+metres(q.d)+':'+round(q.a*w))].join();if(sig===was)return;was=sig;
+    if(C.width!==round(w*k)||C.height!==round(h*k)){C.width=round(w*k);C.height=round(h*k);C.style.height=h+'px'}C.classList.toggle('two',h>30);g.setTransform(k,0,0,k,0,0);g.clearRect(0,0,w,h);g.fillStyle='rgba(24,27,22,.72)';g.beginPath();g.roundRect(0,0,w,h,10);g.fill();g.textAlign='center';g.textBaseline='middle';
     const X=a=>w/2+a/SPAN*(w/2);for(let i=0;i<24;i++){const a=wrap(i*PI/12-face);if(abs(a)>SPAN)continue;const x=X(a),big=i%3===0;g.globalAlpha=min(1,(SPAN-abs(a))/.16);g.fillStyle=i===0?'#ff9c80':'#f3ecdc';if(big){g.font=(i%6===0?'700 17px':'500 14px')+' "Alegreya Sans",sans-serif';g.fillText(NAMES[i/3],x,15)}else g.fillRect(x-.75,11,1.5,7)}g.globalAlpha=1;g.fillStyle='#f3ecdc';g.beginPath();g.moveTo(w/2-5,0);g.lineTo(w/2+5,0);g.lineTo(w/2,6);g.fill();
     const used=[];g.font='700 13px "Alegreya Sans",sans-serif';
-    // your own fire has a flame and no words, and comes first
-    if(F){const off=abs(F.a)>SPAN*.93,s=Math.sign(F.a)||1,x=off?w/2+s*(w/2-20):min(w-10,max(10,X(F.a))),t=metres(F.d)+' m',tw=g.measureText(t).width,side=off?s<0:x+12+tw<w-4,l=side?x+10:x-10-tw;flame(x,34,H.lit);g.fillStyle=H.lit?'#ffb067':'#a9b0b4';if(off){g.beginPath();g.moveTo(x+s*17,34);g.lineTo(x+s*10,28);g.lineTo(x+s*10,40);g.fill()}g.textAlign='left';g.fillText(t,l,35);used.push([min(l,x-12),max(l+tw,x+12)])}
+    // fires and your own bodies have a picture and no words. The first on each side that you'd have to turn to gets the arrow, and a few more wait beside it
+    const side={'1':0,'-1':0},far=[],free=(a,b)=>!used.some(([l,r])=>a<r+1&&b>l-1),
+      tag=(x,q,s)=>{const more=s?22*(min(3,side[s])-1):0;const t=metres(q.d)+' m',tw=g.measureText(t).width;for(const k of s?[-s]:[1,-1]){const l=k>0?x+12+more:x-12-more-tw;if(l<4||l+tw>w-4||!free(l,l+tw))continue;g.fillStyle=q.p.k==='body'?TRACK.bone:q.p.lit?TRACK.warm:TRACK.cold;g.textAlign='left';g.fillText(t,l,35);used.push([l,l+tw]);return}};
+    for(const q of F)if(abs(q.a)<=SPAN*.93){q.x=min(w-12,max(12,X(q.a)));used.push([q.x-10,q.x+10])}else far.push(q);
+    for(const q of far){const s=Math.sign(q.a)||1,n=side[s]++;if(n>2)continue;const x=w/2+s*(w/2-20-n*22);mark(g,q.p,x,34,.9);used.push([x-10,x+10]);if(!n){g.fillStyle=q.p.k==='body'?TRACK.red:q.p.lit?TRACK.warm:TRACK.cold;g.beginPath();g.moveTo(x+s*18,34);g.lineTo(x+s*11,28);g.lineTo(x+s*11,40);g.fill()}q.x=x;q.s=s}
+    // with several waiting at one side, a distance belongs to nobody in particular, unless they are all about as far
+    const alike=s=>{const L=far.filter(q=>q.s===s).map(q=>q.d);return max(...L)-min(...L)<max(...L)*.15+.5};
+    for(const q of F)if(q.x!==undefined&&(!q.s||side[q.s]===1||q.x===w/2+q.s*(w/2-20)&&alike(q.s)))tag(q.x,q,q.s);for(const q of[...F].reverse())if(q.x!==undefined&&!q.s)mark(g,q.p,q.x,34,.9);
     for(const{p,d,a}of P){const off=abs(a)>SPAN*.93,s=Math.sign(a)||1,x=off?w/2+s*(w/2-8):X(a),t=p.name+' '+metres(d)+' m',tw=g.measureText(t).width;g.fillStyle=colour(p.n);g.beginPath();if(off){g.moveTo(x+s*5,34);g.lineTo(x-s*3,28);g.lineTo(x-s*3,40)}else{g.moveTo(x,23);g.lineTo(x-5,30);g.lineTo(x+5,30)}g.fill();const l=off?(s>0?x-7-tw:x+7):min(w-tw-4,max(4,x-tw/2));if(used.some(([a,b])=>l<b+6&&l+tw>a-6))continue;used.push([l,l+tw]);g.textAlign='left';g.fillText(t,l,off?34:38)}
-    if(performance.now()>nextSay){nextSay=performance.now()+3000;const f=LONG[((round(face/(PI/4))%8)+8)%8];C.setAttribute('aria-label','Facing '+f+'. '+[...F?[{...F,p:{name:H.lit?'Your fire':'Your cold fire'}}]:[],...P].map(({p,d,a})=>p.name+' is '+metres(d)+' metres away, '+(abs(a)<.4?'ahead':abs(a)>2.6?'behind you':a>0?'to your right':'to your left')+'.').join(' '))}}
+    if(performance.now()>nextSay){nextSay=performance.now()+3000;const f=LONG[((round(face/(PI/4))%8)+8)%8];C.setAttribute('aria-label','Facing '+f+'. '+[...F.slice(0,4).map(q=>({...q,p:{name:called(q.p)+(q.p.k==='body'?'':q.p.lit?', burning,':q.p.k==='wild'?', probably out,':', cold,')}})),...P].map(({p,d,a})=>p.name+' is '+metres(d)+' metres away, '+(abs(a)<.4?'ahead':abs(a)>2.6?'behind you':a>0?'to your right':'to your left')+'.').join(' '))}}
 
   return{guest,knows,get line(){return line},left(p){folk?.left(p.n)},came(p){setTimeout(()=>{if(NET.peers.get(p.n)===p&&p.awake&&p.line&&!knows(p))tell('Add '+p.name+' as a friend to see each other on the map',6000)},7000)},get folk(){return folk},get name(){return name},world:guest?'-'+asked:'',strip,on,
     start(n){NET=n;if(!on||!asked)return;let back=!guest;try{back||=sessionStorage.getItem('pangaea-in')===asked}catch{}if(back)enter(asked);else open('invite')},
