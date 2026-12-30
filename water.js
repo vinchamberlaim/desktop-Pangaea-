@@ -13,6 +13,11 @@ const {min,max}=Math,clamp=(v,a=0,b=1)=>min(b,max(a,v)),DAY=288;
 // secs: how long a full body of water lasts doing nothing in the cool. drink: what one good drink is worth. low: when it starts to slow you. harm: share of your hit points a second once you are dry, so there is still over a day left to find water in
 // want: when a drink is the first thing on offer at the water's edge. sea: what a mouthful of the sea costs you. fresh: somebody new dries out this much slower at first, and that wears off over days
 export const THIRST={secs:1300,drink:.4,low:.3,harm:.0025,want:.7,sea:.04,fresh:{by:.5,days:3}};
+// how near water you can drink has to be before you know which way it lies, in map units of 22 m: by the sound, the green and the lie of the land. Thirst makes you look harder. apart: how far apart two places at the water have to be to be remembered as two. most: how many are. reach: how far from your feet you can get at it, in metres
+export const FIND={at:2.7,dry:8,low:.4,apart:1,most:40,reach:2.2};
+// the nearest water to x, z with ground lower than it, or null. fresh(x,z): how far off fresh water is. deep(x,z): is there water here that you can drink
+export function nearest(x,z,far,fresh,deep){let X=x,Z=z,f=fresh(x,z);if(deep(x,z))return[x,z];if(!(f<far))return null;let g=null,bd=1e9;
+  for(let i=0;i<48;i++){const a=i*Math.PI/24,s=Math.sin(a),c=Math.cos(a);for(const k of[.04,.12,.3])for(const m of[.9,1,1.15]){const r=max(.02,f*m)+k,q=x+s*r,w=z+c*r;if(r<bd&&deep(q,w)){bd=r;g=[q,w]}}}return g}
 export const settling=alive=>1-THIRST.fresh.by*clamp(1-alive/(THIRST.fresh.days*DAY));
 // how much faster you dry out. work and heat go from 0 to 1, fever is how bad an infection is, ill whether your stomach is
 export const drying=(work,heat,fever=0,ill=0)=>1+.5*work+.4*heat*(1+.25*work)+.4*fever+(ill?.5:0);
