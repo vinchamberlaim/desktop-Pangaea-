@@ -2,8 +2,8 @@
 // It only watches the page, so nothing else has to know about it. Whatever turns up in #msg, #got and #say is read when Read aloud is on, and gets a picture whether it's on or not.
 // A new way to die or a new warning needs a line in SIGNS, and a new thing to do needs one in DEEDS: node tools/test-aloud.mjs says which have none.
 // It reads out what is on the screen and never more, so it gives nothing away that the game keeps to itself.
-import {pics} from './wheel.js?v=1830300000';
-import {THINGS,CRITTERS} from './rules.js?v=1830300000';
+import {pics} from './wheel.js?v=1831300000';
+import {THINGS,CRITTERS} from './rules.js?v=1831300000';
 
 export const DRAW={
   jaws:'M3 5c5-2 12-2 18 1l-1 4-2.500-1.500L16 11l-2.500-2.500L11 11 8.500 8.500 6 11 3.500 9zM4 19c5 1.500 11 1 16-2l-1.500-3-2.500 1.500-2-2-2.500 2.500-2.500-2.500L6.500 16 4 14.500z',
@@ -33,7 +33,7 @@ export const DRAW={
 // what killed you, and what the game warns you about. The first that fits wins
 export const SIGNS=[[/pack of/,'pack'],[/^(Eaten|Killed) by an? (?!fall)|in its jaws/,'jaws'],[/^Killed by a fall|hard landing/,'fall'],[/^Crushed/,'crushed'],[/^Burnt|burning/,'flame'],[/^Starved/,'hungry'],[/^Died of thirst/,'thirst'],
   [/^Bled|bleeding/i,'blood'],[/^Died of a wound|torn your|closed|healed over/,'wound'],[/^Died of a bite/,'fangs'],[/knife$|It’s off/,'cut'],[/^Their story/,'end'],
-  [/lightning/,'bolt'],[/ankle| leg /,'leg'],[/stomach|chest is tight|Bitter/,'ill'],[/shivering/,'cold'],[/gone quiet/,'quiet'],[/close to you/,'near'],[/^The ice/,'ice'],[/^Bones/,'bones'],[/in your book|lives round here/,'book'],[/Somebody new/,'person'],
+  [/lightning/,'bolt'],[/ankle| leg /,'leg'],[/stomach|chest is tight|Bitter/,'ill'],[/shivering/,'cold'],[/gone quiet/,'quiet'],[/close to you/,'near'],[/^The ice/,'ice'],[/^Bones|old body/,'bones'],[/in your book|lives round here/,'book'],[/Somebody new/,'person'],
   [/^Look round|haven’t seen one|No room to stand/,'eye'],[/out of breath/,'ill'],[/You killed/,'yes'],[/got away/,'no'],[/can’t carry|were carrying/,'bag'],[/mark stone|painting/,'paint'],[/smells of animal|long was here/,'near'],[/calling out/,'shout'],[/cleaned it and bound|on your wound|shows you/,'wound'],[/your weight again|hand again/,'yes'],[/^(Drag to look|W A S D or)| was .* to the | was here/,'eye'],[/as a friend|[Ff]riend|[Tt]eam|online|offline|Connected|can’t right now|on the way|is here|has gone/,'people'],[/hisses|won’t catch|too wet/,'thirst'],[/mud|riverbank/,'mud']];
 // what a button does. The thing it does it to is added from its name, so "Pick up 2 sticks" is a hand and a stick
 export const DEEDS=[[/^(Eat|Feed)\b/,'eat'],[/^Catch/,'hand'],[/^(Drink|Give .* a drink)/,'drink'],[/^Fill the bowl/,'drink','bowl'],[/hide clean|^Wash|^Clean/,'wash'],[/mud/,'mud'],[/^Dig/,'down'],[/dancing|^Dance/,'dance'],[/^Call out/,'shout'],[/^(Paint|Show)/,'paint'],[/^Scrub/,'wash'],
