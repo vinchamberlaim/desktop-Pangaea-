@@ -325,7 +325,11 @@ export const RESPITE={few:{land:.45,shore:.2},some:{land:.6,shore:.5},counts:[4,
 export const daring=alive=>{const s=RESPITE.strange;return alive<s.none?0:s.from+(1-s.from)*Math.min(1,(alive-s.none)/(s.all-s.none))};
 export const LIVES={camp:10,people:6,hunter:1.6,table:4,found:.7,out:[12,24],
   flesh:2.5*DAY,  // seconds until a body nothing has been at is down to bones. About right for a small body in the heat, with insects at it; a guess
-  bodies:40};     // how many are kept
+  bodies:40,      // how many are kept
+  marks:40,       // how many old fires, and how many of your bodies, there can be to find again
+  wild:6,smoke:6, // how many wild fires are remembered, and how far off you notice one, in map units of 22 m
+  plume:20,       // the same for one with a tall column of smoke over it
+  reach:5};       // metres you have to get to a body of yours before it counts as found
 // what doesn't last on a body: soft food, fat and anything wet. Stone, bone, clay and wood are still there when the rest has gone
 export const SOFT=['beetle','seed','shoot','redseed','yellowseed','nut','soakseed','blood','green','crimson','plum','tallow','grease','oil','jelly','cup','badcup','embers','torch','hide','bighide'];
 export const remains=p=>p.meat>.6?'fallen':p.meat>.02?'gnawed':'bones';
