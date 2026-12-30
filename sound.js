@@ -62,38 +62,35 @@ function sing(dst,type,m,s,raw){if(bank&&!raw&&type!=='shout'&&type!=='chirp'&&(
   case'snort':e=hiss(dst,{dur:.38,f:[700,240],q:.8,vol:1.6});if(Math.random()<.35)e=voice(dst,{at:.45,dur:1.1,pitch:[900*s,760*s,640*s,420*s],rough:.5,rate:17,vib:11,vibd:.07,air:.15,throat:[[900,2,1],[1900,3,.7]],vol:.55,up:.06});break;
   case'shout':{const p=rnd(125,165)*s,n=1+(Math.random()*2|0);for(let i=0;i<n;i++)e=voice(dst,{at:i*.42,dur:rnd(.28,.45),pitch:[p,p*1.6,p*1.15],rough:.12,rate:60,air:.1,throat:[[rnd(550,760),5,1],[rnd(1050,1500),7,.7],[2500,8,.3]],vol:1.7,up:.1});break}}
   return e}
-// where the listener is, in the same space as everything drawn
-const L={x:0,y:0,z:0,k:1};
-export function listen(m,k){if(!on||!ac)return;const e=m.elements,l=ac.listener,t=ac.currentTime;L.x=e[12];L.y=e[13];L.z=e[14];L.k=k;const S=(p,v)=>p.setTargetAtTime(v,t,.04);
+// Every sound has a source: something really there, heard from where it is. Nothing here plays just for mood.
+// where the listener is, in the same space as everything drawn. On foot k makes the space metres, and sounds fade as real ones do:
+// 6 dB, or half as strong, each time the distance doubles. So how far one carries depends only on how loud it is up close
+const L={x:0,y:0,z:0,k:1,foot:false};
+// how many metres off a sound is still at full strength, on foot. m is the animal's length, loud 0 to 1
+export const callReach=(m,loud)=>(.6+1.1*Math.min(m,8))*(.5+loud);
+const REACH={thunder:[60,0],splash:[1.2,3],thud:[.6,3.6],step:[.9,0],snow:[.8,4],crackle:[.7,3.5],rustle:[2.5,0],ripple:[1.2,0],blow:[3,0],twig:[4,0],knock:[4,0],cricket:[2,0],pant:[1.2,3]};
+export const smallReach=(type,m)=>{const[a,b]=REACH[type]||[.8,2.5];return a+b*Math.min(1,m/7)};
+const FAINT=.025,off=w=>Math.hypot(w.x-L.x,w.y-L.y,w.z-L.z)/L.k;
+export function listen(m,k,foot=false){if(!on||!ac)return;L.foot=foot;const e=m.elements,l=ac.listener,t=ac.currentTime;L.x=e[12];L.y=e[13];L.z=e[14];L.k=k;const S=(p,v)=>p.setTargetAtTime(v,t,.04);
   if(l.positionX){S(l.positionX,e[12]/k);S(l.positionY,e[13]/k);S(l.positionZ,e[14]/k);S(l.forwardX,-e[8]);S(l.forwardY,-e[9]);S(l.forwardZ,-e[10]);S(l.upX,e[4]);S(l.upY,e[5]);S(l.upZ,e[6])}else{l.setPosition(e[12]/k,e[13]/k,e[14]/k);l.setOrientation(-e[8],-e[9],-e[10],e[4],e[5],e[6])}
   for(const[b,p]of moving)place(p,p.get())}
 const moving=new Map;
-function place(p,w){const x=w.x/L.k,y=w.y/L.k,z=w.z/L.k,t=ac.currentTime,d=Math.hypot(x-L.x/L.k,y-L.y/L.k,z-L.z/L.k);if(p.pan.positionX){p.pan.positionX.setTargetAtTime(x,t,.05);p.pan.positionY.setTargetAtTime(y,t,.05);p.pan.positionZ.setTargetAtTime(z,t,.05)}else p.pan.setPosition(x,y,z);
+function place(p,w){const x=w.x/L.k,y=w.y/L.k,z=w.z/L.k,t=ac.currentTime,d=off(w)*(L.foot?.025:.75);if(p.pan.positionX){p.pan.positionX.setTargetAtTime(x,t,.05);p.pan.positionY.setTargetAtTime(y,t,.05);p.pan.positionZ.setTargetAtTime(z,t,.05)}else p.pan.setPosition(x,y,z);
   // far off means duller, quieter and more echo than voice
-  p.lp.frequency.setTargetAtTime(Math.max(420,9000*Math.exp(-d*.75)),t,.08);p.wet.gain.setTargetAtTime(Math.min(.85,.08+d*.17),t,.08)}
+  p.lp.frequency.setTargetAtTime(Math.max(420,9000*Math.exp(-d)),t,.08);p.wet.gain.setTargetAtTime(Math.min(.85,.08+d*.23),t,.08)}
 // get() gives the caller's place in world space right now, so a voice moves with its owner
-export function cry(id,type,loud,metres,get){if(!on||!ac||ac.state!=='running'||live>13)return;const now=ac.currentTime;if(now-(last.get(id)||-9)<.5)return;last.set(id,now);if(last.size>400)last.clear();
-  const pan=ac.createPanner();pan.panningModel=live>6?'equalpower':'HRTF';pan.distanceModel='inverse';pan.refDistance=.55;pan.rolloffFactor=1.15;pan.maxDistance=12;const g=ac.createGain(),f=ac.createBiquadFilter(),wet=ac.createGain();f.type='lowpass';g.gain.value=loud*.9;g.connect(f);f.connect(pan).connect(dry);const wp=ac.createGain();f.connect(wet).connect(wp).connect(far);
+export function cry(id,type,loud,metres,get){if(!on||!ac||ac.state!=='running'||live>13)return;const R=callReach(metres,loud);if(L.foot&&loud*Math.min(1,R/off(get()))<FAINT)return;const now=ac.currentTime;if(now-(last.get(id)||-9)<.5)return;last.set(id,now);if(last.size>400)last.clear();
+  const pan=ac.createPanner();pan.panningModel=live>6?'equalpower':'HRTF';pan.distanceModel='inverse';pan.refDistance=L.foot?R:.55;pan.rolloffFactor=L.foot?1:1.15;pan.maxDistance=L.foot?500:12;const g=ac.createGain(),f=ac.createBiquadFilter(),wet=ac.createGain();f.type='lowpass';g.gain.value=loud*.9;g.connect(f);f.connect(pan).connect(dry);const wp=ac.createGain();f.connect(wet).connect(wp).connect(far);
   const p={pan,lp:f,wet,get},key={};place(p,get());moving.set(key,p);live++;let h=0;for(const c of String(id))h=(h*31+c.charCodeAt(0))|0;const e=sing(g,type,metres,.86+((h>>>0)%1000)/1000*.28);setTimeout(()=>{live--;moving.delete(key);g.disconnect();f.disconnect();pan.disconnect();wet.disconnect();wp.disconnect()},(e+.4)*1000)}
-// quiet background: air in the trees, water, insects at night. mood is set by the engine
-let bed=null,spots=[],air;function beds(){{const n=ac.sampleRate*19|0,f=ac.sampleRate*2|0;air=ac.createBuffer(1,n,ac.sampleRate);const d=air.getChannelData(0),h=new Float32Array(n+f);let a=0,b=0;for(let i=0;i<n+f;i++){const w=Math.random()*2-1;a+=.012*(w-a);b+=.09*(w-b);h[i]=a*6+b*1.5}for(let i=0;i<n;i++)d[i]=i<f?h[i]*Math.sqrt(i/f)+h[n+i]*Math.sqrt(1-i/f):h[i]}const mk=(f,q,type,rate,dep,to=out)=>{const s=ac.createBufferSource();s.buffer=type==='lowpass'?air:noise;s.loop=true;s.playbackRate.value=rate;const b=ac.createBiquadFilter();b.type=type;b.frequency.value=f;b.Q.value=q;const g=ac.createGain();g.gain.value=0;const a=ac.createGain();a.gain.value=1;const l=ac.createOscillator(),lg=ac.createGain();l.frequency.value=dep[0];lg.gain.value=dep[1];l.connect(lg).connect(a.gain);l.start();s.connect(b).connect(a).connect(g).connect(to);s.start(0,Math.random()*1.5);g.tone=b.frequency;return g};
-  const pan=()=>{const p=ac.createPanner();p.panningModel='HRTF';p.distanceModel='exponential';p.refDistance=.35;p.rolloffFactor=1.05;p.connect(out);return p};
-  // each clump of trees and each stretch of water has its own place on the table and its own sound
-  const spot=(kind,f,rate,dep)=>{const p=pan(),q={kind,pan:p,at:null,k:Math.random()*20};q.f=f;q.g=mk(f,kind==='water'?.7:.3,kind==='water'?'bandpass':'lowpass',rate,dep,p);if(kind==='trees')q.bugs=mk(4300+Math.random()*900-450,16,'bandpass',1,[12+Math.random()*3,.9],p);return q};
-  spots=[spot('trees',520,.8,[.031,.15]),spot('trees',680,.9,[.023,.15]),spot('trees',430,.75,[.037,.15]),spot('water',1300,.8,[.9,.2]),spot('water',1050,.75,[.7,.25])];
-  bed={wind:mk(260,.3,'lowpass',.7,[.019,.2]),rain:mk(3000,.35,'bandpass',1,[.23,.15])}}
-// find(kind, others) gives a new place, still(kind, place) says if the old one will do, world(place) puts it in the drawn world
-export function mood({wind=0,bugs=0,rain=0,gust,find,still}){if(!on||!bed)return;const t=ac.currentTime;bed.wind.gain.setTargetAtTime(wind*.2*gust(null),t,.6);bed.rain.gain.setTargetAtTime(rain*.09,t,1.5);
-  for(const q of spots){if(q.at&&!still(q.kind,q.at)){q.at=null;q.g.gain.setTargetAtTime(0,t,.15);q.bugs?.gain.setTargetAtTime(0,t,.15);continue}if(!q.at){q.at=find(q.kind,spots.filter(o=>o!==q&&o.at&&o.kind===q.kind).map(o=>o.at));if(!q.at)continue}
-    // leaves are silent until a gust gets to that clump
-    const br=q.kind==='water'?0:Math.min(1.1,gust(q.at));q.g.gain.setTargetAtTime(q.kind==='water'?.2:.62*br,t,q.kind==='water'?.8:.45);if(q.kind==='trees')q.g.tone.setTargetAtTime(q.f*(.55+1.5*br),t,.5);q.bugs?.gain.setTargetAtTime(bugs*.07,t,2)}}
-export function anchorBeds(world){if(!on||!bed)return;const t=ac.currentTime;for(const q of spots)if(q.at){const w=world(q.at),p=q.pan;if(p.positionX){p.positionX.setTargetAtTime(w.x/L.k,t,.05);p.positionY.setTargetAtTime(w.y/L.k,t,.05);p.positionZ.setTargetAtTime(w.z/L.k,t,.05)}else p.setPosition(w.x/L.k,w.y/L.k,w.z/L.k)}}
-// one-off small sounds: feet, feeding, drinking, digging, insects. m is the animal's length in metres
-let small=0;export function foley(type,m,vol,get){if(!on||!ac||ac.state!=='running'||small>12)return;const p=ac.createPanner(),g=ac.createGain(),w=get(),x=w.x/L.k,y=w.y/L.k,z=w.z/L.k;p.panningModel='HRTF';p.distanceModel='inverse';p.refDistance=.5;p.rolloffFactor=1.2;if(p.positionX){p.positionX.value=x;p.positionY.value=y;p.positionZ.value=z}else p.setPosition(x,y,z);g.gain.value=vol;g.connect(p).connect(dry);small++;
+// rain is so many drops that it's one sound. It's the only thing that plays without a break, and only while it rains. mood is set by the engine
+let bed=null;function beds(){const s=ac.createBufferSource(),b=ac.createBiquadFilter(),g=ac.createGain();s.buffer=noise;s.loop=true;b.type='bandpass';b.frequency.value=3000;b.Q.value=.35;g.gain.value=0;s.connect(b).connect(g).connect(out);s.start(0,Math.random()*1.5);bed={rain:g}}
+export function mood({rain=0}){if(!on||!bed)return;bed.rain.gain.setTargetAtTime(rain*.09,ac.currentTime,1.5)}
+// one-off small sounds: leaves in a gust, water, feet, feeding, drinking, digging, insects. m is the animal's length in metres
+let small=0;export function foley(type,m,vol,get){if(!on||!ac||ac.state!=='running'||small>12)return;const w=get(),R=smallReach(type,m);if(L.foot&&vol*Math.min(1,R/off(w))<FAINT)return;const p=ac.createPanner(),g=ac.createGain(),x=w.x/L.k,y=w.y/L.k,z=w.z/L.k;p.panningModel='HRTF';p.distanceModel='inverse';p.refDistance=L.foot?R:.5;p.rolloffFactor=L.foot?1:1.2;if(p.positionX){p.positionX.value=x;p.positionY.value=y;p.positionZ.value=z}else p.setPosition(x,y,z);g.gain.value=vol;g.connect(p).connect(dry);small++;
   const big=Math.min(1,m/7);let e=.4;
   const thump=(f,d,v)=>{const t=ac.currentTime+.01,o=ac.createOscillator(),q=ac.createGain();o.frequency.setValueAtTime(f*1.8,t);o.frequency.exponentialRampToValueAtTime(f*.6,t+d);q.gain.setValueAtTime(0,t);q.gain.linearRampToValueAtTime(v,t+.008);q.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(q).connect(g);o.start(t);o.stop(t+d+.02)};
   switch(type){
-  case'thud':thump(120-70*big,.12+.16*big,1.1);hiss(g,{dur:.09,f:[1400,500],q:.6,vol:.5});break;
+  case'thud':thump(120-70*big,.12+.16*big,1.1);hiss(g,{dur:.09,f:[1400,500],q:.6,vol:.5});if(L.foot){thump(330-150*big,.07+.07*big,.5);hiss(g,{at:.015,dur:.1+.12*big,f:[900-300*big,260],q:.7,vol:.7})}break; // a phone can't play the lowest part, so on foot there's some above it
   case'step':hiss(g,{dur:.08,f:[1100,500],q:.7,vol:.8});break;
   case'snow':for(let i=0;i<3;i++)e=hiss(g,{at:i*.035,dur:.07,f:[rnd(1500,2600),900],q:1.6,vol:.7});if(m>3)thump(60,.2,.6);break;
   case'splash':e=hiss(g,{dur:.3,f:[1900,600],q:.7,vol:1.1});hiss(g,{at:.09,dur:.22,f:[3200,1500],q:1.2,vol:.5});break;
@@ -103,11 +100,14 @@ let small=0;export function foley(type,m,vol,get){if(!on||!ac||ac.state!=='runni
   case'dig':for(let i=0;i<3;i++)e=hiss(g,{at:i*.2,dur:.14,f:[1000,420],q:.9,vol:1});break;
   case'chomp':hiss(g,{dur:.05,f:[2600,900],q:.8,vol:1.6});thump(150-70*big,.09,1.2);e=hiss(g,{at:.07,dur:.16,f:[900,400],q:1.4,vol:.7});break;
   case'sniff':for(let i=0;i<2;i++)e=hiss(g,{at:i*.17,dur:.1,f:[2300,3100],q:1.2,vol:.45});break;
-  case'pant':hiss(g,{dur:.26,f:[900,1500],q:1.1,vol:.5});e=hiss(g,{at:.34,dur:.34,f:[1300,600],q:.9,vol:.6});break;
+  case'pant':hiss(g,{dur:.26,f:[900-450*big,1500-800*big],q:1.1,vol:.5});e=hiss(g,{at:.34,dur:.34,f:[1300-650*big,600-300*big],q:.9,vol:.6});break;
   case'knock':thump(190,.07,1.3);hiss(g,{dur:.04,f:[2600,1200],q:2,vol:.9});break;
   case'twig':hiss(g,{dur:.03,f:[3400,1500],q:2.5,vol:2});thump(240,.05,.9);hiss(g,{at:.05,dur:.03,f:[2600,1300],q:3,vol:.9});break;
   case'knap':hiss(g,{dur:.035,f:[5200,3600],q:5,vol:1.5});hiss(g,{at:.012,dur:.05,f:[2900,1900],q:3,vol:.8});break;
   case'whittle':e=hiss(g,{dur:.2,f:[2400,3800],q:2.2,vol:.7});break;
+  case'rustle':e=rnd(.7,1.5);hiss(g,{dur:e,f:[rnd(500,800),rnd(1100,1900)],q:.5,vol:.35});hiss(g,{at:e*.2,dur:e*.6,f:[rnd(2200,3200),1700],q:.8,vol:.14});break;
+  case'ripple':for(let i=0,n=1+(Math.random()*3|0);i<n;i++)e=hiss(g,{at:i*rnd(.09,.17),dur:rnd(.07,.16),f:[rnd(420,700),rnd(850,1500)],q:4,vol:rnd(.5,1)});break;
+  case'blow':e=hiss(g,{dur:rnd(1.2,2.2),f:[rnd(180,260),rnd(340,480)],q:.6,vol:.5});break;
   case'whoosh':e=hiss(g,{dur:.18,f:[500,1500],q:1.2,vol:.6});break;
   case'thunder':e=3.6;hiss(g,{dur:.12,f:[2600,500],q:.6,vol:1});for(let i=0;i<7;i++)hiss(g,{at:.05+i*.38+rnd(0,.2),dur:rnd(.5,1.1),f:[rnd(120,260),60],q:.7,vol:1.5*(1-i/8)});break;
   case'crackle':for(let i=0;i<4;i++)e=hiss(g,{at:rnd(0,.5),dur:.03,f:[rnd(1800,4200),1500],q:3,vol:rnd(.3,1)});e=.6;hiss(g,{dur:.6,f:[420,360],q:.7,vol:.25});break;
