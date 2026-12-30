@@ -2,8 +2,8 @@
 // Nothing in here draws anything, so it can be run and changed on its own. Distances are in the game's units (1 unit = 22 m), times in seconds.
 // A day in this world is about 288 seconds.
 
-import {SEEDS,isNut,kernelOf} from './grove.js?v=1831300000';
-import {SMOKE} from './winter.js?v=1831300000';
+import {SEEDS,isNut,kernelOf} from './grove.js?v=1832300000';
+import {SMOKE} from './winter.js?v=1832300000';
 /* ---------------- things ---------------- */
 // cap: the most you can carry. reach in metres. power: hit points a good hit takes off (a person has 100). point: the toughest hide it gets through (see toughness.js)
 export const THINGS={
@@ -321,7 +321,7 @@ export const HARDEN=[6,13];
    strange: something new and upright is not on any hunter's menu yet. For so many seconds none sets out after somebody new, then they do so more and more, from a share of the usual to all of it. Living hunters are wary of what they have never seen; how long for is a guess
    gap: seconds after one gives up on you before another starts, and before the same one does. again: seconds a plant eater leaves you be once it has knocked you away. warned: seconds you have to back off in
    water: everybody starts with water they can drink this near, in map units (22 metres each), if there is any to be had, and looking at it */
-export const RESPITE={few:{land:.45,shore:.2},some:{land:.6,shore:.5},counts:[4,15],strange:{none:90,from:.15,all:3*DAY},gap:[45,90],same:[120,220],again:90,warned:4,water:.5};
+export const RESPITE={few:{land:.11,shore:.08},some:{land:.35,shore:.3},apart:1,counts:[4,15],strange:{none:90,from:.15,all:3*DAY},gap:[45,90],same:[120,220],again:90,warned:4,water:.5};
 export const daring=alive=>{const s=RESPITE.strange;return alive<s.none?0:s.from+(1-s.from)*Math.min(1,(alive-s.none)/(s.all-s.none))};
 export const LIVES={camp:10,people:6,hunter:1.6,table:4,found:.7,out:[12,24],
   flesh:2.5*DAY,  // seconds until a body nothing has been at is down to bones. About right for a small body in the heat, with insects at it; a guess
@@ -339,6 +339,7 @@ export const GRAB={
   kg:2.4,         // how many times your weight it has to be
   jaw:.19,        // metres across the back of its jaws
   head:1.1,       // metres up it carries its head
+  odds:.25,       // how often one that could lift you does. The rest of the time it pulls you down where you stand
   room:3,         // metres of clear height it needs over you
   you:64,         // kilograms of you with nothing on you, for an ordinary build
   rise:.5,shake:.75,toss:2.3,land:3.05, // seconds from the bite until you are off the ground, being shaken, let go of, and down
