@@ -4,8 +4,8 @@
 //
 // The places in LIST were found by tools/make-caves.mjs: dry spots at the foot of steep slopes with enough rock overhead. [x, z, way in, seed, sort]
 // sort: 0 a short shelter, 1 a cave with one room, 2 a longer one with a low back part
-import {LIST} from './cave-list.js?v=1829300000';
-import {height,fbm} from './land.js?v=1829300000';
+import {LIST} from './cave-list.js?v=1830300000';
+import {height,fbm} from './land.js?v=1830300000';
 const {hypot,min,max,abs,sqrt,sin,cos,PI,exp,floor}=Math;
 const lerp=(a,b,t)=>a+(b-a)*t,clamp=(v,a=0,b=1)=>min(b,max(a,v)),smooth=t=>{t=clamp(t);return t*t*(3-2*t)};
 const M=1/22; // one metre
