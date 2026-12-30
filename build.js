@@ -23,12 +23,16 @@ export const PIECES=[
   {k:'leanto',n:'Roof on props',sort:'base',hp:3,need:{stick:4,fibre:4}}, // what a roof becomes when it is put down by itself
   {k:'ladder',n:'Notched pole',sort:'ladder',hp:3,skill:1,t:3,need:{stick:4,fibre:1},have:{axe:1}},
   // dry stone, laid without mud, a course at a time (g, 1 to 3). hp is for each course
-  {k:'stone',n:'Stone wall',sort:'edge',hp:9,skill:2,t:7,need:{stone:10}}];
+  {k:'stone',n:'Stone wall',sort:'edge',hp:9,skill:2,t:7,need:{stone:10}},
+  // a row of sharp poles leaning outwards. People slip between them. What they do to an animal is in camp.js
+  {k:'stakes',n:'Sharpened stakes',sort:'stakes',hp:5,skill:0,t:6,need:{stick:6,fibre:1},have:{knife:1}}];
 export const P=Object.fromEntries(PIECES.map((p,i)=>[p.k,i]));
 // a camp may hold a piece from a newer version of the game than this one: that counts as a fence
 const kind=o=>PIECES[o.p||0]||PIECES[0],EDGE=new Set(['edge','ladder']);
 // how high a course of stones is, in metres, how many courses make a whole wall, and how good a builder you must be to lay each
 export const COURSE=H/3,COURSES=3,LAY=[2,2,3];
+// how far out from the foot of a wall the row stands, and how far its points reach beyond that, in metres
+export const STAKES={out:.55,tip:.95};
 const isStone=o=>kind(o).k==='stone',whole=o=>!isStone(o)||o.g>=COURSES,tallness=o=>isStone(o)?(o.g||1)/COURSES:1;
 export const strength=o=>kind(o).hp*(isStone(o)?o.g||1:1)*(1+.25*min(3,o.s||0));
 // slope: the most a base can level off, from its highest corner to its lowest, in metres. It never cuts into the ground: the highest corner sits on it and posts fill in below the rest
@@ -66,6 +70,9 @@ export function shapes({rod,paint,fuse,lump}){const W='#7a5a3c',D='#5f4631',L='#
       door:()=>fuse([...stakes(-1.1,-.5,H),...stakes(.5,1.1,H),rod(H+.5,.06,D).translate(-.5,H/2-.2,0),rod(H+.5,.06,D).translate(.5,H/2-.2,0),bar(2.24,.045,0,2.02,.06),bar(2.24,.04,0,2.14,-.05),...[-.8,.8].flatMap(x=>[bar(.62,.028,x,.5,.065),bar(.62,.028,x,1.25,.065)]),tie(-.5,2.05,0,.09),tie(.5,2.05,0,.09)]),
       hurdle:()=>fuse([...stakes(-.46,.46,1.75,-.06),bar(.96,.026,0,.45,.05),bar(.96,.026,0,1.45,.05),rod(1.35,.024,L).rotateZ(.62).translate(0,.95,.06)]),
       leanto:()=>fuse([...tilt(thatch(len),run,steep),...[-.95,.95].map(x=>rod(steep+.55,.05,D).translate(x,steep/2-.24,run/2-.06)),bar(2.2,.035,0,steep-.12,run/2-.06)]),
+      // the feet are dug in along the middle of the piece, and the points lean out over +z at the height of a chest
+      stakes:()=>{const O=[],m=r?7:9,tilt=(g,a,x)=>g.rotateX(a).translate(x,0,0);for(let i=0;i<m;i++){const x=-1+i*2/(m-1)+j(.05),a=.78+j(.12),l=1.35+j(.12);O.push(tilt(rod(l+.35,.045,i%3?W:D).translate(0,l/2-.175,0),a,x),tilt(paint(new T.ConeGeometry(.034,.3,6).translate(0,l+.13,0),'#d8b98a'),a,x))}
+        O.push(bar(2.24,.035,0,.47,.42,D));for(let i=0;i<m;i+=2)O.push(tie(-1+i*2/(m-1),.47,.44,.075));return fuse(O)},
       // unit height: stretched to fit
       ladder:()=>{const O=[rod(1,.075,D).translate(0,.5,0)];for(let i=0;i<9;i++)O.push(paint(new T.BoxGeometry(.17,.012,.1).translate(0,.08+i*.105,.05),'#c9a878'));return fuse(O)},
       leg:()=>rod(1,.075,D).translate(0,.5,0),stone:()=>dry(1),stone2:()=>dry(2),stone3:()=>dry(3)}};
@@ -115,11 +122,13 @@ export function build(G){
   function blocks(x0,z0,x1,z1,y,r=.27,over=1){for(const o of by(x1,z1))for(const b of upPole(o,y)||over&&isStone(o)&&(o.g||1)<2?[]:bars(o,y)){const n=off(b,x1,z1),w=off(b,x0,z0);if(n[0]<r&&n[0]<w[0]-1e-7||n[2]*w[2]<0&&n[1]>b[0]&&n[1]<b[2])return o}return null}
   // what animals go round: spots along the foot of everything that stands near the ground
   const posts=()=>list().flatMap(o=>{const k=kind(o).k,Y=bottom(o),L=[],row=(x,z,a,skip)=>{const[u,v]=ALONG(a);for(const i of[-2,-1,0,1,2])if(!(skip&&!i))L.push([x+u*i*S/5*M,z+v*i*S/5*M,(k==='base'?0:k==='fence'?1.6:k==='leanto'?1:H*tallness(o))*M,Y])};if(k==='floor'||k==='roof'||k==='ladder')return L;
-    if(k==='base'){if(Y-low(o.x,o.z,o.a)[0]>.35*M)for(const e of edgesOf(o))row(...e);return L}if(k==='leanto'){const e=edgesOf(o)[2];row(...e);return L}if(Y-ht(o.x,o.z)>1.4*M)return L;for(const e of wallsOf(o))row(...e,k==='door'&&!o.d);return L});
+    if(k==='stakes'){row(o.x,o.z,o.a);return L}if(k==='base'){if(Y-low(o.x,o.z,o.a)[0]>.35*M)for(const e of edgesOf(o))row(...e);return L}if(k==='leanto'){const e=edgesOf(o)[2];row(...e);return L}if(Y-ht(o.x,o.z)>1.4*M)return L;for(const e of wallsOf(o))row(...e,k==='door'&&!o.d);return L});
 
+  // how far a spot is along the row of stakes and out in front of its feet, in metres
+  const before=(o,x,z)=>local(o,x,z);
   /* ---------------- what holds what up ---------------- */
   // 1 is on the ground. Each step out over nothing costs some, and under .2 it falls. The same pieces give the same answer on every phone
-  function weigh(L=list()){const h=new Map(L.map(o=>[o,0])),grounded=o=>{const k=kind(o).k,g=bottom(o)-ht(o.x,o.z);return k==='base'||k==='leanto'||k==='fence'||k!=='floor'&&k!=='roof'&&k!=='ladder'&&g<.55*M};
+  function weigh(L=list()){const h=new Map(L.map(o=>[o,0])),grounded=o=>{const k=kind(o).k,g=bottom(o)-ht(o.x,o.z);return k==='base'||k==='leanto'||k==='fence'||k==='stakes'||k!=='floor'&&k!=='roof'&&k!=='ladder'&&g<.55*M};
     const near_=(a,b)=>abs(a-b)<.3*M,decks=L.filter(o=>['base','floor'].includes(kind(o).k)),walls=L.filter(o=>['wall','door','corner','lean'].includes(kind(o).k)||isStone(o)&&whole(o)),roofs=L.filter(o=>kind(o).k==='roof');
     for(const o of L)if(grounded(o))h.set(o,1);
     for(let n=0,more=true;more&&n<40;n++){more=false;for(const o of L){const k=kind(o).k,Y=bottom(o);let b=h.get(o);if(b>=1)continue;const on=(q,c)=>{const v=(h.get(q)||0)-c;if(v>b+1e-6)b=v};
@@ -156,6 +165,9 @@ export function build(G){
         if(K==='leanto'){const[u,v]=ALONG(o.a);for(const i of[-1,1])add(o.x+u*S*i*M,o.z+v*S*i*M,null,o.a,0,{p:P.leanto});const[c,d]=OUT(o.a);add(o.x+c*LRUN*M,o.z+d*LRUN*M,null,o.a+PI,0,{p:P.leanto})}
         // against a wall, high side to it
         if(wall&&whole(o)&&Y-ht(o.x,o.z)<.5*M)for(const[X,Z,a]of wallsOf(o)){const[u,v]=OUT(a);add(X+u*(LRUN/2+.12)*M,Z+v*(LRUN/2+.12)*M,null,a+PI,.1,{p:P.leanto})}}
+      // along the foot of a wall, points away from it. A wall with nothing behind it has no inside, so either side will do. And on along the row
+      if(k==='stakes'&&Y-ht(o.x,o.z)<1.2*M){if(wall&&K!=='door'||K==='lean')for(const[X,Z,a]of wallsOf(o)){const[u,v]=OUT(a);for(const i of[1,-1])add(X+u*STAKES.out*i*M,Z+v*STAKES.out*i*M,null,i>0?a:a+PI,i>0?0:.15)}
+        if(K==='stakes'){const[u,v]=ALONG(o.a);for(const i of[-1,1])add(o.x+u*S*i*M,o.z+v*S*i*M,null,o.a,.1)}}
       if(sort==='edge'){if(deck&&k!=='stone')for(const[X,Z,a]of E)add(X,Z,Y,a);
         if(wall||K==='lean')for(const[X,Z,a]of wallsOf(o)){const[u,v]=ALONG(a),[c,d]=OUT(a),up=(X,Z)=>{const g=ht(X,Z);return abs(Y-g)<.55*M?g:Y};for(const i of[-1,1]){const ex=X+u*S*i*M,ez=Z+v*S*i*M;add(ex,ez,up(ex,ez),a);if(k!=='lean'&&K!=='lean')for(const j of[-1,1]){const cx=X+(u*i*S/2+c*j*S/2)*M,cz=Z+(v*i*S/2+d*j*S/2)*M;add(cx,cz,up(cx,cz),a+PI/2*i,.15)}}
           // the other half of a tent
@@ -167,13 +179,16 @@ export function build(G){
   // whether it could stand there. free: nothing to do with what is already there
   function fits(s){const K=PIECES[s.p],k=K.k,g=ht(s.x,s.z),Y=s.y??g;if(!inside(s.x,s.z,2.95))return false;
     for(const o of near(s.x,s.z,3.4*M)){const q=kind(o),Yo=bottom(o);if(abs(Yo-Y)>1.1*M)continue;const mine=wallsOf({...s,p:s.p}),its=wallsOf(o);
-      if(q.sort===K.sort&&!EDGE.has(q.sort)&&K.sort!=='corner'&&hypot(o.x-s.x,o.z-s.z)<S*.8*M)return false;if(k==='ladder'||q.k==='ladder'){if(k===q.k&&same(o.x,o.z,s.x,s.z))return false;continue}
+      if(q.sort===K.sort&&k==='stakes'){const[u,v]=local(o,s.x,s.z);if(abs(u)<S*.8&&abs(v)<.5||hypot(u,v)<.5)return false;continue}
+      // a row of stakes needs a bit of room in front of a wall, whichever of them is there first
+      if((k==='stakes')!==(q.k==='stakes')){const r=k==='stakes'?s:o;if((k==='stakes'?its:mine).some(([X,Z,A])=>{const[u,v]=local({x:X,z:Z,a:A},r.x,r.z);return abs(sin(A-r.a))<.5&&abs(u)<S*.8&&abs(v)<STAKES.out-.1}))return false}
+      if(k==='stakes'&&q.sort==='base'){const[u,v]=local(o,s.x,s.z);if(abs(u)<S/2&&abs(v)<S/2)return false}if(q.sort===K.sort&&!EDGE.has(q.sort)&&K.sort!=='corner'&&hypot(o.x-s.x,o.z-s.z)<S*.8*M)return false;if(k==='ladder'||q.k==='ladder'){if(k===q.k&&same(o.x,o.z,s.x,s.z))return false;continue}
       if(mine.some(a=>its.some(b=>same(a[0],a[1],b[0],b[1],.45)&&abs(sin(a[2]-b[2]))<.3)))return false;
       // no wall across the middle of a base that has nothing to do with it
       if((K.sort==='edge'||K.sort==='corner')&&q.k==='base'&&mine.some(a=>{const[u,v]=local(o,a[0],a[1]);return abs(u)<S/2-.35&&abs(v)<S/2-.35}))return false}
     if(k==='floor'||k==='roof'||k==='ladder'){if(G.wet(s.x,s.z)>.5*M+Y)return false}
     else if(k==='base'){const[l,h]=low(s.x,s.z,s.a);if(h>Y-.04*M||(Y-l)*U>LEVEL+.16)return false;if(G.wet(s.x,s.z)-l>1*M)return false;for(let i=-2;i<3;i++)for(let j=-2;j<3;j++)if(G.stone(s.x+(cos(s.a)*i+sin(s.a)*j)*.5*M,s.z+(cos(s.a)*j-sin(s.a)*i)*.5*M)>Y+.3*M)return false;for(const t of trees)if(hypot(t.x-s.x,t.z-s.z)<S*.62*M+t.r)return false}
-    else{if(Y-g<.55*M){for(const[x,z,a]of k==='leanto'?[[s.x,s.z,s.a]]:wallsOf(s)){const[u,v]=ALONG(a);if(G.wet(x,z)>ht(x,z)-.002)return false;let l=9,h=-9;const I=[-1,-.75,-.5,-.25,0,.25,.5,.75,1],cave=I.some(i=>clear(x+u*i*S/2*M,z+v*i*S/2*M));for(const i of I){const X=x+u*i*S/2*M,Z=z+v*i*S/2*M,e=ht(X,Z);if(cave&&!clear(X,Z)&&e>Y+.3*M)continue;l=min(l,e);h=max(h,e);for(const t of trees)if(hypot(t.x-X,t.z-Z)<t.r+.06*M)return false}
+    else{if(Y-g<.55*M){for(const[x,z,a]of k==='leanto'||k==='stakes'?[[s.x,s.z,s.a]]:wallsOf(s)){const[u,v]=ALONG(a);if(G.wet(x,z)>ht(x,z)-.002)return false;let l=9,h=-9;const I=[-1,-.75,-.5,-.25,0,.25,.5,.75,1],cave=I.some(i=>clear(x+u*i*S/2*M,z+v*i*S/2*M));for(const i of I){const X=x+u*i*S/2*M,Z=z+v*i*S/2*M,e=ht(X,Z);if(cave&&!clear(X,Z)&&e>Y+.3*M)continue;l=min(l,e);h=max(h,e);for(const t of trees)if(hypot(t.x-X,t.z-Z)<t.r+.06*M)return false}
           // it needs ground it can stand on: about 1 up in 2 along. Anything steeper wants a base first
           if((s.y===null||abs(Y-g)<.02*M)&&(h-l)*U>1.15||(Y-l)*U>1.05)return false}}}
     const L=[...near(s.x,s.z,9*M),s];return(weigh(L).get(s)||0)>=.2}
@@ -183,7 +198,7 @@ export function build(G){
       const q=sqrt(max(0,d*d-t*t))*(1+.05*d)+s.q*.6+max(0,d-3.5)*.12;if(q<bs){const f=fits(s);if(f){bs=q;b=s}}}
     if(b){b.snap=1;if(turn){const n=EDGE.has(sort)?2:4,s={...b,a:wrap(b.a+(turn%n)*2*PI/n)};if(PIECES[b.p].k!=='leanto'&&fits(s))b=s;else b.stuck=1}return b}
     // nothing to join on to: on the ground in front of you, facing you, turned an eighth at a time
-    if(k==='floor'||k==='ladder')return null;const d=(k==='wall'||k==='door'||k==='lean'||k==='stone'?2.3:2.9)*M,q=k==='roof'?P.leanto:p,s={x:e.x+fx*d,z:e.z+fz*d,p:q,a:wrap(e.yaw+(k==='corner'?PI*.75:k==='lean'?PI:0)+turn*PI/4)};s.y=k==='base'?rest(s.x,s.z,s.a):null;s.bad=!fits(s);return s}
+    if(k==='floor'||k==='ladder')return null;const d=(k==='wall'||k==='door'||k==='lean'||k==='stone'||k==='stakes'?2.3:2.9)*M,q=k==='roof'?P.leanto:p,s={x:e.x+fx*d,z:e.z+fz*d,p:q,a:wrap(e.yaw+(k==='corner'?PI*.75:k==='lean'||k==='stakes'?PI:0)+turn*PI/4)};s.y=k==='base'?rest(s.x,s.z,s.a):null;s.bad=!fits(s);return s}
 
   /* ---------------- the space inside ---------------- */
   // cover: how much is overhead. shut: how far it is closed in all round, 0 to 1. air: whether a doorway stands open. Worked out once a second for each spot anybody asks about
@@ -212,7 +227,7 @@ export function build(G){
   // a roof meets another at the ridge, or rests on something, or needs props
   function ridge(){const L=list();for(const o of L)if(kind(o).k==='roof'){const[c,d]=OUT(o.a),hx=o.x+c*S*M,hz=o.z+d*S*M;o.met=L.some(q=>q!==o&&kind(q).k==='roof'&&same(q.x,q.z,hx,hz)&&abs(bottom(q)-bottom(o))<.3*M&&cos(q.a-o.a)<-.9)}}
   let drawn=-1,dx=9,dz=9;function show(c,shaking){if(drawn===ver&&!shaking&&max(abs(c.x-dx),abs(c.z-dz))<.35)return;if(drawn!==ver)ridge();drawn=ver;dx=c.x;dz=c.z;draw(c)}
-  return{changed,show,top,ceil,blocks,posts,weigh,falling,spots,fits,aim,room,closed,dry,near,bottom,kind,wallsOf,edgesOf,rest,by,
+  return{changed,before,show,top,ceil,blocks,posts,weigh,falling,spots,fits,aim,room,closed,dry,near,bottom,kind,wallsOf,edgesOf,rest,by,
     // the middle of a piece, for sounds, sparks and looking at it
     mid:o=>[o.x,bottom(o)+(['wall','door','corner','lean','leanto'].includes(kind(o).k)?1:isStone(o)?H/2*tallness(o):.2)*M,o.z],
     redraw:()=>{drawn=-1}}}
