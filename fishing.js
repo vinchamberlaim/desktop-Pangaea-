@@ -3,6 +3,7 @@
 // What rests on something real: straight bone gorges and basket traps are old, and so are stone walls that the falling tide leaves fish behind (one off Alaska is about 11,100 years old).
 // Fish coming to a light at night, and hiding under banks and stones, is how living ones behave. The times, chances and distances are all guesses.
 import {BIG} from './cast.js?v=1860300000';
+import {BARB} from './barbs.js?v=1860300000';
 import {ARMS,nextSpear} from './rules.js?v=1860300000';
 const {sin,cos,PI,hypot,min,max,abs,random,floor,exp,atan2,ceil}=Math,U=22,M=1/U,clamp=(v,a=0,b=1)=>min(b,max(a,v)),lerp=(a,b,t)=>a+(b-a)*t,rnd=(a,b)=>a+random()*(b-a),wrap=a=>atan2(sin(a),cos(a));
 export const FISHING={
@@ -25,7 +26,7 @@ export const FISHING={
   // float: seconds more to pull. weight: metres further, and how much sooner something finds the bait. hook: how much oftener it holds, how much longer a fish it holds, how many small fish it lasts, and how often one of the big ones that get away takes it
   // cord: how often one of those takes the whole line, and longer fish. rod: metres, and holding. net: reach, longest, odds, most. prong: metres off that still hit. trap: room, and seconds as a share of a plain one's, and how often it gets broken open
   tackle:{float:{window:[0,1.2,2.4]},weight:{cast:[0,1.1,2.2],soon:[1,.9,.8]},hook:{land:[0,.05,.09,.13],big:[0,.15,.3,.5],life:[9,16,26,50],snap:[.35,.25,.15,.06]},cord:{snap:[.3,.14,.04],big:[0,.15,.35]},rod:{cast:[0,1.2,2.4],land:[0,.03,.06]},
-    net:{reach:[1.7,1.7,2.3],longest:[.5,.5,.75],odds:[.6,.72,.8],most:[3,4,6]},prong:{wide:[.3,.36,.44]},trap:{room:[0,1,3],soon:[1,.8,.65],wreck:[.3,.3,.08]}},
+    net:{reach:[1.7,1.7,2.3],longest:[.5,.5,.75],odds:[.6,.72,.8],most:[3,4,6]},prong:{wide:[.3,.36,.44]},barb:{holds:[0,1]},trap:{room:[0,1,3],soon:[1,.8,.65],wreck:[.3,.3,.08]}},
   blunt:{from:.4,off:.25,tired:.75,big:4}, // a hook is blunt past the first of these, as a share of its life. off: how much less often it holds by the end. tired: when he'd sooner fit a new one. big: how much more of its life a metre of fish past 40 cm takes
   // better: what a trap where it stands can have done to it, once. room: more fish. soon: as above
   better:{pool:{stone:6,room:2,rob:.35},weir:{fibre:8,room:2,soon:.7,steer:3},wall:{stone:8,room:2,odds:.15}},
@@ -59,13 +60,16 @@ export function fishing(G){
   const wade=e=>{const h=hw(e.x,e.z);return h<-.004&&h>-.05&&!G.iced(e.x,e.z)},fwd=(e,d)=>[e.x-sin(e.yaw)*d*M,e.z-cos(e.yaw)*d*M],salt=(x,z)=>G.salt(x,z);
   // your gear. best: the furthest you've got with each part
   const gear=()=>{const d=D(),g=d.gear??={};g.best??={};g.hook??=d.bag.rod?1:0;return g},step_=(p,q)=>F.tackle[p][q][clamp(gear()[p]||0,0,F.tackle[p][q].length-1)],myRig=k=>rig(kindOf(k),gear());
-  const fit=r=>fits(r,gear(),k=>D().bag[k]>0);
+  const fit=r=>fits(r,gear(),k=>D().bag[k]>0)&&(r.up!=='barb'||lv()>=BARB.fish||hunted()>=BARB.kills),
+    // land animals he has killed. Barbs can come to him from fishing or from hunting
+    hunted=()=>Object.entries(D().killed||{}).reduce((n,[id,k])=>n+(ROW[id]&&ROW[id][1]!=='fish'?k:0),0),
+    barbed=k=>k==='leister'?gear().prong>0:(k==='bonespear'||k==='tuskspear')&&gear().barb>0;
   // it's done. A new hook is sharp
   function fitted(r){const g=gear();g[r.up]=r.to;g.best[r.up]=max(g.best[r.up]||0,r.to);if(r.up==='hook')g.w=0;G.practise(1.5)}
   // a line has just been tied, or lost: it starts plain again
   const plain=()=>{const g=gear();g.hook=0;g.w=0;g.weight=0;g.cord=0};
   const HOOKS=['bone splinter','bone hook','barbed hook','tusk hook'],SAY={float:['','bark float','wooden float'],weight:['','stone weight','clay weight'],cord:['','double line','waxed line'],rod:['','bound with cord','long and springy'],net:['','fine mesh','wide and fine'],trap:['','second way in','second way in, bound tight'],prong:['','barbed','barbed, five points']};
-  const about=k=>{const g=gear(),L=k==='line'||k==='rod'?[g.hook<0?'no hook':((g.w||0)>.6?'blunt ':'')+HOOKS[g.hook],SAY.float[g.float||0],SAY.weight[g.weight||0],SAY.cord[g.cord||0],k==='rod'?SAY.rod[g.rod||0]:'']:k==='net'?[SAY.net[g.net||0]]:k==='fishtrap'?[SAY.trap[g.trap||0]]:k==='leister'?[SAY.prong[g.prong||0]]:[];return L.filter(Boolean).join(', ')};
+  const about=k=>{const g=gear(),L=k==='line'||k==='rod'?[g.hook<0?'no hook':((g.w||0)>.6?'blunt ':'')+HOOKS[g.hook],SAY.float[g.float||0],SAY.weight[g.weight||0],SAY.cord[g.cord||0],k==='rod'?SAY.rod[g.rod||0]:'']:k==='net'?[SAY.net[g.net||0]]:k==='fishtrap'?[SAY.trap[g.trap||0]]:k==='leister'?[SAY.prong[g.prong||0]]:barbed(k)?['barbed']:[];return L.filter(Boolean).join(', ')};
   // a fish has pulled on the hook. True if that was the end of it
   function dulled(L){const g=gear();g.w=(g.w||0)+wear(g.hook,L);if(g.w<1)return false;g.hook=-1;g.w=0;return true}
   const len=b=>b.row[2]*(b.grow||1),live=b=>b.P.fishy&&!b.dead&&!b.bad;
@@ -193,7 +197,7 @@ export function fishing(G){
   function step(dt,e){fish(dt,e);for(const o of[...TR()])if(o.k===3&&hypot(o.x-e.x,o.z-e.z)<1.1*M&&!e.up&&!e.face&&!e.lie){const k=SPEARS[o.s]||'spear';if(o.food.length)empty(o);if(!o.food.length&&G.room(k)){const h=D().held;lift(o);G.give(k);if(!h||h==='food')D().held=k;G.touch()}}}
   // what draws a calm fish: something wriggling on a line, or a light over the water at night
   function lure(b){if(cast&&!cast.bite&&hypot(cast.x-b.x,cast.z-b.z)<3*M)return cast;const e=me();if(e&&!e.dead&&G.night()>.4&&D().held==='torch'&&G.flaming()>0){const d=hypot(e.x-b.x,e.z-b.z);if(d<7*M&&d>1.7*M)return{x:e.x+(b.x-e.x)/d*1.6*M,z:e.z+(b.z-e.z)/d*1.6*M}}return null}
-  return{fit,fitted,plain,about,gear,options,at,use,mark,struck,lands:F.jab.lands,step,world,stop,land,show,lure,find:go=>{for(const o of TR())if(o.k!==3)go('trap',o,o.x,o.z,o.k===1?3.2:2.4,o.k===2?.03:0,-.5)},get out(){return!!cast},get cast(){return cast},get air(){return air.length}}}
+  return{barbed,lay:(k,x,z)=>put({x,z,a:random()*6,k:3,s:max(0,SPEARS.indexOf(k)),food:[]}),fit,fitted,plain,about,gear,options,at,use,mark,struck,lands:F.jab.lands,step,world,stop,land,show,lure,find:go=>{for(const o of TR())if(o.k!==3)go('trap',o,o.x,o.z,o.k===1?3.2:2.4,o.k===2?.03:0,-.5)},get out(){return!!cast},get cast(){return cast},get air(){return air.length}}}
 
 // what each thing looks like, in metres. s: the ways of making shapes in camp.js
 export const shapes=({T,paint,fuse,rod,lump,wrapOf,GREY,PALE})=>{const CORD='#b39a5a',WEAVE='#94803f',hoop=(r,x,c)=>paint(new T.TorusGeometry(r,.014,5,14).rotateY(PI/2).translate(x,r*.95,0),c,.2),coil=(r,n,c)=>Array.from({length:n},(_,i)=>paint(new T.TorusGeometry(r+.004*i,.005,4,14).rotateX(PI/2+.12*(i-1)).translate(0,.01*i,0),c,.2));

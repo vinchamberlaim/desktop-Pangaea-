@@ -64,7 +64,7 @@ export function stalk(G){
         if(d0<.11&&random()<.16){const t=T.reduce((p,q)=>hypot(q.x-b.x,q.z-b.z)<hypot(p.x-b.x,p.z-b.z)?q:p),a=atan2(t.z-b.z,t.x-b.x);for(const o of[.35,-.35,.7,-.7,1,-1]){const x=b.x+cos(a+o)*.3,z=b.z+sin(a+o)*.3;if(b.ok(x,z)&&b.ok((x+b.x)/2,(z+b.z)/2)){best=[x,z];b.pin=0;s.n=.8;s.k=1;b.puff=max(b.puff,.6);break}}}
         else for(let i=0;i<10;i++){const x=(n?lerp(b.x,cx,.6):b.x)+rnd(-.03,.03),z=(n?lerp(b.z,cz,.6):b.z)+rnd(-.03,.03);if(b.ok(x,z)&&far(x,z)>d0*.8){best=[x,z];break}}}
       if(best)b.to=best;b.txt=b.pin?'Packed in tight with the others':'Darting away'}
-    const burst=s.burst>now,top=max(burst?GASH.speed:0,b.speed*(b.pin?1.1:(1.9+3*s.k*(.3+.7*b.puff))));
+    const burst=s.burst>now,top=min(b.snag||9,max(burst?GASH.speed:0,b.speed*(b.pin?1.1:(1.9+3*s.k*(.3+.7*b.puff)))));if(b.snag&&b.v>top)b.v=max(top,b.v-dt*.2);
     // it snaps round and goes. steer() alone would turn it like something out for a cruise
     if(b.to){const a=wrap(atan2(-(b.to[1]-b.z),b.to[0]-b.x)-b.yaw);b.yaw+=clamp(a,-9*dt,9*dt);if(abs(a)<.9&&b.v<top)b.v=min(top,b.v+dt*(burst?.8:b.pin?.12:.55))}return top}
   // it was driven off from somewhere, all is quiet, and it works its way back

@@ -101,6 +101,8 @@ export const MAKE=[
     ['float',2,'Carve a better float',2,{stick:1,resin:1},{knife:1},7],['weight',2,'Bake a clay weight',2,{grey:1},{},9],['cord',2,'Wax the line',3,{tallow:1,resin:1},{},7],['rod',2,'Fit a springier rod',3,{stick:2,cord:1},{knife:1},9],
     ['prong',2,'Tie on more prongs',3,{gorge:2,cord:1},{},7],['trap',2,'Bind the trap tighter',3,{stick:2,cord:2},{},8],['net',2,'Widen the net',3,{stick:1,cord:3},{},12]]
     .map(([up,to,n,fish,need,have,t])=>({k:up+to,n,do:n,txt:'Mending your gear',up,to,for:{hook:['line','rod'],float:['line','rod'],weight:['line','rod'],cord:['line','rod'],rod:['rod'],net:['net'],trap:['fishtrap'],prong:['leister']}[up],skill:{fish},need,have,t,how:'whittle',...(need.grey?{fire:1}:{})})),
+  // skill is empty as it can come from fishing or from hunting: fit() in fishing.js says when
+  {k:'barb1',n:'Cut a barbed point',do:'Cut a barbed point',txt:'Mending your gear',up:'barb',to:1,for:['bonespear','tuskspear'],skill:{},need:{fibre:1},have:{knife:1},t:7,how:'whittle'},
   // traps: see traps.js
   {k:'snare',n:'Snare',do:'Tie a loop across the path',need:{cord:1,stick:1},have:{},t:6,how:'whittle',put:1,say:'A loop of cord held open on a stick, at the height of a small animal’s head.'},
   {k:'deadfall0',n:'Log deadfall',do:'Prop the log up on sticks',w:'log',skill:{trap:1},need:{log:1,stick:3},have:{knife:1},t:9,how:'whittle',put:1,say:'A log held up by three notched sticks.'},
