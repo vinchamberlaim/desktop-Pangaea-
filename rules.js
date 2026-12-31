@@ -306,6 +306,14 @@ const perLog=o=>trunkKg(o.h,o.k)/logsIn(o.h,o.k);
 const thickAt=(o,x)=>2*girth(o.h)*(1-TREE.taper*x/(o.h*22));
 export function span(o){const t=TREE.taper,H=o.h*22,from=o.u||0,left=(1-t*from/H)**3-3*t*o.n*perLog(o)/heavy(o.k)/(Math.PI*girth(o.h)**2*H),to=Math.max(from,H/t*(1-Math.cbrt(Math.max((1-t)**3,left))));return{from,to,long:to-from,thick:thickAt(o,from),thin:thickAt(o,to),kg:o.n*perLog(o)}}
 export function takeOff(o,long,least=0){const s=span(o),u=s.from+long;if(long>s.long||thickAt(o,s.from+long/2)<least)return null;return{n:Math.floor(heavy(o.k)*(upTo(o.h,s.to)-upTo(o.h,u))/perLog(o)+1e-6),u,kg:heavy(o.k)*(upTo(o.h,u)-upTo(o.h,s.from))}}
+// a loose trunk, or a length of one: metres long and r metres to the middle. cross: seconds to cut across one, from its thickness as in felling
+export const barKg=(long,r)=>TREE.wet*Math.PI*r*r*long,cross=r=>5+FELL.wood/2*r*r;
+// a piece so long off the thin end, and how many logs are left in the rest
+export function takeTip(o,long){const s=span(o);if(long>s.long+.01)return null;const from=Math.max(s.from,s.to-long),kg=heavy(o.k)*(upTo(o.h,s.to)-upTo(o.h,from));return{n:from-s.from<.3?0:Math.floor((s.kg-kg)/perLog(o)+1e-6),kg,mid:(from+s.to)/2,long:s.to-from,r:Math.sqrt(kg/(TREE.wet*Math.PI*(s.to-from)))}}
+// what he makes of a felled trunk that has to go home: all of it if he can drag that much, and otherwise the longest piece off the thin end that he can. The lengths are what one to four squares of a hut need, with the ends sticking out.
+// The thick end of a big one is more than anybody can shift, so null: that has to be worked where it fell (Vin)
+export const LENGTHS=[9.3,7.1,4.9,2.7];
+export function sized(o,most){const s=span(o);if(s.kg<=most)return takeTip(o,s.long);return LENGTHS.filter(l=>l<s.long-.3).map(l=>takeTip(o,l)).find(q=>q.kg<=most)||null}
 // one go at stripping the branches: the kilos that come off, and what they are
 export const limbing=(o,b=o.b)=>{const kg=Math.min(b,Math.max(.9,boughKg(o.h,o.k)/TREE.goes+.05));return{kg,secs:1.2+kg/8,stick:Math.max(1,Math.round(kg*.7/KILOS.stick)),twigs:Math.round(kg*.3/KILOS.twigs)}};
 // trees felled before their size counted held six logs at most: the same share of them is left
