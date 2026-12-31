@@ -2,9 +2,9 @@
 // camp.js calls fishing() once with what it needs to know about the world. The numbers are at the top. Nothing in here tells the player which way is best.
 // What rests on something real: straight bone gorges and basket traps are old, and so are stone walls that the falling tide leaves fish behind (one off Alaska is about 11,100 years old).
 // Fish coming to a light at night, and hiding under banks and stones, is how living ones behave. The times, chances and distances are all guesses.
-import {BIG} from './cast.js?v=1864300000';
-import {BARB} from './barbs.js?v=1864300000';
-import {ARMS,arms,nextSpear} from './rules.js?v=1864300000';
+import {BIG} from './cast.js?v=1865300000';
+import {BARB} from './barbs.js?v=1865300000';
+import {ARMS,arms,nextSpear} from './rules.js?v=1865300000';
 const {sin,cos,PI,hypot,min,max,abs,random,floor,exp,atan2,ceil}=Math,U=22,M=1/U,clamp=(v,a=0,b=1)=>min(b,max(a,v)),lerp=(a,b,t)=>a+(b-a)*t,rnd=(a,b)=>a+random()*(b-a),wrap=a=>atan2(sin(a),cos(a));
 export const FISHING={
   // your hands. reach in metres, longest: the longest fish you could hold on to. calm, scared: how often you get one that hasn't noticed you, and one that has
@@ -102,7 +102,7 @@ export function fishing(G){
     for(const b of[...G.nearL()])if(live(b)&&len(b)<S.longest&&hypot(b.x-x,b.z-z)*U<S.reach&&random()<S.odds&&grab(b))n++;
     if(!n&&hidden(key)){spend(key);if(random()<F.under.stone)n=haul(unseen(salt(x,z),[.05,.4]))?1:0}G.disturb(x,z,.8,1,1);G.practise(.5);if(!n)G.got('Nothing floats up')}
   const shelly=e=>{const h=hw(e.x,e.z),s=salt(e.x,e.z);return h>-.022&&h<(s?.008:-.002)&&!G.iced(e.x,e.z)&&G.slope(e.x,e.z)<.35};
-  function shells(){const e=me(),key=spot('s',e.x,e.z,2.5),s=salt(e.x,e.z),had=since(key)>F.shells.back&&G.luck(...mid(key),51.3)<F.shells.some;spend(key);if(!had)return G.got('Only mud');if(G.takeFood({from:s?'Rhaetavicula':'Antediplodon',diet:'bug',f:1,c:0})){G.got(s?'+ clams':'+ mussels');G.practise(1)}}
+  function shells(){const e=me(),key=spot('s',e.x,e.z,2.5),s=salt(e.x,e.z),had=since(key)>F.shells.back&&G.luck(...mid(key),51.3)<F.shells.some;spend(key);if(!had)return G.got('Only mud');if(G.takeFood({from:s?'Rhaetavicula':'Antediplodon',diet:'bug',f:1,c:0})){G.got(s?'+ clams':'+ mussels');G.practise(1);G.opened?.(s?'Rhaetavicula':'Antediplodon')}}
   function scoop(e){const v=G.look(),a=atan2(v.x,v.z),N={reach:step_('net','reach'),longest:step_('net','longest'),odds:step_('net','odds'),most:step_('net','most'),skill:F.net.skill};let n=0,any=0;for(const b of[...G.nearL()]){if(!live(b)||len(b)>N.longest||n>=N.most)continue;const dx=b.x-e.x,dz=b.z-e.z,d=hypot(dx,dz)*U;if(d>N.reach||d>.5&&abs(wrap(atan2(dx,dz)-a))>.8)continue;any=1;if(random()<(N.odds+N.skill*lv())*(b.sc?.85:1)&&grab(b))n++}
     const[x,z]=fwd(e,1);if(hw(x,z)<0){G.wash(x,z,.5);G.disturb(x,z,.3,.8,1)}if(any&&!n)G.got('They slipped round it')}
 
@@ -122,7 +122,7 @@ export function fishing(G){
   // an animal in front of you that isn't a fish. at: how far off you are looking from it, to set against a fish. When something is after you it is that or nothing
   function game(e,far,cone,after){const v=G.look(),a=atan2(v.x,v.z);let g=null,bs=9;for(const b of G.nearL()){if(b.dead||b.bad||b.P.fishy||after&&!b.mine||b.y-e.y>.13||b.dom==='air'&&b.y-ht(b.x,b.z)>.05)continue;const dx=b.x-e.x,dz=b.z-e.z,d=max(.001,hypot(dx,dz)-b.size*.34),off=max(0,abs(wrap(atan2(dx,dz)-a))-atan2(b.size*F.throw.body,d));if(d*U>far||off>cone||G.barred(e,b))continue;const s=off+d*U*.02;if(s<bs){bs=s;g={b,s,d:d*U}}}return g}
   const lookedAt=(e,b)=>{const v=G.look(),dx=b.x-e.x,dz=b.z-e.z;return abs(wrap(atan2(dx,dz)-atan2(v.x,v.z)))+hypot(dx,dz)*U*.02};
-  function hurl(e,held){const k=ARMS.of.includes(held)?held:nextSpear(D().bag),S=F.throw,near=G.reachOf(held),far=S.far,after=G.hunted();if(!k)return false;
+  function hurl(e,held){const k=ARMS.of.includes(held)?held:nextSpear(D().bag),S=F.throw,near=G.reachOf(held),far=S.far,after=G.hunted();if(!k||G.under?.())return false;
     // what is within reach is stabbed, and with something after him he keeps the last spear in his hand
     if(game(e,near,.55)||ahead(e,near,F.jab.cone)||after&&arms(D().bag)<2&&ARMS.of.includes(held))return false;
     const f=after||G.iced(e.x,e.z)?null:ahead(e,far,S.cone,9,near,1),w=game(e,far,S.game,after),b=f&&!G.iced(f.x,f.z)&&!(w&&w.s<lookedAt(e,f))?f:w?.b;if(!b)return false;
