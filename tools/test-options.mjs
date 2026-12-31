@@ -23,4 +23,7 @@ assert(R.fold(L,'stick').some(o=>o.n==='Light a stick'),'what goes with the thin
 let seen=0,l=Array.from({length:23},(_,i)=>i),p=0;while(l){const q=R.page(l,r=>({r}));assert(q.length<=R.PAGE);seen+=q.filter(x=>typeof x==='number').length;l=q.at(-1).r;assert(p++<9)}assert.equal(seen,23);
 const H=R.HOLD.map(k=>({k}));assert(R.sorted(H).length<=5);assert.equal(R.sorted(H).flatMap(q=>q[1]).length,H.length)}
 {const L=R.builds([...R.MAKE.filter(r=>!r.up&&!r.art),{k:'walls',n:''}]);assert.equal(L[0].k,'walls');assert(L.every(r=>r.n&&r.n.length<20),L.filter(r=>!r.n||r.n.length>=20).map(r=>r.n).join());assert(L.findIndex(r=>r.k==='fire')<L.findIndex(r=>r.k==='axe'));const W=read('wheel.js');for(const r of L)if(r.k!=='spear')assert(new RegExp('\\b'+r.k+'\\b').test(W),r.k+' has no picture')}
+// his kit
+{const w=(b,s)=>Object.fromEntries(R.kitWants(b,s)),C=R.CHORES;assert.deepEqual(w({},{axe:1,spear:1,bonespear:2,stick:99,log:4}),{axe:1,bonespear:1,stick:C.carry.stick});assert.deepEqual(w({axe:1,knife:1,spear:1,stick:9,...C.carry},{axe:1,bonespear:1,stick:9,fibre:9}),{});for(const k in {...C.carry,...C.scoop})assert(R.THINGS[k]&&R.THINGS[k].cap>=(C.scoop[k]||C.carry[k]),k);
+const kg=R.laden({...C.scoop},0);assert(kg<10,'what he picks up in passing weighs '+kg+' kg');assert(A.deedOf('Top up your kit').length)}
 console.log('The options come in order');
