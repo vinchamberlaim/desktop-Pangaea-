@@ -17,8 +17,8 @@ import {ails,FELT} from './ails.js?v=1854300000';
 import {remedies,pictureOf,CURES} from './remedy.js?v=1854300000';
 import {HIDE,hideOf,RACK,drying as hang_,stage,WEAR,CLOTHES,BARE,turned,PATCH,SOG,sogging,sheds,wardrobe} from './clothes.js?v=1854300000';
 import {traps,trapShapes} from './traps.js?v=1854300000';
-import {MOVES,making,raising,read,usual,at,pose} from './deeds.js?v=1853300000';
-import {WADE} from './stalk.js?v=1853300000';
+import {MOVES,making,raising,read,usual,at,pose} from './deeds.js?v=1854300000';
+import {WADE} from './stalk.js?v=1854300000';
 import {toughness} from './toughness.js?v=1854300000';
 import {rank,OUTDOES,CHORES,TOOLS,DRAWN,temptation,drawnBy,fold,front,SORTED,builds,kitWants,myTurn,both_,sameBag,foodKey,bothFood} from './rules.js?v=1854300000';
 import {HOIST,STRIPS,airing,thinned,PEST,storedSeeds,edible,crawl,found as finds,brought,washedAt} from './rules.js?v=1854300000';
@@ -753,7 +753,7 @@ export function camp(G){
   function guard(k,how,b){const n=wearing('body');if(!n)return k;const q=turned(worn(),fitOf(n),k,how??(b?harmOf(b.P,HUMANS[b.id]):'knock'));D.fit[n]=q.fit;dirty=1;if(q.fit<=0){D.wear.body='';delete D.fit[n];use(n);got('What you were wearing is in shreds')}return q.k}
   function dressing(){const k=D.held,L=[],n=wearing('body');
     // cold, with something to wear in his bag, he puts it on
-    const w=!n&&cold>CHORES.chilly&&quiet()&&['coat','cloak','cape'].find(q=>D.bag[q]);if(w)L.push({n:'Put on the '+THINGS[w].n,w:'*',auto:1,f:()=>act('',1.8,'grab',()=>{if(D.bag[w]&&!wearing('body'))putOn(w)})});
+    const w=!n&&cold>CHORES.chilly&&quiet()&&['coat','cloak','cape'].find(q=>D.bag[q]);if(w)L.push({n:'Put on the '+THINGS[w].n,w:'*',auto:1,f:()=>act('',1.8,'grab:wear:'+w,()=>{if(D.bag[w]&&!wearing('body'))putOn(w)})});
     if(THINGS[k]?.on&&D.bag[k]&&wearing(THINGS[k].on)!==k)L.push({n:'Put on the '+THINGS[k].n,w:k,f:()=>act('',1.8,'grab:'+'wear:'+k,()=>putOn(k))});
     if(n&&fitOf(n)<PATCH.below){const need=PATCH.need[n];if((need[k]||atCamp())&&!lacking({need,have:{}},kit()))L.push({n:'Patch what you’re wearing',w:need[k]?k:'*',auto:atCamp(),f:()=>act('Patching it',6,'whittle:'+'tie:fibre:'+k,()=>{if(wearing('body')!==n||lacking({need,have:{}},kit()))return;for(const q in need)use(q,need[q]);D.fit[n]=min(1,fitOf(n)+PATCH.by);practise('clothes',2);touch()})})}
     const fat=[k,...(atCamp()?SOG.fats:[])].find(q=>SOG.fats.includes(q)&&D.bag[q]>=SOG.need[n]);if(fat&&SOG.of.includes(n)&&(D.fat[n]||0)<SOG.again)L.push({n:'Rub the fat into what you’re wearing',w:fat===k?k:'*',auto:atCamp(),f:()=>act('Rubbing it in',7,'mud:'+'smear:'+k,()=>{if(wearing('body')!==n||!(D.bag[fat]>=SOG.need[n]))return;use(fat,SOG.need[n]);D.fat[n]=1;practise('clothes',2);touch()})});return L}

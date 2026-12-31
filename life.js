@@ -25,7 +25,7 @@ import {SPRAIN,spring,knack,slips,catches,rockNeed,trunkNeed,HANDHOLD,LIMBS,BREA
 import {sight as makeSight} from './sight.js?v=1854300000';
 import {seen as makeSeen} from './seen.js?v=1854300000';
 import {grab as makeGrab} from './grab.js?v=1854300000';
-import {read as readDeed,at as atDeed,pose as deedPose} from './deeds.js?v=1853300000';
+import {read as readDeed,at as atDeed,pose as deedPose} from './deeds.js?v=1854300000';
 import {JAWS,told} from './maim.js?v=1854300000';
 import {sky as makeSky,veil} from './sky.js?v=1854300000';
 import {net} from './net.js?v=1854300000';

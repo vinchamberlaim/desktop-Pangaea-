@@ -21,7 +21,7 @@ export const MOVES={
   put:{fly:['dust',.1,-.3,-.7],say:'Putting something down',till:.52,low:.6,bow:.5,f:s=>{const h=there(s);return[[.13-.03*h,-.18-.06*h,-.42-.22*h,.1-.65*h,.15,0]]}},
   stow:{say:'Putting things away',beat:.55,till:.5,low:.6,bow:.5,f:s=>{const h=there(s);return[[.12-.05*h,-.16-.1*h,-.42-.16*h,.1-.6*h,.15,0],over([.13,-.22,-.5,-.2,.3,0])]}},
   gather:{say:'Gathering',beat:.7,low:.45,bow:.45,f:s=>{const a=there(s),b=there(s+.5);return[[.13-.05*a,-.24+.07*a,-.4-.22*a,-.05-.4*a,.2,-.3*a],over([.13-.05*b,-.24+.07*b,-.4-.22*b,-.05-.4*b,.2,-.3*b])]}},
-  snap:{fly:['chips',.05,-.02,-.55],say:'Breaking off a branch',beat:1.4,from:.55,f:s=>{const u=span(s,0,.35),j=span(s,.46,.58),q=u-j*1.15,w=s>.3&&s<.46?.012*sin(s*140):0;return[[.13,-.2+.26*q+w,-.42-.14*u*(1-j),.2+.6*q,.15,0],over([.1,-.24+.24*q+w,-.4-.14*u*(1-j),.2+.6*q,.15,0])]}},
+  snap:{fly:['chips',.05,-.02,-.55],say:'Breaking off a branch',beat:1.4,from:.55,f:s=>{const u=span(s,0,.35),j=span(s,.46,.58),q=u-j*1.15+.15*span(s,.8,1),w=s>.3&&s<.46?.012*sin(s*140):0;return[[.13,-.2+.26*q+w,-.42-.14*u*(1-j),.2+.6*q,.15,0],over([.1,-.24+.24*q+w,-.4-.14*u*(1-j),.2+.6*q,.15,0])]}},
   break:{say:'Snapping sticks',beat:.9,f:s=>{const b=span(s,.2,.5)-span(s,.62,.95);return[[.1+.03*b,-.14-.03*b,-.42,.2,.1,-1.3-.55*b],over([.1+.03*b,-.14-.03*b,-.42,.2,.1,-1.3-.55*b])]}},
   tug:{fly:['dust',0,-.3,-.65],say:'Pulling something loose',beat:.8,from:.0,low:.45,bow:.4,f:s=>{const j=blow(1-s*.98);return[[.05,-.2+.06*j,-.62+.2*j,-.3+.3*j,.2,0],over([.05,-.23+.06*j,-.56+.2*j,-.3+.3*j,.2,0])]}},
   catch:{fly:['dust',.05,-.28,-.65],say:'Snatching at something',low:.75,bow:.6,f:s=>{const c=span(s,.42,.56),o=span(s,0,.35)*(1-c),r=span(s,.72,1);return over_([.06+.15*o,-.16-.08*c+.06*r,-.42-.2*max(o,c)+.14*r,-.35-.2*c+.6*r,.5+.5*c,0])}},
@@ -48,7 +48,7 @@ export const MOVES={
   tie:{say:'Tying something',beat:.75,low:.35,bow:.25,f:s=>[[-.02+.075*cos(2*PI*s),-.13+.075*turn(s),-.4+.02*cos(2*PI*s),.3,.55,.5*turn(s)],[-.08,-.18,-.4,.25,-.35,.25]]},
   twist:{say:'Twisting cord',beat:.65,low:.35,bow:.25,f:s=>{const w=turn(s),d=.02*there(s);return[[.055+d,-.14+.02*w,-.38,.35,.7,.2+.75*w],[-.055-d,-.14-.02*w,-.38,.35,-.7,-.2+.75*w]]}},
   weave:{say:'Weaving',beat:1,low:.5,bow:.35,f:s=>[[.07*cos(2*PI*s),-.1+.055*sin(4*PI*s),-.41+.05*turn(s),.05,.45,.3*turn(s)],[-.09,-.19,-.42,.2,-.5,0]]},
-  lay:{say:'Laying things in place',beat:1.35,till:.6,low:.6,bow:.55,grip:1,f:s=>{const i=span(s,0,.22),d=span(s,.24,.5),p=.015*blow(clamp((s-.5)/.3)),o=span(s,.66,1);return over_([.12+.05*o,-.13-.11*d*(1-o)-.06*(1-i)-p-.06*o,-.4-.2*d*(1-o),.15-.55*d*(1-o),.2,0])}},
+  lay:{say:'Laying things in place',beat:1.35,till:.6,low:.6,bow:.55,grip:1,f:s=>{const i=span(s,0,.22),d=span(s,.24,.5),p=.015*blow(clamp((s-.5)/.3)),o=span(s,.66,1);return over_([.12+.05*o+.05*(1-i),-.13-.11*d*(1-o)-.06*(1-i)-p-.06*o,-.4-.2*d*(1-o),.15-.55*d*(1-o),.2,0])}},
   prop:{say:'Propping something up',low:.45,bow:.4,grip:1,f:s=>{const u=span(s,.1,.5),w=s>.5&&s<.9?.008*sin(s*60):0;return over_([.12,-.26+.2*u+w,-.56,-.35+.55*u,.2,0])}},
   /* ---- fire ---- */
   scald:{say:'Dropping hot stones in the water',beat:.95,till:.5,hot:1,low:.4,bow:.4,fly:['steam',-.03,-.13,-.47],noise:['sizzle',.8],f:s=>{const o=span(s,0,.3)-span(s,.62,1),d=span(s,.36,.5)-span(s,.62,.9);return[[.17-.15*o,-.27+.25*o-.08*d,-.6+.14*o,-.5+.3*o-.4*d,.3*o,0],[-.05,-.2-.012*blow(clamp((s-.42)/.4)),-.46,.1,-.35,0]]}},
@@ -94,7 +94,7 @@ export const MOVES={
   /* ---- weapons. Your own arms have their own way of doing these in camp.js, so here they are only for a friend ---- */
   jab:{say:'Stabbing',f:s=>{const h=there(s);return[[.23-.1*h,-.2+.08*h,-.42-.3*h,-.1*h,.12,0]]}},
   swipe:{say:'Swinging at something',f:s=>{const w=blow(clamp(.1+s*.9));return[[.1+.16*w,-.18+.32*w,-.6+.22*w,-.9+1.6*w,.1,0]]}},
-  hurl:{say:'Throwing',till:.5,f:s=>{const b=span(s,0,.35),t=span(s,.38,.58);return[[.24-.1*t,-.15+.3*b-.2*t,-.36+.16*b-.42*t,.4+.6*b-1.5*t,.1,0]]}},
+  hurl:{say:'Throwing',till:.5,f:s=>{const b=span(s,0,.35),t=span(s,.38,.58);return[[.24-.1*t,-.15+.3*b-.2*t,-.36+.15*b-.42*t,.4+.6*b-1.5*t,.1,0]]}},
   shove:{say:'Pushing something away',f:s=>{const h=there(s);return over_([.14,-.2+.08*h,-.38-.26*h,.4,.1,0])}},
   splash:{say:'Splashing',f:s=>{const h=there(s);return over_([.14,-.28+.2*h,-.4-.2*h,-.4+.9*h,.12,0])}}};
 function over_(q){return[q,over(q)]}
