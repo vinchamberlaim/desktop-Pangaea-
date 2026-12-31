@@ -17,7 +17,7 @@ import {remedies,pictureOf,CURES} from './remedy.js?v=1854300000';
 import {HIDE,hideOf,RACK,drying as hang_,stage,WEAR,CLOTHES,BARE,turned,PATCH,SOG,sogging,sheds,wardrobe} from './clothes.js?v=1854300000';
 import {traps,trapShapes} from './traps.js?v=1854300000';
 import {toughness} from './toughness.js?v=1854300000';
-import {rank,OUTDOES,CHORES,TOOLS,DRAWN,temptation,drawnBy,fold,front,SORTED,builds} from './rules.js?v=1854300000';
+import {rank,OUTDOES,CHORES,TOOLS,DRAWN,temptation,drawnBy,fold,front,SORTED,builds,kitWants} from './rules.js?v=1854300000';
 import {HOIST,STRIPS,airing,thinned,PEST,storedSeeds,edible,crawl,found as finds,brought,washedAt} from './rules.js?v=1854300000';
 const {sin,cos,PI,sqrt,hypot,min,max,abs,random,floor,exp}=Math,U=22,M=1/U,clamp=(v,a=0,b=1)=>min(b,max(a,v)),rnd=(a,b)=>a+random()*(b-a),lerp=(a,b,t)=>a+(b-a)*t,$=i=>document.getElementById(i);
 const wrap=a=>Math.atan2(sin(a),cos(a)),el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e};
@@ -764,7 +764,9 @@ export function camp(G){
     L.slice(0,SPOTS.length).forEach((k,i)=>{const c=new T.Mesh(shape(k),mat),[x,y,z]=SPOTS[i];c.position.set(x*M,(o.g>1&&i<4?y*.5-.04:y)*M,z*M);c.rotation.y=i*.35;c.scale.setScalar(i<4?.7:.85);c.castShadow=c.receiveShadow=true;m.add(c)});return m}
   // of the things that stay on you, all but one go in
   // what he puts away by himself when he comes back to the stash: whatever stow() would, less his gear, what is in his hand, and enough bits and pieces to splint a leg or lay a fire
-  const GEAR=new Set([...SORTED[0][1],'cord','gorge','hook','snare']),spareOf=()=>stowable().filter(k=>!GEAR.has(k)&&k!==D.held).map(k=>[k,goes(k)-(CHORES.carry[k]||0)]).filter(q=>q[1]>0);let toStow=false;
+  const GEAR=new Set([...SORTED[0][1],'cord','gorge','hook','snare']),
+    // what he keeps on him. A remedy only once he knows that it is one, so that his kit never gives one away
+    myKit=()=>({...CHORES.carry,...RE.known(0)&&{resin:1},...RE.known(1)&&{crust:1}}),spareOf=()=>stowable().filter(k=>!GEAR.has(k)&&k!==D.held).map(k=>[k,goes(k)-(myKit()[k]||0)]).filter(q=>q[1]>0);let toStow=false;
   function putAway(q){for(const[k,n]of spareOf()){const a=min(n,roomIn(q));if(a<=0)break;q.bag[k]=(q.bag[k]||0)+a;use(k,a);if(!D.bag[k])delete D.used[k]}showStore(q);swing=.6;snd('knock',.6);findT=0;touch();save();got('Your things go in the stash')}
   const goes=k=>max(0,(D.bag[k]||0)-(!STASH.toHand.includes(k)?0:SPARE[k]?1:99)),stowable=()=>Object.keys(D.bag).filter(k=>goes(k)>0),both=(q,k)=>(D.bag[k]||0)+(q.bag[k]||0);
   // a few things by name, most of first
@@ -845,7 +847,10 @@ export function camp(G){
   // what you had to leave, by name, so that it is plain what there is no room for
   const leftOn=p=>names({...(p.food.length?{food:p.food.length}:{}),...p.bag},' or ');
   // by himself he takes one hide and one lump of fat, and stops at a load that would slow him down
-  const light=()=>body.swift()>CHORES.swift;
+  const light=()=>body.swift()>CHORES.swift;let kitT=0,scoopT=0;
+  // Sticks and stones are picked up in passing (Vin), without stopping, but only a few, and not when there is something better to do with your hands. It leaves alone what anybody has put down, which is in D.ground
+  function scoopUp(dt,e){if((scoopT-=dt)>0)return;scoopT=.15;if(!handsOff||e.v<.01||e.v>.08||e.st&&e.st!=='walk'||e.held||e.red>0||D.leg>0||D.sprain>0||MA.hands()<2||inWater(e)||!light()||G.nearL().some(b=>b.mine))return;
+    const o=near.find(o=>(D.bag[o.k]||0)<min(CHORES.scoop[o.k]||0,most(o.k))&&hypot(o.x-e.x,o.z-e.z)<CHORES.arm*M&&!B.blocks(e.x,e.z,o.x,o.z,e.y));if(!o)return;if(o.key)D.taken[o.key]=D.t;else D.extra.splice(D.extra.indexOf(o),1);D.bag[o.k]=(D.bag[o.k]||0)+1;cell='';swing=max(swing,.35);G.sound('dig',1.3,.2,[e.x,e.y+.02,e.z]);touch()}
   const peel=c=>{const q=pelt(c);return q&&D.bag.knife&&(D.bag[q[0]]||0)<THINGS[q[0]].cap?[{n:'Peel the hide off',w:'knife',now:1,auto:!D.bag[q[0]]&&light(),soon:1,f:()=>act('Peeling the hide off',HIDE.secs*(q[0]==='hide'?1:1.6),'cut',()=>{const p=c.dead&&pelt(c);if(!p)return got('There’s no whole hide left on it');if(give(p[0])){skinned.set(c,(skinned.get(c)||0)+1);practise('clothes',2)}})}]:[]};
   const feedIt=(f,k)=>{if(!D.fires.includes(f)||!kit()[k])return;use(k);(f.bed[k]??=[0,0])[0]++;f.cold=0;if(f.fuel>0&&(k==='stick'||k==='log'))tend('stick');swing=.6;snd('knock',.5);bump(f)};
   // the nearest fire that ok() likes, in front of you. Once you've stood still at camp for a moment, any that is a few steps off
@@ -876,6 +881,8 @@ export function camp(G){
     const bad=litter.find(g=>g.food[0].f<=0),good=litter.find(g=>g.food[0].f>0),fire_=bad&&by(D.fires).find(f=>f.fuel>0),room=()=>by(D.baskets).find(k=>!k.w&&k.food.length<foodRoom(k));
     if(good&&D.food.length<FOODCAP)tidy(good,'Clear up the meat',()=>D.food.length<FOODCAP,p=>takeFood(p));else if(good&&room())tidy(good,'Store the meat',()=>room(),p=>{const k=room();kept(k);k.food.push(p);if(k.g)showStore(k)});
     if(fire_)tidy(bad,'Burn the rotten meat',()=>D.fires.includes(fire_)&&fire_.fuel>0,()=>{snd('whoosh',.3);bump(fire_)});
+    // his kit is topped up from the stash (Vin), before he makes himself something that is lying in it
+    const from=!(D.t<kitT&&kitT-D.t<=CHORES.again)&&light()&&by(D.baskets).find(k=>k.g&&kitWants(D.bag,k.bag,myKit()).length);if(from)L.push({n:'Top up your kit',now:1,auto:1,f:()=>{if(!D.baskets.includes(from))return;kitT=D.t+CHORES.again;const h=D.held;for(const[k,n]of kitWants(D.bag,from.bag,myKit())){const a=give(k,n);if(a&&(from.bag[k]-=a)<=0)delete from.bag[k]}D.held=h;showStore(from);swing=.6;findT=0;touch();save();got('Your kit is topped up')}});
     const t=TOOLS.map(k=>MAKE.find(q=>q.k===k&&!q.without&&able(q))).find(Boolean);if(t)L.push({n:'Make '+some(t.k,1),now:1,auto:1,f:()=>make(t)});else{const u=MAKE.find(q=>q.up&&able(q));if(u)L.push({n:u.do,now:1,auto:1,f:()=>make(u)})}
     // he splits what logs there are beyond those kept for building, so that there is wood ready for the fire (Vin)
     const cut_=MAKE.find(q=>q.k==='split'),K=kit();if((K.log||0)>STOKE.keep.log&&(K.split||0)<CHORES.splits&&able(cut_))L.push({n:cut_.do,now:1,auto:1,f:()=>make(cut_)});
@@ -913,7 +920,8 @@ export function camp(G){
       if(bankable(f)&&lvF()>=BANK.from){if(!D.told.ash){D.told.ash=1;dirty=1;G.tell('The embers are deep now. Covered with ash, they stay hot far longer, ready to flame again. But with no flames, nothing keeps hunters away.',9000)}L.push(opt('Cover the embers with ash',()=>act('Covering it over',5,'touch',()=>{if(!D.fires.includes(f)||!bankable(f))return;bank(f,D.skill.fire);f.fuel=0;snd('dig',.4);got('The embers will stay hot under there');bump(f);touch();save()})))}
       if(lit||f.coal>8)L.push(...takeFire(hotNow));
       if(lit&&near_.stick&&!b.spear&&!b.hardspear&&!b.bonespear&&!b.tuskspear&&!b.bigspear)L.push(opt('Char a stick to a point',()=>act('Turning it in the embers',9,'whittle',()=>{if(!kit().stick)return;use('stick');give('spear');D.held='spear'}),0,'stick'));
-      if(b.spear&&(lit||f.coal>60))L.push(opt('Burn the end of the spear',()=>{D.held='spear';over={f,t:0}},0,'spear'));return L}
+      if(b.spear&&(lit||f.coal>60))L.push({...opt('Harden the spear in the fire',()=>{D.held='spear';over={f,t:0}},0,'spear'),now:!OUTDOES.spear.some(k=>k!=='spear'&&b[k])}); // yours to do, never his (Vin), so it is kept near the top
+     return L}
     case'bed':{const q=o.o,L=[],there=()=>D.beds.includes(q),P=BED.poles;if(!taken(q)){L.push({...opt('Lie down',()=>{if(there()&&!taken(q))G.lie(q,BED.top[q.g])},0,'*'),nh:lifted()});
       if(q.g<2&&!lacking({need:P,have:{}},kit()))L.push(opt('Lay poles under it',()=>act('Laying poles',7,'knap',()=>{if(!there()||q.g>1||lacking({need:P,have:{}},kit()))return;for(const k in P)use(k,P[k]);q.g=2;showBed(q);dirty=1;findT=0;save()}),0,'stick'));
       if(still>1)L.push(opt('Take the bed apart',()=>act('Taking it apart',2.6,'whittle',()=>{if(!there()||taken(q))return;D.beds.splice(D.beds.indexOf(q),1);hide(q);give('fibre',q.g>1?9:5);if(q.g>1)give('stick',4);touch();save()}),0,'-'))}return L}
@@ -1045,7 +1053,7 @@ export function camp(G){
     if(doing){const d=doing;d.t-=dt;d.n-=dt;if(d.n<0&&d.how!=='grab'&&d.how!=='touch'&&d.how!=='sip'){d.n=d.how==='hit'?.66:d.how==='knap'?.7:d.how==='eat'?.8:.45;snd({hit:'knock',knap:'knap',whittle:'whittle',cut:'tear',eat:'munch',mud:'dig'}[d.how],1,2)}if(e.v>.03&&d.T>.5||e.red>.9){doing=null;got(d.txt?'You stopped':'')}else if(d.t<=0){doing=null;if(d.how==='hit'||d.how==='mud')practise('strong',d.T*(d.how==='hit'?.5:.2));d.done()}}
     plain(dt,e);
     const pr=$('prog');pr.hidden=!doing||doing.T<1;if(!pr.hidden){pr.firstElementChild.style.transform='scaleX('+clamp(1-doing.t/doing.T).toFixed(3)+')';pr.lastElementChild.textContent=doing.txt}
-    if(PA.isOpen){if(e.red>.9)PA.close();buttons([])}else if(placing){ghost(e);buttons([{n:placing.ok?'Put it here':'It won’t stand here',f:put,off:!placing.ok},{n:'Never mind',f:cancel}])}else if(laying)lay_(dt,e);else if(doing)buttons([]);else if(TR.deep){if((findT-=dt)<0){findT=.12;offer([...(e.lie?[{n:'Get up',f:()=>G.rise()}]:[]),...dances(e),...songs(e)])}}else if(over&&(toast(dt,e),over))buttons([{n:'Take it out of the fire',f:pull}]);else if(e.lie){if((findT-=dt)<0){findT=.12;offer(inBed())}}else if(e.up||e.face){buttons(e.up?aloft(e):[])}else if(FI.out){if((findT-=dt)<0){findT=.12;offer(FI.options(e))}}else if((findT-=dt)<0){findT=.12;const o=find(e),fd=feeding(e);offer([...TRAPS.around(e),...fd,...cooking(e),...chores(e),...butchering(e),...catching(e),...FI.options(e),...rehook(),...(o?options(o):[]),...handy(),...eating(),...growing(e),...dances(e),...songs(e),...casting(e),...(G.extra?.(act)||[]),...ideas(e)])}byHimself(dt,e);hud();hands(dt,e);swaying(dt,e)}
+    if(PA.isOpen){if(e.red>.9)PA.close();buttons([])}else if(placing){ghost(e);buttons([{n:placing.ok?'Put it here':'It won’t stand here',f:put,off:!placing.ok},{n:'Never mind',f:cancel}])}else if(laying)lay_(dt,e);else if(doing)buttons([]);else if(TR.deep){if((findT-=dt)<0){findT=.12;offer([...(e.lie?[{n:'Get up',f:()=>G.rise()}]:[]),...dances(e),...songs(e)])}}else if(over&&(toast(dt,e),over))buttons([{n:'Take it out of the fire',f:pull}]);else if(e.lie){if((findT-=dt)<0){findT=.12;offer(inBed())}}else if(e.up||e.face){buttons(e.up?aloft(e):[])}else if(FI.out){if((findT-=dt)<0){findT=.12;offer(FI.options(e))}}else if((findT-=dt)<0){findT=.12;const o=find(e),fd=feeding(e);offer([...TRAPS.around(e),...fd,...cooking(e),...chores(e),...butchering(e),...catching(e),...FI.options(e),...rehook(),...(o?options(o):[]),...handy(),...eating(),...growing(e),...dances(e),...songs(e),...casting(e),...(G.extra?.(act)||[]),...ideas(e)])}if(!doing&&!placing&&!laying&&!e.lie&&!e.up&&!e.face&&!FI.out&&!TR.deep&&!PA.isOpen)scoopUp(dt,e);byHimself(dt,e);hud();hands(dt,e);swaying(dt,e)}
   function enter(){for(const i of['acts','kit','belly','thirst','got'])$(i).hidden=false;glint.visible=true;cell='';sig='-';ill=illIn=foulIt=illFor=0;TR.stop();MU.stop();cool=.3;doing=null;const e=G.me();if(e&&!e.dead)e.hp=clamp((D.hp??1)+max(0,D.t-(D.hpT||0))*.014*api.heal(),.08,1);hud()}
   function leave(){afar();FI.stop();TR.stop();MU.stop();PA.close();G.shut?.();$('more').hidden=true;for(const i of['acts','kit','belly','thirst','got','bag','prog'])$(i).hidden=true;$('fever').style.opacity=$('frost').style.opacity=0;glint.visible=HH.visible=false;$('got').style.opacity=0;doing=null;cancel();end_();haze=0;$('smoke').style.opacity=0;save()}
   // That is the end of them. The body stays where it fell with everything that was on it, and the camp stays as it was left.
