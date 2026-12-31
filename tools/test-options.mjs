@@ -8,7 +8,7 @@ assert.equal(sorted('bowl',{n:'drink',w:'bowl',low:1},{n:'make',idea:1},{n:'gath
 assert.equal(sorted('bowl',{n:'gather'},{n:'drink',w:'bowl',low:1,top:1},{n:'cook',now:1}),'drink,cook,gather','unless you are parched');
 assert.equal(sorted('axe',{n:'chop',w:'axe'},{n:'cook',now:1},{n:'wood',first:1}),'wood,cook,chop');
 assert(R.OUTDOES.spear.includes('bonespear')&&!R.OUTDOES.bigspear.includes('spear')&&R.OUTDOES.spear.includes('spear'));for(const k in R.OUTDOES)for(const q of R.OUTDOES[k])assert(R.THINGS[q],q);
-for(const n of['Eat the cooked meat','Take the cooked meat off','Cook the meat','Store the spare food','Clear up the meat','Store the meat','Put things away','Heat some stones','Light a stick','Split a log for the fire',...R.FOLDS.map(f=>f[0]),'Burn the rotten meat'])assert(A.deedOf(n).length,n+' has no picture');
+for(const n of['Bind the wound','Press on the wound','Eat the cooked meat','Take the cooked meat off','Cook the meat','Store the spare food','Clear up the meat','Store the meat','Put things away','Heat some stones','Light a stick','Split a log for the fire',...R.FOLDS.map(f=>f[0]),'Burn the rotten meat'])assert(A.deedOf(n).length,n+' has no picture');
 for(const k of R.TOOLS){const q=R.MAKE.find(q=>q.k===k);assert(q&&!q.put&&R.THINGS[k].cap===1,'one of each, and nothing that has to be placed: '+k)}assert(!R.TOOLS.includes('bigspear'));
 // meat by the fire
 const T=R.temptation,by=R.drawnBy,OLD=1e6;assert.equal(T(0,0),null,'a fire with no meat draws nobody');assert(T(4,0).far>T(1,0).far&&T(99,0).far<=R.DRAWN.warm*R.DRAWN.most);
@@ -27,3 +27,5 @@ const H=R.HOLD.map(k=>({k}));assert(R.sorted(H).length<=5);assert.equal(R.sorted
 {const w=(b,s)=>Object.fromEntries(R.kitWants(b,s)),C=R.CHORES;assert.deepEqual(w({},{axe:1,spear:1,bonespear:2,stick:99,log:4}),{axe:1,bonespear:1,stick:C.carry.stick});assert.deepEqual(w({axe:1,knife:1,spear:1,stick:9,...C.carry},{axe:1,bonespear:1,stick:9,fibre:9}),{});for(const k in {...C.carry,...C.scoop})assert(R.THINGS[k]&&R.THINGS[k].cap>=(C.scoop[k]||C.carry[k]),k);
 const kg=R.laden({...C.scoop},0);assert(kg<10,'what he picks up in passing weighs '+kg+' kg');assert(A.deedOf('Top up your kit').length)}
 console.log('The options come in order');
+// stones for boiling stay in the fire, and can be put in by anybody
+{const W=await import('../water.js');assert(!('tend' in W.BOIL)&&W.BOIL.crack<.1&&W.heated(0,W.BOIL.ready)>=1);assert(W.germs(false,0)>W.BOIL.still&&W.germs(false,0)<W.BOIL.running&&W.germs(true,0)<W.BOIL.clear&&W.germs(true,.6)>W.BOIL.clear);assert(A.deedOf('Put stones in the fire').length);assert.equal(R.fold([{n:'Put stones in the fire'},{n:'Put a stick on the fire'},{n:'Put a log on the fire'}],'').length,2)}
