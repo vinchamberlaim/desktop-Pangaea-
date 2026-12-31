@@ -50,15 +50,15 @@ export function finery({T,paint,fuse,lump,rod,plan}){
   const between=(P,n)=>Array.from({length:n},(_,i)=>{const t=i/(n-1)*(P.length-1),j=min(P.length-2,floor(t)),f=t-j;return P[j].map((v,q)=>lerp(v,P[j+1][q],f*f*(3-2*f)*.5+f*.5))});
   const long_={};
   function skull(id){const row=ROWS[id],P=plan(row),E=P.sp.length-1,k=row[2]/P.len,H=P.sp.slice(P.hb,E+1).map(p=>p.slice()),x0=H[0][0],x1=H.at(-1)[0],L=x1-x0,mouth=(P.jaw?P.jaw[0][1]:H[0][1]-H[0][3]*.5),L_=[];
-    const S=between(H,17).map(([x,y,w,h],i)=>{const t=i/16;return[x,y+h*.1,w*(.86-.1*sin(t*PI)),h*(i?.84:.7)]}),at=x=>{const t=clamp((x-x0)/L)*16,j=min(15,floor(t));return S[j].map((v,q)=>lerp(v,S[j+1][q],t-j))};
+    const S=between(H,17).map(([x,y,w,h],i)=>{const t=i/16;return[x,y+h*.1,w*(.86-.1*sin(t*PI)),h*(i?.84:.7)]}),at=x=>{let j=0;while(j<15&&S[j+1][0]<x)j++;const t=clamp((x-S[j][0])/(S[j+1][0]-S[j][0]||1));return S[j].map((v,q)=>lerp(v,S[j+1][q],t))};
     L_.push(hull(S));
     const e=P.eye||[x0+L*.35,H[1][1]+H[1][3]*.6,H[1][2],L*.05],c=at(e[0]),r=max(e[3]*1.35,L*(P.tusks?.1:.055));
-    for(const s of[1,-1]){const hole=(x,up,a,b)=>{const q=at(x);L_.push(ball(x,q[1]+q[3]*up,s*q[2]*Math.sqrt(max(.1,1-up*up))*.94,a,b,q[2]*.16,DARK,.05))};
+    for(const s of[1,-1]){const hole=(x,up,a,b)=>{const q=at(x);L_.push(ball(x,q[1]+q[3]*up,s*q[2]*Math.sqrt(max(.1,1-up*up))*.9,a,b,q[2]*.13,DARK,.05))};
       // the eye socket with its rim, the opening behind it where the jaw muscle went, and the nostril. Dinosaurs and croc relatives have one more in front of the eye
-      const up=clamp((e[1]-c[1])/c[3],-.1,.8),z=s*c[2]*Math.sqrt(1-up*up)*.93;L_.push(paint(new T.TorusGeometry(r*1.12,r*.24,6,14).rotateX(P.slick?-s*1.1:0).translate(e[0],c[1]+up*c[3],z),BONE,.08),ball(e[0],c[1]+up*c[3],z,r,r,r*.7,DARK,.05));
-      if(!P.shell&&!P.slick)hole(max(x0+L*.08,e[0]-r*2.5),.25,r*.75,r*1.05);if(/^(thero|raui|rauiq|sauro|saurq|cursor|popo|aeto|ptero)$/.test(row[1]))hole(lerp(e[0],x1,.38),.12,L*.075,at(lerp(e[0],x1,.38))[3]*.4);if(row[1]!=='phyto')hole(lerp(e[0],x1,.84),.42,L*.03,L*.02)}
-    // the lower jaw hangs a little open
-    if(P.jaw){const J=between(P.jaw,7),a=J[0],q=at(max(x0,a[0])),open=.1,up=max(0,q[1]-q[3]*.6-a[1]-a[3]*.35);for(const s of[1,-1])L_.push(hull(J.map(([x,y,w,h])=>[x,y+up-h*.5-(x-a[0])*open,h*.5+w*.12,h*.85]),1,BONE,8)),L_.at(-1).attributes.position.array.forEach((v,i,A)=>{if(i%3===2)A[i]=v+s*max(0,at(clamp(A[i-2],x0,x1))[2]*.72)})}
+      const up=clamp((e[1]-c[1])/c[3],-.1,.8),z=s*c[2]*Math.sqrt(1-up*up)*.93;L_.push(paint(new T.TorusGeometry(r*1.05,r*.2,6,14).rotateX(P.slick?-s*1.1:0).translate(e[0],c[1]+up*c[3],z),BONE,.08),ball(e[0],c[1]+up*c[3],z,r,r,r*.7,DARK,.05));
+      if(!P.shell&&!P.slick){const X=max(x0+L*.08,e[0]-r*2.5);hole(X,.25,r*.75,min(r*1.05,at(X)[3]*.45))};if(/^(thero|raui|rauiq|sauro|saurq|cursor|popo|aeto|ptero)$/.test(row[1]))hole(lerp(e[0],x1,.38),.12,L*.075,at(lerp(e[0],x1,.38))[3]*.4);if(row[1]!=='phyto')hole(lerp(e[0],x1,.84),.42,L*.03,L*.02)}
+    // the lower jaw follows the underside of the skull and hangs a little open
+    if(P.jaw){const J=between(P.jaw,7),a=J[0],under=x=>{const q=at(clamp(x,x0,x1));return q[1]-q[3]*.62};for(const s of[1,-1])L_.push(hull(J.map(([x,y,w,h])=>[x,under(x)-h*.7-max(0,x-a[0])*.09,h*.5+w*.12,h*.85]),1,BONE,8)),L_.at(-1).attributes.position.array.forEach((v,i,A)=>{if(i%3===2)A[i]=v+s*max(0,at(clamp(A[i-2],x0,x1))[2]*.72)})}
     if(P.teeth){const[a,b,,,l0,n]=P.teeth;for(const s of[1,-1])for(let i=0;i<n;i++){const t=(i+.5)/n,x=lerp(a,b,t),q=at(x),l=min(l0*1.15,q[3]*1.1);L_.push(spike([x,q[1]-q[3]*.5,s*q[2]*.82],[-l*.2,-l*(1.1-.3*t),0],l*.2))}}
     if(P.tusks&&P.o.tusk!==0)for(const s of[1,-1])L_.push(spike([P.sp[10][0]-.02,P.sp[10][1]+.0,s*.085],[.07,-.25,s*.03],.036));
     if(P.o.crest)for(const s of[1,-1])L_.push(ball(lerp(x0,x1,.42),at(lerp(x0,x1,.42))[1]+at(lerp(x0,x1,.42))[3]*1.05,s*.02,L*.2,.028*P.o.crest+.01,.005));
