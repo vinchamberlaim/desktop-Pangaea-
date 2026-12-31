@@ -3,7 +3,7 @@
 // A new way to die or a new warning needs a line in SIGNS, and a new thing to do needs one in DEEDS: node tools/test-aloud.mjs says which have none.
 // It reads out what is on the screen and never more, so it gives nothing away that the game keeps to itself.
 import {pics} from './wheel.js?v=1870300000';
-import {THINGS,CRITTERS} from './rules.js?v=1870300000';
+import {THINGS,CRITTERS,SKILLS} from './rules.js?v=1870300000';
 
 export const DRAW={
   jaws:'M3 5c5-2 12-2 18 1l-1 4-2.500-1.500L16 11l-2.500-2.500L11 11 8.500 8.500 6 11 3.500 9zM4 19c5 1.500 11 1 16-2l-1.500-3-2.500 1.500-2-2-2.500 2.500-2.500-2.500L6.500 16 4 14.500z',
@@ -23,7 +23,7 @@ export const DRAW={
   quiet:'M4 9.500v5h3.500L12 19V5L7.500 9.500zM15.500 9.500l5 5M20.500 9.500l-5 5',near:'M2 12c3-5 6-7 10-7s7 2 10 7c-3 5-6 7-10 7s-7-2-10-7zM12 6c-2 4-2 8 0 12 2-4 2-8 0-12z',
   ice:'M2 8h7l2 4-2 4 3 4M9 8l3-4M13 12h9M4 21c2-2 4 0 6-1M16 17c2-1 3 1 5 0',eye:'M2 12c3-5 6-7 10-7s7 2 10 7c-3 5-6 7-10 7s-7-2-10-7zM12 9a3 3 0 1 0 .1 0',
   book:'M12 6c-2-1.500-5-2-8-1.500v13c3-.5 6 0 8 1.500 2-1.500 5-2 8-1.500v-13c-3-.5-6 0-8 1.500zM12 6v13',person:'M12 3a3 3 0 1 0 .1 0M5 21c0-6 3-9 7-9s7 3 7 9',people:'M8.500 5a3 3 0 1 0 .1 0M2.500 20c0-4.500 2.500-7 6-7s6 2.500 6 7M16 5.500a2.700 2.700 0 0 1 0 5M17.500 13.500c2.500.8 4 3 4 6.500',
-  skull:pics.skull,bones:'M6 6l12 12M6 6a2 2 0 1 0-2.500 1.500M6 6a2 2 0 1 0 1.500-2.500M18 18a2 2 0 1 0 2.500-1.500M18 18a2 2 0 1 0-1.500 2.500',yes:'M4.500 12.500l5 5L19.500 7',no:'M6 6l12 12M18 6L6 18',
+  rise:'M5 13l7-8 7 8M5 20l7-8 7 8',skull:pics.skull,bones:'M6 6l12 12M6 6a2 2 0 1 0-2.500 1.500M6 6a2 2 0 1 0 1.500-2.500M18 18a2 2 0 1 0 2.500-1.500M18 18a2 2 0 1 0-1.500 2.500',yes:'M4.500 12.500l5 5L19.500 7',no:'M6 6l12 12M18 6L6 18',
   home:'M4 11l8-7 8 7M6 9.500V20h12V9.500',make:'M4 20l9-9M10 8l4-4 6 6-4 4zM17 3l1-1M21 7l1-1',eat:'M4 9c4-4 12-4 16 0M4 9c1 7 4 10 8 10s7-3 8-10M7.500 7.500V10M12 6.500V9.500M16.500 7.500V10',drink:'M12 3c4 5 6 8 6 11a6 6 0 0 1-12 0c0-3 2-6 6-11zM9 14.500a3 3 0 0 0 3 3',
   bug:'M12 8c3 0 4.500 2.500 4.500 6s-1.500 6-4.500 6-4.500-2.500-4.500-6 1.500-6 4.500-6zM12 8v12M9.500 8.500a2.500 2.500 0 0 1 5 0M10.500 5.800L8.500 3M13.500 5.800L15.500 3M7.500 11.500L3.500 9M7.500 14.500H3M8 17.500L4.500 20.500M16.500 11.500L20.500 9M16.500 14.500H21M16 17.500l3.500 3',
   sit:'M7 3v18M7 13h9v8M11 4.500a1.800 1.800 0 1 0 .1 0M11 8.500v4.500h4.500v5',
@@ -32,7 +32,7 @@ export const DRAW={
   read:'M3 20c0-3 1-4 1-6-1-5 2-10 7-10 4 0 6 3 6 6l1.500 2.500-1.500.8V16c0 1-1 1.500-3 1.300V20M19.500 6.500a5 5 0 0 1 0 6M21.500 5a7.500 7.500 0 0 1 0 9'};
 
 // what killed you, and what the game warns you about. The first that fits wins
-export const SIGNS=[[/pack of/,'pack'],[/^(Eaten|Killed) by an? (?!fall)|in its jaws/,'jaws'],[/on sharp stakes/,'wound'],[/^Killed by a fall|hard landing/,'fall'],[/^Crushed/,'crushed'],[/^Burnt|burning|^The embers/,'flame'],[/^Starved/,'hungry'],[/^Died of thirst/,'thirst'],
+export const SIGNS=[[RegExp('^('+Object.values(SKILLS).map(s=>s.n).join('|')+') \\d+$'),'rise'],[/pack of/,'pack'],[/^(Eaten|Killed) by an? (?!fall)|in its jaws/,'jaws'],[/on sharp stakes/,'wound'],[/^Killed by a fall|hard landing/,'fall'],[/^Crushed/,'crushed'],[/^Burnt|burning|^The embers/,'flame'],[/^Starved/,'hungry'],[/^Died of thirst/,'thirst'],
   [/^Bled|bleeding/i,'blood'],[/maggots/,'bug'],[/^Died of a wound|torn your|closed|healed over/,'wound'],[/^Died of a bite/,'fangs'],[/knife$|It’s off/,'cut'],[/^Their story/,'end'],
   [/lightning/,'bolt'],[/ankle| leg /,'leg'],[/stomach|chest is tight|Bitter/,'ill'],[/shivering|^Your fingers won|^You feel warm|^Froze/,'cold'],[/smelt the meat/,'jaws'],[/gone quiet/,'quiet'],[/close to you/,'near'],[/^The ice|through the ice/,'ice'],[/^Bones|old body/,'bones'],[/in your book|lives round here/,'book'],[/one to keep/,'skull'],[/^The ground is hard/,'lie'],[/Somebody new/,'person'],
   [/^Look round|haven’t seen one|No room to stand/,'eye'],[/out of breath/,'ill'],[/You killed/,'yes'],[/got away/,'no'],[/can’t carry|were carrying/,'bag'],[/mark stone|painting/,'paint'],[/smells of animal|long was here/,'near'],[/calling out|can’t get up/,'shout'],[/cleaned it and bound|on your wound|shows you/,'wound'],[/your weight again|hand again/,'yes'],[/^(Drag to look|W A S D or)| was .* to the | was here/,'eye'],[/as a friend|[Ff]riend|[Tt]eam|online|offline|Connected|can’t right now|on the way|is here|has gone/,'people'],[/hisses|won’t catch|too wet/,'thirst'],[/mud|riverbank/,'mud']];

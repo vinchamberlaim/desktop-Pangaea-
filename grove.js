@@ -65,7 +65,7 @@ export function grove(G){
   // it has been taken off the list, here or on a friend's phone
   function gone(p){undraw(p);if(p.g>=TRUNK)G.blocked()}
   const key=p=>'g'+p.id,ripe=p=>p.g>=1&&G.free(key(p),AGAIN);
-  const crop=(p,lv)=>1+round(min(1,rich(p.x,p.z))*2)+(lv>2?1:0);
+  const crop=(p,lv)=>1+round(min(1,rich(p.x,p.z))*2)+(lv>=3?1:0);
   function gather(p,lv){if(!ripe(p))return 0;const n=G.give(p.k,crop(p,lv));if(n)D().taken[key(p)]=D().t;return n}
 
   /* ---------------- animals ---------------- */

@@ -62,7 +62,7 @@ export function traps(K){const {G,data,T,wor,mat,M_=M}=K,P=TRAP.pit,look=new Wea
   const at=(x,z)=>{if(x<bx||x>bX||z<bz||z>bZ)return null;let b=null;for(const o of holes)if(!o.c&&inPit(o,x,z)){if(onLogs(o,x,z))return null;if(!b||depth(o)>depth(b))b=o}return b},dug=(x,z)=>{const o=at(x,z);return o?depth(o):0},raw=(x,z)=>G.ht(x,z)+dug(x,z);
   const again=()=>{holes.length=0;for(const o of list())if(o.k>=2)holes.push(o);bx=bz=9e9;bX=bZ=-9e9;for(const o of holes){bx=min(bx,o.x-.12);bX=max(bX,o.x+.12);bz=min(bz,o.z-.12);bZ=max(bZ,o.z+.12)}cuts()};
   let cutT=0;function cuts(){const e=G.OFF,L=holes.filter(o=>!o.c).sort((a,b)=>hypot(a.x-e.x,a.z-e.z)-hypot(b.x-e.x,b.z-e.z));G.cutPits?.(L.map(o=>[o.x,o.z,cos(o.a||0),sin(o.a||0),o.k===3]))}
-  const kgOf=b=>K.tuf(b).kg*max(.02,(b.grow||1)**3),longOf=b=>b.size*U*(b.grow||1),lv=()=>K.know('trap');
+  const kgOf=b=>K.tuf(b).kg*max(.02,(b.grow||1)**3),longOf=b=>b.size*U*(b.grow||1),lv=()=>K.grade('trap');
   const changed=o=>{K.dirty();show(o)};
 
   /* ---- what it looks like ---- */
@@ -247,10 +247,10 @@ export function traps(K){const {G,data,T,wor,mat,M_=M}=K,P=TRAP.pit,look=new Wea
       if(!threw&&p>=.8){threw=1;const h=raw(o.x,o.z),w=[o.x+.5*c*M,o.z-.5*s*M];for(let i=0;i<3;i++)G.splash?.(w[0]+(i*.35)*c*M,max(h,e.y)+(.35+.15*i)*M,w[1]-(i*.35)*s*M,.32,4,2)}
       if(p<1)return false;
       p-=1;n++;stab=threw=0;const g0=o.g||0,helped=G.now()-(q.help??-99)<14?2:1;o.g=min(P.goes,g0+helped*S.beat/(kd(o).work||1)/goSecs(hard,g0,{bone:kit.bone,axe:kit.axe},lv()));
-      K.practise('strong',S.beat*.05);if(Math.floor(o.g)>Math.floor(g0))K.practise('trap',1);changed(o);
+      K.practise('strong',S.beat*.05);K.practise('dig',S.beat/10);/* how fast he goes at it is in act(), as for any work of the hands */if(Math.floor(o.g)>Math.floor(g0))K.practise('trap',1);changed(o);
       // on hard ground the axe breaks it up between one scoop and the next
       d.w=hard>.45&&kit.axe&&d.w!=='axe'?'axe':kit.bone?'bone':'stick';if(d.w==='stick'&&random()<S.snap){K.use('stick');say(o,'twig',1.4,1.4)}
-      wear(S.beat*slow*(1/S.worn+1/S.back)/(1+.06*(K.know('fit')||0)));if(o.g<P.goes&&wornNow()>=.99){K.got('Your arms can’t do any more for now');return true}
+      wear(S.beat*slow*(1/S.worn+1/S.back)/(1+.06*(K.skilled?.('fit')||0)));if(o.g<P.goes&&wornNow()>=.99){K.got('Your arms can’t do any more for now');return true}
       if(air<S.low)rest=1;return o.g>=P.goes};
     d.done=()=>out(o,2)}
   // up over the edge, the way you are facing, however hard you are pushed. A pit you are digging has a step left in it

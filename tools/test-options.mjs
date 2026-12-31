@@ -41,4 +41,4 @@ assert.deepEqual(run([[0,1],[1,.2],[0,1],[1,.2],[0,1]].map(q=>[!!q[0],q[1]])),[f
 // getting food in, cooking it and drying the rest
 {const C=R.CHORES;assert(C.gets>C.cooks&&C.gets<=R.FOODCAP&&C.keeps<=C.cooks);for(const n of['Get the raw meat out','Put up a frame and dry the meat'])assert(A.deedOf(n).length,n);const S=R.MAKE.find(r=>r.k==='strips');assert(S.need.stick<=C.aside.stick+3&&S.put)}
 // food comes off in time: well before it burns, seldom burnt by a beginner and never by a good hand
-{const C=R.CHORES;assert(C.late>R.COOK&&C.late<R.BURN-10);assert(R.scorch(0)>.05&&R.scorch(0)<.2&&R.scorch(30)<R.scorch(0)&&R.scorch(90)===0);for(const n of['Eat from the stash','Eat from the basket'])assert(A.deedOf(n)?.length,n)}
+{const C=R.CHORES;assert(C.late>R.COOK&&C.late<R.BURN-10);assert(R.scorch(0)>.05&&R.scorch(0)<.2&&R.scorch(10)<R.scorch(0)/2&&R.scorch(30)<.01);for(const n of['Eat from the stash','Eat from the basket'])assert(A.deedOf(n)?.length,n)}
