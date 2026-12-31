@@ -76,6 +76,8 @@ export const MAKE=[
   {k:'kindling',n:'Kindling',tend:1,need:{stick:1},have:{knife:1},t:6,how:'whittle',say:'A stick shaved into thin curls.'},
   {k:'basket',n:'Food basket',need:{stick:2,fibre:5},have:{},t:5,how:'whittle',put:1,say:'Woven, for storing food at camp. In the shade it keeps longer, and it isn’t on you, smelling.'},
   {k:'stash',n:'Stash',do:'Lay sticks out for a stash',need:{stick:6},have:{},t:5,how:'knap',put:1,say:'A frame of sticks to keep your things in and off the wet ground.'},
+  {k:'stonepile',n:'Stone pile',do:'Set out a place for stones',need:{stone:3},have:{},t:2.5,how:'knap',put:1,say:'Your stones go here whenever you come by with some.'},
+  {k:'logpile',n:'Log pile',do:'Set out a place for logs',need:{stick:4},have:{},t:4,how:'knap',put:1,say:'Poles to keep logs off the wet ground. Your logs go here whenever you come by with some.'},
   // meat: how many pieces of raw meat go on it, at the least
   {k:'strips',n:'Dry some meat',do:'Cut the meat thin and lay it out',skill:{keep:1},w:'food',meat:1,dry:1,need:{stick:3},have:{knife:1},t:7,how:'cut',put:1,say:'Thin strips over sticks, where the sun and the wind get at them.'},
   // things for a home, which only look good: see trophies.js
@@ -380,6 +382,8 @@ export const roomIn=q=>STASH.holds[q.g]-Object.values(q.bag).reduce((a,n)=>a+n,0
 // STOKE: when you come back to a fire that is still alive, you build it up from the wood lying by it until it should last this many seconds, or there are this many pieces on it.
 // keep: sticks and long logs left on the pile for building. They are only burnt if the fire wouldn't last low seconds without them
 export const STOKE={secs:1200,most:14,keep:{stick:6,log:4},low:300};
+// Places for stones and logs that you put where you want them (Vin). of: what each is for. most: how many it holds. near: how close you come, in metres, before what you carry goes on it. keep: how many stay on you, as in his kit. The numbers are guesses
+export const HOARD={of:{stonepile:'stone',logpile:'log'},most:300,near:3,keep:{stone:3,log:0}};
 export const STUFF=['stick','log','split','stone','slab','flint','bone','tusk','twigs','bark'];
 const seedy=k=>k in SEEDS||k==='soakseed';
 const fungal=k=>k==='cup'||k==='badcup';
@@ -490,7 +494,7 @@ export const drawnBy=(t,hunger,d,fuel,alive)=>!t||d>=1||hunger<DRAWN.hunger?0:DR
    Vin: the menus were too long, and three at a time is good. Things of one sort are folded into one entry, which opens a short list of them. What goes with the thing in your hand stays out of the fold, and so does anything he is about to do himself. Nothing is lost by it: it is all one press further in.
    FOLDS: what the entry says, and what goes in it */
 // The build menu (Vin): everything you could make or put up this minute, as pictures, always in the same place in the round menu. What belongs at a camp comes first, then gear, then odds and ends. names: a word or two under each picture
-export const BUILD='Build or make',BUILDS={order:['walls','fire','heap','bed','basket','stash','shelf','seat','rug','bigrug','strips','rack0','rack1','snare','deadfall0','deadfall1','pit'],last:['split','twigs','kindling','tinder','cord','gorge'],names:{walls:'Walls and floors',heap:'Small fire',rack0:'Dry a hide',rack1:'Dry a thick hide',strips:'Dry meat',coat:'Thick hides',spear:'Sharp spear'}};
+export const BUILD='Build or make',BUILDS={order:['walls','fire','heap','bed','basket','stash','shelf','seat','rug','bigrug','stonepile','logpile','strips','rack0','rack1','snare','deadfall0','deadfall1','pit'],last:['split','twigs','kindling','tinder','cord','gorge'],names:{walls:'Walls and floors',heap:'Small fire',rack0:'Dry a hide',rack1:'Dry a thick hide',strips:'Dry meat',coat:'Thick hides',spear:'Sharp spear'}};
 export const builds=L=>{const at=k=>{const i=BUILDS.order.indexOf(k),j=BUILDS.last.indexOf(k);return i>=0?i:j>=0?200+j:100};return[...L].sort((a,b)=>at(a.k)-at(b.k)).map(r=>({...r,n:BUILDS.names[r.k]||r.n}))};
 export const FOLDS=[[BUILD,o=>o.idea||o.mk],['Add to the fire',o=>/^(Put|Add) .* (on the (fire|embers)|to the cold pile)$/.test(o.n)],['Take some fire',o=>/^(Light (a stick|the (bark|fibre))$|Lay the .* in the embers|Wrap some embers|Char a )/.test(o.n)],['Put something on show',o=>/^Set out /.test(o.n)],['Dance or make music',o=>/^(Dance|Sing$|Knock out)/.test(o.n)]];
 // what is said of one of them inside the list, where the heading has said the rest
