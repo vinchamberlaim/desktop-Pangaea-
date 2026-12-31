@@ -16,6 +16,8 @@ C.hear(b,thing('w1',.1,.1,{hp:9}));C.hear(b,{gone:'w1'});all();assert.deepEqual(
 C.hear(a,{gone:'w2'});all();assert.deepEqual(got(c).L,[{gone:'w2'}]);C.hear(b,thing('w2',50,50));all();assert.deepEqual(got(b).off,['w2']);assert.equal(C.size,1);
 // a fire that nobody is near burns out
 C.hear(c,thing('f1',50,50,{fuel:200,coal:9},'fires'));all();for(const q of[a,b,c])go(q);t=700;c=come('dan',[50,50]);C.look(c);assert.equal(got(c).L[0].v.fuel,0);
+// one with plenty of wood on it doesn't, and whoever comes back is told how long it has been burning by itself. When its wood would be gone, it is out
+C.hear(c,thing('f2',50,50,{fuel:60,coal:90,last:3000},'fires'));all();got(c);go(c);t+=700;c=come('dan',[50,50]);C.look(c);let f2=got(c).L.find(m=>m.id==='f2').v;assert.deepEqual([f2.fuel,f2.late],[60,700]);go(c);t+=2500;c=come('dan',[50,50]);C.look(c);f2=got(c).L.find(m=>m.id==='f2').v;assert.deepEqual([f2.fuel,f2.late],[0,0]);
 // more walls than one phone has room for, and it comes back from a file the same
 for(let i=0;i<3000;i++)C.hear(P[0],{...thing('m'+i,(i%60)*3-90,Math.floor(i/60)*3-75)});assert.ok(C.size>1400&&C.size<1600,'one player has a limit');const s=JSON.parse(JSON.stringify(C.dump())),D=camps({say(){},eyes:()=>[],people:()=>[],now:()=>t});D.load(s);assert.equal(D.size,C.size);assert.throws(()=>D.load({v:2}));
 // rubbish does no harm

@@ -2,13 +2,13 @@
 // Nothing in here draws anything, so it can be run and changed on its own. Distances are in the game's units (1 unit = 22 m), times in seconds.
 // A day in this world is about 288 seconds.
 
-import {SEEDS,isNut,kernelOf} from './grove.js?v=1834300000';
-import {SMOKE} from './winter.js?v=1834300000';
+import {SEEDS,isNut,kernelOf} from './grove.js?v=1835300000';
+import {SMOKE} from './winter.js?v=1835300000';
 /* ---------------- things ---------------- */
 // cap: the most you can carry. reach in metres. power: hit points a good hit takes off (a person has 100). point: the toughest hide it gets through (see toughness.js)
 export const THINGS={
   stick:{n:'stick',many:'sticks',cap:20,back:860,reach:1.7,power:7,point:1,verb:'Hit'},
-  stone:{n:'stone',many:'stones',cap:12,back:2880,power:10,point:1,verb:'Throw'},
+  stone:{n:'stone',many:'stones',cap:20,back:2880,power:10,point:1,verb:'Throw'},
   flint:{n:'piece of flint',many:'pieces of flint',cap:6,back:2880},
   fibre:{n:'bunch of plant fibre',many:'bunches of plant fibre',cap:20,back:860},
   knife:{n:'stone knife',many:'stone knives',cap:1,reach:1.2,power:15,point:2,verb:'Stab'},
@@ -29,7 +29,7 @@ export const THINGS={
   charcoal:{n:'lump of charcoal',many:'lumps of charcoal',cap:4},red:{n:'lump of red clay',many:'lumps of red clay',cap:4,back:860},yellow:{n:'lump of yellow clay',many:'lumps of yellow clay',cap:4,back:860},grey:{n:'lump of grey clay',many:'lumps of grey clay',cap:4,back:860},white:{n:'lump of white clay',many:'lumps of white clay',cap:4,back:860},
   blood:{n:'wad of blood',many:'wads of blood',cap:4,verb:'Hold'},green:{n:'dab of leaf green',many:'dabs of leaf green',cap:4},orange:{n:'lump of burnt orange',many:'lumps of burnt orange',cap:4},bone_black:{n:'lump of bone black',many:'lumps of bone black',cap:4},crimson:{n:'dab of beetle red',many:'dabs of beetle red',cap:4},plum:{n:'dab of seed purple',many:'dabs of seed purple',cap:4},
   firesticks:{n:'pair of fire sticks',many:'pairs of fire sticks',cap:1},tinder:{n:'bundle of tinder',many:'bundles of tinder',cap:3},kindling:{n:'handful of kindling',many:'handfuls of kindling',cap:3},
-  twigs:{n:'handful of twigs',many:'handfuls of twigs',cap:8},bark:{n:'strip of dry bark',many:'strips of dry bark',cap:6},log:{n:'log',many:'logs',cap:2},punk:{n:'lump of crumbly rotten wood',many:'lumps of crumbly rotten wood',cap:4},
+  twigs:{n:'handful of twigs',many:'handfuls of twigs',cap:8},bark:{n:'strip of dry bark',many:'strips of dry bark',cap:6},log:{n:'log',many:'logs',cap:4},punk:{n:'lump of crumbly rotten wood',many:'lumps of crumbly rotten wood',cap:4},
   crust:{n:'piece of pale leathery fungus',many:'pieces of pale leathery fungus',cap:4},knob:{n:'lump of hard black fungus',many:'lumps of hard black fungus',cap:3},jelly:{n:'handful of soft orange fungus',many:'handfuls of soft orange fungus',cap:4},
   cup:{n:'blue-rimmed cup fungus',many:'blue-rimmed cup fungi',cap:6,verb:'Eat'},badcup:{n:'brown-rimmed cup fungus',many:'brown-rimmed cup fungi',cap:6,verb:'Eat'},mask:{n:'bark mask',many:'bark masks',cap:2,verb:'Put on',on:'head'},
   resin:{n:'lump of pale resin',many:'lumps of pale resin',cap:4},gum:{n:'lump of dark resin',many:'lumps of dark resin',cap:4},tallow:{n:'lump of hard white fat',many:'lumps of hard white fat',cap:4},grease:{n:'lump of soft yellow fat',many:'lumps of soft yellow fat',cap:4},oil:{n:'lump of oily fat',many:'lumps of oily fat',cap:4},
@@ -197,32 +197,39 @@ export const CHILL={after:80,warm:20,hunger:.35,heal:.8,pace:.1,bold:1.4};
 // Three kinds of fungus on trunks, none of them a shelf. By the family tree most early ones grew as flat crusts (Varga and others 2019), so the pale crust is the safest guess. The hard black lump and the soft one are bigger guesses: soft things hardly ever turn to stone.
 // A big dense lump smoulders for hours, a thin one doesn't, and a wet one hardly at all
 export const BURNS={
-  tinder:{light:.08,slow:.6,secs:5,hot:.32,glow:0,damp:1,wind:1},
-  fibre:{light:.14,slow:1,secs:7,hot:.42,glow:0,damp:1,wind:.9},
-  kindling:{light:.2,slow:1.5,secs:16,hot:.6,glow:4,damp:.35,wind:.6},
-  bark:{light:.24,slow:1.8,secs:15,hot:.5,glow:4,damp:.4,wind:.6},
-  twigs:{light:.3,slow:2.5,secs:22,hot:.62,glow:10,damp:.7,wind:.6},
-  stick:{light:.5,slow:8,secs:70,hot:.72,glow:60,damp:.6,wind:.4},
-  log:{light:1.35,slow:26,secs:300,hot:1.1,glow:260,damp:.5,wind:.2},
+  tinder:{light:.08,slow:.6,secs:7,hot:.32,glow:0,damp:1,wind:1},
+  fibre:{light:.14,slow:1,secs:10,hot:.42,glow:0,damp:1,wind:.9},
+  kindling:{light:.2,slow:1.5,secs:24,hot:.6,glow:4,damp:.35,wind:.6},
+  bark:{light:.24,slow:1.8,secs:26,hot:.5,glow:4,damp:.4,wind:.6},
+  twigs:{light:.3,slow:2.5,secs:35,hot:.62,glow:10,damp:.7,wind:.6},
+  stick:{light:.5,slow:8,secs:130,hot:.72,glow:60,damp:.6,wind:.4},
+  log:{light:1.35,slow:26,secs:560,hot:1.1,glow:260,damp:.5,wind:.2},
   punk:{light:.1,slow:4,secs:0,hot:0,glow:180,damp:.9,wind:.3},
   crust:{light:.16,slow:3,secs:0,hot:0,glow:50,damp:1,wind:.4},
   knob:{light:.34,slow:9,secs:0,hot:0,glow:240,damp:.35,wind:.15},
   jelly:{light:.7,slow:12,secs:0,hot:0,glow:3,damp:1,wind:.3},
-  resin:{light:.26,slow:2,secs:26,hot:1,glow:0,damp:.1,wind:.35},
-  gum:{light:.36,slow:3,secs:42,hot:.8,glow:0,damp:.1,wind:.25},
-  tallow:{light:.55,slow:4,secs:40,hot:.7,glow:0,damp:.15,wind:.5},
-  grease:{light:.45,slow:3,secs:28,hot:.8,glow:0,damp:.15,wind:.5},
-  oil:{light:.4,slow:2,secs:18,hot:.95,glow:0,damp:.15,wind:.6}};
+  resin:{light:.26,slow:2,secs:38,hot:1,glow:0,damp:.1,wind:.35},
+  gum:{light:.36,slow:3,secs:62,hot:.8,glow:0,damp:.1,wind:.25},
+  tallow:{light:.55,slow:4,secs:60,hot:.7,glow:0,damp:.15,wind:.5},
+  grease:{light:.45,slow:3,secs:42,hot:.8,glow:0,damp:.15,wind:.5},
+  oil:{light:.4,slow:2,secs:27,hot:.95,glow:0,damp:.15,wind:.6}};
 export const FUELS=Object.keys(BURNS);
+// A fire takes only as much as it needs to keep going, and the rest of the heap waits its turn. So more wood makes it last longer, and not just burn bigger.
+// at: the heat at which nothing more catches. over: how far past what the hardest piece needs it may go, so that a log still catches on a wet day. dries: how much of the damp a good bed of embers takes out of the wood lying by it
+export const HEAP={at:2.1,over:1.2,dries:.6,most:500};
 // A fire is {bed:{stick:[not yet lit, burning]}, coal: seconds of embers, src, srcT: heat held to it from outside, and for how much longer}
 export const coalHeat=c=>c>0?.5*Math.sqrt(Math.min(1,c/150)):0;
 export const flame=f=>{let h=0;for(const k in f.bed)h+=f.bed[k][1]*BURNS[k].hot;return h};
 export const unlit=f=>Object.values(f.bed).some(q=>q[0]>.02);
+// about how many seconds are left in it, in still, dry air
+export const lasts=f=>{let s=f.coal||0;for(const k in f.bed)s+=(f.bed[k][0]+f.bed[k][1])*BURNS[k].secs*BURNS[k].hot/(HEAP.at-.5);return s};
 // one moment of a fire. air: {rain, damp, wind} from 0 to 1. There's no luck in it, so every phone that shows the same fire sees it burn the same way
 export function burnStep(f,dt,air){const big=flame(f);f.srcT=Math.max(0,(f.srcT||0)-dt);const h=(big+coalHeat(f.coal)*(f.blow>0?1.7:1)+(f.srcT>0?f.src:0))*(1-.3*air.wind*(big<1?1:0))*(1-.35*air.rain);if(f.blow>0)f.blow-=dt;
-  for(const k in f.bed){const q=f.bed[k],B=BURNS[k],need=B.light*(1+1.5*air.damp*B.damp);
-    if(q[1]>0){const n=Math.max(.6,q[1]),gone=Math.min(q[1],B.secs?dt*n/B.secs*(1+.8*air.wind*B.wind+1.4*air.rain*(big>1.5?.4:1)):q[1]);q[1]-=gone;f.coal=Math.min(500,(f.coal||0)+gone*B.glow)}
-    if(q[0]>0&&h>=need){const c=Math.min(q[0],dt/B.slow*Math.min(1,.25+2*(h/need-1))*Math.max(1,q[0]));q[0]-=c;q[1]+=c}
+  const damp=air.damp*(1-HEAP.dries*Math.min(1,(f.coal||0)/150)),needs=B=>B.light*(1+1.5*damp*B.damp);let full=HEAP.at;for(const k in f.bed)if(f.bed[k][0]>.02&&BURNS[k].secs)full=Math.max(full,needs(BURNS[k])*HEAP.over);
+  for(const k in f.bed){const q=f.bed[k],B=BURNS[k],need=needs(B);
+    if(q[1]>0){const n=Math.max(1,q[1]),gone=Math.min(q[1],B.secs?dt*n/B.secs*(1+.8*air.wind*B.wind+1.4*air.rain*(big>1.5?.4:1)):q[1]);q[1]-=gone;f.coal=Math.min(HEAP.most,(f.coal||0)+gone*B.glow)}
+    // what only smoulders waits until there is room for its embers
+    if(q[0]>0&&h>=need&&(B.secs?h<full:(f.coal||0)<=HEAP.most-B.glow)){const c=Math.min(q[0],dt/B.slow*Math.min(1,.25+2*(h/need-1))*Math.max(1,q[0]));q[0]-=c;q[1]+=c}
     if(q[0]<.02&&q[1]<.004){delete f.bed[k]}}
   // embers last under a fire that is still burning, and fade once they're on their own
   f.coal=Math.max(0,(f.coal||0)-dt*(big>.25?.25:1)*(1+3*air.rain)*(1+.5*air.wind));return flame(f)}
@@ -253,7 +260,7 @@ export const MUD=240,masked=m=>1-.83*Math.sqrt(m);
 /* ---------------- food ---------------- */
 // a piece of food: {from: which animal, diet: what that animal ate, f: 1 fresh to 0 rotten, c: 0 raw, 1 cooked, 2 burnt}
 // HUNGER: seconds a full stomach lasts, doing nothing much. STARVE: share of your hit points a second once it is empty. Going without food must always take clearly longer to kill than going without water, as it does in life, even running all day
-export const HUNGER=2400,STARVE=.0008,FOODCAP=6,BASKETCAP=12,COOK=26,BURN=62;
+export const HUNGER=2400,STARVE=.0008,FOODCAP=12,BASKETCAP=24,COOK=26,BURN=62;
 const LASTS=[600,1500,3000];
 export const isGrub=p=>p.from==='grub';
 // Small things you can catch with your bare hands. n: what you call it. fill: how much of a stomach it is, where a handful of grubs is .16. bad: the chance that eating it raw makes you ill. quick: how often you get it once it's running
@@ -277,9 +284,11 @@ export const foodName=p=>isNut(p)?'Roasted '+THINGS[p.from].n:isGrub(p)?'Grubs':
 // What each kind eats is in humans.js. Seeds and shoots are found by eye from close by. Meat is found by smell, further off the older it is and the better the nose.
 // The distances are guesses, in metres. Living scavengers find a carcass from far further, but the smell of a piece this size soon thins out
 export const GREENS=[...Object.keys(SEEDS),'soakseed','shoot','fibre','cup','badcup'];
+// what you can put down besides that. Nobody eats it, and it lies there until somebody picks it up
+export const STUFF=['stick','log','stone','flint','bone','tusk','twigs','bark'];
 const seedy=k=>k in SEEDS||k==='soakseed';
 const fungal=k=>k==='cup'||k==='badcup';
-export const eats=(food='',p)=>fungal(p.k)?false:isNut(p)?/seed|anything/.test(food):p.k?seedy(p.k)?/seed|anything/.test(food):/plant|anything/.test(food):isBug(p)?/grub|insect|bug|anything/.test(food):/meat|scrap|anything|carr/.test(food);
+export const eats=(food='',p)=>fungal(p.k)||STUFF.includes(p.k)?false:isNut(p)?/seed|anything/.test(food):p.k?seedy(p.k)?/seed|anything/.test(food):/plant|anything/.test(food):isBug(p)?/grub|insect|bug|anything/.test(food):/meat|scrap|anything|carr/.test(food);
 export const reach=(p,nose=.3)=>isNut(p)?9:p.k?seedy(p.k)?9:7:isBug(p)?5:(8+30*nose*nose)*(1+1.2*(1-p.f))*(p.c?.8:1);
 export const pieces=kg=>Math.round(Math.min(30,Math.max(1,kg*.35)));
 
