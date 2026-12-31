@@ -6,7 +6,7 @@
 // Every face is made up from a number, like the rest of the body. None of them is meant to be anybody.
 const {sin,cos,abs,min,max,hypot,PI,sqrt,random}=Math,clamp=(v,a=0,b=1)=>min(b,max(a,v)),lerp=(a,b,t)=>a+(b-a)*t,smooth=t=>{t=clamp(t);return t*t*(3-2*t)},ss=(a,b,v)=>smooth((v-a)/(b-a)),gs=(v,s)=>Math.exp(-v*v/(s*s));
 
-import {mould,HAIRS,BEARDS} from './looks.js?v=1870300000';
+import {mould,HAIRS,BEARDS,PIC} from './looks.js?v=1870300000';
 /* ---------------- what a face can do ----------------
    in: inner brows up. down: brows down and together. out: outer brows up. cheek: cheeks up, as in a squint. nose: nose wrinkled, top lip up.
    jaw: mouth open. wide: corners pulled out and down, as in terror. part: lips drawn back off shut teeth. smile, frown: corners up or down. round: lips pushed forward */
@@ -61,18 +61,18 @@ export function shape(T,L,noise,C){
     else if(k==='frown'){const c=gs(a-.33,.14)*gs(y-LIP,.11)*F;Y=-.0105*c+.004*gs(z,.2)*gs(y+.45,.1)*F;Z=s*.002*c;X=.004*gs(z,.22)*gs(y+.62,.12)*F}
     else if(k==='round'){Z=-s*.0095*gs(a-.3,.2)*gs(y-LIP,.12)*F;X=.0075*gs(z,.36)*gs(y-LIP,.1)*F}
     return[X,Y,Z]};
-  const pos=[],col=[],uv=[],gl=[],idx=[],mv=MOVES.map(()=>[]),q=C('#000'),lipC=C('#7a3a30').lerp(L.skin,.45),deep=C('#1c0504'),gum=C('#4a1512');
-  const put=(x,y,z,lip)=>{const p=rest(x,y,z,lip),a=abs(z);pos.push(...p);uv.push(.31,.43);gl.push(lip>0&&lip<4?.2*open_(z):0);MOVES.forEach((k,i)=>mv[i].push(...shift(k,x,y,z,p,lip)));
+  const pos=[],col=[],uv=[],gl=[],fr=[],idx=[],pic=L.pic!==undefined,at=(x,y,z)=>{if(pic){uv.push(.5-z/PIC.wide,.5+y/PIC.wide);fr.push(ss(-.012,.022,x))}else uv.push(.31,.43)},mv=MOVES.map(()=>[]),q=C('#000'),lipC=C('#7a3a30').lerp(L.skin,.45),deep=C('#1c0504'),gum=C('#4a1512');
+  const put=(x,y,z,lip)=>{const p=rest(x,y,z,lip),a=abs(z);pos.push(...p);at(...p);gl.push(lip>0&&lip<4?.2*open_(z):0);MOVES.forEach((k,i)=>mv[i].push(...shift(k,x,y,z,p,lip)));
     const hr=max(beard(x,y,z)*.92*brd.cover,hairy(x,y,z)*cut.cover);q.copy(L.skin).multiplyScalar(.9+.16*noise(z*5+3,y*5));
     if(x>0){q.multiplyScalar(1-.5*gs(a-.4,.16)*gs(y-.1,.11));q.lerp(L.hair,.85*gs(y-.275-.02*gs(a-.45,.2),.05)*ss(.07,.15,a)*ss(.72,.56,a));q.lerp(lipC,.8*max(gs(y+.36,.035),gs(y+.43,.045))*ss(.36,.28,a));q.multiplyScalar(1-.4*gs(y+.23,.035)*gs(a-.09,.06))}
     if(hr>0)q.lerp(C('#000').copy(L.hair).multiplyScalar(.65+.8*noise(z*16+x*3,y*5)),hr);if(lip!==undefined&&x>0&&lip>0&&lip<4)q.lerp(lip===2?deep:gum,min(1,open_(z)*2.2));col.push(q.r,q.g,q.b)};
   for(const r of ROWS){const y=r[0]??r,R=sqrt(max(0,1-y*y));for(let i=0;i<=AROUND;i++){const w=i/AROUND*2*PI-PI,a=w-.66*sin(w);put(R*cos(a),y,R*sin(a),r[1])}}
   const W=AROUND+1;for(let j=0;j<ROWS.length-1;j++)for(let i=0;i<AROUND;i++){const a=j*W+i,c=a+W;idx.push(a,a+1,c,a+1,c+1,c)}
   // teeth, behind the lips and out of sight until they are drawn back. The bottom row goes with the jaw. Good ones: nobody had sugar
-  const skinN=pos.length/3;for(const top of[1,0]){const n=top?10:10,wd=top?.0062:.0055,e=top?-.0525:-.0395,g=top?-.0385:-.054;for(let i=0;i<n;i++){const zc=(i-(n-1)/2)*wd,c=abs(i-(n-1)/2),st=pos.length/3;for(const[u,h]of[[-1,0],[0,0],[1,0],[-1,1],[0,1],[1,1]]){const z=zc+u*wd*.47,x=(top?.0735:.0705)-z*z*22-(u?.0009:0),y=(h?e+(top?.0016*(c>2)+(u?.0008:0):-(u?.0006:0)):g),p=[x,y,z];pos.push(...p);uv.push(.31,.43);gl.push(.62);q.set('#cfc09a').multiplyScalar((u?.55:.95)*(h?1:.7)*(1-.05*c));col.push(q.r,q.g,q.b);
+  const skinN=pos.length/3;for(const top of[1,0]){const n=top?10:10,wd=top?.0062:.0055,e=top?-.0525:-.0395,g=top?-.0385:-.054;for(let i=0;i<n;i++){const zc=(i-(n-1)/2)*wd,c=abs(i-(n-1)/2),st=pos.length/3;for(const[u,h]of[[-1,0],[0,0],[1,0],[-1,1],[0,1],[1,1]]){const z=zc+u*wd*.47,x=(top?.0735:.0705)-z*z*22-(u?.0009:0),y=(h?e+(top?.0016*(c>2)+(u?.0008:0):-(u?.0006:0)):g),p=[x,y,z];pos.push(...p);at(-9,y,z);gl.push(.62);q.set('#cfc09a').multiplyScalar((u?.55:.95)*(h?1:.7)*(1-.05*c));col.push(q.r,q.g,q.b);
         MOVES.forEach((k,m)=>mv[m].push(...(k==='jaw'&&!top?[.5*(y+.012),-.5*(x+.004),0]:[0,0,0])))}
       for(const a of[0,1])idx.push(...(top?[st+a,st+a+1,st+a+3,st+a+1,st+a+4,st+a+3]:[st+a,st+a+3,st+a+1,st+a+1,st+a+3,st+a+4]))}}
-  const g=new T.BufferGeometry,A=(v,n)=>new T.Float32BufferAttribute(v,n);g.setIndex(idx);g.setAttribute('color',A(col,3));g.setAttribute('uv',A(uv,2));g.setAttribute('gl',A(gl,1));
+  const g=new T.BufferGeometry,A=(v,n)=>new T.Float32BufferAttribute(v,n);g.setIndex(idx);g.setAttribute('color',A(col,3));g.setAttribute('uv',A(uv,2));g.setAttribute('gl',A(gl,1));if(pic)g.setAttribute('fr',A(fr,1));
   // the light has to follow each movement too, or a wrinkle would not show
   const lit=P=>{const h=new T.BufferGeometry;h.setIndex(idx);h.setAttribute('position',A(P,3));h.computeVertexNormals();const n=h.attributes.normal.array;const same=L_=>{let x=0,y=0,z=0;for(const i of L_){x+=n[i*3];y+=n[i*3+1];z+=n[i*3+2]}const l=hypot(x,y,z)||1;for(const i of L_){n[i*3]=x/l;n[i*3+1]=y/l;n[i*3+2]=z/l}};for(let j=1;j<ROWS.length-1;j++)same([j*W,j*W+AROUND]);same([...Array(W).keys()]);same([...Array(W).keys()].map(i=>skinN-W+i));return n};
   const n0=lit(pos);g.setAttribute('position',A(pos,3));g.setAttribute('normal',A([...n0],3));g.morphTargetsRelative=true;g.morphAttributes.position=mv.map(v=>A(v,3));g.morphAttributes.normal=mv.map(v=>{const n=lit(pos.map((p,i)=>p+v[i]));return A([...n].map((c,i)=>c-n0[i]),3)});return g}
