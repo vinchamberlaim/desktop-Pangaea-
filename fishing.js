@@ -120,7 +120,7 @@ export function fishing(G){
   function stop(){if(!cast)return;wor.remove(cast.o,cast.l);cast.l.geometry.dispose();cast=null}
   function pull(){const c=cast;if(!c)return;const d=D(),e=me();G.sound('splash',2,.5,[c.x,wl(c.x,c.z),c.z]);if(!(c.bite>0)){stop();return G.got('Nothing on it')}
     const real=G.nearL().filter(b=>live(b)&&len(b)>=c.R.size[0]&&len(b)<=c.R.size[1]&&hypot(b.x-c.x,b.z-c.z)<1.5*M).sort((a,b)=>hypot(a.x-c.x,a.z-c.z)-hypot(b.x-c.x,b.z-c.z))[0],id=real?.id||unseen(salt(c.x,c.z),c.R.size),L=real?len(real):ROW[id][2];d.baited=max(0,d.baited-1);G.wash(c.x,c.z,.6);stop();
-    if(random()<landing(c.R,L,lv())){fished(c.x,c.z);const got=real?grab(real):haul(id);if(got)G.gest?.('reel>prize:food0',2);if(dulled(L))G.got((got?'+ '+id+'. ':'')+'That was the end of the hook')}
+    if(random()<landing(c.R,L,lv())){fished(c.x,c.z);const got=real?grab(real):haul(id);if(got)G.gest?.('reel>prize:fish',2);if(dulled(L))G.got((got?'+ '+id+'. ':'')+'That was the end of the hook')}
     else{G.practise(1);if(L>.7&&random()<c.R.snap){G.use(c.k);if(c.k==='rod')G.give('stick');plain();G.got('Something big. The line has snapped')}else if(L>.5&&random()<c.R.lose||dulled(L)){gear().hook=-1;gear().w=0;G.got('It got away, and the hook has snapped')}else G.got('It got away')}G.touch()}
   function fish(dt,e){const c=cast;if(!c)return;const d=D();if(d.held!==c.k||!d.bag[c.k]||e.lie||e.up||e.face||e.held||hypot(c.x-e.x,c.z-e.z)*U>c.R.cast+2.5||!G.hands())return stop();c.t+=dt;
     if(c.bite>0){if((c.bite-=dt)<=0){c.bite=0;if(random()<.6)d.baited=max(0,d.baited-1);if(!(d.baited>0)&&!(d.baited=bait())){stop();G.got('Something has had what was on it');G.touch();return}again(c)}}
@@ -154,7 +154,7 @@ export function fishing(G){
   // what stands in front of you in the water
   function at(o){const there=()=>TR().includes(o),L=[],B=D().bag;if(o.k===3)return L;
     if(o.k===1){L.push(act('Pull the line in','*',1.6,'grab:reel',()=>{if(!there())return;const L=o.food.length?ROW[o.food[0].from]?.[2]||.3:0;if(L&&!empty(o))return;const got=G.give('line');if(L&&!o.food.length&&gear().hook>=0&&dulled(L))G.got('That was the end of the hook');if(got&&!o.food.length)lift(o)}));return L}
-    if(o.food.length)L.push(act('Take the fish out','*',1.2,'grab:pick:food0',()=>{if(there())empty(o)},{now:1,auto:G.foodRoom()>0}));
+    if(o.food.length)L.push(act('Take the fish out','*',1.2,'grab:pick:fish',()=>{if(there())empty(o)},{now:1,auto:G.foodRoom()>0}));
     if((!o.k||o.k===4)&&!(o.n>0)&&baitOf())L.push(act('Put some bait in','food',1,'grab:put:food0',()=>{if(there()&&!(o.n>0)){o.n=bait();G.touch()}},{auto:D().food.length>G.spareFood}));
     // built better where it stands
     if(!o.u&&(o.k===2||o.k>3)&&lv()>1){const Q=[0,0,F.better.wall,0,F.better.pool,F.better.weir][o.k],q=Q.stone?'stone':'fibre',n=Q[q];if((G.kit()[q]||0)>=n)L.push(act(o.k===2?'Pile it higher':o.k===4?'Line the pool':'Weave the stakes',q,8,'mud:'+(q==='stone'?'lay:stone':'weave:fibre:stick'),()=>{if(!there()||o.u||(G.kit()[q]||0)<n)return;G.use(q,n);o.u=1;show(o);G.practise(2);G.touch()},{now:1}))}
