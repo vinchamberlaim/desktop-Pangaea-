@@ -2,8 +2,8 @@
 // It only watches the page, so nothing else has to know about it. Whatever turns up in #msg, #got and #say is read when Read aloud is on, and gets a picture whether it's on or not.
 // A new way to die or a new warning needs a line in SIGNS, and a new thing to do needs one in DEEDS: node tools/test-aloud.mjs says which have none.
 // It reads out what is on the screen and never more, so it gives nothing away that the game keeps to itself.
-import {pics} from './wheel.js?v=1859300000';
-import {THINGS,CRITTERS} from './rules.js?v=1859300000';
+import {pics} from './wheel.js?v=1860300000';
+import {THINGS,CRITTERS} from './rules.js?v=1860300000';
 
 export const DRAW={
   jaws:'M3 5c5-2 12-2 18 1l-1 4-2.500-1.500L16 11l-2.500-2.500L11 11 8.500 8.500 6 11 3.500 9zM4 19c5 1.500 11 1 16-2l-1.500-3-2.500 1.500-2-2-2.500 2.500-2.500-2.500L6.500 16 4 14.500z',
