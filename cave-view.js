@@ -1,7 +1,7 @@
 // Drawing a cave: the hole in the hillside, the rock inside, the dark, and what is lying and crawling about in there. Where the caves are and their shape is in caves.js.
 // Only one is ever drawn: they are far enough apart that you can't see two.
 import * as T from 'three';
-import {shut} from './caves.js?v=1851300000';
+import {shut} from './caves.js?v=1852300000';
 const {hypot,min,max,abs,sqrt,sin,cos,PI,floor,random}=Math,M=1/22,SZ=96;
 const lerp=(a,b,t)=>a+(b-a)*t,clamp=(v,a=0,b=1)=>min(b,max(a,v)),smooth=t=>{t=clamp(t);return t*t*(3-2*t)};
 
@@ -9,11 +9,14 @@ const lerp=(a,b,t)=>a+(b-a)*t,clamp=(v,a=0,b=1)=>min(b,max(a,v)),smooth=t=>{t=cl
    Daylight fades with the distance from the mouth, for everything that is in the cave and nothing that isn't. Fires and torches are left alone, so they light it up.
    The change goes into three.js's own lighting text, so it has to be made before the first material is drawn. */
 const tex=new T.DataTexture(new Uint16Array(SZ*SZ*4),SZ,SZ,T.RGBAFormat,T.HalfFloatType);tex.magFilter=tex.minFilter=T.LinearFilter;tex.needsUpdate=true;
-const U={cvT:{value:tex},cvB:{value:new T.Vector4(0,0,1,0)},cvY:{value:0},cvM:{value:new T.Matrix4}};
-export const CUTGL=`uniform sampler2D cvT;uniform vec4 cvB;uniform float cvY;
+const U={cvT:{value:tex},cvB:{value:new T.Vector4(0,0,1,0)},cvY:{value:0},cvM:{value:new T.Matrix4},cvP:{value:Array.from({length:6},()=>new T.Vector4(0,0,0,0))}};
+// pits that people have dug, as [x, z, cos, sin] of the way they lie, nearest first. The ground isn't drawn over them. Half a pit is a metre: see traps.js
+export const cutPits=L=>U.cvP.value.forEach((v,i)=>L[i]?v.set(...L[i]):v.set(0,0,0,0));
+export const CUTGL=`uniform sampler2D cvT;uniform vec4 cvB;uniform float cvY;uniform vec4 cvP[6];
+bool pitCut(vec2 p){for(int i=0;i<6;i++){vec4 b=cvP[i];if(b.z==0.&&b.w==0.)continue;vec2 q=p-b.xy;if(max(abs(q.x*b.z-q.y*b.w),abs(q.x*b.w+q.y*b.z))<${M.toFixed(5)})return true;}return false;}
 vec4 cvAt(vec2 p){if(cvB.w<.5)return vec4(0.,-1.,0.,0.);vec2 q=(p-cvB.xy)/cvB.z;if(max(abs(q.x),abs(q.y))>.98)return vec4(0.,-1.,0.,0.);vec4 c=texture2D(cvT,q*.5+.5);c.x+=cvY;return c;}
-bool cvCut(vec2 p,float h){vec4 c=cvAt(p);return c.y>.035&&h>c.x+.0006&&h<c.x+c.z*sqrt(c.y)-.0012;}`;
-export const cutUniforms=s=>Object.assign(s.uniforms,{cvT:U.cvT,cvB:U.cvB,cvY:U.cvY});
+bool cvCut(vec2 p,float h){if(pitCut(p))return true;vec4 c=cvAt(p);return c.y>.035&&h>c.x+.0006&&h<c.x+c.z*sqrt(c.y)-.0012;}`;
+export const cutUniforms=s=>Object.assign(s.uniforms,{cvT:U.cvT,cvB:U.cvB,cvY:U.cvY,cvP:U.cvP});
 {const C=T.ShaderChunk,put=(k,a,b)=>{if(!C[k].includes(a))console.error('cave light: '+k);C[k]=C[k].replace(a,b)};
   C.lights_pars_begin=`#define CAVES\n${CUTGL}\nuniform mat4 cvM;float cvK=1.,cvS=1.;
   void cvLight(vec3 v){
