@@ -4,8 +4,8 @@
 //
 // How sure is this? Resin salves on wounds have been tested in modern trials and do help (see maim.js). The soft flesh of some tree fungi was pressed on cuts to stop bleeding for centuries; that the pale crusts here would do the same is a guess.
 // Fat has been in salves for as long as there have been any, with little to show that fat alone does much. The orange fungus does nothing. Rotten wood in a wound is as bad an idea as it sounds. Every number is a guess.
-import {THINGS} from './rules.js?v=1853300000';
-import {RESIN} from './maim.js?v=1853300000';
+import {THINGS} from './rules.js?v=1854300000';
+import {RESIN} from './maim.js?v=1854300000';
 const {hypot,min,max,random}=Math,M=1/22;
 /* of: what it is made of, in the bag. n: what people call it. how: what you do with it. clean: what it leaves of the chance that a cut goes bad. clot: what it leaves of the bleeding. dirt: what it puts in. art: which old cave painting shows it, if any
    New ones go on the end, as their place in the list goes between phones and into paintings */
@@ -39,8 +39,10 @@ export function remedies(G){
   const wants=i=>D().cuts.some(c=>c.on!==CURES[i].k)||G.stumps().some(o=>i===0?!(o.r>.4):o.on!==CURES[i].k),bleeds=()=>[...D().cuts,...G.stumps()].some(c=>c.b>.08);
   function put(i,ok){const was=bleeds();for(const c of D().cuts)onCut(c,i,ok);for(const o of G.stumps())onStump(o,i,ok);if(was&&CURES[i].clot<.5){G.tell('The bleeding is slowing.',4000);learn(i)}G.touch()}
   const near=n=>{const e=G.me();return G.crew().find(p=>p.n===n&&hypot(p.x-e.x,p.z-e.z)<2.6*M)};
+  // what he puts on by himself: only what he already believes in, once on each wound. Rotten wood is left for you to pick
+  const byHand=(i,q)=>known(i)&&q.k!=='punk'&&(q.clot<.5?D().cuts.some(c=>c.b>.08&&!(c.had||'').includes(i))||G.stumps().some(o=>o.b>.08&&o.on!==q.k):D().cuts.some(c=>!(c.had||'').replace('1',''))||G.stumps().some(o=>i===0?!(o.r>.4):!o.on&&!(o.r>0)));
   function options(){const L=[],e=G.me();if(!e||!G.hands())return L;
-    CURES.forEach((q,i)=>{const k=has(i);if(!k||!(known(i)||inHand(i)))return;if(wants(i))L.push({n:word(i,'it'),w:inHand(i)?k:'*',f:()=>G.act('Putting it on',3,'mud',()=>{if(!D().bag[k])return;G.use(k);put(i,known(i));G.practise('mend',1.5)})})});
+    CURES.forEach((q,i)=>{const k=has(i);if(!k||!(known(i)||inHand(i)))return;if(wants(i))L.push({n:word(i,'it'),w:inHand(i)?k:'*',...(byHand(i,q)?{first:2,auto:1,down:1}:{}),f:()=>G.act('Putting it on',3,'mud',()=>{if(!D().bag[k])return;G.use(k);put(i,known(i));G.practise('mend',1.5)})})});
     if(G.down())return L;
     for(const p of G.crew().filter(p=>hypot(p.x-e.x,p.z-e.z)<1.9*M).slice(0,2))CURES.forEach((q,i)=>{const k=has(i);if(!k)return;
       if(p.maim?.hurt&&(known(i)||inHand(i)))L.push({n:word(i,p.name+'’s wound'),w:inHand(i)?k:'*',f:()=>G.act('Putting it on',3,'mud',()=>{if(!near(p.n)||!D().bag[k])return;G.use(k);G.send('aid',p.n,'on',i,known(i)?1:0);G.practise('mend',3)})});
