@@ -10,8 +10,8 @@
 // How sure is this? The patterns are real: dots, zigzags, nested curves and spirals are what people see in trance, and Lewis-Williams and Dowson (1988) argued that much cave art began with them. That is still disputed.
 // That any fungus of the time did this to a person is a guess: none is known. It is a little cup and not a mushroom, because the oldest known mushrooms are about 100 million years too young.
 // chance(), outcome() and inspire() can be run with no page: tools/test-trance.mjs
-import {echoes} from './echoes.js?v=1855300000';
-import {MAKE,OILS,WICKS,RUB,THINGS,spotLuck,lacking} from './rules.js?v=1855300000';
+import {echoes} from './echoes.js?v=1856300000';
+import {MAKE,OILS,WICKS,RUB,THINGS,spotLuck,lacking} from './rules.js?v=1856300000';
 const {sin,cos,PI,hypot,min,max,abs,floor,random,exp}=Math,clamp=(v,a=0,b=1)=>min(b,max(a,v)),smooth=t=>{t=clamp(t);return t*t*(3-2*t)},lerp=(a,b,t)=>a+(b-a)*t;
 
 /* ---------------- the numbers, all of them guesses and easy to change ---------------- */
@@ -26,7 +26,7 @@ export function chance({trips=0,dance=0,others=0,fire=0,wall=0,mask=0,bones=0,be
 export function outcome(o,have,r=random){if(r()<chance(o)){const L=[['idea',have.idea?6:0],['place',have.place?2.5:0],['brave',2.5],['journey',3]];let q=r()*L.reduce((s,l)=>s+l[1],0);for(const[k,w]of L)if((q-=w)<0)return k;return'brave'}
   return r()<.1+(o.hurt?.2:0)+(o.dark&&!o.others?.15:0)?'bad':''}
 // Everything this person has the things, the tools and the skill for, and has never done: [name, the pieces, how much skill it asks]. lv: skill levels
-const DULL=['twigs','heap','split'];
+const DULL=['twigs','heap','split','stonepile','logpile'];
 export function inspire(bag,lv,done){const L=[],seen=new Set;
   for(const r of MAKE){if(r.up||DULL.includes(r.k)||done[r.k]||seen.has(r.k)||lacking(r,bag)||r.without&&bag[r.without]||r.with&&!bag[r.with]||bag[r.k]>=THINGS[r.k]?.cap)continue;const S=Object.entries({art:r.art||0,fire:r.tend||0,...r.skill});if(!S.every(([k,n])=>(lv[k]||0)>=n))continue;seen.add(r.k);L.push([r.k,[...Object.keys(r.need),...Object.keys(r.have)],S.reduce((s,[,n])=>s+n,0)])}
   if(!done.rub&&bag.firesticks&&bag.tinder&&(lv.fire||0)>=RUB.from)L.push(['rub',['firesticks','tinder'],2]);
