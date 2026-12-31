@@ -127,6 +127,8 @@ export function hearthShape({lump,paint,fuse},g){const O=[],C=['#6b665f','#7a746
 export function build(G){
   const {list,ht,inside,solid,trees,mesh}=G;let ver=0,hold=new Map,cells=null,rooms=new Map,at_=0;
   const bottom=o=>o.y??ht(o.x,o.z),low=(x,z,a)=>{let l=9,h=-9;for(const i of[-1,1])for(const j of[-1,1]){const[u,v]=ALONG(a),[p,q]=OUT(a),X=x+(u*i+p*j)*S/2*M,Z=z+(v*i+q*j)*S/2*M,e=ht(X,Z);l=min(l,e);h=max(h,e)}return[l,h]};
+  // whether it stands on the ice of a lake, and not on something that does. ht and wet are given to this file with the ice as ground
+  const onIce=o=>!['floor','roof','ladder'].includes(kind(o).k)&&!!G.iced?.(o.x,o.z)&&bottom(o)-ht(o.x,o.z)<.55*M;
   // everything is looked up by square metre or so, and worked out again only when something is built or falls
   const CELL=3*M,key=(x,z)=>floor(x/CELL)*8192+floor(z/CELL);
   function grid(){if(cells)return cells;cells=new Map;for(const o of list())for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++){const k=key(o.x+i*CELL,o.z+j*CELL),a=cells.get(k);a?a.push(o):cells.set(k,[o])}return cells}
@@ -160,7 +162,7 @@ export function build(G){
   const before=(o,x,z)=>local(o,x,z);
   /* ---------------- what holds what up ---------------- */
   // 1 is on the ground. Each step out over nothing costs some, and under .2 it falls. The same pieces give the same answer on every phone
-  function weigh(L=list()){const h=new Map(L.map(o=>[o,0])),grounded=o=>{const k=kind(o).k,g=bottom(o)-ht(o.x,o.z);return k==='base'||k==='leanto'||k==='fence'||k==='stakes'||k!=='floor'&&k!=='roof'&&k!=='ladder'&&g<.55*M};
+  function weigh(L=list()){const h=new Map(L.map(o=>[o,0])),grounded=o=>{const k=kind(o).k,g=bottom(o)-ht(o.x,o.z);return k==='base'||k==='leanto'||k==='fence'||k==='stakes'||k!=='floor'&&k!=='roof'&&k!=='ladder'&&g<.55*M||!!o.ic};
     const near_=(a,b)=>abs(a-b)<.3*M,decks=L.filter(o=>['base','floor'].includes(kind(o).k)),walls=L.filter(o=>['wall','door','corner','lean'].includes(kind(o).k)||isLog(o)||isLaid(o)&&whole(o)),roofs=L.filter(o=>kind(o).k==='roof');
     for(const o of L)if(grounded(o))h.set(o,1);
     for(let n=0,more=true;more&&n<40;n++){more=false;for(const o of L){const k=kind(o).k,Y=bottom(o);let b=h.get(o);if(b>=1)continue;const on=(q,c)=>{const v=(h.get(q)||0)-c;if(v>b+1e-6)b=v};
@@ -223,6 +225,7 @@ export function build(G){
     else{if(Y-g<.55*M){for(const[x,z,a]of k==='leanto'||k==='stakes'?[[s.x,s.z,s.a]]:wallsOf(s)){const[u,v]=ALONG(a);if(G.wet(x,z)>ht(x,z)-.002)return false;let l=9,h=-9;const I=[-1,-.75,-.5,-.25,0,.25,.5,.75,1],cave=I.some(i=>clear(x+u*i*S/2*M,z+v*i*S/2*M));for(const i of I){const X=x+u*i*S/2*M,Z=z+v*i*S/2*M,e=ht(X,Z);if(cave&&!clear(X,Z)&&e>Y+.3*M)continue;l=min(l,e);h=max(h,e);for(const t of trees)if(hypot(t.x-X,t.z-Z)<t.r+.06*M)return false}
           // it needs ground it can stand on: about 1 up in 2 along. Anything steeper wants a base first
           if((s.y===null||abs(Y-g)<.02*M)&&(h-l)*U>1.15||(Y-l)*U>1.05)return false}}}
+    if(G.bears&&!G.bears(s))return false;
     const L=[...near(s.x,s.z,9*M),s];return(weigh(L).get(s)||0)>=.2}
   // the best place for piece p, for someone looking from E along dir. turn: how many times they have pressed Turn it
   function aim(p,e,E,dir,turn){const fx=-sin(e.yaw),fz=-cos(e.yaw);let b=null,bs=1.25;const k=PIECES[p].k,sort=PIECES[p].sort;
@@ -262,7 +265,7 @@ export function build(G){
   let drawn=-1,dx=9,dz=9;function show(c,shaking){if(drawn===ver&&!shaking&&max(abs(c.x-dx),abs(c.z-dz))<.35)return;if(drawn!==ver)ridge();drawn=ver;dx=c.x;dz=c.z;draw(c)}
   // how many of its ends are notched into another cabin wall that crosses it there, 0 to 2. Each makes both of them harder to push in
   const locked=o=>{if(!isCabin(o))return 0;const[u,v]=ALONG(o.a);let n=0;for(const i of[-1,1]){const x=o.x+u*i*S/2*M,z=o.z+v*i*S/2*M;if(by(x,z).some(q=>{if(q===o||!isCabin(q)||abs(cos(q.a-o.a))>.3||abs(bottom(q)-bottom(o))>.6*M)return false;const[c,d]=ALONG(q.a);return[-1,1].some(j=>same(x,z,q.x+c*j*S/2*M,q.z+d*j*S/2*M,.35))}))n++}return n};
-  return{changed,form,locked,firm:o=>1+.25*locked(o),whole,before,show,top,ceil,blocks,posts,weigh,falling,spots,fits,aim,room,closed,dry,near,bottom,kind,wallsOf,edgesOf,rest,by,
+  return{changed,onIce,form,locked,firm:o=>1+.25*locked(o),whole,before,show,top,ceil,blocks,posts,weigh,falling,spots,fits,aim,room,closed,dry,near,bottom,kind,wallsOf,edgesOf,rest,by,
     // the middle of a piece, for sounds, sparks and looking at it
     mid:o=>[o.x,bottom(o)+(['wall','door','corner','lean','leanto'].includes(kind(o).k)||isLog(o)?1:isLaid(o)?H/2*tallness(o):.2)*M,o.z],
     redraw:()=>{drawn=-1}}}
