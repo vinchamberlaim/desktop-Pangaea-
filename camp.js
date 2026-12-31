@@ -708,11 +708,14 @@ export function camp(G){
   // one mouthful of the sea is enough to know it by: after that it isn't offered
   function gulp(q,n){D.water=clamp(q.salt?D.water-THIRST.sea:D.water+n);if(q.salt){D.brine=1;got('Salt')}else{if(random()<q.g*(.5+n)&&!illIn&&!(ill>0))illIn=rnd(20,45);if(D.water>.97)got('That’s enough')}touch()}
   const sip=o=>{if(doing||!o||!(o.w>0))return;act('Drinking',1.5,'sip',()=>{const n=min(o.w,.5);if(!(n>0)||D.bowl!==o)return;o.w-=n;gulp(o,n*2*THIRST.drink)})};
+  // He sees to his own water (Vin): at the edge he drinks and fills his bowl, and at a fire he boils it. Finding water is the player's, he leaves the sea and fouled water alone, and nothing is ever said about which water is safe
+  const raw=o=>o?.w>.1&&!o.salt&&o.h<1&&o.g>BOIL.still,boils=e=>D.fires.some(f=>(f.fuel>0||f.coal>60)&&hypot(f.x-e.x,f.z-e.z)<3.5*M&&((f.rocks?.n||0)>=BOIL.stones||(kit().stone||0)>=BOIL.stones-(f.rocks?.n||0)));
   function watery(){const e=G.me(),L=[],o=D.bag.bowl?D.bowl:null,s=e&&!e.up&&!e.face?shore(e):null;
-    if(o?.w>0&&o.h<BOIL.scald){if(D.water<.97)L.push({n:'Drink from the bowl',w:'bowl',low:1,top:D.water<THIRST.low,auto:D.water<THIRST.low,f:()=>sip(o)});if(open_())L.push({n:'Wash the wound from the bowl',w:'bowl',f:()=>act('Washing it',3,'mud',()=>{if(D.bowl!==o||!(o.w>0))return;o.w=max(0,o.w-.5);bathe(o);practise('mend',1)})})}
+    if(o?.w>0&&o.h<BOIL.scald){if(D.water<.97)L.push({n:'Drink from the bowl',w:'bowl',low:1,...(q=>({top:q,auto:q}))(!o.salt&&D.water<(o.g<=BOIL.still?THIRST.want:o.g>BOIL.clear?0:e&&boils(e)?BOIL.parched:THIRST.low)),f:()=>sip(o)});if(open_())L.push({n:'Wash the wound from the bowl',w:'bowl',f:()=>act('Washing it',3,'mud',()=>{if(D.bowl!==o||!(o.w>0))return;o.w=max(0,o.w-.5);bathe(o);practise('mend',1)})})}
     if(!s){const q=e&&!e.up&&!e.face&&!e.lie&&(D.bag.axe||D.bag.stone)?icy(e):null;if(q)L.push({n:'Chop through the ice',w:D.bag.axe?'axe':'stone',top:D.water<THIRST.want,f:()=>chopIce(...q)});return L}
-    if(D.bag.bowl&&!(o?.w>.95&&o.h>0))L.push({n:o?.w>0?'Fill the bowl afresh':'Fill the bowl',w:'bowl',low:o?.w>0,f:()=>act('',1.2,'grab',()=>{if(!D.bag.bowl)return;const q=waterAt(...s);D.bowl={w:1,h:0,...q,m:q.g};D.held='bowl';snd('splash',.5);touch()})});
-    if(D.water<.95&&!(D.brine&&G.salt(...s)))L.push({n:'Drink',nh:1,low:1,top:D.water<THIRST.want,auto:D.water<THIRST.low&&!G.salt(...s),f:()=>{snd('splash',.35);act('Drinking',1.5,'grab',()=>gulp(waterAt(...s),THIRST.drink))}});
+    const at=waterAt(...s),fit=!at.salt&&at.g<BOIL.clear;
+    if(D.bag.bowl&&!(o?.w>.95&&o.h>0))L.push({n:o?.w>0?'Fill the bowl afresh':'Fill the bowl',w:'bowl',low:o?.w>0,...(fit&&!(o?.w>.1)&&{now:1,auto:1}),f:()=>act('',1.2,'grab',()=>{if(!D.bag.bowl)return;const q=waterAt(...s);D.bowl={w:1,h:0,...q,m:q.g};D.held||='bowl';snd('splash',.5);touch()})});
+    if(D.water<.95&&!(D.brine&&G.salt(...s)))L.push({n:'Drink',nh:1,low:1,top:D.water<THIRST.want,auto:fit&&D.water<(at.g<BOIL.running?THIRST.want:THIRST.low),f:()=>{snd('splash',.35);act('Drinking',1.5,'grab',()=>gulp(waterAt(...s),THIRST.drink))}});
     if(open_())L.push({n:'Wash the wound',f:()=>act('Washing it',3,'mud',()=>bathe(waterAt(...s)))});return L}
   // something has broken your skin. Deep wounds and shallow ones go bad alike: it is what gets in that matters
   function cut(d,g,k,l){if(D.cuts.length>=WOUND.most){const c=D.cuts.reduce((a,b)=>b.d<a.d?b:a);c.d=min(1,max(c.d,d)+min(c.d,d)*.25);c.g=max(c.g,g);c.w=-1e9;c.on=c.had='';c.was=0;c.b=min(BLEED.most,(c.b||0)+bleeding(k,d));if(k)c.k=k;if(l)c.l=l;c.r=0}else D.cuts.push({...newWound(d,g),k:k||'graze',b:bleeding(k,d),...(l?{l}:{})});dirty=1}
@@ -907,7 +910,11 @@ export function camp(G){
       const lit=f.fuel>0,hotNow=()=>flame(f)+coalHeat(f.coal),size=()=>Object.values(f.bed).reduce((s,q)=>s+q[0]+q[1],0);
       if(over?.f===f)return[opt('Take it out of the fire',()=>pull())];
       // stones heated here and dropped in a bowl of water
-      if(D.bowl?.w>.1&&b.bowl){const q=f.rocks;if(q&&q.t>.25)L.push(opt('Drop the hot stones in the water',()=>act('',2.2,'grab',()=>{const r=f.rocks,o=D.bowl;if(!r||!o||!D.bag.bowl)return;f.rocks=null;o.h=heated(o.h||0,r.t);if(o.h>=1)o.g=0;snd('splash',1,.6);snd('crackle',1);let back=0;for(let i=0;i<r.n;i++)if(random()>=BOIL.crack)back++;if(back)D.bag.stone=min(THINGS.stone.cap,(D.bag.stone||0)+back);D.held='bowl';touch()}),0,'bowl'));else if(!q&&b.stone>=BOIL.stones&&lvF()>=BOIL.tend&&(lit||f.coal>60))L.push(opt('Heat some stones',()=>{if((D.bag.stone||0)<BOIL.stones)return;use('stone',BOIL.stones);f.rocks={n:BOIL.stones,t:0};swing=.6;snd('knock',.5);findT=0},0,'bowl'))}
+      {const q=f.rocks,have=q?.n||0,short=BOIL.stones-have,o=b.bowl?D.bowl:null,want=raw(o);
+        // stones that have been used go back in the fire, so that they are there and hot the next time. When one cracks, another is put in from what is in reach
+        const top_=()=>{const a=min(BOIL.stones-(f.rocks?.n||0),kit().stone||0);if(a>0){use('stone',a);f.rocks={n:(f.rocks?.n||0)+a,t:have?min(f.rocks?.t||0,.5):0};snd('knock',.5)}};
+        if(short<1&&q.t>.25&&o?.w>.1)L.push({...opt('Drop the hot stones in the water',()=>act('',2.2,'grab',()=>{const r=f.rocks,o=D.bowl;if(!D.fires.includes(f)||!r||!o||!D.bag.bowl)return;o.h=heated(o.h||0,r.t);if(o.h>=1)o.g=0;snd('splash',1,.6);snd('crackle',1);let n=0;for(let i=0;i<r.n;i++)if(random()>=BOIL.crack)n++;f.rocks=n?{n,t:0}:null;top_();D.held||='bowl';bump(f);touch()}),0,'bowl'),now:want,auto:want&&q.t>=BOIL.ready,low:!want});
+        else if(short>0&&(near_.stone||0)>=short&&(lit||f.coal>60))L.push({...opt('Put stones in the fire',()=>{if(!D.fires.includes(f))return;top_();swing=.6;findT=0;bump(f);touch()},0,'stone'),now:1,auto:want})}
       // Something hot against what's laid there. It takes or it doesn't
       const hold_=(h,t)=>{f.src=h;f.srcT=t;mine.set(f,'light');bump(f)};
       if(f.bank)L.push(opt('Rake the ash off',()=>act('',2.4,'touch',()=>wake(f)),0,'*'));
