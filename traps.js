@@ -51,19 +51,21 @@ export function traps(K){const {G,data,T,wor,mat,M_=M}=K,P=TRAP.pit,look=new Wea
   // a pit is made to fit the ground it is in, so that its edge lies on the slope
   function pitMesh(o){const n=6,h=P.half,d=depth(o)*U,L=[],y0=raw(o.x,o.z),c=cos(o.a||0),s=sin(o.a||0),Y=(u,v)=>(raw(o.x+(u*c+v*s)*M,o.z+(-u*s+v*c)*M)-y0)*U,q=(a,b,e,f)=>L.push(...a,...b,...e,...a,...e,...f),C=[],col=(k,m)=>{const w=new T.Color(k);for(let i=0;i<6;i++){const j=m*(.86+.28*random());C.push(w.r*j,w.g*j,w.b*j)}};
     if(o.c){// sticks across it, with fern over them, lying a little proud of the ground
-      const G_=[];for(let i=0;i<9;i++){const u=-h+.12+i*.22;G_.push(K.rod(2.3,.02,'#6a4d33').rotateX(PI/2).translate(u,.03+Y(u,0),0))}for(let i=0;i<70;i++){const u=rnd(-1,1)*(h+.1),v=rnd(-1,1)*(h+.1);G_.push(K.paint(new T.ConeGeometry(.07,.6,4,1).scale(1,1,.2).rotateX(PI/2+rnd(-.1,.1)).rotateY(random()*6.3).translate(u,.05+Y(u,v)+random()*.04,v),['#59652f','#6b6636','#4b5729','#7a6f3f'][i%4],.3))}
+      const G_=[];for(let i=0;i<9;i++){const u=-h+.12+i*.22;G_.push(K.rod(2.3,.02,'#6a4d33').rotateX(PI/2).translate(u,.03,0))}for(let i=0;i<70;i++){const u=rnd(-1,1)*(h+.1),v=rnd(-1,1)*(h+.1);G_.push(K.paint(new T.ConeGeometry(.07,.6,4,1).scale(1,1,.2).rotateX(PI/2+rnd(-.1,.1)).rotateY(random()*6.3).translate(u,.05+random()*.04,v),['#59652f','#6b6636','#4b5729','#7a6f3f'][i%4],.3))}
       // a peg at each corner with a twist of pale fibre round it, so that you and your friends know where it is. It means nothing to an animal
-      for(const[u,v]of[[-1.2,-1.2],[1.2,-1.2],[1.2,1.2],[-1.2,1.2]]){G_.push(K.rod(.75,.022,'#8a6a45').translate(u,.33+Y(u,v),v),K.paint(new T.CylinderGeometry(.034,.034,.13,7).translate(u,.6+Y(u,v),v),'#e2cf98',.15))}return K.fuse(G_)}
+      for(const[u,v]of[[-1.2,-1.2],[1.2,-1.2],[1.2,1.2],[-1.2,1.2]]){G_.push(K.rod(.75,.022,'#8a6a45').translate(u,.33,v),K.paint(new T.CylinderGeometry(.034,.034,.13,7).translate(u,.6,v),'#e2cf98',.15))}
+      // made flat, and then laid over the lie of the land
+      const g=K.fuse(G_),p=g.attributes.position;for(let i=0;i<p.count;i++)p.setY(i,p.getY(i)+Y(p.getX(i),p.getZ(i)));return g}
     for(const[ax,az,bx,bz]of[[-1,-1,1,-1],[1,-1,1,1],[1,1,-1,1],[-1,1,-1,-1]])for(let i=0;i<n;i++){const t=i/n,t2=(i+1)/n,A=[(ax+(bx-ax)*t)*h,(az+(bz-az)*t)*h],B=[(ax+(bx-ax)*t2)*h,(az+(bz-az)*t2)*h],ya=Y(...A),yb=Y(...B);
       // the side, darker the further down, and a bank of loose earth round the top that hides where the ground was cut
       for(let j=0;j<3;j++){const f=j/3,g=(j+1)/3,y=(a,w)=>a+(-d-a)*w;q([A[0],y(ya,f),A[1]],[A[0],y(ya,g),A[1]],[B[0],y(yb,g),B[1]],[B[0],y(yb,f),B[1]]);col('#6d5238',.95-.2*j)}
       const out=(p,m)=>[p[0]*m,p[1]*m],r=.05+.05*((i*7)%3)/2;for(const[m1,h1,m2,h2]of[[1,0,1.12,r],[1.12,r,1.4,-.02]]){const a1=out(A,m1),b1=out(B,m1),a2=out(A,m2),b2=out(B,m2),z=(p,k)=>Y(...p)+k;q([a1[0],z(a1,h1),a1[1]],[b1[0],z(b1,h1),b1[1]],[b2[0],z(b2,h2),b2[1]],[a2[0],z(a2,h2),a2[1]]);col('#7d6044',1)}}
     q([-h,-d,-h],[-h,-d,h],[h,-d,h],[h,-d,-h]);col('#5a4430',.6);const g=new T.BufferGeometry;g.setAttribute('position',new T.BufferAttribute(new Float32Array(L),3));g.setAttribute('color',new T.BufferAttribute(new Float32Array(C),3));g.computeVertexNormals();
     if(!o.s)return g;const S=[g];for(let i=0;i<12;i++)S.push(K.paint(new T.CylinderGeometry(.004,.026,.62,6).rotateX(rnd(-.12,.12)).rotateZ(rnd(-.12,.12)).translate(-.6+.4*(i%4)+rnd(-.06,.06),-d+.27,-.55+.55*Math.floor(i/4)+rnd(-.06,.06)),i%2?'#c9a878':'#a98a5e',.15));return K.fuse(S)}
-  function show(o){hide(o);if(o.k===2){again();const m=new T.Mesh(pitMesh(o).scale(M,M,M),mat);m.position.set(o.x,raw(o.x,o.z),o.z);m.rotation.y=o.a||0;m.castShadow=m.receiveShadow=true;m.own=1;wor.add(m);K.live.set(o,m);G.press(o.x,o.z,P.half*1.2*M,1,1);G.blocked();return}
+  function show(o){hide(o);if(o.k===2){again();const m=new T.Mesh(pitMesh(o).scale(M,M,M),mat);m.position.set(o.x,raw(o.x,o.z),o.z);m.rotation.y=o.a||0;m.castShadow=m.receiveShadow=true;m.own=1;wor.add(m);K.live.set(o,m);G.press(o.x,o.z,P.half*1.2*M,1,1);G.blocked();G.replant();return}
     const m=K.show(o,o.k?'fall'+(o.g?1:0)+(o.st?1:0):'snare'+(o.st||0));if(o.k===1&&o.food[0]&&!o.st){const p=o.food[0],q=new T.Mesh(K.bait(p),mat);q.position.set(.08*M,.06*M,-.02*M);q.castShadow=true;m.add(q)}}
   function hide(o){const m=K.live.get(o);if(m?.own)m.geometry.dispose();K.hide(o)}
-  function gone(o){hide(o);const L=list(),i=L.indexOf(o);if(i>=0)L.splice(i,1);if(o.k===2){again();G.blocked()}K.dirty()}
+  function gone(o){hide(o);const L=list(),i=L.indexOf(o);if(i>=0)L.splice(i,1);if(o.k===2){again();G.blocked();G.replant()}K.dirty()}
 
   /* ---- something is in it ---- */
   const mineToo=o=>(o.by||G.myName())===G.myName();
@@ -157,11 +159,11 @@ export function traps(K){const {G,data,T,wor,mat,M_=M}=K,P=TRAP.pit,look=new Wea
   const stops=(x,z,X,Z,run)=>{if(!run&&holes.some(o=>o.c&&inPit(o,X,Z,P.half+.15)&&!inPit(o,x,z,P.half+.15)))return true;const o=at(x,z);if(!o||(o.g||1)<2)return false;const a=lit(o,x,z),b=lit(o,X,Z),m=P.half-.28;return[0,1].some(i=>abs(b[i])>m&&abs(b[i])>abs(a[i]))},shallow=(x,z)=>{const o=at(x,z);return!!o&&(o.g||1)<2};
   // where one may go. The ground under a pit has to be dry all the way down
   function fits(k,x,z){const D=data();if(!G.inside(x,z,2.85)||G.DEN.near.length&&G.DEN.at(x,z))return false;if(k!=='pit')return G.slope(x,z)<.6&&G.hw(x,z)>.002&&!at(x,z)&&!list().some(o=>hypot(o.x-x,o.z-z)<(o.k===2?1.7:.7)*M);
-    const deep=P.goes*P.deep*M;for(let i=0;i<9;i++){const X=x+(i%3-1)*1.3*M,Z=z+(Math.floor(i/3)-1)*1.3*M;if(G.hw(X,Z)<deep+.004||G.slope(X,Z)>.4||G.solid(X,Z,.006,.3))return false}
+    const deep=P.goes*P.deep*M;for(let i=0;i<9;i++){const X=x+(i%3-1)*1.3*M,Z=z+(Math.floor(i/3)-1)*1.3*M;if(G.hw(X,Z)<deep+.004||G.slope(X,Z)>.4||G.solid(X,Z,.03,.3))return false}
     return![...D.walls,...D.fires,...D.baskets,...D.beds,...D.racks,...D.piles,...list()].some(o=>hypot(o.x-x,o.z-z)<2.6*M)}
   function place(r,o){const k=/^deadfall/.test(r.k)?1:r.k==='pit'?2:0;Object.assign(o,{k,st:0,food:[],by:G.myName(),t:data().t});delete o.y;if(k===1)o.g=+r.k[8];if(k===2){o.g=1;o.c=0;o.s=0}list().push(o);show(o);K.practise('trap',1);G.blocked()}
   // word from a friend's phone about one, put right. False if it makes no sense
   function sane(d,m){const whole=(v,a,b)=>clamp(Math.floor(+v||0),a,b);d.k=whole(d.k,0,2);d.st=whole(d.st,0,3);d.a||=0;d.g=d.k===2?whole(d.g,1,P.goes):whole(d.g,0,1);d.left=clamp(+d.left||0,0,P.secs[1]);if(d.k===2){d.c=d.c&&d.g>=P.goes?1:0;d.s=d.s?1:0}else{delete d.c;delete d.s}if(typeof m.by==='string'&&m.by.length<=20)d.by=m.by;if(typeof m.kd==='string'&&Object.hasOwn(G.HUMANS,m.kd))d.kd=m.kd;if(d.st===2&&!d.kd)d.st=0;return d.food.length<2}
-  return{step,options,around,place,fits,show,hide,gone,again,dug,at,stops,shallow,hold:held_,held,sane,sig:o=>[o.k,o.st,o.g||0,o.c||0,o.s||0,o.kd||'',o.food.map(p=>(p.from||p.k)+p.c).join()].join('.'),holes,
+  return{on:(x,z)=>holes.some(o=>inPit(o,x,z,P.half+.12)),step,options,around,place,fits,show,hide,gone,again,dug,at,stops,shallow,hold:held_,held,sane,sig:o=>[o.k,o.st,o.g||0,o.c||0,o.s||0,o.kd||'',o.food.map(p=>(p.from||p.k)+p.c).join()].join('.'),holes,
     // for tests
     _:{hold,catches,drop,through,into,while_}}}
