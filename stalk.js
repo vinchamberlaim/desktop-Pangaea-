@@ -26,7 +26,7 @@ export function stalk(G){
   function stride(){const e=me();if(!e||e.dead||hw(e.x,e.z)<0)return;const sneak=e.st==='sneak';let snap=0;
     // a stick you could have seen and stepped round, or one under the leaves that you couldn't
     for(const o of G.loose())if(o.k==='stick'&&hypot(o.x-e.x,o.z-e.z)<.011)snap=1;
-    const dry=1-clamp(max(G.wetness(),G.rain()));if(!snap&&random()<.03*G.woodAt(e.x,e.z)*dry*(sneak?.5-.12*lvl():1))snap=1;
+    const dry=1-clamp(max(G.wetness(),G.rain()));if(!snap&&random()<.03*G.woodAt(e.x,e.z)*dry*(sneak?.5/(1+.5*lvl()):1))snap=1;
     if(snap){e.din=max(e.din||0,G.now()+.9);G.noise(e.x,e.z,.75);G.sound('twig',1,1,[e.x,ht(e.x,e.z)+.004,e.z])}}
 
   /* ---------------- fish ---------------- */
@@ -149,7 +149,7 @@ export function stalk(G){
   function step(dt){const e=me();if(!e||e.dead)return;e.st??='walk';const S=STANCE[e.st],wet=hw(e.x,e.z)<-.004;e.still=e.v<.006?(e.still||0)+dt:max(0,(e.still||0)-dt*4);
     if((t-=dt)<0){t=.15;const c=cover(e.x,e.z),low=e.st==='sneak'?1:0,k=lvl();e.cov=c;
       // how well lit you are, and how smoothly you move. What shows of you past leaves, trunks and rises is worked out for each animal, in seen.js
-      e.lit=G.light(e.x,e.z);e.poise=S.seen*(1-.08*k*low);e.noise=S.heard*(1-.13*k*low)*under(e.x,e.z)*FEET.bare*(G.rustle?.()??1)}
+      e.lit=G.light(e.x,e.z);e.poise=S.seen/(1+.1*k*low);e.noise=S.heard/(1+.2*k*low)*under(e.x,e.z)*FEET.bare*(G.rustle?.()??1)}
     if(e.st==='loud'){e.yell=(e.yell??.3)-dt;if(e.yell<=0){if(e.air>.14){e.air-=.085;e.yell=rnd(1.5,2.2);shout();if(wet)G.splash()}else e.yell=.8}}
     // you learn it by getting near things that don't know you're there
     if(e.st==='sneak'&&(sec+=dt)>1){sec=0;if(G.nearL().some(b=>!b.dead&&!b.bad&&!b.met&&!b.mine&&!b.sc&&!(b.tame>.3)&&b.pose!=='sleep'&&b.size>.02&&HUMANS[b.id]&&hypot(b.x-e.x,b.z-e.z)<HUMANS[b.id].at*M*1.15))G.practise()}}

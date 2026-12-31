@@ -66,7 +66,7 @@ const tight=o=>isHut(o)?HUT.tight:isTent(o)?TENT.tight:isLaid(o)?1:isLog(o)?.9+.
 export const LINTEL=['','log','slab'];
 const isRock=k=>k==='stone'||k==='stonedoor';
 const isLaid=o=>!!kind(o).laid,isCabin=o=>isLaid(o)&&!!kind(o).wood,whole=o=>isHut(o)?o.g>=HUT.stages:!isLaid(o)||o.g>=COURSES,tallness=o=>isLaid(o)?(o.g||1)/COURSES:1;
-export const strength=o=>kind(o).hp*(isLaid(o)||isHut(o)?o.g||1:isLog(o)?1+BETTER*(o.w||0):1)*(1+.25*min(3,o.s||0));
+export const strength=o=>kind(o).hp*(isLaid(o)||isHut(o)?o.g||1:isLog(o)?1+BETTER*(o.w||0):1)*(1+.25*(o.s||0));
 // slope: the most a base can level off, from its highest corner to its lowest, in metres. It never cuts into the ground: the highest corner sits on it and posts fill in below the rest
 export const LEVEL=1.5,TREAD=1.25;
 // how well a trunk holds a floor lashed to it: nothing under 18 cm through the radius or 6 m tall, all of it from 30 cm
@@ -325,7 +325,7 @@ export function build(G){
   const form=o=>{const k=kind(o).k;return isHut(o)?k+(o.g>1?min(HUT.stages,o.g):''):isCabin(o)?k+(floor((wrap(o.a)+2*PI+.013)/(PI/2))&1?'up':'')+(o.g>1?min(COURSES,o.g):''):isLaid(o)?k+(o.g>1?min(COURSES,o.g)+(k==='stonedoor'&&o.g>=COURSES?o.w>1?'2':'1':''):''):isLog(o)&&o.w?k+min(HEWN,o.w):k};
   function draw(c){const L=list().filter(o=>max(abs(o.x-c.x),abs(o.z-c.z))<1.7),n=new Map,put=(k,neat,x,y,z,a,sy=1,rx=0,rz=0)=>{const id=k+(neat?1:0);let im=ims.get(id),i=n.get(id)||0;if(!im||i>=im.cap){const cap=im?im.cap*2:24,w=new T.InstancedMesh(G.shape(k,neat),G.mat,cap);w.cap=cap;w.castShadow=w.receiveShadow=true;w.frustumCulled=false;for(let j=0;j<i;j++){im.getMatrixAt(j,m4);w.setMatrixAt(j,m4)}if(im){G.wor.remove(im);im.dispose()}G.wor.add(w);ims.set(id,im=w)}
       im.setMatrixAt(i,m4.compose(p3.set(x,y,z),q4.setFromEuler(e3.set(rx,a,rz,'YXZ')),s3.set(1,sy,1)));n.set(id,i+1)};
-    for(const o of L){const k=as(kind(o)),q=rows.get(o),Y=q?q.y:bottom(o),neat=q?q.neat:(o.s||0)>1,st=isLaid(o),lg=isLog(o),w=(q?q.worn():1-clamp(o.hp/strength(o)))*(st?.3:lg?.5:1),sh=(st?.3:1)*(q?q.shook():o.sh||0)*.03*sin(G.time()*40),t=EDGE.has(kind(o).sort)?w*.22+sh:w*.05+sh;
+    for(const o of L){const k=as(kind(o)),q=rows.get(o),Y=q?q.y:bottom(o),neat=q?q.neat:(o.s||0)>=2,st=isLaid(o),lg=isLog(o),w=(q?q.worn():1-clamp(o.hp/strength(o)))*(st?.3:lg?.5:1),sh=(st?.3:1)*(q?q.shook():o.sh||0)*.03*sin(G.time()*40),t=EDGE.has(kind(o).sort)?w*.22+sh:w*.05+sh;
       if(k==='ladder'){const g=ht(o.x,o.z),l=(Y-g)*U,f=l*.42,[u,v]=OUT(o.a),L=hypot(l,f);put(k,neat,o.x+u*f*M,g-.02*M,o.z+v*f*M,o.a,L,-Math.atan2(f,l));continue}
       if(q)put(form(o)+q.at,neat,o.x,Y,o.z,q.a,1,t,w*.03);else put(form(o),neat,o.x,Y,o.z,o.a,1,t,w*.03);
       // props from the trunk out to a floor that is lashed to it
@@ -341,7 +341,7 @@ export function build(G){
   // Log walls side by side in a line are drawn as one long log, and those that touch as level with each other, where the ground made them a hand higher or lower. at: its place in the row, for shapes(). a: they all face the same way, as the front and back of a log are the same
   let rows=new Map;const isWood=o=>isLog(o)||isCabin(o)||!!kind(o).deck,ends=o=>{const[u,v]=ALONG(o.a);return[-1,1].map(i=>[o.x+u*i*S/2*M,o.z+v*i*S/2*M])};
   function line(){rows=new Map;const L=list().filter(isWood);for(const o of L){if(rows.has(o))continue;const C=[o];rows.set(o,{});for(const p of C)if(!kind(p).deck)for(const e of ends(p))for(const q of by(...e))if(isWood(q)&&!kind(q).deck&&!rows.has(q)&&abs(bottom(q)-bottom(o))<.3*M&&ends(q).some(f=>same(...e,...f))){rows.set(q,{});C.push(q)}
-      const Y=C.map(bottom),lo=min(...Y),hi=max(...Y),y=hi-lo<.3*M?(lo+hi)/2:null;for(const p of C){let a=((p.a%PI)+PI)%PI;if(a>PI-.02)a-=PI;Object.assign(rows.get(p),{y:y??bottom(p),a,neat:(p.s||0)>1})}}
+      const Y=C.map(bottom),lo=min(...Y),hi=max(...Y),y=hi-lo<.3*M?(lo+hi)/2:null;for(const p of C){let a=((p.a%PI)+PI)%PI;if(a>PI-.02)a-=PI;Object.assign(rows.get(p),{y:y??bottom(p),a,neat:(p.s||0)>=2})}}
     const next=(o,i)=>{const q=rows.get(o),[u,v]=ALONG(q.a),x=o.x+u*i*S*M,z=o.z+v*i*S*M;return by(x,z).find(p=>p!==o&&rows.has(p)&&isLog(p)===isLog(o)&&!kind(p).deck===!kind(o).deck&&(p.w||0)===(o.w||0)&&same(p.x,p.z,x,z,.12)&&abs(sin(rows.get(p).a-q.a))<.03&&abs(rows.get(p).y-q.y)<.02*M)},tall=o=>o?isLog(o)||kind(o).deck?1:o.g||1:0;
     for(const o of L){if(next(o,-1))continue;const R=[o];for(let p=o;(p=next(p,1))&&R.length<200;)R.push(p);for(let i=0;i<R.length;i+=ROW){const T=R.slice(i,i+ROW),neat=T.some(p=>rows.get(p).neat);T.forEach((p,k)=>{const q=rows.get(p),me=tall(p);q.neat=neat;/* what shakes or pushes over one of them moves the logs all along */q.worn=()=>T.reduce((s,p)=>s+1-clamp(p.hp/strength(p)),0)/T.length;q.shook=()=>max(...T.map(p=>p.sh||0));q.at='@'+[T.length,k,min(me,tall(T[k-1])),min(me,tall(T[k+1]))].join(',')})}}
     for(const q of rows.values())q.at??=''}
