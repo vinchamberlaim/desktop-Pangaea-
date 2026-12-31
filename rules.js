@@ -67,6 +67,7 @@ export const MAKE=[
   {k:'mask',n:'Bark mask',need:{bark:2,bone:1,fibre:3},have:{knife:1},t:14,how:'whittle',say:'A face of bark, with teeth of splintered bone and a crest of fern.'},
   {k:'kindling',n:'Kindling',tend:1,need:{stick:1},have:{knife:1},t:6,how:'whittle',say:'A stick shaved into thin curls.'},
   {k:'basket',n:'Food basket',need:{stick:2,fibre:5},have:{},t:5,how:'whittle',put:1,say:'Woven, for storing food at camp. In the shade it keeps longer, and it isn’t on you, smelling.'},
+  {k:'stash',n:'Stash',do:'Lay sticks out for a stash',need:{stick:6},have:{},t:5,how:'knap',put:1,say:'A frame of sticks to keep your things in and off the wet ground.'},
   {k:'bed',n:'Fern bed',need:{fibre:8},have:{},t:6,how:'whittle',put:1,say:'Fern and soft leaves, heaped up as long as you are.'},
   // paints. art: how good an artist you must be. fire: only beside a lit fire
   {k:'green',n:'Leaf green',art:1,need:{fibre:3},have:{stone:1},t:4,how:'knap',say:'Leaves, pounded to a wet mush.'},
@@ -284,6 +285,10 @@ export const foodName=p=>isNut(p)?'Roasted '+THINGS[p.from].n:isGrub(p)?'Grubs':
 // What each kind eats is in humans.js. Seeds and shoots are found by eye from close by. Meat is found by smell, further off the older it is and the better the nose.
 // The distances are guesses, in metres. Living scavengers find a carcass from far further, but the smell of a piece this size soon thins out
 export const GREENS=[...Object.keys(SEEDS),'soakseed','shoot','fibre','cup','badcup'];
+// a stash. It is a basket with a g: 1 is a frame of sticks, 2 a hole in the ground under a big stone. holds: how many things. dig: what it takes to make the one into the other, out of your bag or the stash itself. The numbers are guesses
+// toHand: what stays on you when you put everything in
+export const STASH={holds:[0,150,600],dig:{stone:10,stick:2},secs:24,toHand:['knife','axe','spear','hardspear','bonespear','tuskspear','bigspear','torch','embers','bowl','rope','firesticks','made','mask','cape','cloak','coat']};
+export const roomIn=q=>STASH.holds[q.g]-Object.values(q.bag).reduce((a,n)=>a+n,0);
 // what you can put down besides that. Nobody eats it, and it lies there until somebody picks it up
 export const STUFF=['stick','log','stone','flint','bone','tusk','twigs','bark'];
 const seedy=k=>k in SEEDS||k==='soakseed';
