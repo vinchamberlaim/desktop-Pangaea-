@@ -1,39 +1,39 @@
 import * as T from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
-import {BUGGROUP,RARITY} from './cast.js?v=1872300000';
-import {SCENES} from './scenes.js?v=1872300000';
-import * as LAND from './land.js?v=1872300000';
-import {den,CAVES} from './caves.js?v=1872300000';
-import {caveView,CUTGL,cutUniforms,cutPits} from './cave-view.js?v=1872300000';
-import {ground as makeGround} from './ground.js?v=1872300000';
-import {far as makeFar} from './far.js?v=1872300000';
-import {HUMANS,humanLine} from './humans.js?v=1872300000';
-import {windSeed,wind as W1,TOP,blow,windWord,shed,drift,clearScent,cloud,whiff,scentAt,track,carry} from './scent.js?v=1872300000';
-import {rate,senseLine} from './senses.js?v=1872300000';
-import {camp} from './camp.js?v=1872300000';import {wheel} from './wheel.js?v=1872300000';
-import {hark as makeHark,EAR} from './hark.js?v=1872300000';
-import {tracks as makeTracks,heading} from './tracks.js?v=1872300000';
-import {sheets,TRAITS} from './traits.js?v=1872300000';
-import {foodweb} from './foodweb.js?v=1872300000';
-import {nearest,HEARD} from './water.js?v=1872300000';
-import {winterOf,turning,snowOf,SNOWGL,SNOW,stormy,sleeps,asleep} from './winter.js?v=1872300000';
-import {herds} from './herds.js?v=1872300000';
-import {wildfire,FIRE} from './wild.js?v=1872300000';
-import {stalk,WADE,STANCE} from './stalk.js?v=1872300000';
-import {DIVE} from './dive.js?v=1872300000';
-import {mob} from './mob.js?v=1872300000';
-import {buoyed,SPRAIN,spring,knack,slips,catches,rockNeed,trunkNeed,HANDHOLD,LIMBS,BREATH,RESPITE,daring,pull,hang,LIVES,GRAB} from './rules.js?v=1872300000';
-import {sight as makeSight} from './sight.js?v=1872300000';
-import {seen as makeSeen} from './seen.js?v=1872300000';
-import {grab as makeGrab} from './grab.js?v=1872300000';
-import {read as readDeed,at as atDeed,pose as deedPose} from './deeds.js?v=1872300000';
-import {JAWS,told} from './maim.js?v=1872300000';
-import {sky as makeSky,veil} from './sky.js?v=1872300000';
-import {net} from './net.js?v=1872300000';
-import {crew,colour} from './crew.js?v=1872300000';
-import {track as tracking} from './track.js?v=1872300000';
-import {faces,head as faceOf,told as faceTold,MOOD} from './face.js?v=1872300000';
-import {keepSound,soundOn,listen,cry,mood,foley as foley_,hasBank,callReach,smallReach,least} from './sound.js?v=1872300000';
+import {BUGGROUP,RARITY} from './cast.js?v=1873300000';
+import {SCENES} from './scenes.js?v=1873300000';
+import * as LAND from './land.js?v=1873300000';
+import {den,CAVES} from './caves.js?v=1873300000';
+import {caveView,CUTGL,cutUniforms,cutPits} from './cave-view.js?v=1873300000';
+import {ground as makeGround} from './ground.js?v=1873300000';
+import {far as makeFar} from './far.js?v=1873300000';
+import {HUMANS,humanLine} from './humans.js?v=1873300000';
+import {windSeed,wind as W1,TOP,blow,windWord,shed,drift,clearScent,cloud,whiff,scentAt,track,carry} from './scent.js?v=1873300000';
+import {rate,senseLine} from './senses.js?v=1873300000';
+import {camp} from './camp.js?v=1873300000';import {wheel} from './wheel.js?v=1873300000';
+import {hark as makeHark,EAR} from './hark.js?v=1873300000';
+import {tracks as makeTracks,heading} from './tracks.js?v=1873300000';
+import {sheets,TRAITS} from './traits.js?v=1873300000';
+import {foodweb} from './foodweb.js?v=1873300000';
+import {nearest,HEARD} from './water.js?v=1873300000';
+import {winterOf,turning,snowOf,SNOWGL,SNOW,stormy,sleeps,asleep} from './winter.js?v=1873300000';
+import {herds} from './herds.js?v=1873300000';
+import {wildfire,FIRE} from './wild.js?v=1873300000';
+import {stalk,WADE,STANCE} from './stalk.js?v=1873300000';
+import {DIVE} from './dive.js?v=1873300000';
+import {mob} from './mob.js?v=1873300000';
+import {buoyed,SPRAIN,spring,knack,slips,catches,rockNeed,trunkNeed,HANDHOLD,LIMBS,BREATH,RESPITE,daring,pull,hang,LIVES,GRAB} from './rules.js?v=1873300000';
+import {sight as makeSight} from './sight.js?v=1873300000';
+import {seen as makeSeen} from './seen.js?v=1873300000';
+import {grab as makeGrab} from './grab.js?v=1873300000';
+import {read as readDeed,at as atDeed,pose as deedPose} from './deeds.js?v=1873300000';
+import {JAWS,told} from './maim.js?v=1873300000';
+import {sky as makeSky,veil} from './sky.js?v=1873300000';
+import {net} from './net.js?v=1873300000';
+import {crew,colour} from './crew.js?v=1873300000';
+import {track as tracking} from './track.js?v=1873300000';
+import {faces,head as faceOf,told as faceTold,MOOD} from './face.js?v=1873300000';
+import {keepSound,soundOn,listen,cry,mood,foley as foley_,hasBank,callReach,smallReach,least} from './sound.js?v=1873300000';
 // which moment to show: the part after # in the address
 const SC=SCENES.find(s=>s.key===decodeURIComponent(location.hash.slice(1)))||SCENES[0],{BIG,BUGS,LOOK}=SC,SENSES=rate([...BIG,...BUGS].filter(r=>HUMANS[r[0]]));
 const $=i=>document.getElementById(i),{sin,cos,PI,hypot,min,max,abs,random,sqrt,floor}=Math;
@@ -150,7 +150,7 @@ const LEFT='left'+SC.key,leftOff=()=>{if(BIGLAND&&!CREW.world)try{localStorage.s
 const FOOT='onfoot'+SC.key,onFoot=()=>{if(ME&&!ME.dead&&!ME.vr&&!CREW.world)try{localStorage.setItem(FOOT,JSON.stringify([ME.x,ME.z,ME.yaw,day].map(v=>+v.toFixed(3))));leftOff()}catch{}},cutShort=()=>{try{const p=JSON.parse(localStorage.getItem(FOOT));return Array.isArray(p)&&p.length===4&&p.every(Number.isFinite)&&!CREW.world&&abs(p[0]-OFF.x)<1&&abs(p[1]-OFF.z)<1?p:null}catch{return null}};
 // where this character stood when you left them, so that you come back down on the same spot, facing the same way. Slide the land somewhere else first and you go there instead
 let resume=null;const STOOD='stood'+SC.key,stood=p=>{resume=p;if(!CREW.world)try{p?localStorage.setItem(STOOD,JSON.stringify(p.map(v=>+v.toFixed(3)))):localStorage.removeItem(STOOD)}catch{}},wasAt=()=>{try{const p=JSON.parse(localStorage.getItem(STOOD));return Array.isArray(p)&&p.length===3&&p.every(Number.isFinite)&&!CREW.world?p:null}catch{return null}},
-  comeBack=()=>{const p=resume;if(!p||CAMP?.data.dead||hypot(p[0]-OFF.x,p[1]-OFF.z)>.3)return null;const fine=(x,z,far)=>inside(x,z,REACH)&&!solid(x,z,.02,.3)&&!DEN.at(x,z)&&danger(x,z)>far;if(fine(p[0],p[1],.24))return p;
+  comeBack=()=>{const p=resume,hot=hunted();if(!p||CAMP?.data.dead||!hot&&hypot(p[0]-OFF.x,p[1]-OFF.z)>.3)return null;if(hot&&inside(p[0],p[1],REACH))return p;const fine=(x,z,far)=>inside(x,z,REACH)&&!solid(x,z,.02,.3)&&!DEN.at(x,z)&&danger(x,z)>far;if(fine(p[0],p[1],.24))return p;
     // something is standing there now, or it was up a tree, in a cave or beside a hunter: as near to it as will do
     for(let i=1;i<500;i++){const a=i*2.39996,r=.07*sqrt(i),x=p[0]+cos(a)*r,z=p[1]+sin(a)*r;if(fine(x,z,.7)&&hw(x,z)>.004&&slope(x,z)<.45)return[x,z,p[2]]}return null};
 setInterval(onFoot,2000);addEventListener('pagehide',()=>{onFoot();leftOff()});
@@ -904,7 +904,7 @@ const chips=()=>{};
 // not seen yet: you get taken to its patch, and finding it is up to you
 // go and look somewhere else. If it's further off than the ground held here, the new ground has to be laid first
 // On foot you go there too, and come down on your feet
-let miniDue=false,going=false;async function travel(x,z){if(ME?.seek)return hop(x,z);if(going||ME?.dead)return false;if(ME){const foot=!ME.vr;goUp();const ok=await travel(x,z);if(ok&&foot)goDown();return ok}x=clamp(x,-WORLD+3,WORLD-3);z=clamp(z,-WORLD+3,WORLD-3);if(!BIGLAND||inside(x,z,REACH)){OFF.x=kx(x);OFF.z=kz(z);return true}return bring(x,z)}
+let miniDue=false,going=false;async function travel(x,z){if(ME?.seek)return hop(x,z);if(going||ME?.dead)return false;if(ME){if(sought()){tell('Not while something is after you.',3000);return false}const foot=!ME.vr;goUp();const ok=await travel(x,z);if(ok&&foot)goDown();return ok}x=clamp(x,-WORLD+3,WORLD-3);z=clamp(z,-WORLD+3,WORLD-3);if(!BIGLAND||inside(x,z,REACH)){OFF.x=kx(x);OFF.z=kz(z);return true}return bring(x,z)}
 // lay the land round somewhere further off
 // the same without stopping anything, for the view between lives: the picture of the world is there meanwhile
 let peeking=null;const peek=(x,z)=>peeking??=(async()=>{try{x=clamp(x,-WORLD+3,WORLD-3);z=clamp(z,-WORLD+3,WORLD-3);await GR.load(x,z);WEB?.arrived();if(ME?.seek)SIGHT.step(0,true)}finally{peeking=null}})();
@@ -1185,13 +1185,30 @@ function landing(){const c=CAMP?.home();if(c&&abs(c.x-OFF.x)<1&&abs(c.z-OFF.z)<1
 function land(w){let b=null,bs=-9;for(let i=0;i<(w>1?900:260);i++){const x=kx(OFF.x+rnd(-w,w)),z=kz(OFF.z+rnd(-w,w)),h=ht(x,z);if(h-HIGHT*at(TM,x,z)<.01||h>(LAND.beyond(x,z)>.5?9:.3)||slope(x,z)>.45||solid(x,z,.05,.3)||DEN.at(x,z)||CAMP?.yards.some(y=>hypot(y.x-x,y.z-z)<.5)||CAMP?.unknown(x,z)||underfoot(x,z))continue;let d=min(SAFE+.2,danger(x,z)),open=w>1?-.12*hypot(x-OFF.x,z-OFF.z):0;for(let a=0;a<6;a++)if(!solid(x+cos(a)*.1,z+sin(a)*.1,.02,.3))open+=.03;open-=min(h,.3)*.8;const fr=max(0,at(FR,x,z));open-=.4*min(1.5,fr)+(LAND.coast(x,z)<fr?.15:0);if(d+open+.6>bs&&drinkable(x,z,RESPITE.water))open+=.6;if(w>1&&d+open+.3>bs){let n=0;for(const o of beasts)if(!o.dead&&o.dom==='land'&&hypot(o.x-x,o.z-z)<1)n++;open+=.025*min(12,n)}if(d+open>bs){bs=d+open;b=[x,z]}}return b} // somewhere safe, but not somewhere empty, and within easy reach of water you can drink: nearer than the sea is
 const noRoom=()=>say('No room to stand here','Slide the land to somewhere drier and try again.');
 const walker=(p,yaw)=>({x:p[0],z:p[1],y:max(wl(...p),ht(...p)),yaw,pit:-.04,v:0,vx:0,vz:0,hp:1,air:1,st:'walk',t:0,step:0,mx:0,my:0});
-function goDown(){const back=comeBack(),p=back||landing();if(!p)return noRoom();stood(null);feed(null);menu(false);for(const o of beasts)if(o.q[0]?.cur){o.q=[];o.mind=0}
-  const none=!!CAMP?.data.dead;look(null);auto=0;ME=walker(p,back?.[2]??firstLook(p));if(none){ME.dead=1;ME.seek=1}ctl.enabled=false;const k=inAR?U:1;if(inAR){ME.vr=1;ME.win=[uS.value.x,uS.value.y];plantAt=null;W.scale.setScalar(U);frameM.visible=ret.visible=false;$('dot').hidden=$('pad').hidden=true;showTools(false);$('corners').hidden=$('down').hidden=true;cam.near=.1;cam.far=600}else{fit();tiltOn()}fitWin(VISTA,VISTA,true);S.fog=new T.Fog('#aab',.45*k,VISTA*k);dome.scale.setScalar(k);S.add(dome);plinth.visible=false;document.body.classList.add('walk');$('walk').hidden=$('up').hidden=$('puff').hidden=$('wind').hidden=false;$('sky').hidden=!VIEW;SIGHT?.step(0,true);chipT=0;plantAt=null;CAMP?.enter();stance('walk');clearScent();$('top').classList.add('gone');eP=null;news=performance.now()+6500;hold='\0';roll.hidden=true;$('msg').hidden=false;$('msg').textContent=matchMedia('(pointer:coarse)').matches?'Left thumb walks, push further to run. Drag on the right to look round'+(GYRO?', or turn the phone. Tilt it to lean out from behind a tree':'')+'. Hold the round button for everything else.':'W A S D to walk, Shift to run, C to sneak, X to be loud, H to listen, Z and E to lean, drag to look. Space uses what you’re holding, B opens your bag, V looks down from above, R opens the menu.';if(none){$('msg').hidden=true;VIEW.up(1);offer('Start again','Your last character is gone. The world goes on, with everything they left in it.');return}if(CAMP)setTimeout(()=>{if(ME&&!ME.dead&&CAMP.lost())tell('What you were carrying is still lying where you fell.',8000)},7000)}
+// Leaving stops the clock for whoever is on foot: it isn't a way out of anything. What was after you is kept as it stood, and how out of breath you were, and it all goes on from there when you come back.
+// Shutting the game is different, because a phone can do that by itself: this isn't saved, so nothing is waiting for you then
+// away: the land was slid so far that everything where you stood was put by. It is there again once you are, though not always under the same number, so found() looks for it
+let held_=null;const still_=q=>{const b=q.b;return b.away||!b.dead&&!b.bad&&(b.full||0)<=max(time,q.full)},hunted=()=>!!held_?.L.some(still_),
+  sought=()=>beasts.some(b=>(b.mine||b.trail)&&!b.dead&&!b.bad);
+const found=(q,L)=>{if(!q.b.away)return q.b;let g=null,m=1;for(const b of beasts){const d=hypot(b.x-q.x,b.z-q.z);if(b.id===q.id&&d<m&&!b.away&&!b.dead&&!b.bad&&!L.some(o=>o.b===b)){m=d;g=b}}return g};
+function holdOn(){const m=ME;held_=m.dead||m.seek?null:{x:m.x,z:m.z,y:m.y,t:m.t,air:m.air,puffed:m.puffed,breath:m.breath,top:m.top,up:m.up,peace:(m.peace||0)-time,
+  L:beasts.filter(b=>(b.mine||b.trail)&&!b.dead&&!b.bad&&mine(b)).map(b=>({b,id:b.id,x:b.x,z:b.z,full:b.full||0,mob:!!b.mine?.mob,mine:b.mine&&{...b.mine},trail:b.trail&&{...b.trail}}))}}
+function goOn(){const h=held_;if(!h)return;const m=ME,L=h.L.filter(still_).filter((q,i,A)=>{const b=found(q,A);if(b)q.b=b;return b});held_=null;m.t=h.t;m.air=h.air;m.puffed=h.puffed;m.breath=h.breath;m.peace=time+h.peace;
+  if(hypot(h.x-m.x,h.z-m.z)<.001){m.top=h.top;m.y=m.peak=h.y;if(h.up&&trees.some(t=>t.id===h.up.t.id&&t.x===h.up.t.x))m.up=h.up}
+  for(const q of L){const b=q.b;if(!take(b))continue;
+    // friends can see it, so there it goes on from wherever it is now
+    if(!friends()){b.x=q.x;b.z=q.z}
+    if(b.prey_){b.prey_.chaser===b&&(b.prey_.chaser=null);b.prey_=null}b.near=true;b.with=null;b.lk=0;b.q=[];b.trail=q.trail;
+    // a crowd of small ones gathers again by itself, as it did the first time
+    if(q.mob){b.met=null;continue}if(q.mine){b.mine=q.mine;b.met={w:'go',t:0,off:0,nx:0}}}
+  return L.some(q=>q.b.mine)}
+function goDown(){if(hunted()&&hypot(resume[0]-OFF.x,resume[1]-OFF.z)>.3){const to=resume;return travel(to[0],to[1]).then(ok=>{if(ok&&!ME&&resume===to&&inside(to[0],to[1],REACH))goDown()})}const back=comeBack(),p=back||landing();if(!p)return noRoom();stood(null);feed(null);menu(false);for(const o of beasts)if(o.q[0]?.cur){o.q=[];o.mind=0}
+  const none=!!CAMP?.data.dead;look(null);auto=0;ME=walker(p,back?.[2]??firstLook(p));if(none){ME.dead=1;ME.seek=1}ctl.enabled=false;const k=inAR?U:1;if(inAR){ME.vr=1;ME.win=[uS.value.x,uS.value.y];plantAt=null;W.scale.setScalar(U);frameM.visible=ret.visible=false;$('dot').hidden=$('pad').hidden=true;showTools(false);$('corners').hidden=$('down').hidden=true;cam.near=.1;cam.far=600}else{fit();tiltOn()}fitWin(VISTA,VISTA,true);S.fog=new T.Fog('#aab',.45*k,VISTA*k);dome.scale.setScalar(k);S.add(dome);plinth.visible=false;document.body.classList.add('walk');$('walk').hidden=$('up').hidden=$('puff').hidden=$('wind').hidden=false;$('sky').hidden=!VIEW;SIGHT?.step(0,true);chipT=0;plantAt=null;CAMP?.enter();const hot=!none&&goOn();held_=null;stance('walk');clearScent();$('top').classList.add('gone');eP=null;news=performance.now()+6500;hold='\0';roll.hidden=true;$('msg').hidden=false;$('msg').textContent=matchMedia('(pointer:coarse)').matches?'Left thumb walks, push further to run. Drag on the right to look round'+(GYRO?', or turn the phone. Tilt it to lean out from behind a tree':'')+'. Hold the round button for everything else.':'W A S D to walk, Shift to run, C to sneak, X to be loud, H to listen, Z and E to lean, drag to look. Space uses what you’re holding, B opens your bag, V looks down from above, R opens the menu.';if(none){$('msg').hidden=true;VIEW.up(1);offer('Start again','Your last character is gone. The world goes on, with everything they left in it.');return}if(hot)tell('It’s still after you.',3000);if(CAMP)setTimeout(()=>{if(ME&&!ME.dead&&CAMP.lost())tell('What you were carrying is still lying where you fell.',8000)},7000)}
 const stance=s=>{if(!ME||ME.dead||ME.held||crawling()&&s!=='crawl'&&s!=='limp')return;ME.st=s;for(const b of $('stance').children)b.setAttribute('aria-pressed',b.dataset.s===s)};for(const b of $('stance').children)b.onclick=()=>stance(b.dataset.s);
 addEventListener('keydown',e=>{if(!ME||e.repeat||e.ctrlKey||e.metaKey||e.altKey||document.querySelector('.dlg:not([hidden])')||CAMP?.easel.isOpen)return;if(ME.lie)return;const s={c:'sneak',x:'loud'}[e.key.toLowerCase()];if(s)stance(ME.st===s?'walk':s);if(e.key.toLowerCase()==='h'&&HARK)HARK.want?HARK.stop(1):HARK.start('all')});
 // a message stays up long enough to read, however short a time was asked for
 const tell=(t,ms)=>{news=performance.now()+max(ms,2500+70*t.length);hold='\0';roll.hidden=true;$('msg').hidden=false;$('msg').textContent=t;$('tick').classList.remove('rare')};
-function goUp(){if(!ME)return;if(sunk){sunk=false;document.body.classList.remove('under');if(FAR)FAR.mesh.visible=true}$('quit').hidden=true;GRABS.drop();if(SIGHT)SIGHT.open=false;if(ME.seek)$('say').hidden=true;cardFor='';VIEW?.off();SIGHT?.save();$('sky').hidden=true;WILD?.afar();CAMP?.leave();clearScent();if(fluff)fluff.visible=false;$('wind').hidden=true;for(const b of beasts){if(b.trail){b.trail=null;b.q=[]}b.airT=0;b.met=null;if(b.mine){b.mine=null;b.q=[]}}OFF.x=kx(ME.x);OFF.z=kz(ME.z);stood(ME.dead||ME.seek?null:[ME.x,ME.z,ME.yaw]);const vr=ME.vr,wn=ME.win;ME=null;MOB?.clear();plantAt=null;removeEventListener('deviceorientation',tilt);S.fog=null;S.remove(dome);cam.near=.008;cam.far=30;ctl.enabled=true;if(vr){fitWin(...wn);plantAt=null;W.scale.setScalar(size);if(rest){W.position.set(rest.x,rest.y+(LIFT-BASE)*size,rest.z);W.rotation.set(0,rest.yaw,0)}if(inAR){$('dot').hidden=$('pad').hidden=false;showTools(true)}}else{cam.fov=42;fitWin(1,1);plinth.visible=true;fit()}document.body.classList.remove('walk');$('walk').hidden=$('up').hidden=$('puff').hidden=$('stick').hidden=true;$('hurt').style.opacity=0;$('compass').hidden=true;eP=null;look(null);if(!inAR){floorUp(0);home()}}
+function goUp(){if(!ME)return;holdOn();if(sunk){sunk=false;document.body.classList.remove('under');if(FAR)FAR.mesh.visible=true}$('quit').hidden=true;GRABS.drop();if(SIGHT)SIGHT.open=false;if(ME.seek)$('say').hidden=true;cardFor='';VIEW?.off();SIGHT?.save();$('sky').hidden=true;WILD?.afar();CAMP?.leave();clearScent();if(fluff)fluff.visible=false;$('wind').hidden=true;for(const b of beasts){if(b.trail){b.trail=null;b.q=[]}b.airT=0;b.met=null;if(b.mine){b.mine=null;b.q=[]}}OFF.x=kx(ME.x);OFF.z=kz(ME.z);stood(ME.dead||ME.seek?null:[ME.x,ME.z,ME.yaw]);const vr=ME.vr,wn=ME.win;ME=null;MOB?.clear();plantAt=null;removeEventListener('deviceorientation',tilt);S.fog=null;S.remove(dome);cam.near=.008;cam.far=30;ctl.enabled=true;if(vr){fitWin(...wn);plantAt=null;W.scale.setScalar(size);if(rest){W.position.set(rest.x,rest.y+(LIFT-BASE)*size,rest.z);W.rotation.set(0,rest.yaw,0)}if(inAR){$('dot').hidden=$('pad').hidden=false;showTools(true)}}else{cam.fov=42;fitWin(1,1);plinth.visible=true;fit()}document.body.classList.remove('walk');$('walk').hidden=$('up').hidden=$('puff').hidden=$('stick').hidden=true;$('hurt').style.opacity=0;$('compass').hidden=true;eP=null;look(null);if(!inAR){floorUp(0);home()}}
 // where your feet are: up onto things, down slopes, and through the air if the ground drops away.
 // A drop hurts, a longer one may twist your ankle, and a really long one breaks your leg. Then you can only drag yourself along: see limp() in camp.js. Deep water breaks a fall, and carries you
 // How far you can drop goes by your jumping: see spring() in rules.js
