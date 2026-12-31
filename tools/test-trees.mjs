@@ -1,6 +1,6 @@
 // What a felled tree gives: node tools/test-trees.mjs
 import assert from 'node:assert/strict';
-import {TREE,FELL,KILOS,STUFF,fellSecs,trunkKg,boughKg,logsIn,limbing,span,takeOff,takeTip,sized,barKg,cross,LENGTHS,resize} from '../rules.js';
+import {TREE,FELL,KILOS,STUFF,fellSecs,trunkKg,boughKg,logsIn,limbing,span,takeOff,takeTip,sized,barKg,cross,LENGTHS,resize,coreIn,HEART,MAKE,THINGS,lacking,OUTDOES} from '../rules.js';
 const at=m=>m/22;
 // a bigger tree always gives more, and never more wood than was in it
 for(let m=3.7,was=0;m<=11;m+=.1){const n=logsIn(at(m),0);assert(n>=was&&n*KILOS.log<=trunkKg(at(m),0),m+' m');was=n;assert(logsIn(at(m),1)<=n)}
@@ -18,6 +18,17 @@ for(const m of[2.1,3.7,7,11])for(const k of[0,1]){const o={h:at(m),k,b:boughKg(a
   assert(sized(tree(5),140).n===0,'a small one goes home whole');assert(sized(tree(9),280).long>sized(tree(9),140).long,'the stronger he is, the longer');{const o=tree(11);let n=0,q;while((q=sized(o,140))&&n++<9)o.n=q.n;const s=span(o);assert(n>0&&n<4&&s.kg>400&&s.thick>.6,'the fat end stays where it fell');console.log('An 11 m tree, for a beginner: '+n+' lengths to drag, and '+Math.round(s.kg)+' kg, '+s.long.toFixed(1)+' m long, to be worked where it fell')}const o=tree(9),q=takeTip(o,4.9);o.n=q.n;assert(Math.abs(span(o).long-4.1)<.5);assert(!takeTip(tree(5),7))}
 // trees felled in an older version
 {const h=at(7),o=resize({dn:1,h,k:0,n:4});assert(o.n===logsIn(h,0)&&o.b===0);const n=resize({dn:1,h,k:0,n:2}).n;assert(Math.abs(n/o.n-.5)<.1);assert.equal(resize({dn:1,h,k:0,n:0}).n,0);assert.equal(resize({dn:1,h,k:0,n:9,b:3}).n,9)}
-for(const k of['stick','twigs','bark','kindling','log'])assert(STUFF.includes(k),k+' can lie in a pile');
+// the hard middle: next to none in a thin tree, a lot in a fat one, only in the kinds that have it, and no wood from nowhere
+{const tree=(m,k=0)=>({h:at(m),k,n:logsIn(at(m),k)});assert(!coreIn(tree(3.7),'conifer'));let was=0;for(let m=4;m<=11;m+=.25){const o=tree(m),c=coreIn(o,'conifer'),n=c?.n||0;assert(n>=was,m+' m');was=n;assert(!coreIn(o,'araucaria')&&!coreIn(o,'ginkgo')&&!coreIn(o,undefined));if(!c)continue;
+    assert(n*KILOS.core+c.split*KILOS.split+c.left.n*KILOS.log<=trunkKg(o.h,0),m+' m');assert(c.split*KILOS.split>n*KILOS.core,'most of it is still firewood')}
+  assert(was>coreIn(tree(7),'conifer').n*3,'fatness matters');
+  // piece after piece it ends, with logs left over, and the fuller end gives the most
+  const o=tree(9);let c,N=[];while((c=coreIn(o,'conifer'))&&N.length<9){N.push(c.n);Object.assign(o,c.left)}assert(N.length>1&&N.length<5&&o.n>0&&N.every((n,i)=>!i||n<=N[i-1]),N+' '+o.n);console.log('A 9 m conifer: '+N.join(', ')+' lengths of heartwood, and '+o.n+' logs left');
+  // begun on, it keeps that piece until somebody finishes it: cutting logs off the thin end changes nothing about it
+  const q=tree(7),a=coreIn(q,'conifer');q.n-=5;const b=coreIn(q,'conifer');assert(b.n===a.n&&b.split===a.split);
+  const make=k=>MAKE.filter(r=>r.k===k);assert(!lacking(make('heartspear')[0],{core:1,knife:1}));assert(make('bigspear').filter(r=>!r.without||r.without!=='core').length===1);
+  assert(!THINGS.heartspear.snap&&THINGS.heartspear.power>THINGS.hardspear.power&&THINGS.heartspear.power<THINGS.bonespear.power&&OUTDOES.spear.includes('heartspear'));
+  for(const m of[4,5,6,7,8,9,10,11]){const c=coreIn(tree(m),'conifer');console.log(m+' m conifer: '+(c?c.n+' lengths of heartwood and '+c.split+' split logs from the first piece, '+Math.round(Math.ceil(c.split/HEART.go)*HEART.secs)+' s':'no core worth having'))}}
+for(const k of['stick','twigs','bark','kindling','log','core'])assert(STUFF.includes(k),k+' can lie in a pile');
 for(const m of[3.7,5,7,9,11])console.log(m+' m: '+Math.round(fellSecs(at(m),'conifer',0))+' s to fell, '+logsIn(at(m),0)+' logs, '+boughKg(at(m),0)+' kg of branches');
 console.log('Trees give what is in them');

@@ -43,7 +43,7 @@ export const FISHING={
   rob:.035, // how often something hungry comes for what is in one, each time it's asked
   empty:500,least:.25, // seconds for a stretch of water to fill up again after you've taken a fish, and how slow it is just after
   most:60};
-export const SPEARS=['spear','hardspear','bonespear','tuskspear','leister','bigspear','harpoon'],isSpear=k=>SPEARS.includes(k);
+export const SPEARS=['spear','hardspear','bonespear','tuskspear','leister','bigspear','harpoon','heartspear'],isSpear=k=>SPEARS.includes(k);
 const FISH=BIG.filter(r=>r[1]==='fish'),ROW=Object.fromEntries(BIG.map(r=>[r[0],r]));
 // how many pieces of food are in a fish so many metres long
 export const cuts=L=>L<.45?1:L<.8?2:L<1.2?3:5;
