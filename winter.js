@@ -74,7 +74,7 @@ export const stormy=(wet,luck)=>luck<.3*smooth((wet-.5)/.3);
 export const SNOW={high:1.45,north:48,all:76,late:1.2,edge:.3,
   bear:.62,crack:.45,                 // how thick ice must be to carry you, and to be there at all
   hole:70,slow:.72,hush:.4,           // seconds a hole stays open. How fast you walk in deep snow. How much of a snowfall soaks you, next to rain
-  holds:.53,haul:2.5,snap:.9,         // how thick an edge must be to take your weight as you pull yourself out, the seconds that takes, and how long a thinner one lasts before it breaks off too
+  holds:.53,haul:2,  snap:.9,         // how thick an edge must be to take your weight as you pull yourself out, the seconds that takes, and how long a thinner one lasts before it breaks off too
   flat:.35,wide:.034,                // how much less ice feels you when you crawl. Half the width of a hole you made by falling in
   // a hole somebody has chopped. pit: half its width. again: seconds until it has frozen over. chop: seconds to get through with an axe, to begin with and for thick ice. stone: how much longer a stone takes. deep: how much water there must be under it
   // lure: how far off fish come to it from, for the light and the air. A guess
