@@ -105,7 +105,7 @@ const PAINTY='grind:stone:';
 export const MAKING={knife:'knap:stone:flint',spear:'whittle:knife:stick',bonespear:'whittle:knife:bone>tie:fibre:stick',tuskspear:'whittle:knife:stick>tie:fibre:stick',bigspear:'hew:axe>whittle:knife:stick>tie:fibre:stick',
   rack0:'lay:stick>tie:fibre:stick',rack1:'lay:stick>tie:fibre:stick',cape:'tie:fibre:cape',cloak:'cut:knife:rawhide>tie:fibre:cloak',coat:'cut:knife:bigrawhide>tie:fibre:coat',axe:'knap:stone:stone>tie:fibre:stick',
   fire:'lay:stone>lay:stick',heap:'lay:stick',split:'hew:axe',twigs:'break:stick:stick',firesticks:'whittle:stone:stick',tinder:'twist:fibre:tinder',rope:'twist:fibre:cord',bowl:'break:bark:bark>tie:fibre:bowl',mask:'cut:knife:bark>tie:fibre:mask',
-  drum:'pound:axe:log>tie:fibre:drum',kindling:'whittle:knife:stick',basket:'weave:fibre:basket',stash:'lay:stick',strips:'cut:knife:food0>lay:food0',bed:'lay:fibre',cord:'twist:fibre:cord',gorge:'pound:stone:bone',line:'tie:gorge:cord',
+  drum:'pound:axe:log>tie:fibre:drum',kindling:'whittle:knife:stick',basket:'weave:fibre:basket',stash:'lay:stick',stonepile:'lay:stone',shelf:'lay:stick>tie:fibre:stick',seat:'lay:log',rug:'lay:rawhide',bigrug:'lay:bigrawhide',logpile:'lay:stick',strips:'cut:knife:food0>lay:food0',bed:'lay:fibre',cord:'twist:fibre:cord',gorge:'pound:stone:bone',line:'tie:gorge:cord',
   leister:'whittle:knife:gorge>tie:cord:stick',fishtrap:'weave:fibre:fishtrap',rod:'whittle:knife:stick>tie:cord:stick',net:'weave:cord:net',snare:'tie:cord:stick',deadfall0:'whittle:knife:stick>prop:log',deadfall1:'whittle:knife:stick>prop:slab',pit:'dig:stick',
   green:PAINTY+'fibre',orange:'hold:yellow',bone_black:PAINTY+'bone',crimson:PAINTY+'beetle',plum:PAINTY+'seed'};
 // r: a line of MAKE in rules.js
