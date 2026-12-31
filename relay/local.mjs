@@ -14,7 +14,7 @@ import {herd} from './herd.js';
 import {MOST,CROWD,BIGGEST,RATE,ROOM,ID,seat,allowed,flow} from './room.js';
 import {lobby,LOBBY,TALK} from './lobby.js';
 const KEEP=process.env.KEEP||'',mash=s=>createHash('sha256').update(s).digest(),keeps=q=>KEEP.length>=24&&timingSafeEqual(mash(KEEP),mash(String(q.headers['x-pangaea-keep']||'')));
-const PORT=+process.env.PORT||8787,ROOT=fileURLToPath(new URL('..',import.meta.url)),TYPE={'.html':'text/html','.js':'text/javascript','.mp3':'audio/mpeg','.txt':'text/plain','.png':'image/png','.webmanifest':'application/manifest+json'};
+const PORT=+process.env.PORT||8787,ROOT=fileURLToPath(new URL('..',import.meta.url)),TYPE={'.html':'text/html','.js':'text/javascript','.mp3':'audio/mpeg','.txt':'text/plain','.png':'image/png','.webp':'image/webp','.webmanifest':'application/manifest+json'};
 const TRIAL=!!process.env.TRIAL,GAME=TRIAL||!!process.env.GAME,HERE="export const RELAY=location.origin.replace(/^http/,'ws');\n";
 // in a trial, the page must come from the address it was asked for at
 const home=q=>{try{return new URL(q.headers.origin).host===q.headers.host}catch{return false}};
