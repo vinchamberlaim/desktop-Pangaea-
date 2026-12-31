@@ -65,7 +65,10 @@ export function stalk(G){
     if(b.to){const a=wrap(atan2(-(b.to[1]-b.z),b.to[0]-b.x)-b.yaw);b.yaw+=clamp(a,-9*dt,9*dt);if(abs(a)<.9&&b.v<top)b.v=min(top,b.v+dt*(b.pin?.12:.55))}return top}
   // it was driven off from somewhere, all is quiet, and it works its way back
   // under ice, some come to a hole for the light and the air
-  function drift(b){b.puff=min(1,(b.puff??1)+.15);if(b.P.fishy&&b.dom==='lake'&&G.now()>(b.calm||0)){const p=G.pitAt(b.x,b.z,SNOW.lure);if(p&&random()<.6){const x=p.x+rnd(-.008,.008),z=p.z+rnd(-.008,.008);if(b.ok(x,z)&&b.ok((x+b.x)/2,(z+b.z)/2))return[x,z]}}if(!b.back||G.now()<(b.calm||0))return null;const now=G.now();b.home_??=0;if(hypot(b.back[0]-b.x,b.back[1]-b.z)<.13&&!b.home_)b.home_=now+rnd(60,120);if(b.home_&&now>b.home_){b.back=null;b.home_=0;return null}const by=b.home_?.09:0;let g=null,bs=9;for(let i=0;i<24;i++){const a=rnd(0,6.3),r=rnd(.1,.3),x=b.x+cos(a)*r,z=b.z+sin(a)*r,d=max(by,hypot(b.back[0]-x,b.back[1]-z))+(by?rnd(0,.05):0);if(d<bs&&b.ok(x,z)&&b.ok((x+b.x)/2,(z+b.z)/2)){bs=d;g=[x,z]}}return g}
+  function drift(b){b.puff=min(1,(b.puff??1)+.15);
+    // or they come to bait, or to a light over the water at night
+    if(b.P.fishy&&b.size*U<1.5&&G.now()>(b.calm||0)){const p=G.lure?.(b);if(p&&random()<.5){const x=p.x+rnd(-.02,.02),z=p.z+rnd(-.02,.02);if(b.ok(x,z)&&b.ok((x+b.x)/2,(z+b.z)/2))return[x,z]}}
+    if(b.P.fishy&&b.dom==='lake'&&G.now()>(b.calm||0)){const p=G.pitAt(b.x,b.z,SNOW.lure);if(p&&random()<.6){const x=p.x+rnd(-.008,.008),z=p.z+rnd(-.008,.008);if(b.ok(x,z)&&b.ok((x+b.x)/2,(z+b.z)/2))return[x,z]}}if(!b.back||G.now()<(b.calm||0))return null;const now=G.now();b.home_??=0;if(hypot(b.back[0]-b.x,b.back[1]-b.z)<.13&&!b.home_)b.home_=now+rnd(60,120);if(b.home_&&now>b.home_){b.back=null;b.home_=0;return null}const by=b.home_?.09:0;let g=null,bs=9;for(let i=0;i<24;i++){const a=rnd(0,6.3),r=rnd(.1,.3),x=b.x+cos(a)*r,z=b.z+sin(a)*r,d=max(by,hypot(b.back[0]-x,b.back[1]-z))+(by?rnd(0,.05):0);if(d<bs&&b.ok(x,z)&&b.ok((x+b.x)/2,(z+b.z)/2)){bs=d;g=[x,z]}}return g}
 
   /* ---------------- big and loud ---------------- */
   // send one running from a point. It would rather have clear ground, but it is running, not thinking
