@@ -1,39 +1,39 @@
 import * as T from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
-import {BUGGROUP,RARITY} from './cast.js?v=1868300000';
-import {SCENES} from './scenes.js?v=1868300000';
-import * as LAND from './land.js?v=1868300000';
-import {den,CAVES} from './caves.js?v=1868300000';
-import {caveView,CUTGL,cutUniforms,cutPits} from './cave-view.js?v=1868300000';
-import {ground as makeGround} from './ground.js?v=1868300000';
-import {far as makeFar} from './far.js?v=1868300000';
-import {HUMANS,humanLine} from './humans.js?v=1868300000';
-import {windSeed,wind as W1,TOP,blow,windWord,shed,drift,clearScent,cloud,whiff,scentAt,track,carry} from './scent.js?v=1868300000';
-import {rate,senseLine} from './senses.js?v=1868300000';
-import {camp} from './camp.js?v=1868300000';import {wheel} from './wheel.js?v=1868300000';
-import {hark as makeHark,EAR} from './hark.js?v=1868300000';
-import {tracks as makeTracks,heading} from './tracks.js?v=1868300000';
-import {sheets,TRAITS} from './traits.js?v=1868300000';
-import {foodweb} from './foodweb.js?v=1868300000';
-import {nearest,HEARD} from './water.js?v=1868300000';
-import {winterOf,turning,snowOf,SNOWGL,SNOW,stormy,sleeps,asleep} from './winter.js?v=1868300000';
-import {herds} from './herds.js?v=1868300000';
-import {wildfire,FIRE} from './wild.js?v=1868300000';
-import {stalk,WADE,STANCE} from './stalk.js?v=1868300000';
-import {DIVE} from './dive.js?v=1868300000';
-import {mob} from './mob.js?v=1868300000';
-import {buoyed,SPRAIN,spring,knack,slips,catches,rockNeed,trunkNeed,HANDHOLD,LIMBS,BREATH,RESPITE,daring,pull,hang,LIVES,GRAB} from './rules.js?v=1868300000';
-import {sight as makeSight} from './sight.js?v=1868300000';
-import {seen as makeSeen} from './seen.js?v=1868300000';
-import {grab as makeGrab} from './grab.js?v=1868300000';
-import {read as readDeed,at as atDeed,pose as deedPose} from './deeds.js?v=1868300000';
-import {JAWS,told} from './maim.js?v=1868300000';
-import {sky as makeSky,veil} from './sky.js?v=1868300000';
-import {net} from './net.js?v=1868300000';
-import {crew,colour} from './crew.js?v=1868300000';
-import {track as tracking} from './track.js?v=1868300000';
-import {faces,head as faceOf,told as faceTold,MOOD} from './face.js?v=1868300000';
-import {keepSound,soundOn,listen,cry,mood,foley as foley_,hasBank,callReach,smallReach,least} from './sound.js?v=1868300000';
+import {BUGGROUP,RARITY} from './cast.js?v=1869300000';
+import {SCENES} from './scenes.js?v=1869300000';
+import * as LAND from './land.js?v=1869300000';
+import {den,CAVES} from './caves.js?v=1869300000';
+import {caveView,CUTGL,cutUniforms,cutPits} from './cave-view.js?v=1869300000';
+import {ground as makeGround} from './ground.js?v=1869300000';
+import {far as makeFar} from './far.js?v=1869300000';
+import {HUMANS,humanLine} from './humans.js?v=1869300000';
+import {windSeed,wind as W1,TOP,blow,windWord,shed,drift,clearScent,cloud,whiff,scentAt,track,carry} from './scent.js?v=1869300000';
+import {rate,senseLine} from './senses.js?v=1869300000';
+import {camp} from './camp.js?v=1869300000';import {wheel} from './wheel.js?v=1869300000';
+import {hark as makeHark,EAR} from './hark.js?v=1869300000';
+import {tracks as makeTracks,heading} from './tracks.js?v=1869300000';
+import {sheets,TRAITS} from './traits.js?v=1869300000';
+import {foodweb} from './foodweb.js?v=1869300000';
+import {nearest,HEARD} from './water.js?v=1869300000';
+import {winterOf,turning,snowOf,SNOWGL,SNOW,stormy,sleeps,asleep} from './winter.js?v=1869300000';
+import {herds} from './herds.js?v=1869300000';
+import {wildfire,FIRE} from './wild.js?v=1869300000';
+import {stalk,WADE,STANCE} from './stalk.js?v=1869300000';
+import {DIVE} from './dive.js?v=1869300000';
+import {mob} from './mob.js?v=1869300000';
+import {buoyed,SPRAIN,spring,knack,slips,catches,rockNeed,trunkNeed,HANDHOLD,LIMBS,BREATH,RESPITE,daring,pull,hang,LIVES,GRAB} from './rules.js?v=1869300000';
+import {sight as makeSight} from './sight.js?v=1869300000';
+import {seen as makeSeen} from './seen.js?v=1869300000';
+import {grab as makeGrab} from './grab.js?v=1869300000';
+import {read as readDeed,at as atDeed,pose as deedPose} from './deeds.js?v=1869300000';
+import {JAWS,told} from './maim.js?v=1869300000';
+import {sky as makeSky,veil} from './sky.js?v=1869300000';
+import {net} from './net.js?v=1869300000';
+import {crew,colour} from './crew.js?v=1869300000';
+import {track as tracking} from './track.js?v=1869300000';
+import {faces,head as faceOf,told as faceTold,MOOD} from './face.js?v=1869300000';
+import {keepSound,soundOn,listen,cry,mood,foley as foley_,hasBank,callReach,smallReach,least} from './sound.js?v=1869300000';
 // which moment to show: the part after # in the address
 const SC=SCENES.find(s=>s.key===decodeURIComponent(location.hash.slice(1)))||SCENES[0],{BIG,BUGS,LOOK}=SC,SENSES=rate([...BIG,...BUGS].filter(r=>HUMANS[r[0]]));
 const $=i=>document.getElementById(i),{sin,cos,PI,hypot,min,max,abs,random,sqrt,floor}=Math;
@@ -748,7 +748,8 @@ class Beast{
     if(this.meat<.97&&!this.wd){this.wd=new T.Mesh(woundG,goreM);const s=this.P.sp[5];this.wd.castShadow=true;B[0].add(this.wd)}if(this.wd){const s=this.P.sp[4],o=smooth((1-this.meat)*2.4),sd=this.seed>50?-1:1;this.wd.visible=true;this.wd.position.set((this.P.sp[4][0]+this.P.sp[5][0])/2-this.P.pv[0],s[1]-this.P.pv[1]-s[3]*.12,0);this.wd.scale.set(s[3]*1.05*(.25+.95*o),s[3]*1*(.25+.75*o),sd*s[2]*.98)}}
  // a young one takes the place of one that died
   revive(){if(this.bn){relic(this.bn);this.bn=null}this.unrot();this.gone=0;this.grow=.45;if(focus===this)look(null)}
-  body(dt){const P=this.P,B=this.bones,I=P.B,k=this.k*(this.grow=min(1.04,this.grow+(!WEB&&this.grow<.86?dt/2200:0))),hx=cos(this.yaw),hz=-sin(this.yaw),m=min(1,dt*4),e=this.size*.25;
+  // deck: what a friend in a boat has under them instead of the ground
+  body(dt){const ht=this.deck===undefined?groundAt:()=>this.deck,P=this.P,B=this.bones,I=P.B,k=this.k*(this.grow=min(1.04,this.grow+(!WEB&&this.grow<.86?dt/2200:0))),hx=cos(this.yaw),hz=-sin(this.yaw),m=min(1,dt*4),e=this.size*.25;
     const g0=ht(this.x,this.z),sf=wl(this.x,this.z),wade=g0-sf<-.004,flo=wade&&this.dom==='amph',ga=ht(this.x+hx*e,this.z+hz*e),gb=ht(this.x-hx*e,this.z-hz*e),gl=ht(this.x+hz*e*.5,this.z-hx*e*.5),gr=ht(this.x-hz*e*.5,this.z+hx*e*.5);
     let pitch=clamp((ga-gb)/(2*e),-.7,.7),rl=clamp((gl-gr)/e,-.5,.5),fy=(ga+gb+g0)/3;
     {let F=0,Fn=0,K2=0,Kn=0,Lf=0,Ln=0,Rt=0,Rn=0;for(const l of this.legs)if(!l.arm&&l.p){const y=ht(l.p.x,l.p.z);if(l.k==='f'){F+=y;Fn++}else{K2+=y;Kn++}if(l.s>0){Lf+=y;Ln++}else{Rt+=y;Rn++}}
@@ -756,7 +757,7 @@ class Beast{
       if(Ln&&Rn){const w=Math.max(.01,2*P.b.j[2][2]*k);rl=clamp(Math.atan2(Rt/Rn-Lf/Ln,w),-.5,.5)}}
     let amp=0;if(this.dom==='amph'){const dr=sf-this.hipH*k*(this.pose==='lurk'?1.15:.95),fx=(P.sp[P.hb][0]-P.pv[0])*k,bx=(P.sp[P.tb][0]-P.pv[0])*k,S=q=>max(ht(this.x+hx*q,this.z+hz*q),dr),A=S(fx),B0=S(bx);if(flo||min(A,B0)<sf){amp=1;pitch=clamp(Math.atan2(A-B0,fx-bx),-.6,.6);if(flo)rl*=.3;const mid=t=>S(bx+(fx-bx)*t)-lerp(B0,A,t);fy=(B0*fx-A*bx)/(fx-bx)+max(0,mid(.5),mid(.25),mid(.75))*.9}}
     if(flo&&!amp){pitch=rl=0}const lean=P.biped?.28:amp?1:.9,fresh_=this.lf!==fr-1;this.lf=fr;if(fresh_){this.y=flo?max(g0,sf-this.hipH*k*.95):g0;this.pi=clamp((ga-gb)/(2*e),-.7,.7);this.rl=0;this.py=this.yaw;this.tn=0;this.v=min(this.v,this.speed);for(const l of this.legs){l.p=null;l.st=0;l.sw=0}}this.pi=lerp(this.pi||0,pitch,m);this.rl=lerp(this.rl||0,P.b.spl?rl:rl*(P.biped?.5:.22),P.b.spl?m:m*.3);
-    const sit=this.pose==='sleep'||this.pose==='bask'||this.pose==='wallow'||this.pose==='crawl'?1:this.pose==='hunker'?.8:this.pose==='lurk'?.6:this.pose==='mired'?.55:this.pose==='stalk'?.22:0,squat=this.act?.low||0;this.crouch=lerp(this.crouch,max(sit,squat),min(1,dt*(this.pose==='hunker'?5:P.man?4:1.5)));
+    const sit=this.pose==='sleep'||this.pose==='bask'||this.pose==='wallow'||this.pose==='crawl'?1:this.pose==='hunker'?.8:this.pose==='boat'?.9:this.pose==='lurk'?.6:this.pose==='mired'?.55:this.pose==='stalk'?.22:0,squat=this.act?.low||0;this.crouch=lerp(this.crouch,max(sit,squat),min(1,dt*(this.pose==='hunker'?5:P.man?4:1.5)));
     const float=flo&&this.dom==='amph'&&WIN.value&&firm(this.x,this.z)?g0:flo?max(g0,sf-this.hipH*k*(this.pose==='lurk'?1.15:.95)):g0;this.y=lerp(this.y,(amp?fy:flo?float:fy),min(1,dt*(flo&&!amp?6:amp?10:16)));{const L=this.pose==='leap';this.lp=L?(this.lp||0)+dt/.4:0}this.root.position.set(this.x,this.y+(this.lp?sin(PI*min(1,this.lp))*this.hipH*k*.95:0),this.z);this.root.rotation.y=this.yaw;this.mesh.scale.setScalar(k);
     // gait: each foot plants on the ground and stays there until its turn to step
     const run=clamp((this.v/this.speed-1.2)/1.4),stride=this.legL*k*lerp((P.man?1.02:P.biped?1.5:1.25)*clamp(.5+.55*this.v/this.speed,.5,1),2.9,run),duty=lerp(.64,.42,run);let off=0;for(const l of this.legs)if(l.p&&!l.arm)off=max(off,hypot(l.p.x-l.hx,l.p.z-l.hz));const mv=this.v>this.speed*.04;this.ph=(this.ph+dt*max(this.v/stride,!mv&&off>this.legL*k*.22?.9:0))%1;
@@ -1195,7 +1196,7 @@ function goUp(){if(!ME)return;if(sunk){sunk=false;document.body.classList.remove
 // A drop hurts, a longer one may twist your ankle, and a really long one breaks your leg. Then you can only drag yourself along: see limp() in camp.js. Deep water breaks a fall, and carries you
 // How far you can drop goes by your jumping: see spring() in rules.js
 const G_=9.8/U,lv_=k=>CAMP?CAMP.skilled(k):0,FALL=()=>spring(lv_('jump'),CAMP?.data.bone||1);
-function footing(m,dt,run){if(m.up||m.face){m.vy=0;m.peak=m.y;return}
+function footing(m,dt,run){if(m.boat){m.vy=0;m.peak=m.y;return}if(m.up||m.face){m.vy=0;m.peak=m.y;return}
   // diving: dive.js says how far under
   if(m.under>0){m.vy=0;m.y=lerp(m.y,max(wl(m.x,m.z)-WADE-m.under,ht(m.x,m.z)),min(1,dt*9));m.peak=m.y;return}
   const water=wl(m.x,m.z)-WADE,g=max(water,m.vr?ht(m.x,m.z):stand(m.x,m.z)),deep=water>=g-1e-6;
@@ -1220,7 +1221,7 @@ function abed(m,dt,n){const l=m.lie;l.t+=dt;l.red=min(l.red,m.red||0);if(m.dead|
 function uneasy(m,dt){const l=m.lie;if(!l||!VIEW?.on){l?.near.clear();return}if((l.nt-=dt)>0)return;l.nt=.3;for(const b of nearL){const d=hypot(b.x-m.x,b.z-m.z)-b.size*.4,w=b.dead||b.bad||b.dom!=='land'&&b.dom!=='amph'||b.pose==='sleep'||d>.7?0:b.mine?2:d<.45&&b.size>.05&&HUMANS[b.id]?.awake[3]>=20?1:0,was=l.near.get(b)||0;if(!w){if(d>.7||b.dead)l.near.delete(b);continue}if(w>was){l.near.set(b,w);if(VIEW.k>.6){VIEW.down();tell('Something is close to you.',4000);return}}}}
 const limping=()=>CAMP?.data.leg>0||CAMP?.data.sprain>0||!!CAMP?.MA.lame(),crawling=()=>!!CAMP?.crawling()||!!MOB?.down;
 // how: what did it, one of HARMS in water.js. Left out, it goes by what the animal is armed with
-function hurt(b,k,how){if(!ME||ME.dead||ME.held)return;if(CAMP)k=CAMP.guard(k,how,b);ME.hp-=k/(CAMP?CAMP.tough():1);ME.red=1;CAMP?.bitten(b,k,how);scrape(1);if(ME.hp>0&&!ME.vr&&k>.2&&random()<k*SPRAIN.rough&&CAMP?.twist())tell('You’ve twisted your ankle.',4000);try{navigator.vibrate?.([80,40,160])}catch{}const a=Math.atan2(ME.x-b.x,ME.z-b.z);ME.vx+=sin(a)*.12;ME.vz+=cos(a)*.12;fol('chomp',b.row[2],2,ME.x,ME.y+.04,ME.z);if(ME.hp<=0){splash(ME.x,ME.y+.03,ME.z,.5,26);if(CAMP&&!b.mob&&b.mine&&!b.mine.def&&(ME.flung=GRABS.can(b)&&random()<GRAB.odds))return seize(b);die(b.mob?'Torn apart by a pack of '+b.id:(b.P.diet==='meat'?'Eaten by ':'Killed by ')+an(b.id),'')}}
+function hurt(b,k,how){if(!ME||ME.dead||ME.held)return;if(CAMP)k=CAMP.guard(k,how,b);if(ME.boat){CAMP.BO.shock(.4+k*1.5);k*=.6}ME.hp-=k/(CAMP?CAMP.tough():1);ME.red=1;CAMP?.bitten(b,k,how);scrape(1);if(ME.hp>0&&!ME.vr&&k>.2&&random()<k*SPRAIN.rough&&CAMP?.twist())tell('You’ve twisted your ankle.',4000);try{navigator.vibrate?.([80,40,160])}catch{}const a=Math.atan2(ME.x-b.x,ME.z-b.z);ME.vx+=sin(a)*.12;ME.vz+=cos(a)*.12;fol('chomp',b.row[2],2,ME.x,ME.y+.04,ME.z);if(ME.hp<=0){splash(ME.x,ME.y+.03,ME.z,.5,26);if(CAMP&&!b.mob&&b.mine&&!b.mine.def&&(ME.flung=GRABS.can(b)&&random()<GRAB.odds))return seize(b);die(b.mob?'Torn apart by a pack of '+b.id:(b.P.diet==='meat'?'Eaten by ':'Killed by ')+an(b.id),'')}}
 /* ---------------- in its jaws ----------------  grab.js has the lift, the shake and what others see of it */
 const GRABS=makeGrab({wor,me:()=>ME,now:()=>time,near:()=>nearL,weigh:b=>TRAITS[b.id]?.weight||0,you:()=>GRAB.you*(.8+.2*lastFlesh),floor:(x,z)=>max(wl(x,z),ht(x,z)),
   over:m=>min(DEN.near.length&&!m.top?DEN.roof(m.x,m.z)-m.y:9,CAMP?CAMP.B.ceil(m.x,m.z,m.y)-m.y:9),friends:()=>NET?.on?NET.awake().filter(p=>p.walk&&!p.up):[],
@@ -1470,29 +1471,29 @@ function afoot(dt){const m=ME;let hx=0,hz=0;if(m.seek){skyNow(cam.getWorldDirect
   {const flat=!!CAMP?.MA.paralysed();if(m.held)m.st='held';else if(flat||crawling()&&!m.vr){m.face=m.up=null;const s=flat?'limp':'crawl';if(m.st!==s)m.st=s}else if(['crawl','limp','held'].includes(m.st))stance('walk');
     // flat on your back you can only turn your head
     if(m.st==='limp'){hx=hz=0;if(!m.lie){m.by??=m.yaw;const o=wrap(m.yaw-m.by),d=clamp(o,-1.2,1.2)-o;if(d&&!m.vr){m.yaw+=d;if(m.tq)m.ty+=d}}}else m.by=undefined;if(m.held)hx=hz=0;else if(!m.dead&&m.fall>0)m.fall=max(0,m.fall-dt*.7)}
-  const ice=WIN.value&&!m.top?iceOn(m.x,m.z):0,over=ice>SNOW.crack&&m.y>wl(m.x,m.z)-.006,wl0=over?-99:wl(m.x,m.z),wet=m.y<=wl0&&ht(m.x,m.z)-wl0<-.004,wantRun=(keys.shift||hypot(m.mx,m.my)>.93)&&n>.5,S_=STANCE[m.lie?m.lie.sit?'sit':'lie':m.st]||STANCE.walk,deep=clamp((wl0-m.y)/WADE),swim=wl0-ht(m.x,m.z)>WADE*1.05,held=m.up||m.face,run=wantRun&&!held&&!swim&&!limping()&&m.st!=='sneak'&&m.st!=='dance'&&!CAMP?.deep&&!(MOB?.on>1)&&m.air>(m.puffed?.35:.02);if(wantRun&&!run)m.puffed=1;if(!wantRun||run)m.puffed=0;CAMP?.limp(dt,m.v>.01);if(!held){m.spent=0;m.air=clamp(m.air+dt*(run?-.085*(CAMP?CAMP.winded():1):swim?-.02/(CAMP?CAMP.tank():1):(n<.1?.12:.06)*(CAMP?sqrt(CAMP.tank())*CAMP.ease:1)))}const sp=(run?.128*(CAMP?CAMP.swift():1):.062*n)*(wet?lerp(.6,.32,deep):1)*(m.st==='crawl'&&!MOB?.down?buoyed(S_.pace,deep,swim):S_.pace)*(m.st==='sneak'&&CAMP?1+.08*CAMP.skill('stalk'):1)*(m.hp<.5?.85:1)*(CAMP?CAMP.pace():1)*(CAMP?CAMP.stride(deep,swim):1)*(MOB?MOB.drag():1)*(m.under>0?DIVE.pace:swim&&m.air<.02?.5:1),s=sin(m.yaw),c=cos(m.yaw),tx=(mx*c-my*s)*(n?sp/n:0)*(n?1:0),tz=(-mx*s-my*c)*(n?sp/n:0),k=min(1,dt*9);m.vx=lerp(m.vx,tx,k);m.vz=lerp(m.vz,tz,k);
+  const ice=WIN.value&&!m.top?iceOn(m.x,m.z):0,over=!m.boat&&ice>SNOW.crack&&m.y>wl(m.x,m.z)-.006,wl0=over||m.boat?-99:wl(m.x,m.z),wet=m.y<=wl0&&ht(m.x,m.z)-wl0<-.004,wantRun=(keys.shift||hypot(m.mx,m.my)>.93)&&n>.5,S_=STANCE[m.lie?m.lie.sit?'sit':'lie':m.st]||STANCE.walk,deep=clamp((wl0-m.y)/WADE),swim=wl0-ht(m.x,m.z)>WADE*1.05,held=m.up||m.face,run=wantRun&&!held&&!m.boat&&!CAMP?.BO.haul&&!swim&&!limping()&&m.st!=='sneak'&&m.st!=='dance'&&!CAMP?.deep&&!(MOB?.on>1)&&m.air>(m.puffed?.35:.02);if(wantRun&&!run)m.puffed=1;if(!wantRun||run)m.puffed=0;CAMP?.limp(dt,m.v>.01);if(!held){m.spent=0;if(!m.boat)m.air=clamp(m.air+dt*(run?-.085*(CAMP?CAMP.winded():1):swim?-.02/(CAMP?CAMP.tank():1):(n<.1?.12:.06)*(CAMP?sqrt(CAMP.tank())*CAMP.ease:1)))}const sp=(run?.128*(CAMP?CAMP.swift():1):.062*n)*(wet?lerp(.6,.32,deep):1)*(m.st==='crawl'&&!MOB?.down?buoyed(S_.pace,deep,swim):S_.pace)*(m.st==='sneak'&&CAMP?1+.08*CAMP.skill('stalk'):1)*(m.hp<.5?.85:1)*(CAMP?CAMP.pace():1)*(CAMP?CAMP.stride(deep,swim):1)*(MOB?MOB.drag():1)*(m.under>0?DIVE.pace:swim&&m.air<.02?.5:1),s=sin(m.yaw),c=cos(m.yaw),tx=(mx*c-my*s)*(n?sp/n:0)*(n?1:0),tz=(-mx*s-my*c)*(n?sp/n:0),k=min(1,dt*9);m.vx=lerp(m.vx,tx,k);m.vz=lerp(m.vz,tz,k);
   // you slip round trunks and animals, climb over logs and rocks, and only a cliff face is too steep to go up. Down is always open, whatever that costs you.
   // go: 1 if you got there, 0 if something is in the way, 2 if you have to climb onto it first
-  let wall=0;const go=(dx,dz)=>{const x=m.x+dx,z=m.z+dz,t0=ATOP;if(DEN.near.length&&!ATOP){if(DEN.wall(m.x,m.z,x,z)){if(DEN.under(m.x,m.z))return 0;ATOP=1}else if(!DEN.fits(m.x,m.z,x,z))return 0}const r=onto(x,z,dx,dz);if(r===1)m.top=ATOP=ATOP&&DEN.under(m.x,m.z)?1:0;else ATOP=t0;return r},onto=(x,z,dx,dz)=>{if(!inside(x,z,REACH)||CAMP&&!m.vr&&CAMP.TRAPS.stops(m.x,m.z,x,z,run))return 0;const T=stem(x,z,.0095);if(T&&hypot(T.x-x,T.z-z)<hypot(T.x-m.x,T.z-m.z))return 0;if(CAMP){const c=CAMP.B.ceil(x,z,m.y)-m.y;if(CAMP.B.blocks(m.x,m.z,x,z,m.y)||c<.75/U&&c<CAMP.B.ceil(m.x,m.z,m.y)-m.y)return 0}
+  let wall=0;const go=(dx,dz)=>{const x=m.x+dx,z=m.z+dz,t0=ATOP;if(DEN.near.length&&!ATOP){if(DEN.wall(m.x,m.z,x,z)){if(DEN.under(m.x,m.z))return 0;ATOP=1}else if(!DEN.fits(m.x,m.z,x,z))return 0}const r=onto(x,z,dx,dz);if(r===1)m.top=ATOP=ATOP&&DEN.under(m.x,m.z)?1:0;else ATOP=t0;return r},onto=(x,z,dx,dz)=>{if(!inside(x,z,REACH)||CAMP&&!m.vr&&(CAMP.TRAPS.stops(m.x,m.z,x,z,run)||CAMP.BO.stops(m.x,m.z,x,z)))return 0;const T=stem(x,z,.0095);if(T&&hypot(T.x-x,T.z-z)<hypot(T.x-m.x,T.z-m.z))return 0;if(CAMP){const c=CAMP.B.ceil(x,z,m.y)-m.y;if(CAMP.B.blocks(m.x,m.z,x,z,m.y)||c<.75/U&&c<CAMP.B.ceil(m.x,m.z,m.y)-m.y)return 0}
     const l=hypot(dx,dz),up=m.y>ht(x,z)+.3/U?0:ht(x,z)-ht(m.x,m.z);if(up>l*2.4+1e-5&&hw(x,z)>0&&!CAMP?.TRAPS.shallow(m.x,m.z)){wall=1;return 0}
     for(const b of nearL)if(!b.dead&&!b.bad&&b.dom!=='air'&&b.size>.07&&!b.mob?.on){const r=b.size*.15+.008,d=hypot(b.x-x,b.z-z);if(d<r&&d<hypot(b.x-m.x,b.z-m.z))return 0}
     const f=stand(x,z);if(!m.vr&&f-ht(x,z)>.004&&f>m.y+.007){if(m.st==='crawl'&&f-m.y>.45/U)return 0;if(swim&&iceOn(x,z)>SNOW.crack&&m.y<wl(x,z)-.006&&!(m.haul>=SNOW.haul*(1+1.4*(CAMP?.numb||0)))&&!hauling(m,x,z,dt))return 0;if(!m.over){m.over=1;CAMP?.practise('jump',.6)}m.climb=f||1e-5;return 2}m.over=0;const slow=up>l*1.1&&hw(x,z)>0?.45:1;m.x+=dx*slow;m.z+=dz*slow;return 1};
   if(over&&!m.vy)thin(m,ice,dt);else if(m.wasOver&&!over&&wl0-ht(m.x,m.z)>WADE*.6&&!m.vy){plunge(m)}else if(!over&&!m.vy){CRACKS.value.z=0;if(m.haul<99&&m.haulT<m.t-.4)m.haul=0;if(!wet)m.ok=null}if(!m.vy)m.wasOver=over;m.climb=0;const dx=m.vx*dt+hx,dz=m.vz*dt+hz,ox=m.x,oz=m.z;
-  const pull_=m.lie||m.held?null:CAMP?.MA.pulled(dt,m);if(pull_){const X=pull_.x-m.x,Z=pull_.z-m.z,k=min(1,dt*6);if(!go(X*k,Z*k)&&!go(X*k,0))go(0,Z*k);const d=wrap(pull_.yaw-m.yaw)*(m.st==='limp'?1:0)*min(1,dt*3);if(d){m.yaw+=d;if(m.tq)m.ty+=d;m.by=(m.by??m.yaw)+d}}
+  const pull_=m.lie||m.held||m.boat?null:CAMP?.MA.pulled(dt,m);if(pull_){const X=pull_.x-m.x,Z=pull_.z-m.z,k=min(1,dt*6);if(!go(X*k,Z*k)&&!go(X*k,0))go(0,Z*k);const d=wrap(pull_.yaw-m.yaw)*(m.st==='limp'?1:0)*min(1,dt*3);if(d){m.yaw+=d;if(m.tq)m.ty+=d;m.by=(m.by??m.yaw)+d}}
   // round the fire with the others, unless you steer
   const rnd_=!n&&m.st==='dance'&&!m.dead&&!m.held?CAMP?.ring(m,dt):null;if(rnd_&&go(rnd_.x,rnd_.z)===1){m.yaw+=rnd_.turn;if(m.tq)m.ty+=rnd_.turn}
-  if(m.up)shimmy(m,dt,mx,my);else if(m.face)scramble(m,dt,mx,my);
+  if(m.boat)CAMP.BO.sail(dt,m,mx*c-my*s,-mx*s-my*c,n,my);else if(m.up)shimmy(m,dt,mx,my);else if(m.face)scramble(m,dt,mx,my);
   else if(m.tumble){const T=m.tumble;if((T.t+=dt)>5)m.tumble=null;const x=m.x+T.x*.1*dt,z=m.z+T.z*.1*dt;if(inside(x,z,REACH)&&!stem(x,z,.008)&&!CAMP?.B.blocks(m.x,m.z,x,z,m.y)){m.x=x;m.z=z}}
   else if(hypot(dx,dz)>1e-7&&(run&&n>0&&!m.vr&&!m.vy&&!wet&&leap(m),1)&&!go(dx,dz)&&!(wall&&grip(m,dt,dx,dz)))turn:for(const a of[.4,.8,1.2,1.62,2.2])for(const q of[m.side||1,-(m.side||1)]){const k=max(.45,cos(a)),C=cos(a)*k,S=sin(a)*q*k;if(go(dx*C-dz*S,dx*S+dz*C)){m.side=q;break turn}}
-  if(m.leap&&m.vy){m.vx=m.leap.x;m.vz=m.leap.z}if(!wall)m.push=0;const mv=m.vy?0:hypot(m.x-ox,m.z-oz);if(run&&CAMP&&mv){CAMP.data.ran=(CAMP.data.ran||0)+mv*U;if(CAMP.data.ran>10){CAMP.data.ran=0;CAMP.practise('jump',.15)}}if(CAMP&&mv&&!m.dead&&!pull_)CAMP.went(mv*U,run?'run':swim?'swim':'');m.v=lerp(m.v,mv/max(dt,.001),min(1,dt*8));const a0=m.step;m.step+=mv/(run?.052:.034);if(floor(m.step)!==floor(a0)&&!wet&&mv>0)TRACKS?.you(m.x,m.z,Math.atan2(-(m.z-oz),m.x-ox),floor(m.step)%2?1:-1);if(floor(m.step)!==floor(a0)&&mv>0)STALK?.stride();if(floor(m.step)!==floor(a0)&&soundOn())!(m.under>.01)&&foley(wet?'splash':snowOn(m.x,m.z)>.5?'snow':'step',1.75,(run?1:.55)*(m.st==='sneak'?.4:1)*(CAMP?.8+.2*CAMP.flesh():1)*clamp(m.noise||1,.5,1.5),()=>toW([m.x,m.y,m.z]));
-  if(!m.dead)shed(m.x,m.z,(CAMP?CAMP.smell():1)*(1-.7*(WILD?WILD.smoky(m.x,m.z):0)),dt);drift(dt,max(0,gustAt(m.x,m.z)-gusty()),rainLv);airNow(dt);footing(m,dt,run);const bob=sin(m.step*2*PI)*min(1,m.v*14)*(run?.0016:.0009)+(m.st==='dance'&&!CALM.matches?abs(sin(time*1.9*PI))*.0022:0);if(!m.dead)m.hp=min(1,m.hp+dt*.014*(CAMP?CAMP.heal():1));m.red=max(0,(m.red||0)-dt*.8);$('hurt').style.opacity=m.dead?1:clamp((1-m.hp)*.8+m.red*.6);{const d=m.dunk>.12&&m.dunk<.88,n=m.dead?0:CAMP?.numb||0;$('frost').className=d?'under':'';$('frost').style.opacity=d?.93:n>.04?(n*.9).toFixed(2):0}const wind_=m.under>0||m.breath<.97?m.breath:m.air;$('puff').firstChild.style.transform='scaleX('+wind_.toFixed(2)+')';$('puff').classList.toggle('dive',m.under>0||m.breath<.97);$('puff').style.opacity=wind_>.99&&!(m.under>0)||m.up||m.face?0:1;panting(m,dt);
+  if(m.leap&&m.vy){m.vx=m.leap.x;m.vz=m.leap.z}if(!wall)m.push=0;const row=!!CAMP?.BO.on,mv=row?abs(CAMP.BO.speed)*dt/U:m.vy?0:hypot(m.x-ox,m.z-oz);if(run&&CAMP&&mv){CAMP.data.ran=(CAMP.data.ran||0)+mv*U;if(CAMP.data.ran>10){CAMP.data.ran=0;CAMP.practise('jump',.15)}}if(CAMP&&mv&&!m.dead&&!pull_&&!row)CAMP.went(mv*U,run?'run':swim?'swim':'');m.v=lerp(m.v,mv/max(dt,.001),min(1,dt*8));const a0=m.step;if(!row)m.step+=mv/(run?.052:.034);if(floor(m.step)!==floor(a0)&&!wet&&mv>0)TRACKS?.you(m.x,m.z,Math.atan2(-(m.z-oz),m.x-ox),floor(m.step)%2?1:-1);if(floor(m.step)!==floor(a0)&&mv>0)STALK?.stride();if(floor(m.step)!==floor(a0)&&soundOn())!(m.under>.01)&&foley(wet?'splash':snowOn(m.x,m.z)>.5?'snow':'step',1.75,(run?1:.55)*(m.st==='sneak'?.4:1)*(CAMP?.8+.2*CAMP.flesh():1)*clamp(m.noise||1,.5,1.5),()=>toW([m.x,m.y,m.z]));
+  if(!m.dead)shed(m.x,m.z,(CAMP?CAMP.smell():1)*(1-.7*(WILD?WILD.smoky(m.x,m.z):0)),dt);drift(dt,max(0,gustAt(m.x,m.z)-gusty()),rainLv);airNow(dt);footing(m,dt,run);const bob=row?0:sin(m.step*2*PI)*min(1,m.v*14)*(run?.0016:.0009)+(m.st==='dance'&&!CALM.matches?abs(sin(time*1.9*PI))*.0022:0);if(!m.dead)m.hp=min(1,m.hp+dt*.014*(CAMP?CAMP.heal():1));m.red=max(0,(m.red||0)-dt*.8);$('hurt').style.opacity=m.dead?1:clamp((1-m.hp)*.8+m.red*.6);{const d=m.dunk>.12&&m.dunk<.88,n=m.dead?0:CAMP?.numb||0;$('frost').className=d?'under':'';$('frost').style.opacity=d?.93:n>.04?(n*.9).toFixed(2):0}const wind_=m.under>0||m.breath<.97?m.breath:m.air;$('puff').firstChild.style.transform='scaleX('+wind_.toFixed(2)+')';$('puff').classList.toggle('dive',m.under>0||m.breath<.97);$('puff').style.opacity=wind_>.99&&!(m.under>0)||m.up||m.face?0:1;panting(m,dt);
   if(m.dead){m.dead-=dt;m.fall=min(1,(m.fall||0)+dt*1.6);if(m.dead<=0){const e=m.end;if(VIEW&&CAMP)return passed(e);goUp();fromDesk?say(...e,'Back to my desk',()=>onDesk(true)):say(...e)}if(!ME)return}
-  OFF.x=kx(m.x);OFF.z=kz(m.z);m.cr=lerp(m.cr||0,m.lie?1.4-m.lie.top:m.under>0?.95*min(1,m.under*U/.6):S_.low,min(1,dt*(m.lie?4:7)));m.hd=lerp(m.hd||0,m.lie&&!m.lie.sit?.6/U:0,min(1,dt*4));const out=m.vr?0:leaning(m,dt);if(m.vr&&m.p0)m.eh=EYEH+(PP.y-m.p0.y)/U;const eh=lerp(m.vr?clamp(EYEH+(PP.y-m.p0.y)/U-(m.lie?m.cr/U:0),.25/U,2.6/U):m.eh=max(min(EYEH-m.cr/U-(1-sqrt(1-out*out))/U,ATOP||!DEN.near.length?9:DEN.roof(m.x,m.z)-m.y-.008,CAMP?lerp(m.eh||EYEH,min(EYEH,CAMP.B.ceil(m.x,m.z,m.y)-m.y-.16/U),min(1,dt*9)):9),.26/U+(m.under>0?0:max(0,wl(m.x,m.z)-m.y))),.018,m.fall||0);{const k=min(1,dt*5);m.off=lerp(m.off||0,m.up?.3/U:0,k);NEARBY.value=m.off*3.2;if(m.up){const p=m.up,A=p.mid(p.h),B=p.mid(p.h+EYEH);m.ox=cos(p.a)+(B[0]-A[0])*U/.3;m.oz=sin(p.a)+(B[1]-A[1])*U/.3}}E3.set(m.x-OFF.x+cos(m.yaw)*out/U,m.y+eh+(m.vr?0:bob),m.z-OFF.z-sin(m.yaw)*out/U);if(m.off>1e-5&&!m.vr){E3.x+=m.ox*m.off;E3.z+=m.oz*m.off}if(m.dunk>0){m.dunk=max(0,m.dunk-dt/1.4);if(!m.vr)E3.y=lerp(E3.y,wl(m.x,m.z)+.004,sin(m.dunk*PI))}if(m.lie)m.hy=m.lie.yaw;if(m.hd>1e-5){E3.x+=sin(m.hy)*m.hd;E3.z+=cos(m.hy)*m.hd}
+  OFF.x=kx(m.x);OFF.z=kz(m.z);m.cr=lerp(m.cr||0,m.lie?1.4-m.lie.top:m.boat?.78:m.under>0?.95*min(1,m.under*U/.6):S_.low,min(1,dt*(m.lie?4:7)));m.hd=lerp(m.hd||0,m.lie&&!m.lie.sit?.6/U:0,min(1,dt*4));const out=m.vr?0:leaning(m,dt);if(m.vr&&m.p0)m.eh=EYEH+(PP.y-m.p0.y)/U;const eh=lerp(m.vr?clamp(EYEH+(PP.y-m.p0.y)/U-(m.lie?m.cr/U:0),.25/U,2.6/U):m.eh=max(min(EYEH-m.cr/U-(1-sqrt(1-out*out))/U,ATOP||!DEN.near.length?9:DEN.roof(m.x,m.z)-m.y-.008,CAMP?lerp(m.eh||EYEH,min(EYEH,CAMP.B.ceil(m.x,m.z,m.y)-m.y-.16/U),min(1,dt*9)):9),.26/U+(m.under>0?0:max(0,wl(m.x,m.z)-m.y))),.018,m.fall||0);{const k=min(1,dt*5);m.off=lerp(m.off||0,m.up?.3/U:0,k);NEARBY.value=m.off*3.2;if(m.up){const p=m.up,A=p.mid(p.h),B=p.mid(p.h+EYEH);m.ox=cos(p.a)+(B[0]-A[0])*U/.3;m.oz=sin(p.a)+(B[1]-A[1])*U/.3}}E3.set(m.x-OFF.x+cos(m.yaw)*out/U,m.y+eh+(m.vr?0:bob),m.z-OFF.z-sin(m.yaw)*out/U);if(m.off>1e-5&&!m.vr){E3.x+=m.ox*m.off;E3.z+=m.oz*m.off}if(m.dunk>0){m.dunk=max(0,m.dunk-dt/1.4);if(!m.vr)E3.y=lerp(E3.y,wl(m.x,m.z)+.004,sin(m.dunk*PI))}if(m.lie)m.hy=m.lie.yaw;if(m.hd>1e-5){E3.x+=sin(m.hy)*m.hd;E3.z+=cos(m.hy)*m.hd}
   // too small to lift you: it pulls you down and over towards it
   if(m.drag&&m.dead&&!m.seek&&!m.vr){const b=m.drag,d=hypot(b.x-m.x,b.z-m.z)||1,k=min(d*.4,.4/U)*(m.fall||0);E3.x+=(b.x-m.x)/d*k;E3.z+=(b.z-m.z)/d*k}
   if(m.vr){if(GRABS.mine)GRABS.view(E3,cam,dt,OFF);W.quaternion.setFromAxisAngle(Yx,m.wy);W.scale.setScalar(U);W.position.copy(E3).multiplyScalar(-U).applyQuaternion(W.quaternion).add(PP);dome.position.copy(PP);dome.quaternion.copy(W.quaternion);vb.set(0,0,-1).applyQuaternion(PQ).applyAxisAngle(Yx,-m.wy)}
   else{cam.position.copy(E3);if(m.tq){// the drag's up and down is about a level line, however the phone is held, and never tips you over backwards
-      const p=pitchOf(m.tq),y=yawOf(m.tq);m.tp=clamp(m.tp,min(0,-STEEP-p),max(0,STEEP-p));cam.quaternion.setFromAxisAngle(Yx,m.ty).multiply(qA.setFromAxisAngle(va.set(cos(y),0,-sin(y)),m.tp)).multiply(m.tq).multiply(qA.setFromAxisAngle(Zx,(m.fall||0)*1.1))}else cam.rotation.set(m.pit,m.yaw,(m.fall||0)*1.1,'YXZ');const sh=shaky(m)*.011;if(sh>1e-4){cam.rotateZ(sh*sin(m.t*41));cam.rotateX(sh*.7*sin(m.t*53+1))}{const w=CAMP&&!m.vr?CAMP.sway()*(.25+gustAt(m.x,m.z)):0;if(w>.01){cam.rotateZ(w*.022*sin(time*1.9));cam.rotateX(w*.012*sin(time*1.35+1))}}{const k=CAMP&&!CALM.matches?CAMP.trip:0;if(k>.01){cam.rotateZ(k*.05*sin(time*.55));cam.rotateX(k*.025*sin(time*.37+1))}}{const g=(MOB?MOB.tug:0)*(CALM.matches?.15:1);if(g){cam.rotateZ(g*.13);cam.rotateX(-abs(g)*.06);cam.rotateY(g*.05)}}{const n=CAMP&&!m.dead&&!m.held&&!m.lie?CAMP.MA.droop():0;if(n){cam.rotateX(-n);cam.rotateZ(.12+.03*sin(m.t*1.3))}}if(GRABS.mine){GRABS.view(E3,cam,dt,OFF);cam.position.copy(E3)}cam.updateMatrixWorld();cam.getWorldDirection(vb);dome.position.copy(E3)}
+      const p=pitchOf(m.tq),y=yawOf(m.tq);m.tp=clamp(m.tp,min(0,-STEEP-p),max(0,STEEP-p));cam.quaternion.setFromAxisAngle(Yx,m.ty).multiply(qA.setFromAxisAngle(va.set(cos(y),0,-sin(y)),m.tp)).multiply(m.tq).multiply(qA.setFromAxisAngle(Zx,(m.fall||0)*1.1))}else cam.rotation.set(m.pit,m.yaw,(m.fall||0)*1.1,'YXZ');const sh=shaky(m)*.011;if(sh>1e-4){cam.rotateZ(sh*sin(m.t*41));cam.rotateX(sh*.7*sin(m.t*53+1))}{const w=CAMP&&!m.vr?CAMP.sway()*(.25+gustAt(m.x,m.z)):0;if(w>.01){cam.rotateZ(w*.022*sin(time*1.9));cam.rotateX(w*.012*sin(time*1.35+1))}}{const q=m.boat&&CAMP?CAMP.BO.lean(CALM.matches):null;if(q){cam.rotateZ(q[0]);cam.rotateX(q[1])}}{const k=CAMP&&!CALM.matches?CAMP.trip:0;if(k>.01){cam.rotateZ(k*.05*sin(time*.55));cam.rotateX(k*.025*sin(time*.37+1))}}{const g=(MOB?MOB.tug:0)*(CALM.matches?.15:1);if(g){cam.rotateZ(g*.13);cam.rotateX(-abs(g)*.06);cam.rotateY(g*.05)}}{const n=CAMP&&!m.dead&&!m.held&&!m.lie?CAMP.MA.droop():0;if(n){cam.rotateX(-n);cam.rotateZ(.12+.03*sin(m.t*1.3))}}if(GRABS.mine){GRABS.view(E3,cam,dt,OFF);cam.position.copy(E3)}cam.updateMatrixWorld();cam.getWorldDirection(vb);dome.position.copy(E3)}
   CREW.strip(VIEW?.on?{x:m.x,z:m.z,dead:m.dead,yaw:VIEW.yaw}:m,NET?.on?NET.awake():[],FINDS.on());for(const o of[CAMP,WILD])VIEW?.on?o?.afar():o?.afar(OFF.x+E3.x,E3.y,OFF.z+E3.z,dt);ctl.target.copy(E3).addScaledVector(vb,.12);skyNow(vb);STALK?.step(dt);if(!m.held)MOB?.frame(dt);if(!ME)return;uneasy(m,dt);if(!m.held)CAMP?.walk(dt);if(ME)steam(ME,dt);if(!ME||VIEW?.on)return;
   // whatever is in front of you is what the readout talks about
   let o=null,bs=1e9;for(const b of PALS.length?[...nearL,...PALS]:nearL){if(!b.root.visible||!b.mesh.visible)continue;va.set(b.x-OFF.x,b.y+b.size*.2,b.z-OFF.z).sub(E3);const d=va.length();if(d>.9)continue;const a=max(0,va.angleTo(vb)-b.size*.3/d),q=a*(d+.1)+d*.03-(b===focus?.012:0)-(b.mine?.03:0);if((a<.2||b.mine&&a<.6)&&q<bs){bs=q;o=b}}
@@ -1544,6 +1545,7 @@ function horror(x,z,how,who=0){if(CAMP)LOOKED.horror(x,z,how,who)}
 function faceOn(b){const on=b.lod===0,k=b.row[0];if(on&&b.hdOf!==k){b.hdOf=k;if(b.fh){b.fh.G.removeFromParent();b.fh.free()}if(!faceM){faceM=furM.clone();faceM.normalMap=null;/* a head has no grain to lay the bumps along */faceM.onBeforeCompile=q=>{q.fragmentShader=q.fragmentShader.replace('#include <normal_fragment_maps>','');furM.onBeforeCompile(q)};faceM.clippingPlanes=clip}
     const sd=k.length*13.7+b.row[2]*7,o=b.P.J[b.P.B.head].p;b.fh=faceOf({T,C,noise,L:folk(b.P.o,sd),seed:b.slot/8,mat:faceM,eyeMat:eyeM});b.fh.G.position.set(.045-o.x,1.685-o.y,0);b.fh.G.scale.setScalar(1.06);b.bones[b.P.B.head].add(b.fh.G)}if(b.fh)b.fh.G.visible=on}
 // where a friend turns their head: to whatever has shaken them. At the worst of it they can't keep looking, and half turn away
+function groundAt(x,z){return ht(x,z)}
 function staring(b){const f=b.fc,at=f?.at;if(!at)return null;if(f.m!==MOOD.grimace||f.k<.5)return[at,2];const a=.75*(b.slot%2?1:-1)*(sin(time*.9+b.seed)>.5?.2:1),x=at[0]-b.x,z=at[2]-b.z,c=cos(a),s=sin(a);return[[b.x+x*c-z*s,at[1],b.z+x*s+z*c],2]}
 const REST={m:0,k:0,at:null},fv=new T.Vector3;
 function faceStep(b,p,dt){const f=b.fc=p.grab?{m:MOOD.scream,k:1,at:null}:p.face||(p.up?{m:MOOD.blank,k:1,at:null}:REST);if(p.grab)horror(p.x,p.z,1,p.n);else if(f.m===MOOD.pain)horror(p.x,p.z,.38,p.n);if(!b.fh||b.lod!==0||!b.root.visible)return;
@@ -1560,10 +1562,10 @@ function working(b,p,dt){const D=p.deed;let a=null;if(D&&!lying(p)&&p.walk){cons
   const was=b.act;b.act=a?{...deedPose(a),low:a.d.m.low,bow:a.d.m.bow,say:a.d.m.say}:null;if(b.act)for(const l of b.legs)if(l.arm)inHand(l,b,l.s>0?b.act.r:b.act.l,p,l.s>0?b.act.grip:null);if(!!was!==!!b.act||b.act)for(const l of b.legs)if(l.arm&&l.hold)l.hold.visible=!!b.act;if(b.prop)b.prop.visible=!b.act}
 function palStep(b,p,dt){const a=min(.5,(performance.now()/1000-p.t)),yaw=p.yaw+PI/2,X=p.x+(p.vx||0)*a,Z=p.z+(p.vz||0)*a,far=hypot(X-b.x,Z-b.z)>.3||p.fresh;
   if(far){b.x=X;b.z=Z;b.yaw=yaw;b.v=p.v;p.fresh=0;for(const l of b.legs)l.p=null}else{const k=min(1,dt*8);b.x+=(X-b.x)*k;b.z+=(Z-b.z)*k;b.yaw+=wrap(yaw-b.yaw)*min(1,dt*9);b.v+=(p.v-b.v)*min(1,dt*7)}
-  const vr=buildOf(p.flesh??1);if(vr!==b.vr){b.vr=vr;b.lod=-1}b.beat=CAMP?.MU.of(p.n)?.drum?1:0;b.pose=p.st==='sneak'?'stalk':p.st==='crawl'?'crawl':p.up&&!lying(p)?'blank':p.st==='dance'?'dance':p.st==='sit'?'sit':'';if(b.pose==='sit')b.seat=CAMP?.TY.LV.high(p.x,p.z)??.42;b.txt=p.st==='limp'?'Lying on the ground, not moving':lying(p)?'Lying down':p.st==='sit'?'Sitting down':p.st==='dance'?'Dancing':b.beat&&!p.up?'Drumming':CAMP?.MU.of(p.n)?.sing&&!p.up?'Singing':p.v>.09&&!p.up?'Running':p.st==='crawl'?'Crawling on the ground':p.up?'Standing there, staring at nothing':p.v<.01?'Standing still':p.st==='sneak'?'Sneaking':'Walking';working(b,p,dt);if(b.act&&!p.up)b.txt=b.act.say;// from above only friends and your team show. On foot you see whoever is really there
+  const vr=buildOf(p.flesh??1);if(vr!==b.vr){b.vr=vr;b.lod=-1}const ship=lying(p)?null:CAMP?.BO.of(p.n);if(ship){b.v=0;b.deck=p.y;for(const l of b.legs)l.p=null}else delete b.deck;b.beat=CAMP?.MU.of(p.n)?.drum?1:0;b.pose=ship?'boat':p.st==='sneak'?'stalk':p.st==='crawl'?'crawl':p.up&&!lying(p)?'blank':p.st==='dance'?'dance':p.st==='sit'?'sit':'';if(b.pose==='sit')b.seat=CAMP?.TY.LV.high(p.x,p.z)??.42;b.txt=p.st==='limp'?'Lying on the ground, not moving':lying(p)?'Lying down':p.st==='sit'?'Sitting down':p.st==='dance'?'Dancing':b.beat&&!p.up?'Drumming':CAMP?.MU.of(p.n)?.sing&&!p.up?'Singing':ship?'In a boat':p.v>.09&&!p.up?'Running':p.st==='crawl'?'Crawling on the ground':p.up?'Standing there, staring at nothing':p.v<.01?'Standing still':p.st==='sneak'?'Sneaking':'Walking';working(b,p,dt);if(b.act&&!p.up)b.txt=b.act.say;// from above only friends and your team show. On foot you see whoever is really there
   const knew=CREW.knows(p);b.root.visible=VIEW?.on?knew:(knew||!!ME)&&abs(b.x-OFF.x)<1.02&&abs(b.z-OFF.z)<1.02;if(!b.root.visible){faceStep(b,p,dt);return}b.body(dt);
   // the body stands on the ground. They may be up on something, swimming, or on their way down to the shells
-  b.lift=lerp(b.lift||0,max(0,p.y-ht(p.x,p.z)),far?1:min(1,dt*8));b.root.position.y+=b.lift;maimed(b,p);faceStep(b,p,dt);
+  b.lift=ship?0:lerp(b.lift||0,max(0,p.y-ht(p.x,p.z)),far?1:min(1,dt*8));b.root.position.y+=b.lift;maimed(b,p);faceStep(b,p,dt);
   // flat on their back, head the way the bed lies. A body faces along x and stands along y, so those two are laid over
   const down=lying(p);if(down){const u=sin(p.yaw),w=cos(p.yaw);vm.makeBasis(va.set(0,1,0),vb.set(u,0,w),vc.set(w,0,-u));b.root.quaternion.setFromRotationMatrix(vm);b.root.position.set(p.x-u*.86/U,p.y+(p.st==='limp'||p.st==='held'?.12:CAMP?.bedTop(p.x,p.z)??.3)/U,p.z-w*.86/U)}else if(b.flat)b.root.rotation.set(0,b.yaw,0);b.flat=down;
   // the name keeps its size as you back away, up to a point
