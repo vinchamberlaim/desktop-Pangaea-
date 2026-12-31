@@ -1,7 +1,7 @@
 // Drums and singing: node tools/test-music.mjs
 import {mkdtempSync,writeFileSync,copyFileSync,readFileSync} from 'node:fs';import {tmpdir} from 'node:os';import {join} from 'node:path';import {fileURLToPath,pathToFileURL} from 'node:url';import assert from 'node:assert/strict';
 const home=fileURLToPath(new URL('..',import.meta.url)),d=mkdtempSync(join(tmpdir(),'music-'));writeFileSync(join(d,'package.json'),'{"type":"module"}');copyFileSync(join(home,'music.js'),join(d,'music.js'));
-const {music,keep,due,verse,carries,clean,rootOf,PLAIN,ROUND,STEP,LOOP,BEAT,MUSIC}=await import(pathToFileURL(join(d,'music.js')).href),near=(a,b,e=1e-6)=>assert(Math.abs(a-b)<e,a+' is not '+b);
+const {music,keep,due,verse,carries,clean,rootOf,PLAIN,ROUND,STEP,LOOP,BEAT,MUSIC,air}=await import(pathToFileURL(join(d,'music.js')).href),near=(a,b,e=1e-6)=>assert(Math.abs(a-b)<e,a+' is not '+b);
 assert.equal(BEAT,+readFileSync(join(home,'trance.js'),'utf8').match(/beat:([\d.]+)/)[1],'the drums and the dancers go by the same beat');
 // your own beat comes back, nearer to the count the more practice you have, and only the last time round of it
 {const now=100*ROUND+ROUND*.9,T=[[now-ROUND*1.2,0],...[0,4.3,8,12.2].map(p=>[100*ROUND+p*STEP,p>8?1:0])],a=keep(T,now,0),b=keep(T,now,3);assert.equal(a.length,4);assert.equal(a[3][1],1);assert(Math.abs(b[1][0]-4)<Math.abs(a[1][0]-4)&&a[1][0]!==4)}
@@ -25,4 +25,9 @@ const rig=(x,rock=[])=>{const e={x,y:0,z:0,yaw:0,st:'walk',red:0},D={held:'drum'
   a.m.begin('drum',a.m.keep());assert.equal(a.m.loop.length,3);a.D.held='stick';a.run(.1);assert.equal(a.m.loop,null,'not without the drum in your hands');a.m.sing(true);a.e.st='sneak';a.run(.1);assert(!a.m.sings)}
 // a rock face sends the drum back late and quieter, and a deep cave breathes only when it blows
 {const c={x:5,z:0,y0:0,sort:2,len:.7,front:[5,0]},a=rig(0,[c]);a.run(.1);a.m.tap();const E=a.heard.filter(h=>h.back);assert.equal(E.length,1);near(E[0].at,220/343);assert(E[0].v<a.heard[0].v/2);assert.equal(E[0].p[0],5);a.heard.length=0;a.run(12);assert(!a.heard.some(h=>h.k==='moan'));a.wind=.7;a.run(12);const L=a.heard.filter(h=>h.k==='moan');assert(L.length>1&&L.every(h=>h.p[0]===5&&h.hz>=70&&h.hz<140))}
+// a flute has a line every time round, the same one whoever sings has, and stops when it's put away. Nobody sings while they play
+{for(let n=0;n<16;n++){assert(air(n).length);assert.deepEqual(air(n),verse(n,n%2*.25))}const a=rig(0),b=rig(2);a.D.held='flute';a.run(1);b.run(1);a.m.sing(true);a.m.begin('flute',[]);assert(!a.m.sings);for(let i=0;i<8;i++){a.run(1);b.run(1);for(const[,q]of a.sent.splice(0))b.m.hear(3,JSON.parse(JSON.stringify(q)))}
+  assert(b.heard.filter(h=>h.k==='flute').length>=5&&!b.heard.some(h=>['drum','tock','slap','sing'].includes(h.k)));assert.deepEqual(b.m.of(3),{drum:false,sing:false,flute:true});assert.deepEqual(b.m.near(0,0,10),[3]);a.m.sing(true);assert(a.m.sings&&!a.m.inst);a.m.begin('flute',[]);a.D.held='';a.run(.1);assert(!a.m.on)}
+// a whistle is heard once by each of them, straight away for whoever blows it, and isn't music to join in with
+{const a=rig(0),b=rig(100/22);a.D.held='whistle';a.run(.5);b.run(.5);a.m.pipe();assert.deepEqual(a.heard.map(h=>h.k),['whistle']);b.t=a.t;a.run(.5);for(const[,q]of a.sent)b.m.hear(3,q);assert.deepEqual(b.heard.map(h=>h.k),['whistle']);assert.deepEqual(b.m.near(0,0,10),[]);assert(!b.m.of(3).drum)}
 console.log('Music: all good');
