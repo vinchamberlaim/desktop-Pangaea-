@@ -124,7 +124,7 @@ export const MAKING={knife:'knap:stone:flint',spear:'whittle:knife:stick',bonesp
 // r: a line of MAKE in rules.js
 export const making=r=>r.k==='spear'&&r.without?'grind:stick:stone':r.k==='cord'&&r.need.sinew?'twist:sinew:cord':r.up?'tie:cord:'+({trap:'fishtrap',net:'net',prong:'leister',barb:'spear',buoy:'buoy1'}[r.up]||'line'):MAKING[r.k]||'';
 // a piece of a building, by what it takes. need: its line in PIECES in build.js
-export const raising=K=>K.hut?'stake:bigbone>lift:bigbone>tie:fibre:bigbone':K.need.stone?'lay:stone':K.need.log?'lay:log>hew:axe':K.sort==='roof'||K.sort==='floor'||K.k==='ladder'?'lay:stick>tie:fibre:stick':'stake:stick>tie:fibre:stick';
+export const raising=K=>K.tent?'stake:stick>tie:fibre:stick>lay:rawhide':K.hut?'stake:bigbone>lift:bigbone>tie:fibre:bigbone':K.need.stone?'lay:stone':K.need.log?'lay:log>hew:axe':K.sort==='roof'||K.sort==='floor'||K.k==='ladder'?'lay:stick>tie:fibre:stick':'stake:stick>tie:fibre:stick';
 // what somebody is seen to do when nobody said: by the sort of work alone
 const USUAL={grab:'pick',cut:'cut:knife',hit:'chop:=',knap:'knap:stone:flint',whittle:'whittle:knife:stick',mud:'smear',touch:'hold:=',eat:'eat:=',sip:'sip:bowl',dig:'delve:stick'};
 

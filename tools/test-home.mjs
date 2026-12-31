@@ -27,4 +27,6 @@ for(const k in R.PACK.room)assert(R.THINGS[k]&&R.PACK.room[k]>0,k);
 assert(R.PACK.feels<1&&R.SLING.hard>1&&R.SLING.fast>1&&R.BROTH.food<.3&&!R.TOOLS.includes('hidepack')&&!R.TOOLS.includes('sling'));
 // the bone hut: each stage can be carried in one go, and everything it takes is a thing there is
 {const src=read('build.js'),H_=new Function('return {'+src.match(/export const HUT=\{(.*)\};/)[1]+'}')(),base=new Function('return '+src.match(/k:'hut'.*?need:(\{.*?\})/)[1])();for(const n of[base,H_.more,...H_.hides.map(h=>({...h,...H_.tie}))])for(const k in n)assert(n[k]<=R.THINGS[k].cap,'the hut takes '+n[k]+' '+k);assert(/hut3:/.test(src)&&/hutflap:/.test(src)&&/hutopen:/.test(src));assert(read('wheel.js').includes('I.p_hut='))}
+// the tent can be carried whole
+{const src=read('build.js'),n=new Function('return '+src.match(/k:'tent'.*?need:(\{.*?\})/)[1])();for(const k in n)assert(n[k]<=R.THINGS[k].cap,'the tent takes '+n[k]+' '+k);assert(/tentflap:/.test(src)&&/tentopen:/.test(src)&&read('wheel.js').includes('I.p_tent='))}
 console.log('Furniture, seats, lamps and big bones are in order');
