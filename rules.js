@@ -2,8 +2,8 @@
 // Nothing in here draws anything, so it can be run and changed on its own. Distances are in the game's units (1 unit = 22 m), times in seconds.
 // A day in this world is about 288 seconds.
 
-import {SEEDS,isNut,kernelOf} from './grove.js?v=1854300000';
-import {SMOKE} from './winter.js?v=1854300000';
+import {SEEDS,isNut,kernelOf} from './grove.js?v=1855300000';
+import {SMOKE} from './winter.js?v=1855300000';
 /* ---------------- things ---------------- */
 // cap: the most you can carry. reach in metres. power: hit points a good hit takes off (a person has 100). point: the toughest hide it gets through (see toughness.js)
 export const THINGS={
@@ -457,10 +457,20 @@ const SPEARS=['spear','hardspear','bonespear','tuskspear','bigspear'];
 export const OUTDOES={...Object.fromEntries(SPEARS.map((k,i)=>[k,SPEARS.slice(i)])),mask:['mask'],line:['line'],rod:['rod'],leister:['leister'],net:['net']};
 // Camp jobs he does without being told. camp, near: how close a live fire has to be, and how far off he'll see to things, in metres. tidy: the same for clearing up meat. laid: seconds he leaves be what was only just put down. wait: seconds you've stood still with your hands off before he starts. soon: the same at a carcass. next: between one job and the next. eat, starving: how empty he is when he eats, and when eating comes before all else. cooks: pieces he has done, or on the fire, before he dries the rest, if there is a frame to dry it on. keeps: how many he holds on to when he puts food by. low: how long a fire has left, in seconds, when he'll burn the last of the wood on it. swift: he stops loading himself up when it would cut his pace to this much
 // splits: how many split logs he keeps ready. carry: his kit, besides one of each tool (kitTools), which stays on him and is topped up from the stash: enough for a splint, a bandage and a fire. again: seconds before he looks to his kit again. scoop: how many of each he picks up by himself as he walks by, so that he always has some and is never weighed down. arm: how far he reaches for them, in metres
+// Vin's rule: he does more or less everything himself, unless it uses up a lot or it is part of the game to do it: finding things out, going places, hunting, painting, what to build and where, and anything that can't be undone. So a new option gets self() in camp.js unless it is one of those.
+// gather: up to how many of each he takes himself when you stand still beside it. aside: what must be left after making something small for the fire. bait: how many pieces of food he keeps before he baits a trap. chilly: how cold he is when he puts on what he has to wear. ember: how low what he carries burns before he feeds it
+// When friends stand at one camp they take turns at what they do by themselves, turn seconds each, or both would use the same sticks before either heard of the other. at: the time in seconds, n: your number, all: everyone's there
+export const myTurn=(at,n,all,turn=CHORES.turn)=>{const L=[...new Set([n,...all])].sort((a,b)=>a-b),w=at/turn;return L.length<2||Math.floor(w)%L.length===L.indexOf(n)&&w%1<.6};
+// Two people have changed the same store. was: how it stood before the other one's change, now: how they left it, mine: how it stands here. Both changes count
+export function both_(was,now,mine){const out={};for(const k of new Set([...Object.keys(was),...Object.keys(now),...Object.keys(mine)])){const n=Math.max(0,(mine[k]||0)+(now[k]||0)-(was[k]||0));if(n>0)out[k]=n}return out}
+export const sameBag=(a,b)=>[...new Set([...Object.keys(a),...Object.keys(b)])].every(k=>(a[k]||0)===(b[k]||0));
+// the same for food, which goes by what each piece is. was: the names of what was there
+export const foodKey=p=>typeof p==='string'?p:(p.from||p.k)+'.'+(p.c||0)+(p.s||'');
+export function bothFood(was,now,mine){const left=[...was],add=[],out=[...mine];for(const p of now){const i=left.indexOf(foodKey(p));i<0?add.push(p):left.splice(i,1)}for(const k of left){const i=out.findIndex(p=>foodKey(p)===k);if(i>=0)out.splice(i,1)}return[...out,...add]}
 export const kitTools=['knife','axe','firesticks','bowl'];
-export const CHORES={scoop:{stick:6,stone:4,flint:2,fibre:6},arm:1,again:90,splits:6,carry:{stick:3,stone:3,fibre:5,flint:1,tinder:1,kindling:1},camp:6,near:4,tidy:6,laid:20,wait:2.5,soon:1.2,next:.7,eat:.5,starving:.25,cooks:3,keeps:3,low:120,swift:.88};
+export const CHORES={turn:2,gather:{stick:3,stone:4,flint:2,fibre:6,bone:1,tusk:1},aside:{stick:3,fibre:5},bait:3,chilly:.25,ember:.35,scoop:{stick:6,stone:4,flint:2,fibre:6},arm:1,again:90,splits:6,carry:{stick:3,stone:3,fibre:5,flint:1,tinder:1,kindling:1},camp:6,near:4,tidy:6,laid:20,wait:2.5,soon:1.2,next:.7,eat:.5,starving:.25,cooks:3,keeps:3,low:120,swift:.88};
 // the tools he makes for himself at camp when he has what they take, best first
-export const TOOLS=['knife','axe','tuskspear','bonespear','spear','rod','line'];
+export const TOOLS=['knife','axe','bowl','tuskspear','bonespear','spear','rod','line'];
 /* ---------------- meat at the fire ----------------
    Meat lying round a fire brings in what eats it, though it is afraid of the fire (Vin). Meat cooking does too, but far less, as you can't help cooking. The smoke draws nobody: animals keep away from that.
    every: seconds between sniffs. odds: the chance each time that a starving one right by it sets out. cook: how much meat on the fire counts for, beside the same lying about. warm: how much further meat by a fire can be smelt than a piece lying cold. most: how much further a heap of it can be smelt. hunger: how empty it has to be

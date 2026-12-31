@@ -29,3 +29,9 @@ const kg=R.laden({...C.scoop},0);assert(kg<10,'what he picks up in passing weigh
 console.log('The options come in order');
 // stones for boiling stay in the fire, and can be put in by anybody
 {const W=await import('../water.js');assert(!('tend' in W.BOIL)&&W.BOIL.crack<.1&&W.heated(0,W.BOIL.ready)>=1);assert(W.germs(false,0)>W.BOIL.still&&W.germs(false,0)<W.BOIL.running&&W.germs(true,0)<W.BOIL.clear&&W.germs(true,.6)>W.BOIL.clear);assert(A.deedOf('Put stones in the fire').length);assert.equal(R.fold([{n:'Put stones in the fire'},{n:'Put a stick on the fire'},{n:'Put a log on the fire'}],'').length,2)}
+// what he gathers by himself is a handful, and he can carry more of all of it
+{const C=R.CHORES;for(const k in C.gather)assert(R.THINGS[k].cap>=C.gather[k],k);assert(R.laden(C.gather,0)<12);for(const k in C.aside)assert(C.aside[k]>=Math.min(2,C.carry[k]),k)}
+// friends at one camp: turns at the jobs, and both changes count when two take from one store
+{for(let t=0;t<12;t+=.1)assert([1,2,5].filter(n=>R.myTurn(t,n,[1,2,5])).length<2);assert(R.myTurn(3,4,[]));for(const n of[1,2])assert([0,1,2,3].some(t=>R.myTurn(t,n,[1,2])));
+const S={stick:3,stone:3,fibre:9},a={stick:2,stone:2,fibre:7},b={stick:1,stone:3,fibre:9,log:1};assert.deepEqual(R.both_(S,b,a),{stone:2,fibre:7,log:1});assert(R.sameBag(R.both_(S,b,a),R.both_(S,a,b))&&R.sameBag(R.both_(S,b,S),b)&&!R.sameBag(a,b));
+const f=(from,c=0)=>({from,c}),F=[f('x'),f('x'),f('y',1)],k=F.map(R.foodKey);assert.deepEqual(R.bothFood(k,[f('x'),f('y',1)],[f('x'),f('x')]).map(R.foodKey),['x.0']);assert.deepEqual(R.bothFood(k,[...F,f('z')],[f('x')]).map(R.foodKey),['x.0','z.0'])}
