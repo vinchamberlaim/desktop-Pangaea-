@@ -5,7 +5,7 @@
 // What is real: people did this very early. Somebody on Borneo had a lower leg taken off about 31,000 years ago and lived for years afterwards (Maloney and others, Nature 2022),
 // which took stone tools, a way to stop the bleeding, and somebody nursing them for a long time. Healed stumps are the ones we find. How many died of it nobody knows.
 // Guesses: every number, how these animals would take hold of a person, and that one can be shouted off what it has in its jaws. People have shouted big cats and bears off a friend.
-import {knack} from './rules.js?v=1853300000';
+import {knack} from './rules.js?v=1854300000';
 const {min,max,random,hypot,sin}=Math,DAY=288,U=22,M=1/U,clamp=(v,a=0,b=1)=>min(b,max(a,v));
 
 export const LIMB=['armL','armR','legL','legR'],WORD={armL:'left arm',armR:'right arm',legL:'left leg',legR:'right leg'};
@@ -64,7 +64,7 @@ export const ways=w=>({leg:clamp(+w?.leg||0),arm:clamp(+w?.arm||0)});
 /* ---------------- in the world ----------------
    data(): what is saved with the character: limb, neck, crutch (1, or 2 for only a stick to lean on), ways, fate. act, use, practise, cut and so on are camp.js's own */
 export function maims(G){
-  const D=()=>G.data(),lv=()=>G.skilled('mend'),st=k=>D().limb[k]?.s||0,good=k=>!st(k),hurts=G.hurts;let hold='',holdT=0,tow=null,towed=null,sure=0,sent=-1,sentT=0,callT=0;
+  const D=()=>G.data(),lv=()=>G.skilled('mend'),st=k=>D().limb[k]?.s||0,good=k=>!st(k),hurts=G.hurts;let hold='',holdT=0,tow=null,towed=null,sure=0,sent=-1,sentT=0;
   const paralysed=()=>D().neck>1,part=k=>works(D().limb[k]),hands=()=>paralysed()?0:['armL','armR'].reduce((s,k)=>s+(good(k)?1:part(k)?.5:0),0),weak=()=>['legL','legR'].filter(part),lost=()=>['legL','legR'].filter(k=>st(k)&&!D().limb[k].peg&&!part(k)).length,pegs=()=>['legL','legR'].filter(k=>D().limb[k]?.peg).length;
   const grounded=()=>paralysed()||lost()>1||lost()===1&&!(D().crutch===1&&hands()),lame=()=>lost()+pegs()+weak().length>0||!!tow,stride=()=>(grounded()?1:pace(lost(),pegs(),weak().map(k=>D().limb[k].u),D().crutch&&hands(),D().ways.leg))*(tow?.42:1)*(D().neck===1?.85:1);
   const open_=()=>LIMB.filter(k=>st(k)===2),bad=()=>open_().reduce((m,k)=>max(m,D().limb[k].q),0);
@@ -90,7 +90,7 @@ export function maims(G){
       e.hp-=hurts(dt*(o.b*G.bleed*(e.lie?.7:1)+(o.q>=1?STUMP.harm:0)));if(e.hp<=0)return G.die(o.b>.1?'Bled to death':'Died of a wound',o.b>.1?'':'It had gone bad.')}
     const about=e.v>.01&&!e.lie;for(const k of LIMB){const o=d.limb[k];if(o?.s!==1||d.cuts.some(c=>c.l===k))continue;o.cap??=promise(0);if(o.u>=o.cap)continue;G.dirty();if(backStep(o,dt,b,about)){G.tell(k[0]==='l'?'Your '+WORD[k]+' will take a little of your weight again.':'You can close your '+(k==='armL'?'left':'right')+' hand again. There isn’t much strength in it.',6000);G.touch();G.save()}}
     if(about&&!grounded()&&lost()+pegs()+weak().length)d.ways.leg+=(1-d.ways.leg)*dt/COPE.leg;
-    if(hold&&(e.v>.02||(holdT-=dt)<0||st(hold)!==1))hold='';if(sure&&(sure-=dt)<0)sure=0;callT-=dt;
+    if(hold&&(e.v>.02||(holdT-=dt)<0||st(hold)!==1))hold='';if(sure&&(sure-=dt)<0)sure=0;
     if(tow){const p=G.crew().find(p=>p.n===tow.n);if(!p||!down(p)||hypot(p.x-e.x,p.z-e.z)>3.5*M||grounded()||G.crawling()||e.red>.9)tow=null;else if((tow.t-=dt)<0){tow.t=.4;G.send('aid',p.n,'tow',1)}}
     tellAll(dt)}
   function tellAll(dt){const d=D(),c=code(d.limb,d.neck,hold,{crutch:d.crutch,bleeds:open_().some(k=>d.limb[k].b>.1),sore:G.open()||open_().some(k=>d.limb[k].fresh<.5),bad:bad()>0,hurt:d.cuts.length>0||open_().length>0});if(c!==sent||(sentT+=dt)>6){sent=c;sentT=0;G.send('maim',c)}}
@@ -102,7 +102,6 @@ export function maims(G){
   function scoop(){const o=water();if(!o)return null;o.w=max(0,o.w-.4);return o}
   function own(){const d=D(),L=[],e=G.me();if(!e)return L;
     if(paralysed()||lost()>1||!hands()){if(sure)L.push({n:'Yes, start again',nh:1,w:'*',f:()=>G.die('Their story ends here','')},{n:'Not yet',nh:1,w:'*',f:()=>{sure=0}});else L.push({n:'Start again as somebody new',nh:1,w:'-',f:()=>{sure=12}})}
-    if((grounded()||G.crawling())&&callT<=0&&G.crew().length)L.push({n:'Call out to your friends',nh:1,last:1,f:()=>{callT=2.5;G.shout()}});
     if(!hands())return L;
     for(const k of open_()){const o=d.limb[k];if(o.b>.1&&F())L.push({n:'Press on it and bind it',w:'*',f:()=>G.act('Holding it shut',4,'whittle',()=>{if(!F())return;G.use('fibre');o.b=0;G.practise('mend',2);G.touch()})});
       if(o.fresh<.5&&F()>=STUMP.fibre&&water())L.push({n:'Clean it and bind it afresh',w:'*',f:()=>G.act('Cleaning it',slow()*1.3,'mud',()=>{if(F()<STUMP.fibre)return;const q=scoop();if(!q)return;G.use('fibre',STUMP.fibre);dress(o,dressing(lv(),1,G.clean(q)),G.clean(q));G.practise('mend',4);G.touch()})});

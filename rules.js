@@ -2,8 +2,8 @@
 // Nothing in here draws anything, so it can be run and changed on its own. Distances are in the game's units (1 unit = 22 m), times in seconds.
 // A day in this world is about 288 seconds.
 
-import {SEEDS,isNut,kernelOf} from './grove.js?v=1853300000';
-import {SMOKE} from './winter.js?v=1853300000';
+import {SEEDS,isNut,kernelOf} from './grove.js?v=1854300000';
+import {SMOKE} from './winter.js?v=1854300000';
 /* ---------------- things ---------------- */
 // cap: the most you can carry. reach in metres. power: hit points a good hit takes off (a person has 100). point: the toughest hide it gets through (see toughness.js)
 export const THINGS={
@@ -450,8 +450,8 @@ export const GRAB={
   dark:[2.6,3.05],end:3.5, // when it goes dark, and when you rise into the sky view
   calm:{dark:[1.1,2],end:2.5}}; // the same with motion turned down on the phone, or in AR: a slow lift and no shaking
 export const heave=(kg,jaw,head,you)=>kg>=you*GRAB.kg&&jaw>=GRAB.jaw&&head>=GRAB.head;
-// Which of the things you could do comes first, lowest first. first: a fire that wants wood, and at 2 what gets you back on your feet. top: can't wait. now: what this place is for, such as cooking at a fire. low: there to do at any time, so it never crowds out anything rarer. idea: something you could make. last: below everything. w: what it's done with, '*' for whatever suits the moment
-export const rank=(o,held)=>o.last?5:o.first?-1-o.first:o.top?-1:o.now?-.5:o.low?4:o.idea?3:o.w==='*'||o.w&&o.w===held?0:o.w?2:1;
+// Which of the things you could do comes first, lowest first. first: a fire that wants wood, and at 2 what gets you back on your feet. top: can't wait. now: what this place is for, such as cooking at a fire. low: there to do at any time, so it never crowds out anything rarer. idea: something you could make. w: what it's done with, '*' for whatever suits the moment
+export const rank=(o,held)=>o.first?-1-o.first:o.top?-1:o.now?-.5:o.low?4:o.idea?3:o.w==='*'||o.w&&o.w===held?0:o.w?2:1;
 // Things there is no call to make when you have, or have beside you, one of these: the same or better at the same job
 const SPEARS=['spear','hardspear','bonespear','tuskspear','bigspear'];
 export const OUTDOES={...Object.fromEntries(SPEARS.map((k,i)=>[k,SPEARS.slice(i)])),mask:['mask'],line:['line'],rod:['rod'],leister:['leister'],net:['net']};

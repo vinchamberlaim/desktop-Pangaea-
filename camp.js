@@ -1,24 +1,24 @@
 // Living off the land on foot: gathering, making, fire, food, walls and weapons. The numbers are in rules.js; this puts them in the world.
 // life.js calls camp() once with what it needs to know about the world, and then the functions at the bottom.
 import * as T from 'three';
-import {swelter,felt,exposure,soaking,numbing,bitter,NUMB,burning,missing,SMOKE,SNOW,WINTER} from './winter.js?v=1853300000';
-import {skilled,knack,shin,LIMBS,ROPE_AT,TREETOP,BREAK,SPRAIN,THINGS,HOLD,some,MAKE,lacking,HUNGER,STARVE,FOODCAP,BASKETCAP,COOK,BURN,isGrub,critter,isBug,CATCH,CRITTERS,catchOdds,age,fill,risk,stateOf,foodName,pieces,wound,CELL,looseAt,EMBERS,BURNS,FUELS,burnStep,lasts,BANK,bankable,bank,unbank,flame,coalHeat,unlit,HAND,OILS,WICKS,torchOf,fatOf,HARDEN,MUD,daunt,masked,boneYards,YARDR,BONEBACK,PAINTS,LUMP,SKILLS,DAB,level,RUB,rubbing,SOAK,DRY,TEND,LIGHTNING,DAY,CHILL,GREENS,STUFF,STOKE,STASH,SPARE,most,foodRoom,roomIn,eats,reach,emberSecs,fungusAt,spotLuck,spotId,GRATE,FLESH,fleshStep,tough as hardy,wane,bones,KILOS,laden,strain,winded,tank,swift,padded,stifled,FELL,fellSecs,BED,restful,LIVES,SOFT,remains} from './rules.js?v=1853300000';
-import {grove,SEEDS,SOAKED,SOAKING,SINK,FEED as RICHER,DIG,GROW,AGAIN,bears,isNut} from './grove.js?v=1853300000';
-import {build,shapes,trunkHold,hearthShape,PIECES,P as PC,strength,COURSES,LAY,HANG,STAKES,HEWN,HEW,LINTEL} from './build.js?v=1853300000';
-import {easel,redraw,swatches,cost,PW,PH} from './paint.js?v=1853300000';
-import {icon,pics} from './wheel.js?v=1853300000';
-import {trance,cupAt,ROUND as RING,round_} from './trance.js?v=1853300000';
-import {music,MUSIC,PLAIN} from './music.js?v=1853300000';
-import {fishing,shapes as tackle,isSpear} from './fishing.js?v=1853300000';
-import {CAVES} from './caves.js?v=1853300000';
-import {THIRST,settling,drying,slowed,germs,ROT,reaches,BOIL,heated,cool as settle,DIRT,WOUND,newWound,HARMS,harmOf,BLEED,bleeding,wash as treat,fester,cleanEnough,worst,VENOM,strength as sting,sicken} from './water.js?v=1853300000';
-import {maims,sound,ways} from './maim.js?v=1853300000';
-import {remedies,pictureOf,CURES} from './remedy.js?v=1853300000';
-import {HIDE,hideOf,RACK,drying as hang_,stage,WEAR,CLOTHES,BARE,turned,PATCH,SOG,sogging,sheds,wardrobe} from './clothes.js?v=1853300000';
-import {traps,trapShapes} from './traps.js?v=1853300000';
-import {toughness} from './toughness.js?v=1853300000';
-import {rank,OUTDOES,CHORES,TOOLS,DRAWN,temptation,drawnBy} from './rules.js?v=1853300000';
-import {HOIST,STRIPS,airing,thinned,PEST,storedSeeds,edible,crawl,found as finds,brought,washedAt} from './rules.js?v=1853300000';
+import {swelter,felt,exposure,soaking,numbing,bitter,NUMB,burning,missing,SMOKE,SNOW,WINTER} from './winter.js?v=1854300000';
+import {skilled,knack,shin,LIMBS,ROPE_AT,TREETOP,BREAK,SPRAIN,THINGS,HOLD,some,MAKE,lacking,HUNGER,STARVE,FOODCAP,BASKETCAP,COOK,BURN,isGrub,critter,isBug,CATCH,CRITTERS,catchOdds,age,fill,risk,stateOf,foodName,pieces,wound,CELL,looseAt,EMBERS,BURNS,FUELS,burnStep,lasts,BANK,bankable,bank,unbank,flame,coalHeat,unlit,HAND,OILS,WICKS,torchOf,fatOf,HARDEN,MUD,daunt,masked,boneYards,YARDR,BONEBACK,PAINTS,LUMP,SKILLS,DAB,level,RUB,rubbing,SOAK,DRY,TEND,LIGHTNING,DAY,CHILL,GREENS,STUFF,STOKE,STASH,SPARE,most,foodRoom,roomIn,eats,reach,emberSecs,fungusAt,spotLuck,spotId,GRATE,FLESH,fleshStep,tough as hardy,wane,bones,KILOS,laden,strain,winded,tank,swift,padded,stifled,FELL,fellSecs,BED,restful,LIVES,SOFT,remains} from './rules.js?v=1854300000';
+import {grove,SEEDS,SOAKED,SOAKING,SINK,FEED as RICHER,DIG,GROW,AGAIN,bears,isNut} from './grove.js?v=1854300000';
+import {build,shapes,trunkHold,hearthShape,PIECES,P as PC,strength,COURSES,LAY,HANG,STAKES,HEWN,HEW,LINTEL} from './build.js?v=1854300000';
+import {easel,redraw,swatches,cost,PW,PH} from './paint.js?v=1854300000';
+import {icon,pics} from './wheel.js?v=1854300000';
+import {trance,cupAt,ROUND as RING,round_} from './trance.js?v=1854300000';
+import {music,MUSIC,PLAIN} from './music.js?v=1854300000';
+import {fishing,shapes as tackle,isSpear} from './fishing.js?v=1854300000';
+import {CAVES} from './caves.js?v=1854300000';
+import {THIRST,settling,drying,slowed,germs,ROT,reaches,BOIL,heated,cool as settle,DIRT,WOUND,newWound,HARMS,harmOf,BLEED,bleeding,wash as treat,fester,cleanEnough,worst,VENOM,strength as sting,sicken} from './water.js?v=1854300000';
+import {maims,sound,ways} from './maim.js?v=1854300000';
+import {remedies,pictureOf,CURES} from './remedy.js?v=1854300000';
+import {HIDE,hideOf,RACK,drying as hang_,stage,WEAR,CLOTHES,BARE,turned,PATCH,SOG,sogging,sheds,wardrobe} from './clothes.js?v=1854300000';
+import {traps,trapShapes} from './traps.js?v=1854300000';
+import {toughness} from './toughness.js?v=1854300000';
+import {rank,OUTDOES,CHORES,TOOLS,DRAWN,temptation,drawnBy} from './rules.js?v=1854300000';
+import {HOIST,STRIPS,airing,thinned,PEST,storedSeeds,edible,crawl,found as finds,brought,washedAt} from './rules.js?v=1854300000';
 const {sin,cos,PI,sqrt,hypot,min,max,abs,random,floor,exp}=Math,U=22,M=1/U,clamp=(v,a=0,b=1)=>min(b,max(a,v)),rnd=(a,b)=>a+random()*(b-a),lerp=(a,b,t)=>a+(b-a)*t,$=i=>document.getElementById(i);
 const wrap=a=>Math.atan2(sin(a),cos(a)),el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e};
 // animals keep this far from a fire that is burning well: 7 metres
@@ -328,8 +328,8 @@ export function camp(G){
     if(!(D.leg>0)){D.splint=0;return}const q=D.splint||0,k=mend*(moving?q?.85:BREAK.walking:1)*(1+q);D.leg-=k;if(q)D.set=(D.set||0)+k;else ponder(dt);
     if(D.leg<=0){D.leg=0;D.splint=0;if((D.set||0)<BREAK.secs*.4&&random()<BREAK.crooked){D.bent=BREAK.bent;G.tell('Your leg has knit, but not straight.',6000)}else G.tell('Your leg takes your weight again.',5000);D.set=0;touch()}dirty=1}
   // Down on the ground, and what would get you up. Said when it happens, again once you have the things, and every so often until it is seen to: lying there not knowing why is no fun. A pack on top of you is not this, and lets you up by itself
-  let downT=0,downAs='';const plight=()=>MA.paralysed()?'You can’t feel your legs, and your arms won’t lift. '+(G.crew().length?'Call out, and a friend can drag you and feed you.':'You could start again as somebody new.'):MA.grounded()?MA.lost()>1?'Neither of your legs will hold you.':MA.hands()?kit().stick>=2&&kit().fibre>=2?'Your leg won’t hold you. Tie yourself a crutch and you can stand.':'Your leg won’t hold you. Two sticks and two bunches of fibre would make a crutch.':'Your leg won’t hold you, and you have no hand to help yourself with.'
-      :broken()?!MA.hands()?'Your leg is broken, and you have no hand to tie it with.'+(G.crew().length?' Call out for help.':''):gotBits()?'Your leg is broken. Tie the sticks to it and you can stand.':'Your leg is broken. Two sticks and two bunches of fibre would hold it straight.':'';
+  let downT=0,downAs='';const plight=()=>MA.paralysed()?'You can’t feel your legs, and your arms won’t lift. '+(G.crew().length?'A friend can drag you and feed you.':'You could start again as somebody new.'):MA.grounded()?MA.lost()>1?'Neither of your legs will hold you.':MA.hands()?kit().stick>=2&&kit().fibre>=2?'Your leg won’t hold you. Tie yourself a crutch and you can stand.':'Your leg won’t hold you. Two sticks and two bunches of fibre would make a crutch.':'Your leg won’t hold you, and you have no hand to help yourself with.'
+      :broken()?!MA.hands()?'Your leg is broken, and you have no hand to tie it with.'+(G.crew().length?' A friend can do it for you.':''):gotBits()?'Your leg is broken. Tie the sticks to it and you can stand.':'Your leg is broken. Two sticks and two bunches of fibre would hold it straight.':'';
   function plain(dt,e){if((downT-=dt)>0&&!(findT<=0))return;const s=crawling()&&!e.held&&!doing?plight():'';if(!s){if(!crawling())downAs='';return}if(s===downAs&&downT>0)return;downAs=s;downT=25;G.tell(s,7000)}
   function snap(){downT=3;downAs='';D.leg=BREAK.secs;D.splint=D.set=D.sprain=0;dirty=1}
   function twist(){if(D.leg>0)return false;D.sprain=SPRAIN.secs;dirty=1;return true}
@@ -695,7 +695,7 @@ export function camp(G){
   function waterAt(x,z){if(G.salt(x,z))return{g:GERM_SEA,salt:1};const at=G.stream(x,z);let v=0;for(const q of rot.values())v=max(v,reaches(q.at,at,hypot(q.x-x,q.z-z))*(1-q.t/ROT.lasts[q.at.l>=0?'lake':'river']));return{g:germs(at.l>=0||at.r<0,v),salt:0}}
   const GERM_SEA=.05;
   // injuries that don't go away, and what can be done about them: maim.js
-  const MA=maims({data:()=>D,kit:()=>kit(),me:()=>G.me(),crew:()=>G.crew(),send:(...a)=>G.send(...a),tell:(...a)=>G.tell(...a),die:(...a)=>G.die(...a),shout:()=>G.yell?.(),rise:()=>G.rise(),skilled:k=>skilled(k,D.skill[k]),practise,use,act:(...a)=>act(...a),cut:(...a)=>cut(...a),touch:()=>touch(),save,dirty:()=>{dirty=1},hurts:k=>hurts(k),bleed:BLEED.harm,open:()=>open_(),clean:cleanEnough,bathe:q=>bathe(q),gulp:q=>gulp(q,THIRST.drink),crawling:()=>crawling(),remedy:(...a)=>RE.got(...a),healed:o=>RE.closed(o.on||(o.r>0?'resin':''),0),
+  const MA=maims({data:()=>D,kit:()=>kit(),me:()=>G.me(),crew:()=>G.crew(),send:(...a)=>G.send(...a),tell:(...a)=>G.tell(...a),die:(...a)=>G.die(...a),rise:()=>G.rise(),skilled:k=>skilled(k,D.skill[k]),practise,use,act:(...a)=>act(...a),cut:(...a)=>cut(...a),touch:()=>touch(),save,dirty:()=>{dirty=1},hurts:k=>hurts(k),bleed:BLEED.harm,open:()=>open_(),clean:cleanEnough,bathe:q=>bathe(q),gulp:q=>gulp(q,THIRST.drink),crawling:()=>crawling(),remedy:(...a)=>RE.got(...a),healed:o=>RE.closed(o.on||(o.r>0?'resin':''),0),
     foodOk:p=>foodOk(p)&&!p.k&&(p.diet===undefined||str(p.diet,12)),swallow:p=>{feed(fill(p));if(random()<risk(p)&&!illIn)illIn=rnd(14,30)}});
   // what people put on wounds, and how they learn of it: remedy.js
   const RE=remedies({data:()=>D,me:()=>G.me(),crew:()=>G.crew(),send:(...a)=>G.send(...a),tell:(...a)=>G.tell(...a),act:(...a)=>act(...a),use,practise,touch:()=>touch(),stumps:()=>MA.stumps(),hands:()=>MA.hands(),down:()=>crawling(),art:()=>art,dark:(x,z)=>G.DEN.dark(x,z)*(D.hand?.t>0||byFire()?.5:1)});
