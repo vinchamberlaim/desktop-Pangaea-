@@ -313,8 +313,9 @@ export const GREENS=[...Object.keys(SEEDS),'soakseed','shoot','fibre','cup','bad
 export const STASH={holds:[0,150,600],dig:{stone:10,stick:2},secs:24,toHand:['knife','axe','spear','hardspear','bonespear','tuskspear','bigspear','torch','embers','bowl','rope','firesticks','made','mask','cape','cloak','coat']};
 export const roomIn=q=>STASH.holds[q.g]-Object.values(q.bag).reduce((a,n)=>a+n,0);
 // what you can put down besides that. Nobody eats it, and it lies there until somebody picks it up
-// STOKE: when you come back to a fire that is still alive, you build it up from the wood lying by it until it should last this many seconds, or there are this many pieces on it
-export const STOKE={secs:1200,most:14};
+// STOKE: when you come back to a fire that is still alive, you build it up from the wood lying by it until it should last this many seconds, or there are this many pieces on it.
+// keep: sticks and long logs left on the pile for building. They are only burnt if the fire wouldn't last low seconds without them
+export const STOKE={secs:1200,most:14,keep:{stick:6,log:4},low:300};
 export const STUFF=['stick','log','split','stone','flint','bone','tusk','twigs','bark'];
 const seedy=k=>k in SEEDS||k==='soakseed';
 const fungal=k=>k==='cup'||k==='badcup';
