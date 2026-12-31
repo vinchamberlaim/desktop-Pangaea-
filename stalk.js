@@ -6,7 +6,7 @@
 //  crocodiles come to splashing; heavy animals are hurt far worse by a fall than light ones (Haldane, "On Being the Right Size", 1926);
 //  people have driven herds over drops for thousands of years, as at Head-Smashed-In in Canada.
 // The distances, chances and speeds are guesses made to fit that. No one can know how these animals took to a shouting person.
-import {SNOW} from './winter.js?v=1862300000';
+import {SNOW} from './winter.js?v=1863300000';
 const {sin,cos,PI,hypot,min,max,abs,random,floor,atan2}=Math,U=22,M=1/U,clamp=(v,a=0,b=1)=>min(b,max(a,v)),lerp=(a,b,t)=>a+(b-a)*t,rnd=(a,b)=>a+random()*(b-a),wrap=a=>atan2(sin(a),cos(a));
 // how loud your feet are, by what is on them. Only bare feet for now: hide shoes and wooden soles belong with clothing
 export const FEET={bare:1};

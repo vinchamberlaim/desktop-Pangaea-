@@ -2,8 +2,8 @@
 // Nothing in here draws anything, so it can be run and changed on its own. Distances are in the game's units (1 unit = 22 m), times in seconds.
 // A day in this world is about 288 seconds.
 
-import {SEEDS,isNut,kernelOf} from './grove.js?v=1862300000';
-import {SMOKE} from './winter.js?v=1862300000';
+import {SEEDS,isNut,kernelOf} from './grove.js?v=1863300000';
+import {SMOKE} from './winter.js?v=1863300000';
 /* ---------------- things ---------------- */
 // cap: the most you can carry. reach in metres. power: hit points a good hit takes off (a person has 100). point: the toughest hide it gets through (see toughness.js)
 export const THINGS={
@@ -193,6 +193,8 @@ export const pull=(need,s,l)=>{const q=1-knack(l);return(.035+.07*need)*s**1.2*(
 export const hang={rock:h=>.9-.7*h,bare:.85,loop:.1,limb:need=>Math.max(0,need-.09)*.9};
 // A broken leg, in seconds spent on foot. A guess, and far quicker than a real one. Without a splint you can only drag yourself along. walking: how much slower it knits while you move. tied: how fast you hobble in a splint. bent: how long you go on feeling one that knit crooked
 // alone and helped: how good a splint is when you tie it yourself, and when a friend does
+// A bad leg in the water, which carries your weight. k: how fast it lets you go on land, deep: how far up you the water comes, 0 to 1. What it costs you shrinks with the depth, down to half of it with your feet still on the bottom, and to a quarter when you swim. Guesses
+export const FLOAT={wading:.5,swimming:.25},buoyed=(k,deep=0,swim=false)=>1-(1-k)*(swim?FLOAT.swimming:1-(1-FLOAT.wading)*Math.min(1,Math.max(0,deep)));
 export const BREAK={secs:6*288,walking:.6,tied:.65,bent:20*288,crooked:.6,learn:60,stick:2,fibre:2,alone:.4,helped:.9};
 // what is still missing, as [thing, how many more], or null if it can be made
 export function lacking(r,bag){const L=[];for(const k in r.need){const w=r.need[k]+(r.have[k]||0);if((bag[k]||0)<w)L.push([k,w-(bag[k]||0)])}for(const k in r.have)if(!r.need[k]&&(bag[k]||0)<r.have[k])L.push([k,r.have[k]-(bag[k]||0)]);return L.length?L:null}
