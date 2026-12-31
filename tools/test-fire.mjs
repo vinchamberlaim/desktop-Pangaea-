@@ -26,10 +26,11 @@ assert(wet.flames<=dry.flames*1.02);assert(wet.left.log===undefined||wet.left.lo
 assert(fire({stick:1}).flames>100);assert(burn({log:2}).flames<1);assert(fire({stick:3},{air:POUR,torch:.35}).flames<5);
 // a finished chimney makes the same wood last longer
 assert(fire({stick:3,log:2},{slow:.6}).flames>fire({stick:3,log:2}).flames*1.4);
-// covered with ash: no flames, far longer, and it flames again when raked open
-const settled=()=>{const f={bed:{fibre:[1,0],twigs:[2,0],stick:[3,0],log:[3,0]},coal:0,src:.7,srcT:5};for(let s=0;s<240;s+=.1)R.burnStep(f,.1,DRY);return f},run=(f,air=DRY)=>{let s=0;for(;s<4e4&&(f.coal>8||R.flame(f)>.02);s+=.1){const h=R.burnStep(f,.1,air);if(f.bank)assert.equal(h,0)}return s};
-const open=run(settled()),B=settled();assert(R.bankable(B));R.bank(B);assert(!R.bankable(B));const said=R.lasts(B),shut=run(structuredClone(B)),wet_=run(structuredClone(B),POUR);console.log('Three logs, 4 minutes in: '+m(open)+' left to the embers, '+m(shut)+' covered with ash, '+m(wet_)+' in a downpour');
-assert(shut>open*1.8&&shut<open*4);assert(Math.abs(said/shut-1)<.15,said+' '+shut);assert(wet_<shut*.5);
-for(let s=0;s<1800;s+=.1)R.burnStep(B,.1,DRY);assert(B.bank&&B.coal>=100);R.unbank(B);for(let s=0;s<20;s+=.1)R.burnStep(B,.1,DRY);assert(R.flame(B)>1,'flames again after half an hour under the ash');
-assert(!R.bankable({bed:{log:[2,0]},coal:20})&&!R.bankable({bed:{fibre:[3,0]},coal:200}));
+// covered with ash: no flames, longer the more practice you have and the better the embers, and it flames again when raked open
+const settled=wood=>{const f={bed:{fibre:[1,0],twigs:[2,0]},coal:0,src:.7,srcT:5};for(const k in wood)f.bed[k]=[wood[k],0];let s=0;for(;s<1500&&!R.bankable(f);s+=.1)R.burnStep(f,.1,DRY);return s<1500?f:null},run=(f,air=DRY)=>{let s=0;for(;s<8e4&&(f.coal>8||R.flame(f)>.02);s+=.1){const b=f.bank,h=R.burnStep(f,.1,air);if(b)assert.equal(h,0)}return s};
+assert.equal(settled({stick:3}),null,'a few sticks never make embers deep enough');
+const NEW=40,OLD=400,A=[{stick:9},{stick:3,log:3}].map(w=>{const f=settled(w),at=(d,air)=>{const q=structuredClone(f);R.bank(q,d);const said=R.lasts(q),s=run(q,air);if(!air)assert(Math.abs(said/s-1)<.15,said+' '+s);return s};const r=[run(structuredClone(f)),at(NEW),at(OLD),at(OLD,POUR)];console.log(Object.entries(w).map(q=>q[1]+' '+q[0]).join(', ')+', once the embers are deep: '+m(r[0])+' left alone, covered '+m(r[1])+' new to it, '+m(r[2])+' well practised, '+m(r[3])+' in a downpour');return r.map(x=>x/r[0])});
+for(const r of A){assert(r[1]>1.15,'always worth doing');assert(r[2]>r[1]*1.3);assert(r[3]<r[2]*.5)}assert(A[1][1]>A[0][1]*1.05,'logs hold better than sticks');
+const emb=(k,d)=>{const f={bed:{},coal:300,hold:R.BANK.keep[k]};R.bank(f,d);return run(f)};assert(emb('knob',NEW)>emb('stick',NEW)*1.3&&emb('stick',NEW)>emb('twigs',NEW)*1.1);
+const B=settled({stick:3,log:3});R.bank(B,NEW);assert(!R.bankable(B));for(let s=0;s<1500;s+=.1)R.burnStep(B,.1,DRY);assert(B.bank&&B.coal>=100);R.unbank(B);for(let s=0;s<20;s+=.1)R.burnStep(B,.1,DRY);assert(R.flame(B)>1,'flames again after 25 minutes under the ash');
 console.log('Fires last as they should');
