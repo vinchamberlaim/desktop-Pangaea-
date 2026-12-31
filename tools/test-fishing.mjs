@@ -4,11 +4,12 @@ import {mkdtempSync,writeFileSync,readFileSync} from 'node:fs';import {tmpdir} f
 const home=fileURLToPath(new URL('..',import.meta.url)),d=mkdtempSync(join(tmpdir(),'fishing-'));writeFileSync(join(d,'package.json'),'{"type":"module"}');for(const f of['fishing.js','barbs.js','ways.js','cast.js','rules.js','grove.js','winter.js'])writeFileSync(join(d,f),readFileSync(join(home,f)));
 // the dice, so that a check can say how they fall. fishing.js picks Math.random up as it loads
 const real=Math.random;let dice=[];Math.random=()=>dice.length?dice.shift():real();
-const V=readFileSync(join(home,'fishing.js'),'utf8').match(/\?v=(\d+)/)[1],{FISHING:F,SPEARS,cuts,unseen,stocked,landing,meanBite,rig:tackle,wear,fits,fishing}=await import(pathToFileURL(join(d,'fishing.js')).href),{most,THINGS,MAKE,KILOS,HOLD,FOODCAP,CRITTERS,SKILLS}=await import(pathToFileURL(join(d,'rules.js')).href+'?v='+V),{BIG}=await import(pathToFileURL(join(d,'cast.js')).href+'?v='+V);
+const V=readFileSync(join(home,'fishing.js'),'utf8').match(/\?v=(\d+)/)[1],{FISHING:F,SPEARS,cuts,unseen,stocked,landing,meanBite,rig:tackle,wear,fits,fishing}=await import(pathToFileURL(join(d,'fishing.js')).href),{THINGS,MAKE,KILOS,HOLD,FOODCAP,CRITTERS,SKILLS}=await import(pathToFileURL(join(d,'rules.js')).href+'?v='+V),{BIG}=await import(pathToFileURL(join(d,'cast.js')).href+'?v='+V);
+const most=k=>k==='spear'?5:99;
 const M=1/22,U=22;
 // everything you fish with exists, weighs something, and each recipe can be made from things that are in the game
 for(const k of['cord','gorge','line','rod','net','fishtrap','leister','harpoon','castnet','gillnet','noose','lure']){assert(THINGS[k]&&KILOS[k]>0,k);const r=MAKE.find(m=>m.k===k);assert(r,k);for(const q in{...r.need,...r.have})assert(THINGS[q]&&THINGS[q].cap>=(r.need[q]||r.have[q]),k+' needs '+q);if(k!=='cord')assert(r.skill.fish>0)}
-for(const k of[...SPEARS,'line','rod','net','fishtrap'])assert(HOLD.includes(k),k);assert(THINGS.stone.cap>=F.wall.stones&&THINGS.stick.cap>=F.weir.sticks);assert(SKILLS.fish.steps.length===3&&CRITTERS.Rhaetavicula);
+for(const k of[...SPEARS,'line','rod','net','fishtrap'])assert(HOLD.includes(k),k);assert(THINGS.stone.cap>=F.wall.stones&&THINGS.stick.cap>=F.weir.sticks);assert(Object.keys(SKILLS.fish.learn).length===3&&CRITTERS.Rhaetavicula);
 // bigger fish, more meat. Rivers and the sea hold their own kinds
 assert([.2,.5,1,3].map(cuts).join()==='1,2,3,5');for(let i=0;i<=20;i++)for(const s of[0,1]){const r=BIG.find(r=>r[0]===unseen(s,F.trap.size,i/20));assert(r[1]==='fish'&&(r[3]==='W')===!!s&&r[2]<=.5,r[0])}
 assert(stocked(0)===F.least&&stocked(1e9)===1);{const l=tackle('line'),r=tackle('rod');assert(landing(r,.3,1)>landing(l,.3,1)&&landing(l,.9,0)<landing(l,.3,0));assert(meanBite(l,{dim:1})<meanBite(l,{})&&meanBite(r,{})<meanBite(l,{}))}

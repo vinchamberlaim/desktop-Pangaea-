@@ -1,39 +1,39 @@
 import * as T from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
-import {BUGGROUP,RARITY} from './cast.js?v=1871300000';
-import {SCENES} from './scenes.js?v=1871300000';
-import * as LAND from './land.js?v=1871300000';
-import {den,CAVES} from './caves.js?v=1871300000';
-import {caveView,CUTGL,cutUniforms,cutPits} from './cave-view.js?v=1871300000';
-import {ground as makeGround} from './ground.js?v=1871300000';
-import {far as makeFar} from './far.js?v=1871300000';
-import {HUMANS,humanLine} from './humans.js?v=1871300000';
-import {windSeed,wind as W1,TOP,blow,windWord,shed,drift,clearScent,cloud,whiff,scentAt,track,carry} from './scent.js?v=1871300000';
-import {rate,senseLine} from './senses.js?v=1871300000';
-import {camp} from './camp.js?v=1871300000';import {wheel} from './wheel.js?v=1871300000';
-import {hark as makeHark,EAR} from './hark.js?v=1871300000';
-import {tracks as makeTracks,heading} from './tracks.js?v=1871300000';
-import {sheets,TRAITS} from './traits.js?v=1871300000';
-import {foodweb} from './foodweb.js?v=1871300000';
-import {nearest,HEARD} from './water.js?v=1871300000';
-import {winterOf,turning,snowOf,SNOWGL,SNOW,stormy,sleeps,asleep} from './winter.js?v=1871300000';
-import {herds} from './herds.js?v=1871300000';
-import {wildfire,FIRE} from './wild.js?v=1871300000';
-import {stalk,WADE,STANCE} from './stalk.js?v=1871300000';
-import {DIVE} from './dive.js?v=1871300000';
-import {mob} from './mob.js?v=1871300000';
-import {buoyed,SPRAIN,spring,knack,slips,catches,rockNeed,trunkNeed,HANDHOLD,LIMBS,BREATH,RESPITE,daring,pull,hang,LIVES,GRAB} from './rules.js?v=1871300000';
-import {sight as makeSight} from './sight.js?v=1871300000';
-import {seen as makeSeen} from './seen.js?v=1871300000';
-import {grab as makeGrab} from './grab.js?v=1871300000';
-import {read as readDeed,at as atDeed,pose as deedPose} from './deeds.js?v=1871300000';
-import {JAWS,told} from './maim.js?v=1871300000';
-import {sky as makeSky,veil} from './sky.js?v=1871300000';
-import {net} from './net.js?v=1871300000';
-import {crew,colour} from './crew.js?v=1871300000';
-import {track as tracking} from './track.js?v=1871300000';
-import {faces,head as faceOf,told as faceTold,MOOD} from './face.js?v=1871300000';
-import {keepSound,soundOn,listen,cry,mood,foley as foley_,hasBank,callReach,smallReach,least} from './sound.js?v=1871300000';
+import {BUGGROUP,RARITY} from './cast.js?v=1872300000';
+import {SCENES} from './scenes.js?v=1872300000';
+import * as LAND from './land.js?v=1872300000';
+import {den,CAVES} from './caves.js?v=1872300000';
+import {caveView,CUTGL,cutUniforms,cutPits} from './cave-view.js?v=1872300000';
+import {ground as makeGround} from './ground.js?v=1872300000';
+import {far as makeFar} from './far.js?v=1872300000';
+import {HUMANS,humanLine} from './humans.js?v=1872300000';
+import {windSeed,wind as W1,TOP,blow,windWord,shed,drift,clearScent,cloud,whiff,scentAt,track,carry} from './scent.js?v=1872300000';
+import {rate,senseLine} from './senses.js?v=1872300000';
+import {camp} from './camp.js?v=1872300000';import {wheel} from './wheel.js?v=1872300000';
+import {hark as makeHark,EAR} from './hark.js?v=1872300000';
+import {tracks as makeTracks,heading} from './tracks.js?v=1872300000';
+import {sheets,TRAITS} from './traits.js?v=1872300000';
+import {foodweb} from './foodweb.js?v=1872300000';
+import {nearest,HEARD} from './water.js?v=1872300000';
+import {winterOf,turning,snowOf,SNOWGL,SNOW,stormy,sleeps,asleep} from './winter.js?v=1872300000';
+import {herds} from './herds.js?v=1872300000';
+import {wildfire,FIRE} from './wild.js?v=1872300000';
+import {stalk,WADE,STANCE} from './stalk.js?v=1872300000';
+import {DIVE} from './dive.js?v=1872300000';
+import {mob} from './mob.js?v=1872300000';
+import {buoyed,SPRAIN,spring,knack,slips,catches,rockNeed,trunkNeed,HANDHOLD,LIMBS,BREATH,RESPITE,daring,pull,hang,LIVES,GRAB} from './rules.js?v=1872300000';
+import {sight as makeSight} from './sight.js?v=1872300000';
+import {seen as makeSeen} from './seen.js?v=1872300000';
+import {grab as makeGrab} from './grab.js?v=1872300000';
+import {read as readDeed,at as atDeed,pose as deedPose} from './deeds.js?v=1872300000';
+import {JAWS,told} from './maim.js?v=1872300000';
+import {sky as makeSky,veil} from './sky.js?v=1872300000';
+import {net} from './net.js?v=1872300000';
+import {crew,colour} from './crew.js?v=1872300000';
+import {track as tracking} from './track.js?v=1872300000';
+import {faces,head as faceOf,told as faceTold,MOOD} from './face.js?v=1872300000';
+import {keepSound,soundOn,listen,cry,mood,foley as foley_,hasBank,callReach,smallReach,least} from './sound.js?v=1872300000';
 // which moment to show: the part after # in the address
 const SC=SCENES.find(s=>s.key===decodeURIComponent(location.hash.slice(1)))||SCENES[0],{BIG,BUGS,LOOK}=SC,SENSES=rate([...BIG,...BUGS].filter(r=>HUMANS[r[0]]));
 const $=i=>document.getElementById(i),{sin,cos,PI,hypot,min,max,abs,random,sqrt,floor}=Math;
@@ -323,7 +323,7 @@ const m4=new T.Matrix4,qt=new T.Quaternion,eu=new T.Euler,va=V(),vb=V(),vc=V(),v
 // plants are only laid out again when the season has moved on enough to see
 let turnAt=0;function turnPlants(){const v=AUT.value+WIN.value*2;if(abs(v-turnAt)>.03){turnAt=v;plantAt=null}}
 const TURNS={fern:[1.95,.96,.42,1],horsetail:[1.7,1.05,.6,1],treefern:[1.5,1,.55,.6],ginkgo:[3.1,1.75,.35,1],conifer:[1.12,1,.85,.4],araucaria:[1.08,1,.85,.3],cycad:[1.15,1,.8,.4]},tintL=C('#fff'),NIL=new T.Matrix4().makeScale(0,0,0);
-const low_=/^(fern|horsetail)$/;function sowWindow(){if(plantAt&&hypot(plantAt.x-OFF.x,plantAt.z-OFF.z)<.05)return;plantAt={x:OFF.x,z:OFF.z};let q_=0;for(const k in plants){const P=plants[k];let n=0,nf=0;const pad=k==='conifer'||k==='ginkgo'||k==='araucaria'?1.25:1.08,firm=/conif|gink|arau|snag|rock|log/.test(k); /* you can bump into these, so they are always drawn, on every phone. On foot, those lost in the haze are not */const tall=/conif|gink|arau|snag|fern/.test(k),ln=k==='snag'?.16:.055,from=VIEW?.on,w=from?uS.value.x+.1:pad*(ME?VISTA:1),low=/^(fern|horsetail)$/.test(k);for(const[x,y,z,s,a,sy]of P.list){if(abs(x-OFF.x)>w||abs(z-OFF.z)>w||from&&!(low?SIGHT.now(x,z):SIGHT.ever(x,z)))continue; /* no use drawing what is under the cloud */const ch=WILD?WILD.charAt(x,z):0;if(ch>.25+.5*(a*13%1)&&/^(fern|horsetail)$/.test(k)||CAMP?.TRAPS.holes.length&&CAMP.TRAPS.on(x,z))continue;const sn=WIN.value?snowOf(WIN.value,z,y):0;if(sn>.45+.4*(a*7%1)&&low_.test(k))continue;q_=hypot(x-OFF.x,z-OFF.z);if(ME&&!from&&q_>VISTA+.03+(firm?.17:.05))continue;if(low&&(ME&&!from&&q_>.9&&(a*53)%1<(q_-.9)*1.1||VIEW?.world&&(a*53)%1<.45))continue;if(n>=P.cap)break;if(Q&&!firm&&(a*97)%1>(/fern|horse/.test(k)&&k!=='treefern'?[1,.6,.35,.2]:[1,1,.8,.55])[Q])continue;m4.compose(va.set(x,y-.002,z),qt.setFromEuler(eu.set(tall?ln*sin(a*7.3):0,a,tall?ln*cos(a*5.1):0)),vb.set(s*(1+.14*sin(a*11)),s*sy*(1+.1*sin(a*17)),s*(1+.14*sin(a*11))));{const q=.5+.5*sin(a*23),w=.5+.5*sin(a*31);SC.rock&&k==='rock'?tintC.setScalar(.7+.5*q):tintC.setRGB(.8+.42*q,.84+.26*w,.72+.3*q*w)}if(ch>0&&k!=='rock')tintC.multiplyScalar(1-.62*smooth(ch*1.5));const tn=TURNS[k],own=a*5%1,bare=k==='ginkgo'&&WIN.value>.25+.5*own;tintL.copy(tintC);if(tn&&AUT.value&&(k!=='ginkgo'||fading)){const t=clamp(AUT.value*1.5-.5*own)*tn[3];tintL.r*=1+(tn[0]-1)*t;tintL.g*=1+(tn[1]-1)*t;tintL.b*=1+(tn[2]-1)*t}if(sn>0){const w=(k==='rock'?1.6:1.3)*sn;tintL.r+=w;tintL.g+=w*1.08;tintL.b+=w*1.3}const off=P.far&&(ME&&!from&&q_>1.2||VIEW?.world&&q_>1.5),at=off?nf:n;(off?P.far:P.im).forEach((im,j)=>{im.setMatrixAt(at,bare&&j?NIL:m4);im.setColorAt(at,j||P.im.length<2?tintL:tintC)});off?nf++:n++}for(const im of P.far||[]){im.count=nf;im.instanceMatrix.needsUpdate=true;im.instanceColor.needsUpdate=true}for(const im of P.im){im.count=n;im.instanceMatrix.needsUpdate=true;im.instanceColor.needsUpdate=true}}}
+const low_=/^(fern|horsetail)$/;function sowWindow(){if(plantAt&&hypot(plantAt.x-OFF.x,plantAt.z-OFF.z)<.05)return;plantAt={x:OFF.x,z:OFF.z};let q_=0;for(const k in plants){const P=plants[k];let n=0,nf=0;const pad=k==='conifer'||k==='ginkgo'||k==='araucaria'?1.25:1.08,firm=/conif|gink|arau|snag|rock|log/.test(k); /* you can bump into these, so they are always drawn, on every phone. On foot, those lost in the haze are not */const tall=/conif|gink|arau|snag|fern/.test(k),ln=k==='snag'?.16:.055,from=VIEW?.on,w=from?uS.value.x+.1:pad*(ME?VISTA:1),low=/^(fern|horsetail)$/.test(k);for(const[x,y,z,s,a,sy,th=1]of P.list){if(abs(x-OFF.x)>w||abs(z-OFF.z)>w||from&&!(low?SIGHT.now(x,z):SIGHT.ever(x,z)))continue; /* no use drawing what is under the cloud */const ch=WILD?WILD.charAt(x,z):0;if(ch>.25+.5*(a*13%1)&&/^(fern|horsetail)$/.test(k)||CAMP?.TRAPS.holes.length&&CAMP.TRAPS.on(x,z))continue;const sn=WIN.value?snowOf(WIN.value,z,y):0;if(sn>.45+.4*(a*7%1)&&low_.test(k))continue;q_=hypot(x-OFF.x,z-OFF.z);if(ME&&!from&&q_>VISTA+.03+(firm?.17:.05))continue;if(low&&(ME&&!from&&q_>.9&&(a*53)%1<(q_-.9)*1.1||VIEW?.world&&(a*53)%1<.45))continue;if(n>=P.cap)break;if(Q&&!firm&&(a*97)%1>(/fern|horse/.test(k)&&k!=='treefern'?[1,.6,.35,.2]:[1,1,.8,.55])[Q])continue;m4.compose(va.set(x,y-.002,z),qt.setFromEuler(eu.set(tall?ln*sin(a*7.3):0,a,tall?ln*cos(a*5.1):0)),vb.set(s*(1+.14*sin(a*11)),s*sy*(1+.1*sin(a*17)),s*(1+.14*sin(a*11))));if(k==='log'&&th!==1)m4.scale(va.set(1/(1+.14*sin(a*11)),th,th));/* a trunk he felled is as long and as thick as the tree was */{const q=.5+.5*sin(a*23),w=.5+.5*sin(a*31);SC.rock&&k==='rock'?tintC.setScalar(.7+.5*q):tintC.setRGB(.8+.42*q,.84+.26*w,.72+.3*q*w)}if(ch>0&&k!=='rock')tintC.multiplyScalar(1-.62*smooth(ch*1.5));const tn=TURNS[k],own=a*5%1,bare=k==='ginkgo'&&WIN.value>.25+.5*own;tintL.copy(tintC);if(tn&&AUT.value&&(k!=='ginkgo'||fading)){const t=clamp(AUT.value*1.5-.5*own)*tn[3];tintL.r*=1+(tn[0]-1)*t;tintL.g*=1+(tn[1]-1)*t;tintL.b*=1+(tn[2]-1)*t}if(sn>0){const w=(k==='rock'?1.6:1.3)*sn;tintL.r+=w;tintL.g+=w*1.08;tintL.b+=w*1.3}const off=P.far&&(ME&&!from&&q_>1.2||VIEW?.world&&q_>1.5),at=off?nf:n;(off?P.far:P.im).forEach((im,j)=>{im.setMatrixAt(at,bare&&j?NIL:m4);im.setColorAt(at,j||P.im.length<2?tintL:tintC)});off?nf++:n++}for(const im of P.far||[]){im.count=nf;im.instanceMatrix.needsUpdate=true;im.instanceColor.needsUpdate=true}for(const im of P.im){im.count=n;im.instanceMatrix.needsUpdate=true;im.instanceColor.needsUpdate=true}}}
 
 /* ================= bodies ================= */
 // Everything is one continuous skin over a skeleton. Points are [x, y, half width, half height], tail tip to snout.
@@ -541,7 +541,7 @@ function obs(){if(obsG)return obsG;obsG=new Map;lowG=new Map;const into=(G,o,x0,
   const low=(x,z,r,h,L=0,a=0)=>{const c=cos(a),s=-sin(a),X=abs(c)*L+r,Z=abs(s)*L+r;into(lowG,{x,z,r,h,L,c,s},x-X,x+X,z-Z,z+Z)};
   for(const[x,,z,q,a]of plants.rock?.list||[])if(q>.018)low(x,z,q*.46,q*.28);for(const[x,,z,q,a]of plants.log?.list||[])if(q>.1)low(x,z,q*.056,q*.08,q*.48,a);
   const put=(x,z,r,t=0,h=0,y=ht(x,z))=>{const o={x,z,r,t,h,y},e=r+.06;for(let i=floor((x-e)/OC);i<=floor((x+e)/OC);i++)for(let j=floor((z-e)/OC);j<=floor((z+e)/OC);j++){const k=i*4096+j,a=obsG.get(k);a?a.push(o):obsG.set(k,[o])}};
-  for(const t of trees)put(t.x,t.z,t.r*1.15,1,t.h,t.y);for(const[x,,z,q]of plants.rock?.list||[])if(q>.018)put(x,z,q*.44,0,q*.3);for(const[x,,z,q,a]of plants.log?.list||[])for(let i=-3;i<=3;i++)put(x+cos(a)*q*i*.155,z-sin(a)*q*i*.155,q*.07,0,q*.09);if(CAMP){for(const p of CAMP.posts())put(...p,.0125,1,1.5/U);for(const[x,z,h,y]of CAMP.built())put(x,z,.0125,2,h,y)}return obsG}
+  for(const t of trees)put(t.x,t.z,t.r*1.15,1,t.h,t.y);for(const[x,,z,q]of plants.rock?.list||[])if(q>.018)put(x,z,q*.44,0,q*.3);for(const[x,,z,q,a,,th=1]of plants.log?.list||[]){const n=th===1?3:min(24,Math.ceil(4/th));for(let i=-n;i<=n;i++)put(x+cos(a)*q*i/n*.465,z-sin(a)*q*i/n*.465,q*.07*th,0,q*.09*th)}if(CAMP){for(const p of CAMP.posts())put(...p,.0125,1,1.5/U);for(const[x,z,h,y]of CAMP.built())put(x,z,.0125,2,h,y)}return obsG}
 // how high your feet are at a spot: on the ground, or on the rock or log lying there
 // y is how high your feet are now, so that a floor over your head isn't something to step up on
 const stand=(x,z,Y=ME?ME.y:9)=>{obs();const g=ht(x,z),a=lowG.get(obsK(x,z));let y=CAMP?max(g,CAMP.B.top(x,z,Y)):g;if(a)for(const o of a){const u=x-o.x,v=z-o.z,t=clamp(u*o.c+v*o.s,-o.L,o.L),d=hypot(u-t*o.c,v-t*o.s);if(d<o.r)y=max(y,g+o.h*sqrt(1-(d/o.r)**2))}return WIN.value&&firm(x,z)?max(y,wl(x,z)):y};
@@ -1471,7 +1471,7 @@ function afoot(dt){const m=ME;let hx=0,hz=0;if(m.seek){skyNow(cam.getWorldDirect
   {const flat=!!CAMP?.MA.paralysed();if(m.held)m.st='held';else if(flat||crawling()&&!m.vr){m.face=m.up=null;const s=flat?'limp':'crawl';if(m.st!==s)m.st=s}else if(['crawl','limp','held'].includes(m.st))stance('walk');
     // flat on your back you can only turn your head
     if(m.st==='limp'){hx=hz=0;if(!m.lie){m.by??=m.yaw;const o=wrap(m.yaw-m.by),d=clamp(o,-1.2,1.2)-o;if(d&&!m.vr){m.yaw+=d;if(m.tq)m.ty+=d}}}else m.by=undefined;if(m.held)hx=hz=0;else if(!m.dead&&m.fall>0)m.fall=max(0,m.fall-dt*.7)}
-  const ice=WIN.value&&!m.top?iceOn(m.x,m.z):0,over=!m.boat&&ice>SNOW.crack&&m.y>wl(m.x,m.z)-.006,wl0=over||m.boat?-99:wl(m.x,m.z),wet=m.y<=wl0&&ht(m.x,m.z)-wl0<-.004,wantRun=(keys.shift||hypot(m.mx,m.my)>.93)&&n>.5,S_=STANCE[m.lie?m.lie.sit?'sit':'lie':m.st]||STANCE.walk,deep=clamp((wl0-m.y)/WADE),swim=wl0-ht(m.x,m.z)>WADE*1.05,held=m.up||m.face,run=wantRun&&!held&&!m.boat&&!CAMP?.BO.haul&&!swim&&!limping()&&m.st!=='sneak'&&m.st!=='dance'&&!CAMP?.deep&&!(MOB?.on>1)&&m.air>(m.puffed?.35:.02);if(wantRun&&!run)m.puffed=1;if(!wantRun||run)m.puffed=0;CAMP?.limp(dt,m.v>.01);if(!held){m.spent=0;if(!m.boat)m.air=clamp(m.air+dt*(run?-.085*(CAMP?CAMP.winded():1):swim?-.02/(CAMP?CAMP.tank():1):(n<.1?.12:.06)*(CAMP?sqrt(CAMP.tank())*CAMP.ease:1)))}const sp=(run?.128*(CAMP?CAMP.swift():1):.062*n)*(wet?lerp(.6,.32,deep):1)*(m.st==='crawl'&&!MOB?.down?buoyed(S_.pace,deep,swim):S_.pace)*(m.st==='sneak'&&CAMP?1+.08*CAMP.skill('stalk'):1)*(m.hp<.5?.85:1)*(CAMP?CAMP.pace():1)*(CAMP?CAMP.stride(deep,swim):1)*(MOB?MOB.drag():1)*(m.under>0?DIVE.pace:swim&&m.air<.02?.5:1),s=sin(m.yaw),c=cos(m.yaw),tx=(mx*c-my*s)*(n?sp/n:0)*(n?1:0),tz=(-mx*s-my*c)*(n?sp/n:0),k=min(1,dt*9);m.vx=lerp(m.vx,tx,k);m.vz=lerp(m.vz,tz,k);
+  const ice=WIN.value&&!m.top?iceOn(m.x,m.z):0,over=!m.boat&&ice>SNOW.crack&&m.y>wl(m.x,m.z)-.006,wl0=over||m.boat?-99:wl(m.x,m.z),wet=m.y<=wl0&&ht(m.x,m.z)-wl0<-.004,wantRun=(keys.shift||hypot(m.mx,m.my)>.93)&&n>.5,S_=STANCE[m.lie?m.lie.sit?'sit':'lie':m.st]||STANCE.walk,deep=clamp((wl0-m.y)/WADE),swim=wl0-ht(m.x,m.z)>WADE*1.05,held=m.up||m.face,run=wantRun&&!held&&!m.boat&&!CAMP?.BO.haul&&!swim&&!limping()&&m.st!=='sneak'&&m.st!=='dance'&&!CAMP?.deep&&!(MOB?.on>1)&&m.air>(m.puffed?.35:.02);if(wantRun&&!run)m.puffed=1;if(!wantRun||run)m.puffed=0;CAMP?.limp(dt,m.v>.01);if(!held){m.spent=0;if(!m.boat)m.air=clamp(m.air+dt*(run?-.085*(CAMP?CAMP.winded():1):swim?-.02/(CAMP?CAMP.tank()*(1+CAMP.skilled('swim')/50):1):(n<.1?.12*(CAMP?max(.25,CAMP.easing()):1):.06*(CAMP?CAMP.easing():1))*(CAMP?sqrt(CAMP.tank())*CAMP.ease:1)))}const sp=(run?.128*(CAMP?CAMP.swift():1):.062*n*(CAMP?CAMP.tread()*(m.air<.02&&CAMP.easing()<0?.4:1):1))*(wet?lerp(.6,.32,deep):1)*(m.st==='crawl'&&!MOB?.down?buoyed(S_.pace,deep,swim):S_.pace)*(m.st==='sneak'&&CAMP?1+.08*CAMP.skill('stalk'):1)*(m.hp<.5?.85:1)*(CAMP?CAMP.pace():1)*(CAMP?CAMP.stride(deep,swim):1)*(MOB?MOB.drag():1)*(swim&&CAMP?1+CAMP.skilled('swim')/50:1)*(m.under>0?DIVE.pace:swim&&m.air<.02?.5:1),s=sin(m.yaw),c=cos(m.yaw),tx=(mx*c-my*s)*(n?sp/n:0)*(n?1:0),tz=(-mx*s-my*c)*(n?sp/n:0),k=min(1,dt*9);m.vx=lerp(m.vx,tx,k);m.vz=lerp(m.vz,tz,k);
   // you slip round trunks and animals, climb over logs and rocks, and only a cliff face is too steep to go up. Down is always open, whatever that costs you.
   // go: 1 if you got there, 0 if something is in the way, 2 if you have to climb onto it first
   let wall=0;const go=(dx,dz)=>{const x=m.x+dx,z=m.z+dz,t0=ATOP;if(DEN.near.length&&!ATOP){if(DEN.wall(m.x,m.z,x,z)){if(DEN.under(m.x,m.z))return 0;ATOP=1}else if(!DEN.fits(m.x,m.z,x,z))return 0}const r=onto(x,z,dx,dz);if(r===1)m.top=ATOP=ATOP&&DEN.under(m.x,m.z)?1:0;else ATOP=t0;return r},onto=(x,z,dx,dz)=>{if(!inside(x,z,REACH)||CAMP&&!m.vr&&(CAMP.TRAPS.stops(m.x,m.z,x,z,run)||CAMP.BO.stops(m.x,m.z,x,z)))return 0;const T=stem(x,z,.0095);if(T&&hypot(T.x-x,T.z-z)<hypot(T.x-m.x,T.z-m.z))return 0;if(CAMP){const c=CAMP.B.ceil(x,z,m.y)-m.y;if(CAMP.B.blocks(m.x,m.z,x,z,m.y)||c<.75/U&&c<CAMP.B.ceil(m.x,m.z,m.y)-m.y)return 0}
