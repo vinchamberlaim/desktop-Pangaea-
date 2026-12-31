@@ -2,10 +2,10 @@
 // camp.js calls fishing() once with what it needs to know about the world. The numbers are at the top. Nothing in here tells the player which way is best.
 // What rests on something real: straight bone gorges and basket traps are old, and so are stone walls that the falling tide leaves fish behind (one off Alaska is about 11,100 years old).
 // Fish coming to a light at night, and hiding under banks and stones, is how living ones behave. The times, chances and distances are all guesses.
-import {BIG} from './cast.js?v=1872300000';
-import {BARB} from './barbs.js?v=1872300000';
-import {WAYS,ways,wayShapes} from './ways.js?v=1872300000';
-import {ARMS,arms,nextSpear,throwing} from './rules.js?v=1872300000';
+import {BIG} from './cast.js?v=1873300000';
+import {BARB} from './barbs.js?v=1873300000';
+import {WAYS,ways,wayShapes} from './ways.js?v=1873300000';
+import {ARMS,arms,nextSpear,throwing} from './rules.js?v=1873300000';
 const {sin,cos,PI,hypot,min,max,abs,random,floor,exp,atan2,ceil}=Math,U=22,M=1/U,clamp=(v,a=0,b=1)=>min(b,max(a,v)),lerp=(a,b,t)=>a+(b-a)*t,rnd=(a,b)=>a+random()*(b-a),wrap=a=>atan2(sin(a),cos(a));
 export const FISHING={
   // your hands. reach in metres, longest: the longest fish you could hold on to. calm, scared: how often you get one that hasn't noticed you, and one that has
@@ -43,7 +43,7 @@ export const FISHING={
   rob:.035, // how often something hungry comes for what is in one, each time it's asked
   empty:500,least:.25, // seconds for a stretch of water to fill up again after you've taken a fish, and how slow it is just after
   most:60};
-export const SPEARS=['spear','hardspear','bonespear','tuskspear','leister','bigspear','harpoon'],isSpear=k=>SPEARS.includes(k);
+export const SPEARS=['spear','hardspear','bonespear','tuskspear','leister','bigspear','harpoon','heartspear'],isSpear=k=>SPEARS.includes(k);
 const FISH=BIG.filter(r=>r[1]==='fish'),ROW=Object.fromEntries(BIG.map(r=>[r[0],r]));
 // how many pieces of food are in a fish so many metres long
 export const cuts=L=>L<.45?1:L<.8?2:L<1.2?3:5;
