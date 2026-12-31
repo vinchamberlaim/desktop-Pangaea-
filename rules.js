@@ -333,9 +333,13 @@ export const foodName=p=>isNut(p)?'Roasted '+THINGS[p.from].n:isGrub(p)?'Grubs':
 // What each kind eats is in humans.js. Seeds and shoots are found by eye from close by. Meat is found by smell, further off the older it is and the better the nose.
 // The distances are guesses, in metres. Living scavengers find a carcass from far further, but the smell of a piece this size soon thins out
 export const GREENS=[...Object.keys(SEEDS),'soakseed','shoot','fibre','cup','badcup'];
-// a stash. It is a basket with a g: 1 is a frame of sticks, 2 a hole in the ground under a big stone. holds: how many things. dig: what it takes to make the one into the other, out of your bag or the stash itself. The numbers are guesses
+// a stash. It is a basket with a g: 1 is a frame of sticks, 2 a hole in the ground under a big stone. holds: how many things, and food: how many pieces of food besides. dig: what it takes to make the one into the other, out of your bag or the stash itself. The numbers are guesses
 // toHand: what stays on you when you put everything in
-export const STASH={holds:[0,150,600],dig:{stone:10,stick:2},secs:24,toHand:['knife','axe','spear','hardspear','bonespear','tuskspear','bigspear','torch','embers','bowl','rope','firesticks','made','mask','drum','cape','cloak','coat']};
+export const STASH={holds:[0,400,1500],food:[0,60,150],dig:{stone:10,stick:2},secs:24,toHand:['knife','axe','spear','hardspear','bonespear','tuskspear','bigspear','torch','embers','bowl','rope','firesticks','made','mask','drum','cape','cloak','coat']};
+// Tools and clothes: you make one of each, but can pick up spares, off a body for one. In the stash the spares go in and one stays on you
+export const SPARE={knife:3,axe:3,spear:3,hardspear:3,bonespear:3,tuskspear:3,bigspear:2,firesticks:2,rope:3,bowl:2,mask:2,drum:2,cape:2,cloak:2,coat:2};
+export const most=k=>SPARE[k]||THINGS[k].cap;
+export const foodRoom=q=>q.g?STASH.food[q.g]:BASKETCAP;
 export const roomIn=q=>STASH.holds[q.g]-Object.values(q.bag).reduce((a,n)=>a+n,0);
 // what you can put down besides that. Nobody eats it, and it lies there until somebody picks it up
 // STOKE: when you come back to a fire that is still alive, you build it up from the wood lying by it until it should last this many seconds, or there are this many pieces on it.
