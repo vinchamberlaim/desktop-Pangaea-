@@ -31,7 +31,9 @@ export const PIECES=[
   {k:'logdoor',n:'Log doorway',sort:'edge',log:1,door:1,hp:8,skill:1,t:8,need:{log:3},have:{axe:1}},
   // a log cabin goes up a few logs at a time (g, like the courses of a stone wall). The ends are notched and stick out, and lock into the ones that cross them. hp is for each course
   {k:'cabin',n:'Cabin wall',sort:'edge',laid:1,wood:1,hp:6.5,skill:2,t:8,need:{log:2},have:{axe:1}},
-  {k:'cabindoor',n:'Cabin doorway',sort:'edge',laid:1,wood:1,door:1,hp:6,skill:2,t:8,need:{log:2},have:{axe:1}}];
+  {k:'cabindoor',n:'Cabin doorway',sort:'edge',laid:1,wood:1,door:1,hp:6,skill:2,t:8,need:{log:2},have:{axe:1}},
+  // two stone sides, and across the top of them one long piece, the lintel (w: 1 a log, 2 a long flat stone), which goes on with the last course
+  {k:'stonedoor',n:'Stone doorway',sort:'edge',laid:1,door:1,hp:8,skill:2,t:7,need:{stone:7}}];
 export const P=Object.fromEntries(PIECES.map((p,i)=>[p.k,i]));
 // a camp may hold a piece from a newer version of the game than this one: that counts as a fence
 const kind=o=>PIECES[o.p||0]||PIECES[0],EDGE=new Set(['edge','ladder']);
@@ -44,6 +46,9 @@ export const HEWN=4,HEW=[1,1,2,2],BETTER=.15;
 const isLog=o=>!!kind(o).log,isDoor=o=>!!kind(o).door,LOGS=["logwall","logdoor","logflap"].flatMap(k=>[0,1,2,3,4].map(w=>[k+(w||""),k,w/HEWN]));
 // how much of the wind a piece keeps out where it stands: sticks and round logs have gaps between them, and working the logs closes them
 const tight=o=>isLaid(o)?1:isLog(o)?.9+.1*(o.w||0)/HEWN:.9;
+// what holds the wall up over a stone doorway
+export const LINTEL=['','log','slab'];
+const isRock=k=>k==='stone'||k==='stonedoor';
 const isLaid=o=>!!kind(o).laid,isCabin=o=>isLaid(o)&&!!kind(o).wood,whole=o=>!isLaid(o)||o.g>=COURSES,tallness=o=>isLaid(o)?(o.g||1)/COURSES:1;
 export const strength=o=>kind(o).hp*(isLaid(o)?o.g||1:isLog(o)?1+BETTER*(o.w||0):1)*(1+.25*min(3,o.s||0));
 // slope: the most a base can level off, from its highest corner to its lowest, in metres. It never cuts into the ground: the highest corner sits on it and posts fill in below the rest
@@ -107,11 +112,17 @@ export function shapes({rod,paint,fuse,lump}){const W='#7a5a3c',D='#5f4631',L='#
         O.push(bar(2.24,.035,0,.47,.42,D));for(let i=0;i<m;i+=2)O.push(tie(-1+i*2/(m-1),.47,.44,.075));return fuse(O)},
       // unit height: stretched to fit
       ladder:()=>{const O=[rod(1,.075,D).translate(0,.5,0)];for(let i=0;i<9;i++)O.push(paint(new T.BoxGeometry(.17,.012,.1).translate(0,.08+i*.105,.05),'#c9a878'));return fuse(O)},
-      leg:()=>rod(1,.075,D).translate(0,.5,0),stone:()=>dry(1),stone2:()=>dry(2),stone3:()=>dry(3)}};
+      leg:()=>rod(1,.075,D).translate(0,.5,0),stone:()=>dry(1),stone2:()=>dry(2),stone3:()=>dry(3),stonedoor:()=>jambs(1),stonedoor2:()=>jambs(2),stonedoor31:()=>jambs(3,1),stonedoor32:()=>jambs(3,2)}};
   // Big stones at the foot, smaller ones higher up, each over the join below. It starts half a metre down, so a slope doesn't show under it
   const GR=['#6b665f','#7a746a','#5c5852','#807868'];
   function dry(g){const O=[],R=g=>{const n=abs(sin(g*127.1)*43758.5);return n-floor(n)};for(let y=-.5,k=0;y<g*COURSE-.06;k++){const u=max(0,y)/H,h=min(.3-.1*u,g*COURSE-y+.03),n=round(5+2.5*u),w=2.2/n;for(let i=0;i<n+(k%2);i++){const q=k*31+i,end=k%2&&(!i||i===n),x=-1.1+(i+(k%2?0:.5))*w+(end?(i?-.25:.25)*w:0);
         const s=lump(1,GR[floor(R(q)*4)],1).scale(w*(end?.3:.56),h*.6,.27-.07*u+.03*R(q+.5)).rotateZ((R(q+.3)-.5)*.16).rotateY((R(q+.7)-.5)*.2);O.push(s.translate(x,y+h/2,(R(q+.9)-.5)*.05))}y+=h*.86}
+    return fuse(O)}
+  // the sides of a doorway, then the lintel resting on both of them, and a row of stones on top of that
+  const UNDER=1.84,THICK=.17;
+  function jambs(g,li){const O=[],R=g=>{const n=abs(sin(g*91.7)*43758.5);return n-floor(n)},row=(x0,x1,y,h,n,q0,z=.27)=>{const w=(x1-x0)/n;for(let i=0;i<n;i++){const q=q0+i;O.push(lump(1,GR[floor(R(q)*4)],1).scale(w*.56,h*.6,z+.03*R(q+.5)).rotateZ((R(q+.3)-.5)*.1).rotateY((R(q+.7)-.5)*.16).translate(x0+(i+.5)*w,y+h/2,(R(q+.9)-.5)*.04))}};
+    const end=g<COURSES?g*COURSE:UNDER;for(let y=-.5,k=0;y<end-.05;k++){let h=min(.29-.08*max(0,y)/H,end-y);if(end-y-h<.1)h=end-y;for(const s of[-1,1]){/* a long stone through the whole thickness, then two side by side, turn about */const a=s<0?-1.1:.5;row(a,a+.6,y,h*1.06,(k+(s>0))%2?1:2,k*13+s*5+40)}y+=h}
+    if(li){if(li<2)O.push(rod(1.95,.1,D).rotateZ(PI/2).translate(0,UNDER+.09,.08),rod(1.9,.085,W).rotateZ(PI/2).translate(.03,UNDER+.085,-.1));else O.push(lump(1,'#857d70',1).scale(.86,THICK*.62,.27).rotateY(.03).translate(0,UNDER+THICK/2,0));row(-1.1,1.1,UNDER+THICK-.01,H-UNDER-THICK+.03,7,7,.23);for(const s of[-1,1])row(s*.98-.12,s*.98+.12,UNDER,THICK,1,90+s,.25)}
     return fuse(O)}
   const both=[make(true),make(false)],G={};
   return(k,neat)=>G[k+neat]??=both[neat?1:0][k]().scale(M,M,M)}
@@ -171,7 +182,7 @@ export function build(G){
           // a floor can be lashed to a trunk that is thick enough. It remembers which (tr) and how well it holds (th), as trees far from anyone aren't here to ask
           if(k==='floor'){if(o.tr===undefined){let q=null,w=0;for(const t of trees)if(hypot(t.x-o.x,t.z-o.z)<S*.75*M&&trunkHold(t)>w){w=trunkHold(t);q=t}if(q&&q.id!==undefined){o.tr=q.id;o.th=+w.toFixed(3)}else b=max(b,w)}if(o.tr!==undefined&&!G.down?.(o.tr))b=max(b,o.th||.66)}}
         else if(k==='ladder'){for(const d of decks)if(near_(bottom(d),Y)&&edgesOf(d).some(e=>same(e[0],e[1],o.x,o.z)))on(d,0)}
-        else if(k!=='stone')for(const d of decks)if(near_(bottom(d),Y)&&edgesOf(d).some(e=>wallsOf(o).some(w=>same(e[0],e[1],w[0],w[1]))))on(d,0);
+        else if(!isRock(k))for(const d of decks)if(near_(bottom(d),Y)&&edgesOf(d).some(e=>wallsOf(o).some(w=>same(e[0],e[1],w[0],w[1]))))on(d,0);
         if(b>h.get(o)+1e-6){h.set(o,b);more=true}}}
     return h}
   const falling=()=>{const L=list(),h=weigh(L);return L.filter(o=>h.get(o)<.2&&inside(o.x,o.z,2.9))};
@@ -202,7 +213,7 @@ export function build(G){
       // along the foot of a wall, points away from it. A wall with nothing behind it has no inside, so either side will do. And on along the row
       if(k==='stakes'&&Y-ht(o.x,o.z)<1.2*M){if(wall&&!isDoor(o)||K==='lean')for(const[X,Z,a]of wallsOf(o)){const[u,v]=OUT(a);for(const i of[1,-1])add(X+u*STAKES.out*i*M,Z+v*STAKES.out*i*M,null,i>0?a:a+PI,i>0?0:.15)}
         if(K==='stakes'){const[u,v]=ALONG(o.a);for(const i of[-1,1])add(o.x+u*S*i*M,o.z+v*S*i*M,null,o.a,.1)}}
-      if(sort==='edge'){if(deck&&k!=='stone')for(const[X,Z,a]of E)add(X,Z,Y,a);
+      if(sort==='edge'){if(deck&&!isRock(k))for(const[X,Z,a]of E)add(X,Z,Y,a);
         if(wall||K==='lean')for(const[X,Z,a]of wallsOf(o)){const[u,v]=ALONG(a),[c,d]=OUT(a),up=(X,Z)=>{const g=ht(X,Z);return abs(Y-g)<.55*M?g:Y};for(const i of[-1,1]){const ex=X+u*S*i*M,ez=Z+v*S*i*M;add(ex,ez,up(ex,ez),a);if(k!=='lean'&&K!=='lean')for(const j of[-1,1]){const cx=X+(u*i*S/2+c*j*S/2)*M,cz=Z+(v*i*S/2+d*j*S/2)*M;add(cx,cz,up(cx,cz),a+PI/2*i,.15)}}
           // the other half of a tent
           if(k==='lean'){const cx=X-c*S*M,cz=Z-d*S*M;add(cx,cz,up(cx,cz),a+PI)}}}
@@ -246,7 +257,7 @@ export function build(G){
   /* ---------------- drawing ---------------- */
   // one drawing call for each kind of piece, however many there are
   const ims=new Map,m4=new T.Matrix4,q4=new T.Quaternion,e3=new T.Euler,p3=new T.Vector3,s3=new T.Vector3;
-  const form=o=>{const k=kind(o).k;return isCabin(o)?k+(floor((wrap(o.a)+2*PI+.013)/(PI/2))&1?'up':'')+(o.g>1?min(COURSES,o.g):''):isLaid(o)?k+(o.g>1?min(COURSES,o.g):''):isLog(o)&&o.w?k+min(HEWN,o.w):k};
+  const form=o=>{const k=kind(o).k;return isCabin(o)?k+(floor((wrap(o.a)+2*PI+.013)/(PI/2))&1?'up':'')+(o.g>1?min(COURSES,o.g):''):isLaid(o)?k+(o.g>1?min(COURSES,o.g)+(k==='stonedoor'&&o.g>=COURSES?o.w>1?'2':'1':''):''):isLog(o)&&o.w?k+min(HEWN,o.w):k};
   function draw(c){const L=list().filter(o=>max(abs(o.x-c.x),abs(o.z-c.z))<1.7),n=new Map,put=(k,neat,x,y,z,a,sy=1,rx=0,rz=0)=>{const id=k+(neat?1:0);let im=ims.get(id),i=n.get(id)||0;if(!im||i>=im.cap){const cap=im?im.cap*2:24,w=new T.InstancedMesh(G.shape(k,neat),G.mat,cap);w.cap=cap;w.castShadow=w.receiveShadow=true;w.frustumCulled=false;for(let j=0;j<i;j++){im.getMatrixAt(j,m4);w.setMatrixAt(j,m4)}if(im){G.wor.remove(im);im.dispose()}G.wor.add(w);ims.set(id,im=w)}
       im.setMatrixAt(i,m4.compose(p3.set(x,y,z),q4.setFromEuler(e3.set(rx,a,rz,'YXZ')),s3.set(1,sy,1)));n.set(id,i+1)};
     for(const o of L){const k=kind(o).k,Y=bottom(o),neat=(o.s||0)>1,st=isLaid(o),lg=isLog(o),w=(1-clamp(o.hp/strength(o)))*(st?.3:lg?.5:1),sh=(st?.3:1)*(o.sh||0)*.03*sin(G.time()*40),t=EDGE.has(kind(o).sort)?w*.22+sh:w*.05+sh;
@@ -254,7 +265,7 @@ export function build(G){
       put(form(o),neat,o.x,Y,o.z,o.a,1,t,w*.03);
       // props from the trunk out to a floor that is lashed to it
       if(k==='floor'&&o.tr!==undefined&&!G.down?.(o.tr)){const q=trees.find(q=>q.id===o.tr);if(q&&Y>ht(o.x,o.z)+1.2*M){const d=hypot(o.x-q.x,o.z-q.z)||1,u=(o.x-q.x)/d,v=(o.z-q.z)/d;for(const i of[-1,1]){const X=q.x+(u*.6-v*i*.8)*q.r,Z=q.z+(v*.6+u*i*.8)*q.r,y0=Y-1.25*M,ex=o.x+(u*.45-v*i*.75)*M,ez=o.z+(v*.45+u*i*.75)*M,h=1.1*M,l=hypot(ex-X,ez-Z);put('leg',neat,X,y0,Z,Math.atan2(ex-X,ez-Z),hypot(l,h)*U,Math.atan2(l,h))}}}
-      if(isDoor(o)&&whole(o)){const[u,v]=ALONG(o.a),[c,d]=OUT(o.a),big=lg||st,id=big?'logflap'+(o.w||''):'hurdle',q=big?.17:.1,r=lg?.29:st?.2:.16;if(o.d)put(id,neat,o.x+c*q*M,Y,o.z+d*q*M,o.a);else put(id,neat,o.x+(u*.98+c*r)*M,Y,o.z+(v*.98+d*r)*M,o.a)}
+      if(isDoor(o)&&whole(o)){const[u,v]=ALONG(o.a),[c,d]=OUT(o.a),big=lg||st,id=big?'logflap'+(lg&&o.w||''):'hurdle',q=big?.17:.1,r=lg?.29:st?.2:.16;if(o.d)put(id,neat,o.x+c*q*M,Y,o.z+d*q*M,o.a);else put(id,neat,o.x+(u*.98+c*r)*M,Y,o.z+(v*.98+d*r)*M,o.a)}
       // posts down to the ground, however far that is
       if(k==='base')for(const i of[-1,1])for(const j of[-1,1]){const[u,v]=ALONG(o.a),[c,d]=OUT(o.a),X=o.x+(u*i+c*j)*.98*M,Z=o.z+(v*i+d*j)*.98*M,g=ht(X,Z)-.25*M,l=(Y-.1*M-g)*U;if(l>.1)put('leg',neat,X,g,Z,o.a+i+j,l)}
       // the high side of a roof with nothing under it stands on two props
