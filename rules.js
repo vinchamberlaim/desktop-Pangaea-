@@ -2,8 +2,8 @@
 // Nothing in here draws anything, so it can be run and changed on its own. Distances are in the game's units (1 unit = 22 m), times in seconds.
 // A day in this world is about 288 seconds.
 
-import {SEEDS,isNut,kernelOf} from './grove.js?v=1852300000';
-import {SMOKE} from './winter.js?v=1852300000';
+import {SEEDS,isNut,kernelOf} from './grove.js?v=1853300000';
+import {SMOKE} from './winter.js?v=1853300000';
 /* ---------------- things ---------------- */
 // cap: the most you can carry. reach in metres. power: hit points a good hit takes off (a person has 100). point: the toughest hide it gets through (see toughness.js)
 export const THINGS={
@@ -80,14 +80,20 @@ export const MAKE=[
   {k:'strips',n:'Dry some meat',do:'Cut the meat thin and lay it out',skill:{keep:1},w:'food',meat:1,dry:1,need:{stick:3},have:{knife:1},t:7,how:'cut',put:1,say:'Thin strips over sticks, where the sun and the wind get at them.'},
   {k:'bed',n:'Fern bed',need:{fibre:8},have:{},t:6,how:'whittle',put:1,say:'Fern and soft leaves, heaped up as long as you are.'},
   // fishing. You have to have caught a few by hand or with a spear before any of it comes to mind
-  {k:'cord',n:'Cord',do:'Twist the fibre into cord',need:{fibre:3},have:{},t:5,how:'whittle',say:'Thin, and stronger than it looks.'},
-  {k:'gorge',n:'Bone splinters',do:'Split the bone into splinters',skill:{fish:1},makes:3,need:{bone:1},have:{stone:1},t:4,how:'knap',say:'Sharp at both ends.'},
-  {k:'line',n:'Fishing line',do:'Tie the splinter to the cord',skill:{fish:1},need:{cord:1,gorge:1},have:{},t:4,how:'whittle',say:'A splinter tied by its middle, to turn sideways when it is swallowed.'},
-  {k:'leister',n:'Pronged spear',do:'Tie the splinters round the end of a stick',skill:{fish:1},need:{stick:1,gorge:3,cord:1},have:{},t:7,how:'whittle',say:'Three points instead of one.'},
-  {k:'fishtrap',n:'Fish trap',do:'Weave a basket with a narrow way in',skill:{fish:1},need:{stick:3,fibre:6},have:{},t:9,how:'whittle',say:'Easy to swim into, and hard to find the way out of.'},
-  {k:'hook',n:'Bone hook',do:'Carve the bone into a curve',skill:{fish:2},need:{bone:1},have:{knife:1},t:8,how:'whittle',say:'With a barb, so that it stays in.'},
-  {k:'rod',n:'Fishing rod',do:'Tie the line to a long stick',skill:{fish:2},need:{stick:1,cord:1,hook:1},have:{},t:6,how:'whittle',say:'Reaches out to deeper water.'},
-  {k:'net',n:'Hand net',do:'Knot the cord into a net',skill:{fish:2},need:{cord:4,stick:1},have:{},t:16,how:'whittle',say:'Hung on a bent stick.'},
+  {k:'cord',n:'Cord',do:'Twist some cord',need:{fibre:3},have:{},t:5,how:'whittle',say:'Thin, and stronger than it looks.'},
+  {k:'gorge',n:'Bone splinters',do:'Split the bone',skill:{fish:1},makes:3,need:{bone:1},have:{stone:1},t:4,how:'knap',say:'Sharp at both ends.'},
+  {k:'line',n:'Fishing line',do:'Make a fishing line',skill:{fish:1},need:{cord:1,gorge:1},have:{},t:4,how:'whittle',say:'A splinter tied by its middle, to turn sideways when it is swallowed.'},
+  {k:'leister',n:'Pronged spear',do:'Make a pronged spear',skill:{fish:1},need:{stick:1,gorge:3,cord:1},have:{},t:7,how:'whittle',say:'Three points instead of one.'},
+  {k:'fishtrap',n:'Fish trap',do:'Weave a fish trap',skill:{fish:1},need:{stick:3,fibre:6},have:{},t:9,how:'whittle',say:'Easy to swim into, and hard to find the way out of.'},
+  {k:'rod',n:'Fishing rod',do:'Make a fishing rod',skill:{fish:2},need:{stick:1,line:1},have:{},t:6,how:'whittle',say:'Reaches out to deeper water.'},
+  {k:'net',n:'Hand net',do:'Knot a hand net',skill:{fish:2},need:{cord:4,stick:1},have:{},t:16,how:'whittle',say:'Hung on a bent stick.'},
+  // Better gear, a part at a time. up: which part, to: which step it gets to, for: what you need to have one of. fits() in fishing.js says which is next, and he sees to these himself at camp. Hooks come first, best first
+  ...[['hook',3,'Carve a tusk hook',3,{tusk:1},{knife:1},9],['hook',2,'Carve a barbed hook',2,{bone:2},{knife:1},8],['hook',1,'Tie the bone hook on',1,{hook:1},{},3],['hook',1,'Carve a bone hook',2,{bone:1},{knife:1},8],['hook',0,'Tie a new splinter on',1,{gorge:1},{},3],
+    ['float',1,'Tie on a bark float',1,{bark:1,fibre:1},{},4],['weight',1,'Tie on a weight',1,{stone:1,fibre:1},{},4],['cord',1,'Plait the line double',2,{cord:2},{},8],['rod',1,'Bind the rod with cord',2,{cord:1},{},6],
+    ['prong',1,'Cut barbed prongs',2,{gorge:1},{knife:1},6],['trap',1,'Weave a tighter trap',2,{stick:1,fibre:4},{},8],['net',1,'Knot a finer net',2,{cord:2},{},10],
+    ['float',2,'Carve a better float',2,{stick:1,resin:1},{knife:1},7],['weight',2,'Bake a clay weight',2,{grey:1},{},9],['cord',2,'Wax the line',3,{tallow:1,resin:1},{},7],['rod',2,'Fit a springier rod',3,{stick:2,cord:1},{knife:1},9],
+    ['prong',2,'Tie on more prongs',3,{gorge:2,cord:1},{},7],['trap',2,'Bind the trap tighter',3,{stick:2,cord:2},{},8],['net',2,'Widen the net',3,{stick:1,cord:3},{},12]]
+    .map(([up,to,n,fish,need,have,t])=>({k:up+to,n,do:n,txt:'Mending your gear',up,to,for:{hook:['line','rod'],float:['line','rod'],weight:['line','rod'],cord:['line','rod'],rod:['rod'],net:['net'],trap:['fishtrap'],prong:['leister']}[up],skill:{fish},need,have,t,how:'whittle',...(need.grey?{fire:1}:{})})),
   // traps: see traps.js
   {k:'snare',n:'Snare',do:'Tie a loop across the path',need:{cord:1,stick:1},have:{},t:6,how:'whittle',put:1,say:'A loop of cord held open on a stick, at the height of a small animal’s head.'},
   {k:'deadfall0',n:'Log deadfall',do:'Prop the log up on sticks',w:'log',skill:{trap:1},need:{log:1,stick:3},have:{knife:1},t:9,how:'whittle',put:1,say:'A log held up by three notched sticks.'},
@@ -448,7 +454,7 @@ export const heave=(kg,jaw,head,you)=>kg>=you*GRAB.kg&&jaw>=GRAB.jaw&&head>=GRAB
 export const rank=(o,held)=>o.first?-1-o.first:o.top?-1:o.now?-.5:o.low?4:o.idea?3:o.w==='*'||o.w&&o.w===held?0:o.w?2:1;
 // Things there is no call to make when you have, or have beside you, one of these: the same or better at the same job
 const SPEARS=['spear','hardspear','bonespear','tuskspear','bigspear'];
-export const OUTDOES={...Object.fromEntries(SPEARS.map((k,i)=>[k,SPEARS.slice(i)])),mask:['mask'],line:['line','rod'],hook:['hook','rod'],rod:['rod'],leister:['leister'],net:['net']};
+export const OUTDOES={...Object.fromEntries(SPEARS.map((k,i)=>[k,SPEARS.slice(i)])),mask:['mask'],line:['line'],rod:['rod'],leister:['leister'],net:['net']};
 // Camp jobs he does without being told. camp, near: how close a live fire has to be, and how far off he'll see to things, in metres. tidy: the same for clearing up meat. laid: seconds he leaves be what was only just put down. wait: seconds you've stood still with your hands off before he starts. soon: the same at a carcass. next: between one job and the next. eat, starving: how empty he is when he eats, and when eating comes before all else. cooks: pieces he has done, or on the fire, before he dries the rest, if there is a frame to dry it on. keeps: how many he holds on to when he puts food by. low: how long a fire has left, in seconds, when he'll burn the last of the wood on it. swift: he stops loading himself up when it would cut his pace to this much
 export const CHORES={camp:6,near:4,tidy:6,laid:20,wait:2.5,soon:1.2,next:.7,eat:.5,starving:.25,cooks:3,keeps:3,low:120,swift:.88};
 // the tools he makes for himself at camp when he has what they take, best first
