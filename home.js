@@ -17,7 +17,8 @@ export const HOME={
   bonetable:{n:'bone table',back:{bigbone:6},tops:[.72],rows:[-.17,.17],places:[-.42,0,.42],work:.6},
   stonetable:{n:'stone table',back:{slab:1,stone:4},tops:[.45],rows:[0],places:[-.4,0,.4],work:.7},
   shelf:{n:'shelf',back:{stick:3,split:1},tops:[.5,.98],rows:[0],places:[-.42,0,.42]},
-  lamp:{n:'fat lamp',back:{stone:1}}};
+  lamp:{n:'fat lamp',back:{stone:1}},
+  rattle:{n:'rattle line',back:{bone:4,stick:1}}};
 // how close you have to be to a table for it to help, and to a seat to sit down, in metres
 export const REACH={work:2.2,sit:1.9};
 // the best help there is with making things, from [what, how far off in metres]
@@ -26,6 +27,10 @@ export const working=L=>L.reduce((a,[k,d])=>HOME[k]?.work&&d<=REACH.work?min(a,H
 export const seated=(k,fire)=>1+(HOME[k]?.rest||0)*(fire?1.2:1);
 /* A hollowed stone with fat in it and a bit of fibre for a wick, as people have really used. fat: seconds a lump of each burns. most: the most it holds. dusk, dawn: how dark it is when he lights it by himself and when he puts it out */
 export const LAMP={fat:{tallow:480,grease:420,oil:360},most:960,dusk:.45,dawn:.15};
+/* Bones hung on a line across a way into camp. They knock together when something goes through. long: from the middle to each end, near: how far from the line counts, in metres. from: the shortest animal that sets it off. again: seconds before it can go off again. shy: how long an animal has to be before the noise doesn't put it off */
+export const RATTLE={long:1.3,near:.6,from:.7,again:5,shy:2.2};
+// whether something at x, z of so many metres is in the line o. All in the world's units but the length
+export const inLine=(o,x,z,long)=>{const dx=(x-o.x)/M,dz=(z-o.z)/M,u=dx*sin(o.a)+dz*cos(o.a),v=dx*cos(o.a)-dz*sin(o.a);return long>=RATTLE.from&&Math.abs(u)<RATTLE.long+long*.12&&Math.abs(v)<RATTLE.near+long*.2};
 export const beds=['bed','hammock','logbed','bonebed'];
 // the place in BED (rules.js) that each starts at, and the shape for each place
 export const BEDS={bed:1,hammock:4,logbed:5,bonebed:7},BEDSHAPE=['','bed','bed2','bed3','hammock','logbed','logbed2','bonebed'];
@@ -55,6 +60,13 @@ export function joinery({T,paint,fuse,lump,rod}){
     bonetable:()=>fuse([...legs(bone,.68,.23,.5,.038),...[1,-1].map(s=>bone(.6,.026).rotateZ(PI/2).translate(0,.66,s*.5)),...[1,-1].map(s=>bone(1.15,.026).rotateX(PI/2).translate(s*.2,.67,0)),...[-.45,-.15,.15,.45].flatMap((z,i)=>[paint(new T.CylinderGeometry(.33,.3,.022,9).scale(1,1,.5).rotateY(i%2?.12:-.1).translate(0,.709,z),i%2?'#cbbd98':BONE,.1),...[.18,-.18].map(x=>paint(new T.BoxGeometry(.02,.012,.12).translate(x,.722,z+.15),ST,.2))].slice(0,i<3?3:1))]),
     stonetable:()=>fuse([paint(lump(1,'#857d70',1).scale(.3,.05,.66).translate(0,.4,0),'#857d70',.2),...[1,-1].flatMap(s=>[lump(.17,'#77726a',.75,s+2).translate(.02*s,.1,s*.36),lump(.15,'#8a8378',.75,s+5).translate(-.02*s,.28,s*.36)])]),
     lamp:()=>fuse([lump(.1,'#6f6a62',.5).translate(0,.035,0),cyl(.062,.012,'#2a2420').translate(0,.079,0),cyl(.052,.008,'#d9c68c').translate(0,.083,0),cyl(.005,.045,'#3b3126',5).rotateZ(-.5).translate(.035,.1,0)]),
+    // a slack line between two leaning sticks, with bones hung along it so that they touch
+    rattle:()=>{const O=[...[1,-1].flatMap(s=>[rod(1.05,.026,W).rotateX(s*.12).translate(0,.45,s*1.3),tie(0,.86,s*1.34,.04)])],y=z=>.62+.22*(z/1.3)**2;for(let i=0;i<10;i++){const a=-1.3+i*.26,b=a+.26,l=hypot(.26,y(b)-y(a));O.push(paint(new T.CylinderGeometry(.008,.008,l,4).rotateX(PI/2-Math.atan2(y(b)-y(a),.26)).translate(0,(y(a)+y(b))/2,(a+b)/2),ST,.2))}
+      for(let i=0;i<13;i++){const z=-1.08+i*.18,l=.2+.07*sin(i*2.3);O.push(paint(new T.CylinderGeometry(.003,.003,.1,3).translate(0,y(z)-.05,z),ST),bone(l,.014).rotateX(.12*sin(i*1.7)).rotateZ(.1*cos(i*2.9)).translate(0,y(z)-.1-l/2,z))}return fuse(O)},
+    hidepack:()=>fuse([paint(new T.SphereGeometry(.2,12,9).scale(1,1.2,.62),'#7a5a3c',.18),paint(new T.SphereGeometry(.13,10,6).scale(1.25,.5,.9).translate(0,.2,.02),'#8d6a48',.14),...[-1,1].map(i=>paint(new T.TorusGeometry(.13,.014,5,12,PI).rotateY(PI/2).rotateX(PI/2).scale(1,1,1).translate(i*.09,.02,-.11),ST,.2))]),
+    // held by the ends of the cords, with the cup swung out away from the hand
+    sling:()=>fuse([paint(new T.SphereGeometry(.055,9,6).scale(1.2,.6,.8).translate(0,.42,0),'#8d6a48',.14),...[-1,1].map(i=>paint(new T.CylinderGeometry(.004,.004,.42,5).translate(0,.21,0).rotateZ(-i*.12),ST,.2))]),
+    waterskin:()=>fuse([paint(new T.SphereGeometry(.12,12,9).scale(.8,1.25,1).translate(0,-.02,0),'#7d5c3e',.16),paint(new T.CylinderGeometry(.022,.045,.09,8).translate(0,.16,0),'#8d6a48',.12),paint(new T.TorusGeometry(.027,.007,4,8).rotateX(PI/2).translate(0,.165,0),ST,.2),paint(new T.CylinderGeometry(.018,.018,.03,7).translate(0,.215,0),W,.1),paint(new T.TorusGeometry(.13,.006,4,14,PI).translate(0,.1,0).rotateY(PI/2),ST,.2)]),
     // two pairs of crossed poles, and a net of cord slung between them
     hammock:()=>{const O=[];for(const s of[1,-1])for(const q of[1,-1])O.push(rod(1.5,.04,D).rotateX(s*.22).rotateZ(q*.42).translate(-q*.02,.62,s*1.02));O.push(rod(2.2,.032,W).rotateX(PI/2).translate(0,1.2,0));
       for(let i=0;i<9;i++){const x=(i-4)*.085,n=12;for(let j=0;j<n;j++){const f=j=>{const v=j/n*2-1;return[x*(1-.75*v**4),.5+.62*v*v+x*x*.9*(1-v*v),v*.98]},a=f(j),b=f(j+1),d=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],l=hypot(...d),q=new T.Quaternion().setFromUnitVectors(new T.Vector3(0,1,0),new T.Vector3(...d).divideScalar(l));O.push(paint(new T.CylinderGeometry(.011,.011,l,4).applyMatrix4(new T.Matrix4().makeRotationFromQuaternion(q)).translate((a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2),ST,.25))}}
@@ -78,7 +90,7 @@ export function living({G,T,D,list,lev,hide,redraw,flames,wor,opt,act,use,kit,sh
       if(!(o.u>60)&&fat)L.push({...opt('Put fat in the lamp',()=>act('',1.4,'grab:put:'+fat,()=>{if(!there()||!kit()[fat])return;use(fat);o.u=min(LAMP.most,(o.u||0)+LAMP.fat[fat]);done()})),now:dark>LAMP.dusk?1:undefined,auto:dark>LAMP.dusk?1:undefined,low:dark>LAMP.dusk?undefined:1});
       if(!o.b&&o.u>0&&burning())L.push({...opt('Light the lamp',()=>act('',1.2,'touch:hold:twigs',()=>{if(!there()||!(o.u>0))return;o.b=1;snd('whoosh',.2);done()})),...(dark>LAMP.dusk?{now:1,auto:1}:{low:1})});
       if(o.b)L.push({...opt('Put the lamp out',()=>act('',.6,'grab:put',()=>{if(!there())return;o.b=0;done()})),low:1,auto:dark<LAMP.dawn?1:undefined})}return L}
-  const lamp=new T.PointLight('#ffb35c',0,1,2);wor.add(lamp);let syncT=0;
+  const quiet=new WeakMap,shake=new Map,lamp=new T.PointLight('#ffb35c',0,1,2);wor.add(lamp);let syncT=0;
   return{near,sit,seats:e=>near(e,REACH.sit,(F,o)=>F.seats).find(o=>free(o,e).length),
     options(e){const L=lamps(e);if(!e.lie&&stillFor()>.4){const o=near(e,REACH.sit,F=>F.seats&&!F.flat).concat(near(e,1.2,F=>F.flat)).find(o=>free(o,e).length);if(o)L.push({n:'Sit down',w:'*',f:()=>sit(o)})}return L},
     // how much quicker making things goes where you are
@@ -87,6 +99,10 @@ export function living({G,T,D,list,lev,hide,redraw,flames,wor,opt,act,use,kit,sh
     high:(x,z)=>{let b=.42,bd=.8*M;for(const o of list()){const F=HOME[o.k];if(!F?.seats)continue;const d=hypot(o.x-x,o.z-z);if(d<bd){bd=d;b=F.sit}}return b},
     flame(o,m){if(o.k!=='lamp'||!o.b)return;const f=flames();f.scale.setScalar(.16);f.position.set(.045*M,.1*M,0);m.add(f);m.wick=f},
     step(dt,live){const e=G.me(),x=e?e.x:G.OFF.x,z=e?e.z:G.OFF.z;let b=null,bd=1;for(const o of list()){if(o.k!=='lamp'||!o.b)continue;o.u=(o.u||0)-dt;if(o.u<=0){o.u=0;o.b=0;redraw(o);shared();continue}const w=live.get(o)?.wick;if(w){w.material.uniforms.on.value=.55;w.material.uniforms.gl.value=.12+.35*G.dark()}const d=hypot(o.x-x,o.z-z);if(d<bd){bd=d;b=o}}
+      // whatever walks into a line of bones sets them knocking, and the smaller ones think better of it
+      for(const o of list()){if(o.k!=='rattle'||G.now()<(quiet.get(o)||0))continue;const b=G.nearL?.().find(b=>!b.dead&&!b.bad&&!b.away&&b.dom==='land'&&b.v>0&&inLine(o,b.x,b.z,b.size/M))||(e&&!e.dead&&hypot(e.vx||0,e.vz||0)>.02&&inLine(o,e.x,e.z,1.7)&&Math.abs(e.y-lev(o))<M?e:null);if(!b)continue;quiet.set(o,G.now()+RATTLE.again);
+        for(let i=0;i<7;i++)G.sound('tock',.55+.25*Math.random(),b===e?.9:2.2,[o.x,lev(o)+.6*M,o.z],{at:i*.13+Math.random()*.06});shake.set(o,1.2);if(b!==e&&b.size/M<RATTLE.shy&&!b.mine)G.spook?.(b,o.x,o.z,.8)}
+      for(const[o,s]of shake){const m=live.get(o);if(!m||s<=0){if(m)m.rotation.x=0;shake.delete(o);continue}m.rotation.x=.09*s*sin(G.now()*31);shake.set(o,s-dt)}
       if((syncT+=dt)>30){syncT=0;if(b)shared()}
       if(b){const s=G.W.scale.x;lamp.position.set(b.x,lev(b)+.012,b.z);lamp.distance=.75*s;lamp.intensity=(.0012+.018*G.dark())*(.9+.06*sin(G.TIME.value*7)+.04*sin(G.TIME.value*12.7))*s*s}else lamp.intensity=0},
     sane(d){if(d.k!=='lamp'){delete d.u;delete d.b;return}d.u=clamp(+d.u||0,0,LAMP.most);d.b=d.b&&d.u>0?1:0}}}
