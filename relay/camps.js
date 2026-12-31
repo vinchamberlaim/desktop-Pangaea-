@@ -21,7 +21,7 @@ export function camps({say,eyes,people,now=()=>Date.now()/1000}){
   // send what has been put by, in pieces that the game will take
   function flush(q){const b=q.post;if(!b)return;q.post=null;const off=b.off.filter(id=>!q.things.has(id));let L=[],n=0;const go=()=>{if(L.length)say(q,{t:'camp',L,off:[]});L=[];n=0};if(off.length)say(q,{t:'camp',L:[],off});for(const m of new Set(b.L)){if(!m.gone&&!q.things.has(m.id))continue;const s=JSON.stringify(m).length;if(n+s>BIGGEST)go();L.push(m);n+=s}go()}
   // time has gone by with nobody there to see it
-  function age(g){const dt=now()-g.t;if(g.seen.size||dt<1)return;const v=g.m.v;if(!v)return;if(g.m.k==='fires'&&(v.fuel>0||v.coal>0)){const late=(v.late||0)+dt;g.m=late>(v.last>0?v.last:OUTAFTER)?{...g.m,v:{...v,fuel:0,coal:0,blow:0,late:0},bed:{}}:{...g.m,v:{...v,late}}}if(g.m.k==='piles'&&v.body)g.m={...g.m,v:{...v,rot:min(1e5,(v.rot||0)+dt)}};g.t=now()}
+  function age(g){const dt=now()-g.t;if(g.seen.size||dt<1)return;const v=g.m.v;if(!v)return;if(g.m.k==='fires'&&(v.fuel>0||v.coal>0)){const late=(v.late||0)+dt;g.m=late>(v.last>0?v.last:OUTAFTER)?{...g.m,v:{...v,fuel:0,coal:0,blow:0,late:0,bank:0},bed:{}}:{...g.m,v:{...v,late}}}if(g.m.k==='piles'&&v.body)g.m={...g.m,v:{...v,rot:min(1e5,(v.rot||0)+dt)}};g.t=now()}
   function show(q,g){if(q.things.has(g.id))return;age(g);q.things.set(g.id,g);g.seen.add(q);box(q).L.push(g.m)}
   function hide(q,g){q.things.delete(g.id);g.seen.delete(q);g.t=now()}
   const join=q=>{q.things=new Map;q.fresh=1},leave=q=>{for(const g of[...q.things.values()])hide(q,g)};
