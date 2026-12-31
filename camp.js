@@ -222,8 +222,8 @@ export function camp(G){
   const mark=(k,x,z,v)=>{const L=D.marks,i=k==='fire'?L.findIndex(q=>q.k===k&&hypot(q.x-x,q.z-z)<.5*M):-1;if(i>=0)L.splice(i,1);L.push({k,x:r4(x),z:r4(z),t:D.t,on:1,...v});const S=L.filter(q=>q.k===k);if(S.length>(k==='wild'?LIVES.wild:LIVES.marks))L.splice(L.indexOf(S[0]),1);dirty=1};
   // a camp from before there was a list: whatever this character hasn't found yet. In a friend's world a fire may be anyone's
   function olds(){D.marks=[];const near=o=>D.lost.some(q=>hypot(q.x-o.x,q.z-o.z)<2.1);for(const p of D.piles)if(p.body&&!p.by&&near(p))mark('body',p.x,p.z,{t:max(0,D.t-(p.rot||0))});if(!G.world)for(const f of D.fires)if(near(f))mark('fire',f.x,f.z,{until:0,camp:f.open?0:1})}
-  const burning=q=>{const f=fireAt(q);return f?f.fuel>0||f.coal>8:D.t<(q.until||0)};
-  function marks(){if(!D.marks)olds();const h=hearth();return[...(D.hearths||[]).map(q=>({k:'fire',x:q.x,z:q.z,t:q.t,lit:q.lit,camp:q.camp,on:q.on??(q===h?1:0),home:q===h?1:0,old:0,q})),...D.marks.map(q=>({...q,lit:q.k==='fire'&&burning(q),old:1,q})).map(q=>q.k==='wild'?{...q,lit:D.t<q.until,on:q.on??(D.t<q.until?1:0)}:q)]}
+  const aflame=q=>{const f=fireAt(q);return f?f.fuel>0||f.coal>8:D.t<(q.until||0)};
+  function marks(){if(!D.marks)olds();const h=hearth();return[...(D.hearths||[]).map(q=>({k:'fire',x:q.x,z:q.z,t:q.t,lit:q.lit,camp:q.camp,on:q.on??(q===h?1:0),home:q===h?1:0,old:0,q})),...D.marks.map(q=>({...q,lit:q.k==='fire'&&aflame(q),old:1,q})).map(q=>q.k==='wild'?{...q,lit:D.t<q.until,on:q.on??(D.t<q.until?1:0)}:q)]}
   // Fires that nobody made: struck trees and burning ground near enough for you to see the smoke. until is when it will probably be out, going by when you last saw it. It moves on as the fire does
   let wildT=0;function wilds(e){if(D.t<wildT&&wildT-D.t<=1)return;wildT=D.t+1;const near=(o,r)=>hypot(o.x-e.x,o.z-e.z)<r;
     for(const o of[...G.blazes(e.x,e.z,LIVES.smoke),...D.struck.filter(o=>near(o,LIVES.smoke))]){const q=D.marks.find(q=>q.k==='wild'&&hypot(q.x-o.x,q.z-o.z)<1.2),until=D.t+o.left;if(!q)mark('wild',o.x,o.z,{on:undefined,until});else if(until>=q.until-5||D.t>q.until){q.x=r4(o.x);q.z=r4(o.z);q.until=until}}

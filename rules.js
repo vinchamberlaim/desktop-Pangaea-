@@ -284,7 +284,7 @@ export const MUD=240,masked=m=>1-.83*Math.sqrt(m);
 /* ---------------- food ---------------- */
 // a piece of food: {from: which animal, diet: what that animal ate, f: 1 fresh to 0 rotten, c: 0 raw, 1 cooked, 2 burnt}
 // HUNGER: seconds a full stomach lasts, doing nothing much. STARVE: share of your hit points a second once it is empty. Going without food must always take clearly longer to kill than going without water, as it does in life, even running all day
-export const HUNGER=2400,STARVE=.0008,FOODCAP=12,BASKETCAP=24,COOK=26,BURN=62;
+export const HUNGER=2400,STARVE=.0005,FOODCAP=12,BASKETCAP=24,COOK=26,BURN=62;
 const LASTS=[600,1500,3000];
 export const isGrub=p=>p.from==='grub';
 // Small things you can catch with your bare hands. n: what you call it. fill: how much of a stomach it is, where a handful of grubs is .16. bad: the chance that eating it raw makes you ill. quick: how often you get it once it's running
