@@ -30,6 +30,8 @@ export function camps({say,eyes,people,now=()=>Date.now()/1000}){
     for(const g of[...q.things.values()])if(g.by!==q.mine&&!near(P,g,NEAR+OUT)){hide(q,g);box(q).off.push(g.id)}
     for(const[x,z]of P)for(let i=floor((x-NEAR)/CELL);i<=floor((x+NEAR)/CELL);i++)for(let j=floor((z-NEAR)/CELL);j<=floor((z+NEAR)/CELL);j++)for(const g of cells.get(i*4096+j)||[])if(near(P,g,NEAR))show(q,g);flush(q)}
   // what p says of one thing. False if it is none of this file's business
+  // was: how it stood before, which is only for those who have it already (camp.js), and isn't kept
+  const kept=({was,...m})=>m;
   function hear(p,m){if(!m||typeof m!=='object')return true;
     if(typeof m.gone==='string'){const g=all.get(m.gone);if(!g||!p.things.has(g.id))return true;all.delete(g.id);lift(g);count(g.by,-1);gone.add(g.id);if(gone.size>GONE)gone.delete(gone.values().next().value);changed++;for(const q of g.seen){q.things.delete(g.id);if(q!==p){flush(q);box(q).L.push({gone:g.id});flush(q)}}return true}
     if(m.k===undefined)return false;if(typeof m.k!=='string'||!KIND.test(m.k)||typeof m.id!=='string'||!ID.test(m.id)||!num(m.x)||!num(m.z))return true;
@@ -38,8 +40,8 @@ export function camps({say,eyes,people,now=()=>Date.now()/1000}){
     if(gone.has(m.id)){box(p).off.push(m.id);return true}
     if(g&&!p.things.has(m.id)){if(near(eyes(p),g,NEAR)||g.by===p.mine)show(p,g);else box(p).off.push(m.id);return true}
     if(!g){const by=p.keep?'':p.mine||'';if(all.size>=MOST||by&&(made.get(by)||0)>=EACH){box(p).off.push(m.id);return true}
-      const n=add(m.id,m,by,now());p.things.set(m.id,n);n.seen.add(p);changed++;for(const q of people())if(q!==p&&near(eyes(q),n,NEAR))show(q,n);return true}
-    if(g.m.k!==m.k)return true;g.m=m;put(g);changed++;for(const q of g.seen)if(q!==p)box(q).L.push(m);return true}
+      const n=add(m.id,kept(m),by,now());p.things.set(m.id,n);n.seen.add(p);changed++;for(const q of people())if(q!==p&&near(eyes(q),n,NEAR))show(q,n);return true}
+    if(g.m.k!==m.k)return true;g.m=kept(m);put(g);changed++;for(const q of g.seen)if(q!==p)box(q).L.push(m);return true}
   // everything, to be written down, and read back
   const dump=()=>({v:1,L:[...all.values()].map(g=>[g.m,g.by,Math.round(g.seen.size?now():g.t)]),gone:[...gone]});
   function load(s){if(s?.v!==1||!Array.isArray(s.L)||!Array.isArray(s.gone))throw new Error('It is not a saved world');for(const[m,by,t]of s.L)add(m.id,m,by,t);for(const id of s.gone)gone.add(id)}

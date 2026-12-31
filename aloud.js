@@ -85,7 +85,7 @@ function start(){const $=i=>document.getElementById(i),NS='http://www.w3.org/200
   line('msg',NEWS);line('got',SMALL,/^\+ /); // picking things up is a picture only, or it would never stop talking
 
   // the things to do, on the right and in the round menu
-  const deck=()=>{for(const b of document.querySelectorAll('#acts .do,#ring.list button'))if(!b.querySelector('svg')){const L=deedOf(b.querySelector('span')?.textContent||'');if(L.length){const s=document.createElement('i');s.className='deed';s.append(...L.map(draw));(b.querySelector('kbd')||b).insertAdjacentElement(b.querySelector('kbd')?'afterend':'afterbegin',s)}}};
+  const deck=()=>{for(const b of document.querySelectorAll('#acts .do,#ring.list button'))if(!b.querySelector('svg')){const t=b.querySelector('span')?.textContent||'',L=deedOf(t).slice(0,t.length>20?1:2);if(L.length){const s=document.createElement('i');s.className='deed';s.append(...L.map(draw));(b.querySelector('kbd')||b).insertAdjacentElement(b.querySelector('kbd')?'afterend':'afterbegin',s)}}};
   const words=b=>{const c=b.cloneNode(true);for(const e of c.querySelectorAll('kbd,svg'))e.remove();return[...c.childNodes].map(n=>n.textContent.trim()).filter(Boolean).join('. ')||b.getAttribute('aria-label')||''};
   watch($('acts'),deck,kids);
   watch($('ring'),L=>{deck();const b=$('ring').querySelector('.on');if(b&&L.some(m=>m.target===b&&m.type==='attributes'))tell(words(b),ASKED)},{childList:true,subtree:true,attributes:true,attributeFilter:['class']});
