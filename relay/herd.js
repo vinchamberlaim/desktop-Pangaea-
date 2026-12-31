@@ -16,6 +16,7 @@ const SEE=2,KEEP=3.4,OUT=.4,
   FACES=2,GROUND=5,  // how near a stranger has to be for you to be told where they are. Without a keeper, phones have to know whose ground is whose
   SMALL=8,           // in a world with no more players than this, everybody knows who is here
   WIDE=new Set(['camp','wild','web','bolt','day','sky']), // events that matter to everyone, whoever they come from
+  EARS=45,           // drums and singing go only to those who might hear them, about a kilometre, and always from where the player really is
   CELL=4,BIGGEST=4000;
 const cell=(x,z)=>floor(x/CELL)*4096+floor(z/CELL),far=(a,x,z)=>max(abs(a[0]-x),abs(a[1]-z));
 
@@ -78,19 +79,20 @@ export function herd({keeper,knows,send,say,now=()=>Date.now()/1000}){
   // p has sent m, to one player or to all of them
   function pass(p,m,to){if(m.length<HEAD)return;const v=new DataView(m.buffer,m.byteOffset,m.length),n=v.getUint16(40),end=HEAD+n*REC;if(end>m.length)return;let ev=[];if(end<m.length)try{ev=JSON.parse(D.decode(m.subarray(end)))}catch{return}if(!Array.isArray(ev))return;
     const was=p.at,t=now();p.walk=!!(v.getUint8(2)&1)&&!(v.getUint8(2)&2);p.up=!(v.getUint8(2)&1)||!!(v.getUint8(2)&4);const x=v.getFloat32(p.walk?4:20),z=v.getFloat32(p.walk?8:24);if(!num(x)||!num(z)||abs(x)>200||abs(z)>200)return;p.at=[x,z];
-    const rest=[],changed=new Set,out=new Map(L.map(q=>[q,{R:[],ev:[]}]));
+    let tune=null;const rest=[],changed=new Set,out=new Map(L.map(q=>[q,{R:[],ev:[]}]));
     for(const e of ev){if(!Array.isArray(e))continue;const k=e[0];
       if(k==='kinds'){if(!p.list&&Array.isArray(e[1])&&e[1].length<400&&e[1].every(c=>Number.isInteger(c)&&c>=0&&c<500)){const s=e[1].join();if(!kinds){kinds=e[1];kindOf=[];first=[];kinds.forEach((c,k)=>{first.push(kindOf.length);for(let i=0;i<c;i++)kindOf.push(k)})}if(kinds.join()===s&&kindOf.length<=BIGGEST){p.list=Array(kindOf.length).fill(null)}}}
       else if(k==='f'){const g=hear(p,e[1]);if(g)changed.add(g)}
       else if(k==='t'||k==='c'){const g=p.list?.[e[1]];if(!g||g.own!==p)continue;if(k==='t')g.f.txt=e[2];for(const q of g.seen)if(q!==p)out.get(q)?.ev.push([k,q.place.get(g),...e.slice(2)])}
       else if(k==='camp'&&things.hear(p,e[1]))continue;
+      else if(k==='tune'){if(p.walk&&e[1]&&typeof e[1]==='object')tune=['tune',{...e[1],x:+x.toFixed(3),z:+z.toFixed(3)}]}
       else rest.push(e)}
     for(let k=0;k<n;k++){const o=HEAD+k*REC,g=p.list?.[v.getUint16(o)];if(!g||g.own!==p)continue;const f=v.getUint8(o+20);if(!g.f.tr){const x=v.getFloat32(o+4),z=v.getFloat32(o+8);if(!num(x)||!num(z)||abs(x)>200||abs(z)>200)continue;g.x=+x.toFixed(4);g.z=+z.toFixed(4);put(g)}if(f&1)g.f.dead=1;else delete g.f.dead;if(f&2)g.f.bad=1;else delete g.f.bad;
       for(const q of g.seen)if(q!==p)out.get(q)?.R.push([q.place.get(g),g.ep,o])}
     for(const g of changed)for(const q of g.seen)if(q!==p||g.own!==p)tell(q,fact(q,g));
-    for(const q of L){const O=out.get(q);if(q===p)continue;
-      if(!p.vis.has(q)){if(O.R.length)meet(q,p,{by:1});else{const W=to?[]:rest.filter(e=>WIDE.has(e[0]));if(W.length)say(q,{t:'e',n:p.n,L:W});flush(q);continue}}
-      const h=!keeper(q)&&hidden(q,p,eyes(q));if(!to||q.n===to)for(const e of rest)if(!(h&&(e[0]==='shout'||e[0]==='face'||e[0]==='maim'||e[0]==='wear')))O.ev.push(e);
+    for(const q of L){const O=out.get(q);if(q===p)continue;const hears=tune&&!to&&!keeper(q)&&q.at&&far(q.at,x,z)<EARS;
+      if(!p.vis.has(q)){if(O.R.length)meet(q,p,{by:1});else{const W=to?[]:rest.filter(e=>WIDE.has(e[0]));if(hears)W.push(tune);if(W.length)say(q,{t:'e',n:p.n,L:W});flush(q);continue}}
+      const h=!keeper(q)&&hidden(q,p,eyes(q));if(!to||q.n===to)for(const e of rest)if(!(h&&(e[0]==='shout'||e[0]==='face'||e[0]==='maim'||e[0]==='wear')))O.ev.push(e);if(hears)O.ev.push(tune);
       // nothing to say but that they are still here: once a second will do
       if(!O.R.length&&!O.ev.length){if(to&&q.n!==to)continue;if(h){const H=q.heard??={};if(t-(H[p.n]||0)<1)continue;H[p.n]=t}}
       const j=O.ev.length?E.encode(JSON.stringify(O.ev)):null,b=Buffer.alloc(HEAD+O.R.length*REC+(j?j.length:0));m.copy(b,0,0,HEAD);if(h){b[3]|=128;b[2]&=~4;b.fill(0,4,16);b.fill(0,20,28)}b.writeUInt16BE(O.R.length,40);
