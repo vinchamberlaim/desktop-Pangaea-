@@ -1,0 +1,41 @@
+// Run with: node tools/test-traps.mjs
+// Checks what goes into each kind of trap and what doesn't, that a held animal stays held, and that nothing is caught or lost behind your back that shouldn't be.
+import {readFileSync,writeFileSync,mkdtempSync} from 'node:fs';import {tmpdir} from 'node:os';import {join} from 'node:path';import {pathToFileURL,fileURLToPath} from 'node:url';import assert from 'node:assert/strict';
+const home=fileURLToPath(new URL('..',import.meta.url)),t=mkdtempSync(join(tmpdir(),'traps-'));writeFileSync(join(t,'package.json'),'{"type":"module"}');for(const f of['traps.js','rules.js','grove.js','winter.js'])writeFileSync(join(t,f),readFileSync(join(home,f)));
+const load=f=>import(pathToFileURL(join(t,f)).href),X=await load('traps.js'),R=await load('rules.js'),M=1/22,{TRAP}=X;
+const many=(f,n=4000)=>{let k=0;for(let i=0;i<n;i++)k+=f()?1:0;return k/n};
+// what weighs what does
+assert.equal(X.looped(.05),'slip');assert.equal(X.looped(3),'hold');assert.equal(X.looped(30),'break');assert.equal(X.looped(400),'trample');
+assert(many(()=>X.struck(1,0,1,Math.random())==='kill')>.9);assert(many(()=>X.struck(12,0,1,Math.random())==='kill')===0);assert(many(()=>X.struck(12,1,1,Math.random())==='kill')>.7);assert.equal(X.struck(300,1),'knock');assert.equal(X.struck(.01,0,0,.1),'steal');
+assert.equal(X.lucky(1e6,0,1,1),0);assert(X.lucky(288,1,0,0)<X.lucky(288,3,0,0));assert(X.lucky(288,2,0,1)<.1,'a deadfall with nothing under it hardly ever catches');
+// a pretend world: flat, with whatever animals we put in it
+function world(at=[0,0]){const D={t:0,snares:[],walls:[],fires:[],baskets:[],beds:[],racks:[],piles:[],food:[],bag:{},held:'',killed:{},leg:0},beasts=[],OFF={x:at[0],z:at[1]},me={x:at[0],z:at[1],y:1,yaw:0},live=new Map,log=[];let now=0;
+  const G={beasts,OFF,HUMANS:{Small:1,Big:1,Hunter:1},DEN:{near:[]},ht:(x,z)=>1-W.dug(x,z),hw:()=>1,slope:()=>0,solid:()=>0,inside:(x,z,r)=>Math.max(Math.abs(x-OFF.x),Math.abs(z-OFF.z))<r,mine:()=>true,tends:()=>true,take:()=>true,now:()=>now,me:()=>me,myName:()=>'me',nose:()=>.5,carry:()=>1,press(){},blocked(){},replant(){},call(){},sound(){},learn(){}};
+  const stub=()=>{const h={position:{set(){}},rotation:{},add(){}};return h},geo=()=>new Proxy(function(){},{get:(_,k)=>k==='r'||k==='g'||k==='b'?1:k==='count'?0:geo(),apply:()=>geo(),construct:()=>geo()});
+  const W=X.traps({G,T:geo(),wor:{add(){},remove(){}},mat:0,data:()=>D,live,show:(o,k)=>{const m=stub();m.k=k;live.set(o,m);return m},hide:o=>live.delete(o),rod:()=>geo(),lump:()=>geo(),paint:()=>geo(),fuse:()=>geo(),tuf:b=>({kg:b.kg,hp:b.kg*3+3,hide:1}),know:()=>1,practise(){},practiseClimb(){},dirty(){},harm(b,s){b.hp=(b.hp??1)-s;if(b.hp>0)return false;b.kill({id:'fall'});return true},wants:(b,p)=>b.P.diet==='meat'===!!p.from,reach:R.reach,age:R.age,act:(a,b,c,f)=>f(),kit:()=>D.bag,use(k,n=1){D.bag[k]-=n},give:(k,n=1)=>D.bag[k]=(D.bag[k]||0)+n,spill:(k,x,z,n=1)=>log.push([k,n]),touch(){},greens:k=>k==='seed',nameOf:()=>'thing',bait:()=>0,staked:()=>log.push('staked'),nipped:()=>log.push('nipped')});
+  const beast=(id,kg,len,x,z,o={})=>{const b={id,kg,size:len*M,speed:.1,v:.1,x,z,y:1,yaw:0,seed:1,grow:1,hunger:.8,dom:'land',P:{diet:'plant'},row:[id,'',len],q:[],near:true,ok:()=>true,bolt(){b.fled=1},kill(by){b.dead=1;b.by=by.id;b.meat=1;b.dt=0},...o};beasts.push(b);return b};
+  const run=(s,dt=.1)=>{for(let i=0;i<s/dt;i++){now+=dt;D.t+=dt;W.step(dt);for(const b of beasts)if(b.trap&&!b.dead)W.hold(b,dt)}},trap=(k,x,z,o={})=>{W.place({k},Object.assign({x,z,a:.5}));const q=D.snares.at(-1);Object.assign(q,o);W.show(q);return q};
+  return{D,G,W,beast,run,trap,me,OFF,log,get now(){return now},skip(s){D.t+=s}}}
+// a loop: the small one is held, stays where it is, and dies in the end. The big one walks on
+{const w=world([.5,.5]),o=w.trap('snare',0,0),b=w.beast('Small',3,1,.002,0);w.run(60);while(!b.trap&&!b.dead&&!b.fled&&w.now<400){o.st=0;w.run(5)}assert(b.trap===o||b.dead||b.fled,'it is caught');assert(Math.hypot(b.x,b.z)<.05);
+  JSON.stringify(w.D);const g=w.beast('Big',900,6,0,0);w.run(1);assert(!g.trap)}
+{let dead=0,loose=0;for(let i=0;i<60;i++){const w=world([.5,.5]),o=w.trap('snare',0,0),b=w.beast('Small',3,1,0,0);w.W._.hold(b,o);w.run(300);if(b.dead){dead++;assert.equal(o.st,1)}else{loose++;assert.equal(o.st,3);assert(b.fled&&!b.trap)}}assert(dead>40&&loose<20,dead+' '+loose)}
+// taken by a hunter while it hung there
+{const w=world([.5,.5]),o=w.trap('snare',0,0),b=w.beast('Small',3,1,0,0);w.W._.hold(b,o);b.kill({id:'Hunter'});w.run(1);assert.equal(o.st,3);assert(!b.trap)}
+// a deadfall draws only what eats what is under it
+{const w=world([.5,.5]),o=w.trap('deadfall1',0,0,{food:[{k:'seed'}]}),b=w.beast('Small',3,1,.3,0),h=w.beast('Hunter',3,1,.2,0,{P:{diet:'meat'}});for(let i=0;i<400&&!b.q.length;i++)w.run(1);assert(b.q[0]?.trap===o);assert(!h.q.length);b.x=.01;w.run(.3);assert.equal(o.st,1);assert(b.dead||b.fled);assert.equal(o.food.length,0)}
+// a pit: people go round the cover on foot but not at a run, small things cross it, a hunter goes through, and the ground is there again when it is filled in
+{const w=world([.5,.5]),o=w.trap('pit',0,0,{g:4,c:1});assert.equal(w.W.dug(0,0),0);assert(w.W.stops(.08,0,.04,0,false));assert(!w.W.stops(.08,0,.04,0,true));w.beast('Small',1,.5,0,0);w.run(1);assert.equal(o.c,1);
+  const h=w.beast('Hunter',25,2.5,0,0,{P:{diet:'meat'},mine:{}});w.run(.3);assert.equal(o.c,0);assert(h.trap===o||h.dead);assert(!h.mine);assert(Math.abs(w.W.dug(0,0)-1.9*M)<1e-6);assert(w.W.stops(0,0,.06,0,true));assert(!w.W.stops(.04,0,.03,0,true));
+  w.me.x=w.me.z=0;assert.equal(w.W.around(w.me)[0].n,'Climb out');w.W.around(w.me)[0].f();assert.equal(w.W.at(w.me.x,w.me.z),null);assert.equal(w.W.around(w.me).length,0);w.W.gone(o);assert.equal(w.W.dug(0,0),0)}
+// a big one puts a leg down it. Bare, it is shaken off its hunt. On sharp sticks it is badly hurt
+{const hurt=s=>{let n=0;for(let i=0;i<50;i++){const w=world([.5,.5]),o=w.trap('pit',0,0,{g:4,c:1,s}),h=w.beast('Big',400,5,0,0,{P:{diet:'meat'},mine:{}});w.run(.3);assert(!h.trap&&!h.mine);assert(h.dead||h.lame>w.now);n+=1-(h.hp??1)}return n/50};const a=hurt(0),b=hurt(1);assert(b>a*1.5,a+' '+b);console.log('a 400 kg hunter loses '+(a*100).toFixed(0)+'% in a bare pit and '+(b*100).toFixed(0)+'% on sharp sticks')}
+// you fall in too
+{const w=world([0,0]);w.trap('pit',0,0,{g:4,c:1,s:1});w.run(.3);w.me.y=1-1.9*M;w.run(.3);assert(w.log.includes('staked'))}
+// left alone: only with animals living by, only ones out of sight, and never in plain view
+{const go=(far,n,near)=>many(()=>{const w=world([far,0]),o=w.trap('snare',0,0);for(let i=0;i<n;i++)w.beast('Small',3,1,near?far:-.5,0,{near:!!near,v:0});w.run(1);w.skip(600);w.run(4);return o.st>0},300);const a=go(2.4,3);console.log('two days away, three animals by it: '+(a*100).toFixed(0)+'% have caught something');assert(a>.4&&a<.95);assert.equal(go(2.4,0),0);assert.equal(go(1,3),0);assert.equal(go(2.4,3,1),0)}
+// what a friend's phone says is put right or left out
+{const w=world(),d={k:9,st:7,g:99,left:1e9,food:[]};w.W.sane(d,{kd:'Nobody',by:3});assert.deepEqual([d.k,d.st,d.g,d.kd,d.by],[2,3,4,undefined,undefined])}
+// taken apart, you have back what went into it
+{const w=world([.5,.5]),o=w.trap('snare',0,0);w.W.options(o).find(q=>/down/.test(q.n)).f();assert.deepEqual(w.D.bag,{stick:1,cord:1});assert.equal(w.D.snares.length,0)}
+console.log('Traps catch what they should');
