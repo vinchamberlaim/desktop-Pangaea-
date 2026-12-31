@@ -6,6 +6,7 @@
 //  crocodiles come to splashing; heavy animals are hurt far worse by a fall than light ones (Haldane, "On Being the Right Size", 1926);
 //  people have driven herds over drops for thousands of years, as at Head-Smashed-In in Canada.
 // The distances, chances and speeds are guesses made to fit that. No one can know how these animals took to a shouting person.
+import {SNOW} from './winter.js?v=1846300000';
 const {sin,cos,PI,hypot,min,max,abs,random,floor,atan2}=Math,U=22,M=1/U,clamp=(v,a=0,b=1)=>min(b,max(a,v)),lerp=(a,b,t)=>a+(b-a)*t,rnd=(a,b)=>a+random()*(b-a),wrap=a=>atan2(sin(a),cos(a));
 // how loud your feet are, by what is on them. Only bare feet for now: hide shoes and wooden soles belong with clothing
 export const FEET={bare:1};
@@ -34,7 +35,7 @@ export function stalk(G){
   // everyone on foot. mates are your friends, and is empty when you play alone
   const mates=[],crew=()=>{const e=me();return e&&!e.dead?[e,...mates]:[]};
   // called for each fish near you, a few times a second
-  function fish(b,dt){const e=me(),H=HUMANS[b.id];if(!H||b.prey_||b.chaser)return;const now=G.now(),dp=-hw(e.x,e.z),wet=dp>.004,go=clamp(e.v/.03,0,2),calm=min(1,(e.still||0)/8),d=max(0,hypot(b.x-e.x,b.z-e.z)-b.size*.3);
+  function fish(b,dt){const e=me(),H=HUMANS[b.id];if(!H||b.prey_||b.chaser)return;const now=G.now(),dp=-hw(e.x,e.z),wet=dp>.004&&!G.iced(e.x,e.z),go=clamp(e.v/.03,0,2),calm=min(1,(e.still||0)/8),d=max(0,hypot(b.x-e.x,b.z-e.z)-b.size*.3);
     const R=H.at*M*(1-.8*(b.tame||0))*ease(b)*(e.st==='sneak'?.62:1)*(wet?.32+.33*(1-calm)+.75*go:.22+.28*go);if(d>R||now<(b.brave||0))return;
     if(b.sc&&b.sc.t>now+.8)return;if(random()*100>H.awake[0]){b.brave=now+rnd(2,5);return}if(!G.take(b))return;spook(b,e.x,e.z,clamp(.25+.45*go+(wet?.1:0)))}
   // something hits the water
@@ -63,7 +64,8 @@ export function stalk(G){
     // it snaps round and goes. steer() alone would turn it like something out for a cruise
     if(b.to){const a=wrap(atan2(-(b.to[1]-b.z),b.to[0]-b.x)-b.yaw);b.yaw+=clamp(a,-9*dt,9*dt);if(abs(a)<.9&&b.v<top)b.v=min(top,b.v+dt*(b.pin?.12:.55))}return top}
   // it was driven off from somewhere, all is quiet, and it works its way back
-  function drift(b){b.puff=min(1,(b.puff??1)+.15);if(!b.back||G.now()<(b.calm||0))return null;const now=G.now();b.home_??=0;if(hypot(b.back[0]-b.x,b.back[1]-b.z)<.13&&!b.home_)b.home_=now+rnd(60,120);if(b.home_&&now>b.home_){b.back=null;b.home_=0;return null}const by=b.home_?.09:0;let g=null,bs=9;for(let i=0;i<24;i++){const a=rnd(0,6.3),r=rnd(.1,.3),x=b.x+cos(a)*r,z=b.z+sin(a)*r,d=max(by,hypot(b.back[0]-x,b.back[1]-z))+(by?rnd(0,.05):0);if(d<bs&&b.ok(x,z)&&b.ok((x+b.x)/2,(z+b.z)/2)){bs=d;g=[x,z]}}return g}
+  // under ice, some come to a hole for the light and the air
+  function drift(b){b.puff=min(1,(b.puff??1)+.15);if(b.P.fishy&&b.dom==='lake'&&G.now()>(b.calm||0)){const p=G.pitAt(b.x,b.z,SNOW.lure);if(p&&random()<.6){const x=p.x+rnd(-.008,.008),z=p.z+rnd(-.008,.008);if(b.ok(x,z)&&b.ok((x+b.x)/2,(z+b.z)/2))return[x,z]}}if(!b.back||G.now()<(b.calm||0))return null;const now=G.now();b.home_??=0;if(hypot(b.back[0]-b.x,b.back[1]-b.z)<.13&&!b.home_)b.home_=now+rnd(60,120);if(b.home_&&now>b.home_){b.back=null;b.home_=0;return null}const by=b.home_?.09:0;let g=null,bs=9;for(let i=0;i<24;i++){const a=rnd(0,6.3),r=rnd(.1,.3),x=b.x+cos(a)*r,z=b.z+sin(a)*r,d=max(by,hypot(b.back[0]-x,b.back[1]-z))+(by?rnd(0,.05):0);if(d<bs&&b.ok(x,z)&&b.ok((x+b.x)/2,(z+b.z)/2)){bs=d;g=[x,z]}}return g}
 
   /* ---------------- big and loud ---------------- */
   // send one running from a point. It would rather have clear ground, but it is running, not thinking
