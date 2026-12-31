@@ -1,20 +1,20 @@
 // Living off the land on foot: gathering, making, fire, food, walls and weapons. The numbers are in rules.js; this puts them in the world.
 // life.js calls camp() once with what it needs to know about the world, and then the functions at the bottom.
 import * as T from 'three';
-import {swelter,felt,exposure,soaking,burning,missing,SMOKE,SNOW,WINTER} from './winter.js?v=1840300000';
-import {skilled,knack,shin,LIMBS,ROPE_AT,TREETOP,BREAK,SPRAIN,THINGS,HOLD,some,MAKE,lacking,HUNGER,STARVE,FOODCAP,BASKETCAP,COOK,BURN,isGrub,critter,isBug,CATCH,CRITTERS,catchOdds,age,fill,risk,stateOf,foodName,pieces,wound,CELL,looseAt,EMBERS,BURNS,FUELS,burnStep,lasts,BANK,bankable,bank,unbank,flame,coalHeat,unlit,HAND,OILS,WICKS,torchOf,fatOf,HARDEN,MUD,daunt,masked,boneYards,YARDR,BONEBACK,PAINTS,LUMP,SKILLS,DAB,level,RUB,rubbing,SOAK,DRY,TEND,LIGHTNING,DAY,CHILL,GREENS,STUFF,STOKE,STASH,roomIn,eats,reach,emberSecs,fungusAt,spotLuck,spotId,GRATE,FLESH,fleshStep,tough as hardy,wane,bones,laden,strain,winded,tank,swift,padded,stifled,FELL,fellSecs,BED,restful,LIVES,SOFT,remains} from './rules.js?v=1840300000';
-import {grove,SEEDS,SOAKED,SOAKING,SINK,FEED as RICHER,DIG,GROW,AGAIN,bears,isNut} from './grove.js?v=1840300000';
-import {build,shapes,trunkHold,hearthShape,PIECES,P as PC,strength,COURSES,LAY,HANG,STAKES,HEWN,HEW} from './build.js?v=1840300000';
-import {easel,redraw,swatches,cost,PW,PH} from './paint.js?v=1840300000';
-import {icon,pics} from './wheel.js?v=1840300000';
-import {trance,cupAt} from './trance.js?v=1840300000';
-import {CAVES} from './caves.js?v=1840300000';
-import {THIRST,settling,drying,slowed,germs,ROT,reaches,BOIL,heated,cool as settle,DIRT,WOUND,newWound,HARMS,harmOf,BLEED,bleeding,wash as treat,fester,cleanEnough,worst,VENOM,strength as sting,sicken} from './water.js?v=1840300000';
-import {maims,sound,ways} from './maim.js?v=1840300000';
-import {remedies,pictureOf,CURES} from './remedy.js?v=1840300000';
-import {HIDE,hideOf,RACK,drying as hang_,stage,WEAR,CLOTHES,BARE,turned,PATCH,wardrobe} from './clothes.js?v=1840300000';
-import {toughness} from './toughness.js?v=1840300000';
-import {HOIST,STRIPS,airing,thinned,WEEVIL,storedSeeds,edible,crawl,found as finds,washedAt} from './rules.js?v=1840300000';
+import {swelter,felt,exposure,soaking,burning,missing,SMOKE,SNOW,WINTER} from './winter.js?v=1841300000';
+import {skilled,knack,shin,LIMBS,ROPE_AT,TREETOP,BREAK,SPRAIN,THINGS,HOLD,some,MAKE,lacking,HUNGER,STARVE,FOODCAP,BASKETCAP,COOK,BURN,isGrub,critter,isBug,CATCH,CRITTERS,catchOdds,age,fill,risk,stateOf,foodName,pieces,wound,CELL,looseAt,EMBERS,BURNS,FUELS,burnStep,lasts,BANK,bankable,bank,unbank,flame,coalHeat,unlit,HAND,OILS,WICKS,torchOf,fatOf,HARDEN,MUD,daunt,masked,boneYards,YARDR,BONEBACK,PAINTS,LUMP,SKILLS,DAB,level,RUB,rubbing,SOAK,DRY,TEND,LIGHTNING,DAY,CHILL,GREENS,STUFF,STOKE,STASH,roomIn,eats,reach,emberSecs,fungusAt,spotLuck,spotId,GRATE,FLESH,fleshStep,tough as hardy,wane,bones,laden,strain,winded,tank,swift,padded,stifled,FELL,fellSecs,BED,restful,LIVES,SOFT,remains} from './rules.js?v=1841300000';
+import {grove,SEEDS,SOAKED,SOAKING,SINK,FEED as RICHER,DIG,GROW,AGAIN,bears,isNut} from './grove.js?v=1841300000';
+import {build,shapes,trunkHold,hearthShape,PIECES,P as PC,strength,COURSES,LAY,HANG,STAKES,HEWN,HEW} from './build.js?v=1841300000';
+import {easel,redraw,swatches,cost,PW,PH} from './paint.js?v=1841300000';
+import {icon,pics} from './wheel.js?v=1841300000';
+import {trance,cupAt} from './trance.js?v=1841300000';
+import {CAVES} from './caves.js?v=1841300000';
+import {THIRST,settling,drying,slowed,germs,ROT,reaches,BOIL,heated,cool as settle,DIRT,WOUND,newWound,HARMS,harmOf,BLEED,bleeding,wash as treat,fester,cleanEnough,worst,VENOM,strength as sting,sicken} from './water.js?v=1841300000';
+import {maims,sound,ways} from './maim.js?v=1841300000';
+import {remedies,pictureOf,CURES} from './remedy.js?v=1841300000';
+import {HIDE,hideOf,RACK,drying as hang_,stage,WEAR,CLOTHES,BARE,turned,PATCH,wardrobe} from './clothes.js?v=1841300000';
+import {toughness} from './toughness.js?v=1841300000';
+import {HOIST,STRIPS,airing,thinned,WEEVIL,storedSeeds,edible,crawl,found as finds,washedAt} from './rules.js?v=1841300000';
 const {sin,cos,PI,sqrt,hypot,min,max,abs,random,floor,exp}=Math,U=22,M=1/U,clamp=(v,a=0,b=1)=>min(b,max(a,v)),rnd=(a,b)=>a+random()*(b-a),lerp=(a,b,t)=>a+(b-a)*t,$=i=>document.getElementById(i);
 const wrap=a=>Math.atan2(sin(a),cos(a)),el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e};
 // animals keep this far from a fire that is burning well: 7 metres
@@ -822,9 +822,11 @@ export function camp(G){
   // A sharp stick with its end in the fire. Too soon does nothing, a while makes it hard, and too long leaves a burnt stick. You judge it by looking
   let over=null;function pull(){const t=over?.t||0;over=null;swing=.4;if(!D.bag.spear||t<HARDEN[0])return;use('spear');if(t<HARDEN[1]){give('hardspear');D.done.hardspear=1;D.held='hardspear'}else{D.bag.stick=min(THINGS.stick.cap,(D.bag.stick||0)+1);D.held='stick'}touch()}
   function toast(dt,e){if(!over)return;const f=over.f;if(!D.fires.includes(f)||hypot(f.x-e.x,f.z-e.z)>3*M||D.held!=='spear'||doing){pull();return}const h=flame(f)+coalHeat(f.coal);over.t+=dt*min(1.2,h*1.4)}
+  // with the right thing in your hand, a wall you haven't finished comes before the plants and pebbles at its foot
+  const tofix=w=>{const K=B.kind(w),h=D.held,wood=K.log||K.wood;if(!(wood?h==='axe'||h==='log'||h==='split':rock(w)&&h==='stone'))return false;return w.hp<strength(w)*.96||K.laid&&(w.g||1)<COURSES&&know('build')>=(wood?HANG:LAY)[w.g||1]||K.log&&(w.w||0)<HEWN&&know('build')>=HEW[w.w||0]};
   function find(e){const fx=-sin(e.yaw),fz=-cos(e.yaw);let b=null,bs=1e9;const go=(what,o,x,z,reach,r=0,w=0,key)=>{const dx=x-e.x,dz=z-e.z,d=hypot(dx,dz)-r;if(d>reach*M)return;const a=abs(wrap(Math.atan2(dx,dz)-Math.atan2(fx,fz)));if(a>1.15&&d>.5*M)return;const s=max(0,d)*U*(1+a*1.3)+a*.5+w;if(s<bs){bs=s;b={what,o,key}}};
     for(const o of near)go('loose',o,o.x,o.z,2.5,0,-.3);for(const f of D.fires)go('fire',f,f.x,f.z,3,.012,-.5);for(const k of D.beds)for(const[x,z]of[[k.x,k.z],...bedEnds(k.x,k.z,k.a)])go('bed',k,x,z,1.9,.012,-.1);for(const k of D.racks)if(!k.c||stage(k)>1)go('rack',k,k.x,k.z,2.2,.02,-.3);for(const g of D.hung)if(g.k)go('strips',g,g.x,g.z,2.2,.02,-.3);for(const k of D.baskets)go('basket',k,k.x,k.z,2.4,.006,-.4);for(const p of D.piles)if(holds_(p))go('pile',p,p.x,p.z,2.5,0,-.8);for(const g of D.ground)go('ground',g,g.x,g.z,2.2,0,-.3);
-    for(const c of G.nearL())if(c.dead&&!c.bn&&c.meat>0&&(!c.P.swim||c.P.fishy&&hw(c.x,c.z)>-.075))go('meat',c,c.x,c.z,c.P.swim?2.5:1.7,c.size*.33,-.3);{const up=G.look().y>.3;for(const w of B.near(e.x,e.z,4.5*M)){const k=B.kind(w).k,Y=B.bottom(w);if((k==='roof'||k==='floor')&&Y>e.y+M){if(up)go('wall',w,w.x,w.z,2.2,0,-.2)}else if(k==='base'||k==='floor'){for(const q of B.edgesOf(w))go('wall',w,q[0],q[1],1.4,0,1.5)}else if(Y<e.y+1.2*M&&Y>e.y-1.2*M)for(const[x,z,a]of B.wallsOf(w).length?B.wallsOf(w):[[w.x,w.z,w.a]])for(const i of[-1,0,1])go('wall',w,x+cos(a)*i*.8*M,z-sin(a)*i*.8*M,1.7,0,.7)}}
+    for(const c of G.nearL())if(c.dead&&!c.bn&&c.meat>0&&(!c.P.swim||c.P.fishy&&hw(c.x,c.z)>-.075))go('meat',c,c.x,c.z,c.P.swim?2.5:1.7,c.size*.33,-.3);{const up=G.look().y>.3;for(const w of B.near(e.x,e.z,4.5*M)){const k=B.kind(w).k,Y=B.bottom(w);if((k==='roof'||k==='floor')&&Y>e.y+M){if(up)go('wall',w,w.x,w.z,2.2,0,-.2)}else if(k==='base'||k==='floor'){for(const q of B.edgesOf(w))go('wall',w,q[0],q[1],1.4,0,1.5)}else if(Y<e.y+1.2*M&&Y>e.y-1.2*M){const keen=tofix(w)?-.9:.7;for(const[x,z,a]of B.wallsOf(w).length?B.wallsOf(w):[[w.x,w.z,w.a]])for(const i of[-1,0,1])go('wall',w,x+cos(a)*i*.8*M,z-sin(a)*i*.8*M,1.7,0,keen)}}}
     for(let i=0;i<trees.length;i++){const t=trees[i];if(abs(t.x-e.x)<.14&&abs(t.z-e.z)<.14)go('tree',t,t.x,t.z,1.2,t.r,.5,'t'+t.id)}
     const lg=plants.log?.list||[];for(let i=0;i<lg.length;i++){const l=lg[i];if(abs(l[0]-e.x)<.2&&abs(l[2]-e.z)<.2&&l[3]>.05){const k='l'+spotId(l[0],l[2]);if(l.f||free(k,860)||cupAt(l[0],l[2])&&free(k+'h',1440)||free(k+'p',2880)&&spotLuck(l[0],l[2],78.233)<.6)for(const q of[-.35,0,.35])go('log',l,l[0]+cos(l[4])*l[3]*q,l[2]-sin(l[4])*l[3]*q,1.3,l[3]*.06,.2,k)}}
     for(const y of yards)if(hypot(y.x-e.x,y.z-e.z)<YARDR+.15)for(const o of y.bits)if(free(o.key,BONEBACK))go('yard',o,o.x,o.z,1.9,.012,-.1);
