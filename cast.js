@@ -299,7 +299,6 @@ export const BUGS=[
 ['Holcoptera','beetle',.8,'water',7,['#1c1a16','#b98d3c'],'A boldly striped beetle, probably aquatic, found in lake beds in Virginia.'],
 ['Leehermania','beetle',.25,'shore',8,['#2a1d14','#4a3322'],'First called the oldest rove beetle. Now placed with tiny algae-eating beetles, so it lives here at the water’s edge.'],
 ['Ademosyne','beetle',.7,'land',7,['#231a14','#5a3a24'],'A beetle found in the Triassic of both South Africa and Australia.'],
-['Obrienia','weevil',.4,'land',7,['#33291f','#6d5a40'],'Has a long snout like a weevil. Whether it really is one is argued over.'],
 ['Architipula','fly',1.5,'air',8,['#5b4c36','#8a7a5a'],'A crane fly from Virginia, much like the ones round your lamp.'],
 ['Metarchilimonia','fly',1.1,'air',6,['#4a3c2c','#7c6a50'],'Another of the Virginia crane flies, among the best-kept early flies anywhere.'],
 ['Triassopsychoda','fly',.3,'air',9,['#3a3026','#5e5344'],'A moth fly. Its living relatives breed in damp muck, so it stays near water here.'],

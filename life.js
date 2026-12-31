@@ -1,37 +1,37 @@
 import * as T from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
-import {BUGGROUP,RARITY} from './cast.js?v=1849300000';
-import {SCENES} from './scenes.js?v=1849300000';
-import * as LAND from './land.js?v=1849300000';
-import {den,CAVES} from './caves.js?v=1849300000';
-import {caveView,CUTGL,cutUniforms} from './cave-view.js?v=1849300000';
-import {ground as makeGround} from './ground.js?v=1849300000';
-import {far as makeFar} from './far.js?v=1849300000';
-import {HUMANS,humanLine} from './humans.js?v=1849300000';
-import {windSeed,wind as W1,TOP,blow,windWord,shed,drift,clearScent,cloud,whiff,scentAt,track,carry} from './scent.js?v=1849300000';
-import {rate,senseLine} from './senses.js?v=1849300000';
-import {camp} from './camp.js?v=1849300000';import {wheel} from './wheel.js?v=1849300000';
-import {hark as makeHark,EAR} from './hark.js?v=1849300000';
-import {tracks as makeTracks,heading} from './tracks.js?v=1849300000';
-import {sheets,TRAITS} from './traits.js?v=1849300000';
-import {foodweb} from './foodweb.js?v=1849300000';
-import {nearest,HEARD} from './water.js?v=1849300000';
-import {winterOf,turning,snowOf,SNOWGL,SNOW,stormy,sleeps,asleep} from './winter.js?v=1849300000';
-import {herds} from './herds.js?v=1849300000';
-import {wildfire,FIRE} from './wild.js?v=1849300000';
-import {stalk,WADE,STANCE} from './stalk.js?v=1849300000';
-import {mob} from './mob.js?v=1849300000';
-import {SPRAIN,spring,knack,slips,catches,rockNeed,trunkNeed,HANDHOLD,LIMBS,BREATH,RESPITE,daring,pull,hang,LIVES,GRAB} from './rules.js?v=1849300000';
-import {sight as makeSight} from './sight.js?v=1849300000';
-import {seen as makeSeen} from './seen.js?v=1849300000';
-import {grab as makeGrab} from './grab.js?v=1849300000';
-import {JAWS,told} from './maim.js?v=1849300000';
-import {sky as makeSky,veil} from './sky.js?v=1849300000';
-import {net} from './net.js?v=1849300000';
-import {crew,colour} from './crew.js?v=1849300000';
-import {track as tracking} from './track.js?v=1849300000';
-import {faces,head as faceOf,told as faceTold,MOOD} from './face.js?v=1849300000';
-import {keepSound,soundOn,listen,cry,mood,foley as foley_,hasBank,callReach,smallReach,least} from './sound.js?v=1849300000';
+import {BUGGROUP,RARITY} from './cast.js?v=1850300000';
+import {SCENES} from './scenes.js?v=1850300000';
+import * as LAND from './land.js?v=1850300000';
+import {den,CAVES} from './caves.js?v=1850300000';
+import {caveView,CUTGL,cutUniforms} from './cave-view.js?v=1850300000';
+import {ground as makeGround} from './ground.js?v=1850300000';
+import {far as makeFar} from './far.js?v=1850300000';
+import {HUMANS,humanLine} from './humans.js?v=1850300000';
+import {windSeed,wind as W1,TOP,blow,windWord,shed,drift,clearScent,cloud,whiff,scentAt,track,carry} from './scent.js?v=1850300000';
+import {rate,senseLine} from './senses.js?v=1850300000';
+import {camp} from './camp.js?v=1850300000';import {wheel} from './wheel.js?v=1850300000';
+import {hark as makeHark,EAR} from './hark.js?v=1850300000';
+import {tracks as makeTracks,heading} from './tracks.js?v=1850300000';
+import {sheets,TRAITS} from './traits.js?v=1850300000';
+import {foodweb} from './foodweb.js?v=1850300000';
+import {nearest,HEARD} from './water.js?v=1850300000';
+import {winterOf,turning,snowOf,SNOWGL,SNOW,stormy,sleeps,asleep} from './winter.js?v=1850300000';
+import {herds} from './herds.js?v=1850300000';
+import {wildfire,FIRE} from './wild.js?v=1850300000';
+import {stalk,WADE,STANCE} from './stalk.js?v=1850300000';
+import {mob} from './mob.js?v=1850300000';
+import {SPRAIN,spring,knack,slips,catches,rockNeed,trunkNeed,HANDHOLD,LIMBS,BREATH,RESPITE,daring,pull,hang,LIVES,GRAB} from './rules.js?v=1850300000';
+import {sight as makeSight} from './sight.js?v=1850300000';
+import {seen as makeSeen} from './seen.js?v=1850300000';
+import {grab as makeGrab} from './grab.js?v=1850300000';
+import {JAWS,told} from './maim.js?v=1850300000';
+import {sky as makeSky,veil} from './sky.js?v=1850300000';
+import {net} from './net.js?v=1850300000';
+import {crew,colour} from './crew.js?v=1850300000';
+import {track as tracking} from './track.js?v=1850300000';
+import {faces,head as faceOf,told as faceTold,MOOD} from './face.js?v=1850300000';
+import {keepSound,soundOn,listen,cry,mood,foley as foley_,hasBank,callReach,smallReach,least} from './sound.js?v=1850300000';
 // which moment to show: the part after # in the address
 const SC=SCENES.find(s=>s.key===decodeURIComponent(location.hash.slice(1)))||SCENES[0],{BIG,BUGS,LOOK}=SC,SENSES=rate([...BIG,...BUGS].filter(r=>HUMANS[r[0]]));
 const $=i=>document.getElementById(i),{sin,cos,PI,hypot,min,max,abs,random,sqrt,floor}=Math;
@@ -844,7 +844,7 @@ function bugGeo(kind,[c0,c1]){const s=new Skin,a=C(c0),b=C(c1),q=C('#000'),W3=[]
   const ant=(x,y,l,o=.25)=>{for(const e of[1,-1])s.tube([[x,y,e*.03,.008,.008],[x+l*.5,y+l*.2,e*l*o,.006,.006],[x+l,y+l*.05,e*l*o*1.7,.003,.003]],V(0,1,0),4,2,()=>q.copy(a),()=>z)};
   const wing=(x,y,l,w,ang,al,o=0)=>{for(const e of[1,-1]){const st=tag(()=>{const R4=[];for(let i=0;i<=6;i++){const t=i/6,c=w*sin(PI*(.12+.8*t))**.7;R4.push([0,.5,1].map(k=>[x+(k-.35)*c-t*l*ang,y+.004+o,e*(.04+t*l)]))}s.sheet(R4,(i,k)=>q.copy(b).lerp(C('#cfc8b0'),al).multiplyScalar(i%2?.82:1),()=>z,al>.5?2:.7)});mark(st,e)}};
   switch(kind){
-   case'beetle':case'weevil':B(-.12,.2,0,.4,.17,.24,(x,y,w)=>q.copy(a).lerp(b,smooth((abs(sin(w*9))-.45)*3)).multiplyScalar(abs(w)<.05?.4:1),22,.8);B(.27,.18,0,.14,.12,.19,null,16,.8);B(.42,.16,0,.09,.075,.11,null,14,.8);for(const e of[1,-1])B(.46,.18,e*.08,.03,.03,.02,C('#0b0806'),8,1);if(kind==='weevil')s.tube([[.46,.16,0,.035,.03],[.6,.12,0,.02,.02],[.68,.06,0,.018,.018]],V(0,0,1),8,3,()=>q.copy(a),()=>z,.7);legs(3,.22,-.2,.42,.13);ant(.48,.18,.22);break;
+   case'beetle':B(-.12,.2,0,.4,.17,.24,(x,y,w)=>q.copy(a).lerp(b,smooth((abs(sin(w*9))-.45)*3)).multiplyScalar(abs(w)<.05?.4:1),22,.8);B(.27,.18,0,.14,.12,.19,null,16,.8);B(.42,.16,0,.09,.075,.11,null,14,.8);for(const e of[1,-1])B(.46,.18,e*.08,.03,.03,.02,C('#0b0806'),8,1);legs(3,.22,-.2,.42,.13);ant(.48,.18,.22);break;
    case'fly':B(-.22,.2,0,.3,.07,.07);B(.06,.24,0,.13,.12,.11);B(.23,.22,0,.07,.075,.08,C('#3a1712'),12,1);legs(3,.12,-.02,.55,.2,.008,.2);wing(.05,.32,.5,.17,.45,.75);break;
    case'lace':B(-.28,.18,0,.36,.05,.05);B(.08,.2,0,.12,.08,.07);B(.24,.2,0,.06,.05,.07);for(const e of[1,-1])B(.26,.22,e*.05,.03,.03,.025,C('#7a5a1a'),8,1);legs(3,.14,-.02,.36,.17,.008);ant(.28,.22,.42);wing(.1,.26,.62,.22,.25,.7);wing(-.04,.25,.55,.2,.4,.7,-.01);break;
    case'dragon':s.tube([[-.7,.2,0,.022,.022],[-.35,.2,0,.026,.026],[0,.21,0,.05,.05]],V(0,0,1),10,8,(t)=>q.copy(floor(t*5)%2?a:b),()=>z,.7);B(.08,.23,0,.13,.1,.08);for(const e of[1,-1])B(.24,.23,e*.045,.055,.06,.05,C('#4a2a1a'),12,1);legs(3,.14,.04,.2,.14,.008,.02);wing(.12,.29,.62,.15,.06,.8);wing(-.0,.28,.6,.17,.2,.8);break;
@@ -868,7 +868,7 @@ function makeBugs(){for(const row of BUGS){const[n,kind,cm,where,cnt,cols]=row,g
     const im=new T.InstancedMesh(g,m,min(60,cnt*5));im.frustumCulled=false;im.castShadow=cm>1.5;im.receiveShadow=true;wor.add(im);swarms.push({row,im,size:sizeOf(cm/100),cnt,L:Array.from({length:min(60,cnt*5)},()=>({t:0,s:random()*100})),where,H:HUMANS[n]})}}
 function bugSpot(w,b,edge){for(let i=0;i<40;i++){const x=OFF.x+rnd(-.97,.97),z=OFF.z+rnd(-.97,.97),h=hw(x,z),sea=coast(x,z)<-.03;if(w!=='sea'&&w!=='water'&&WIN.value&&snowOn(x,z)>.3)continue;if(w==='land'?h>.006:w==='shore'?h>.001&&h<.012:w==='water'?h<-.004&&!sea:w==='sea'?h<-.03&&sea:h>-.05&&at(FR,x,z)<.4){b.x=x;b.z=z;b.ok=1;return}}b.ok=0}
 // Small life that lives in somebody's stored food stays round it. far: how far from the middle of it, big: how much larger they are drawn than the rest, so that they can be made out on a phone
-const NESTS={far:.75/U,big:2};
+const NESTS={far:.75/U,big:1.2};
 function nest(id,q,n){const w=swarms.find(w=>w.row[0]===id);if(!w)return;w.nests=min(w.L.length,n);w.L.forEach((b,i)=>{const at=i<w.nests?q:null;if((b.nest?.q||null)===at)return;b.nest=at&&{q:at,x:at.x,z:at.z,y:at.y};b.ok=0;b.x=undefined;b.t=0})}
 function stepBugs(dt){hearing(dt);for(const w of swarms){let n=0;const{L,im,size,where}=w,air=where==='air';w.live=0;const many=WEB?min(w.L.length,Math.round(w.cnt*WEB.many(w.row[0],OFF.x,OFF.z))):w.cnt;for(let i=0;i<max(many,w.nests||0);i++){const b=w.L[i];b.t-=dt;if(b.nest&&!b.ok&&b.t<0){const a=rnd(0,6.3),r=rnd(.5,1)*NESTS.far;b.x=b.nest.x+cos(a)*r;b.z=b.nest.z+sin(a)*r;b.yaw=rnd(0,6.3);b.v=0;b.ok=1;b.t=rnd(.4,2)}if(b.nest&&!b.ok)continue;if(b.x===undefined||abs(b.x-OFF.x)>1.02||abs(b.z-OFF.z)>1.02||!b.ok){if(b.t<0||b.ok){bugSpot(where,b);b.t=rnd(.4,2);b.yaw=rnd(0,6.3);b.v=0}if(!b.ok)continue}
       if(b.nest&&hypot(b.x-b.nest.x,b.z-b.nest.z)>NESTS.far*(b.shy===1?3:1))b.yaw=Math.atan2(-(b.nest.z-b.z),b.nest.x-b.x)+rnd(-.4,.4);
@@ -1624,5 +1624,5 @@ const bar=v=>$('load').querySelector('b').style.width=v*100+'%',tick=()=>new Pro
     const veg=(x,z)=>{const d=vTex.image.data,q=GR.cell(VM,x,z)*4,i=GR.cell(N,x,z),lit=max(0,T.DataUtils.fromHalfFloat(hTex.image.data[i*2+1]));return d[q]/255*.95+d[q+1]/255*.25+lit*.6-1.2*snowOn(x,z)};
     WILD=wildfire({tell,tough:()=>CAMP?CAMP.tough():1,mine,friends,tends,GR,ht,hw,veg,salt:(x,z)=>coast(x,z)<.05,wetAt:(x,z)=>at(FR,x,z),worn:(x,z)=>TRF[GR.cell(TN,x,z)*2+1],wetness:()=>WX.value.w,wetSeason:()=>wetSeason(today()),rising:()=>wetSeason(today()+1)>wetSeason(today()),daySecs:TIDE.daySecs,rain:()=>rainLv,night:()=>night,wind:W1,carry,beasts,me:()=>ME,OFF,wor,PX,TIME,WD,WX,uO,uS,light:mistCol,scale:()=>W.scale.x,die,
       land:(x,z)=>LAND.height(x,z),camp:()=>CAMP.data,dry:(x,z)=>hw(x,z)>-.025&&slope(x,z)<1,hadFire:()=>{const D=CAMP.data;return!!(D.hadFire||D.fires.some(f=>f.fuel>0&&!CAMP.unknown(f.x,f.z))||D.bag.embers||D.bag.torch)},strikeTree:(x,z,s)=>CAMP.strike(x,z,s),
-      fires:()=>CAMP.data.fires,walls:()=>CAMP.data.walls.filter(w=>CAMP.B.kind(w).k!=='stone'),charred:()=>{charT=1},thunder:p=>{thunder(p);NET?.tell('bolt',...p)},sound:(k,m,v,p)=>{if(hearOn()&&onT(p,1.05))foley(k,m,v,()=>toW(p))}});uF.value=WILD.tex;CAMP.sources.push(WILD.sources);if(CAMP.data.felled.some(o=>o.dn))stockPlants();CAMP.clock=false;connect()}
+      fires:()=>CAMP.data.fires,walls:()=>CAMP.data.walls.filter(w=>!CAMP.proof(w)),charred:()=>{charT=1},thunder:p=>{thunder(p);NET?.tell('bolt',...p)},sound:(k,m,v,p)=>{if(hearOn()&&onT(p,1.05))foley(k,m,v,()=>toW(p))}});uF.value=WILD.tex;CAMP.sources.push(WILD.sources);if(CAMP.data.felled.some(o=>o.dn))stockPlants();CAMP.clock=false;connect()}
   window.P={FINDS,get MOB(){return MOB},GRABS,LOOKED,horror,pal,faceOn,WIN,AUT,snowOn,iceOn,holes,breakIce,CRACKS,pits,winterDay:v=>{const y=TIDE.year,now=today()%y;tideShift+=((TIDE.wettest+v)*y-now+2*y)%y;weather(0)},walkT:dt=>walk(dt),DEN,CAVES,get CAVE(){return CAVE},R,holds,lean,climbTree,trees,plants,stem,get bolt(){return bolt},__bolt:p=>thunder(p),stand,LAND,GR,travel,SIGHT,VIEW,SEEN,get NET(){return NET},PALS,CREW,WEB,shift:d=>{tideShift+=d},today,TRAITS:WEB&&sheets(BIG,BUGS),quick(dt){time+=dt;tideShift+=dt/TIDE.daySecs;day=(day+dt*(day>.8||day<.22?.42/48:.58/DAY))%1;light();nearL=[];for(const b of beasts){b.near=false;if(b.away)continue;try{b.step(dt,false)}catch(e){slip(b,e)}}HERDS?.step(dt);WEB?.step(dt)},CAMP,get HARK(){return HARK},STALK,stance,quietAt,omens,get prowlers(){return PROWLERS},danger,landing,tell,get day(){return day},get ME(){return ME},TIDE,TM,tideAt,tideTxt,today,wl,hw,get sea(){return SEA*U},get surge(){return surge},set tideShift(d){tideShift=d},get tideShift(){return tideShift},goDown,goUp,prowl,meets,noticed,HUMANS,SENSES,clear,solid,BOOK,spot,openList,haunt,TRF,carpet,relics,TRACKS,HERDS,WILD,wetSeason,setQ,wor,holdFood,get food(){return food},feed,get time(){return time},voiceOf,gustAt,eyes,noses,tracks,noseOf,wind:W1,cloud,whiff,scentAt,WD,hasBank,call,setOnCall,WX,beasts,swarms,OFF,cam,ctl,goTo,look,sim,BIG,BUGS,ht,set day(v){day=v},W,R,S,frame,bodyGeo,get focus(){return focus}};$('load').hidden=true;GR.onMove=groundMoved;{resume=wasAt();const b=cutShort();if(b&&CAMP&&!CAMP.data.dead){day=b[3];light();resume=b.slice(0,3);say('Welcome back','Carry on where you left off, with everything you had.','Carry on',()=>$('down').click())}}{let d=0;try{d=sessionStorage.getItem('desk');sessionStorage.removeItem('desk')}catch{}if(d)say(SC.title+' is ready','Point the phone at your desk again.','Put it on my desk',()=>onDesk())}R.setAnimationLoop(frame)})().catch(e=>{$('load').firstElementChild.textContent='Something went wrong: '+e.message;console.error(e.stack||e)});

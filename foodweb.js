@@ -12,10 +12,10 @@
 // Plants, bugs and small water life are only numbers, one of each for every patch, where 1 is the usual amount. The animals nobody is near:
 // each is looked at about once a second, and a hunter's search for prey happens only when it's hungry.
 // Hunger: 0 is full, 1 is hungry and looking, 2 is dead. All times are in days of this world, and a day is about five minutes.
-import {sleeps,asleep,SLEEP} from './winter.js?v=1849300000';
-import {RESPITE} from './rules.js?v=1849300000';
-import {tenant} from './caves.js?v=1849300000';
-import {TRAITS,COUNTRY,fits} from './traits.js?v=1849300000';
+import {sleeps,asleep,SLEEP} from './winter.js?v=1850300000';
+import {RESPITE} from './rules.js?v=1850300000';
+import {tenant} from './caves.js?v=1850300000';
+import {TRAITS,COUNTRY,fits} from './traits.js?v=1850300000';
 const {hypot,min,max,abs,random,floor,sin,cos,round,ceil,sqrt,exp,PI}=Math,rnd=(a,b)=>a+random()*(b-a),clamp=(v,a=0,b=1)=>min(b,max(a,v)),M=1/22;
 export const RULES={
   scale:1,          // every territory times this. They are far smaller than in life, so that a place with its own animals is never far off
@@ -269,7 +269,7 @@ export function foodweb(G){
   const KEY='foodweb'+(G.world||''),f2=v=>+v.toFixed(2),levels=p=>[p.k,f3(p.t),p.done?1:0,f2(p.green),f2(p.fry),f2(p.salt),[...p.bugs].every(v=>abs(v-1)<.03)?0:[...p.bugs].map(f2)];
   function state(){const add={};for(const b of beasts)if(alive(b)&&b.home&&b.dom!=='march')(add[land(b.x,b.z).k]??=[]).push(jot(note_(b)));for(const p of HERE)if(p.live)p.t=today();
     return{v:3,few:2,at:G.middle().map(f2),land:[...LAND.values()].filter(p=>p.done).sort((a,b)=>b.t-a.t).slice(0,RULES.kept).map(p=>[...levels(p),[...[...p.notes.values()].map(jot),...(add[p.k]||[])]])}}
-  function fill_(L,notes){if(!Array.isArray(L)||!/^-?\d{1,2},-?\d{1,2}$/.test(L[0])||!L.slice(1,6).every(v=>num(v,-1e9,1e9)))return;const ij=L[0].split(',').map(Number);if(ij.some(v=>abs(v)*PS>130))return;const p=patch(...ij);if(L[2])p.done=1;p.t=min(L[1],today());[p.green,p.fry,p.salt]=[L[3],L[4],L[5]].map(v=>clamp(v,.03,8));if(Array.isArray(L[6]))for(let i=0;i<p.bugs.length;i++)if(num(L[6][i],0,8))p.bugs[i]=L[6][i];tally(p);if(notes)for(const n of(L[7]||[]).slice(0,500)){const o=open(n);if(o&&(p.notes.size<500||p.notes.has(o.q)))p.notes.set(o.q,o)}}
+  function fill_(L,notes){if(!Array.isArray(L)||!/^-?\d{1,2},-?\d{1,2}$/.test(L[0])||!L.slice(1,6).every(v=>num(v,-1e9,1e9)))return;const ij=L[0].split(',').map(Number);if(ij.some(v=>abs(v)*PS>130))return;const p=patch(...ij);if(L[2])p.done=1;p.t=min(L[1],today());[p.green,p.fry,p.salt]=[L[3],L[4],L[5]].map(v=>clamp(v,.03,8));/* one kind of bug has been taken out since this was kept, fifth in the list: the rest move up */if(Array.isArray(L[6])&&L[6].length===INFO.length+1)L[6].splice(4,1);if(Array.isArray(L[6]))for(let i=0;i<p.bugs.length;i++)if(num(L[6][i],0,8))p.bugs[i]=L[6][i];tally(p);if(notes)for(const n of(L[7]||[]).slice(0,500)){const o=open(n);if(o&&(p.notes.size<500||p.notes.has(o.q)))p.notes.set(o.q,o)}}
   // for the other phones: everything, for somebody new, and what has changed since last time
   const everything=()=>[...LAND.values()].filter(p=>p.done).sort((a,b)=>b.t-a.t).slice(0,RULES.kept).map(p=>({p:[...levels(p),[...p.notes.values()].map(jot)]}));
   let nw=0;function changes(){const L=TELL.splice(0,400);if(++nw%75===0)for(const p of HERE)if(p.done&&G.keeps(p.x,p.z))L.push({p:levels(p)});for(const p of LAND.values())if(p.news){p.news=0;L.push({p:[...levels(p),[...p.notes.values()].map(jot)]})}return L}

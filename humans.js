@@ -107,7 +107,7 @@ const RATED=[
 {of:'Semionotus Turseodus Lasalichthys Cionichthys Synorichthys Tanaocrossus Hemicalypterus Lophionotus',awake:[94,6,0,0],at:4,how:'dash',pack:0,night:[3,0],food:'bait',from:'living',why:'A fish in water you’re wading through. Gone in a flick.'},
 /* ---------------- bugs and other small life ---------------- */
 {of:'Triassoblatta',awake:[95,5,0,0],at:3,how:'scuttle',pack:0,night:[95,0],food:'anything',from:'living',why:'It’s a cockroach. Out of sight by day, in your food by night.'},
-{of:'Notocupes Ademosyne Obrienia Leehermania',awake:[45,55,0,0],at:1.5,how:'scuttle',pack:0,night:[25,0],food:'seeds and plants',from:'living',why:'A beetle. It mostly doesn’t know you are there.'},
+{of:'Notocupes Ademosyne Leehermania',awake:[45,55,0,0],at:1.5,how:'scuttle',pack:0,night:[25,0],food:'seeds and plants',from:'living',why:'A beetle. It mostly doesn’t know you are there.'},
 {of:'Protogryllus Cascadelcana',awake:[96,4,0,0],at:2.5,how:'scuttle',pack:0,night:[40,0],food:'plants and seeds',from:'living',why:'Goes quiet, then jumps, the way crickets do.'},
 {of:'Hylicella Triassoaphis Triassothrips',awake:[50,50,0,0],at:1,how:'scuttle',pack:0,night:[10,0],food:'plants',from:'living',why:'Sap-suckers. Too busy feeding to care until you brush the stem.'},
 {of:'Triassaraneus Argyrarachne Friularachne',awake:[85,14,1,0],at:1.5,how:'scuttle',pack:0,night:[2,1],food:'',from:'living',why:'A spider. Feels your footsteps and hides.'},
