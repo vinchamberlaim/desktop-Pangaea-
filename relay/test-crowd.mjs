@@ -19,6 +19,9 @@ P.forEach((p,i)=>assert.deepEqual([...met(p)].sort((a,b)=>a-b),[9,P[i^1].n].sort
 // nothing comes from those out of sight, but what they build does
 for(const p of P){p.from.clear();p.said=p.said.filter(m=>m.t==='in'||m.t==='out')}say(P[4],...spot(4),[['camp',{a:1}],['shout'],['hello',2]]);await wait(100);
 assert.deepEqual([...P[0].from],[]);assert.deepEqual(P[0].said.at(-1),{t:'e',n:P[4].n,L:[['camp',{a:1}]]});assert.ok(P[5].from.has(P[4].n));assert.ok(!P[5].said.some(m=>m.t==='e'));
+// drums carry about a kilometre and no further, to people out of sight too, and always come from where the drummer really is
+for(const p of P)p.said=p.said.filter(m=>m.t==='in'||m.t==='out');const drums=p=>p.said.filter(m=>m.t==='e').flatMap(m=>m.L);say(P[4],...spot(4),[['tune',{x:99,y:0,z:99,d:'drum'}]]);await wait(100);
+assert.deepEqual(drums(P[0]),[['tune',{x:20,y:0,z:0,d:'drum'}]]);assert.equal(drums(P[12]).length,1);assert.equal(drums(P[18]).length,0);
 // walking up to somebody
 await wait(1000);say(P[19],...spot(0));await wait(100);assert.ok(met(P[0]).has(P[19].n)&&met(P[19]).has(P[0].n)&&!met(P[18]).has(P[19].n)&&P[0].said.at(-1).by===1);
 // with the server gone, the first player is the one everybody hears of, and there is room for its players to come back

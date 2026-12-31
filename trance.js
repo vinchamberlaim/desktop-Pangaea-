@@ -18,9 +18,10 @@ const {sin,cos,PI,hypot,min,max,abs,floor,random,exp}=Math,clamp=(v,a=0,b=1)=>mi
 // secs: how long a trip lasts. deep: from when to when you can't do much but walk and dance. see: when a vision comes, if one does. near: how close others have to be to count, in metres. after: how long courage or a bad fright stays with you
 export const TRIP={secs:84,deep:[14,70],see:[34,62],near:7,after:288,beat:1.9};
 // what each thing adds. They are put together so that no heap of them makes it certain. each: for every other person dancing or tripping close by, up to most of them. used: grows with every trip you've had. bones: bones thrown down close by. belief: how much you've come to trust in all this, which grows each time it gives you something in company. It is only faith, and faith is why it works
+// music: somebody drumming or singing close by, you or another
 // mask: if somebody dancing here wears a mask, you or another
-export const LUCK={alone:.1,used:.12,dance:.22,each:.1,most:5,fire:.09,wall:.11,mask:.2,bones:.07,belief:.18};
-export function chance({trips=0,dance=0,others=0,fire=0,wall=0,mask=0,bones=0,belief=0}={}){let no=1-LUCK.alone;no*=1-LUCK.used*trips/(trips+4);no*=1-LUCK.dance*clamp(dance);no*=(1-LUCK.each)**min(LUCK.most,max(0,others));if(fire)no*=1-LUCK.fire;if(wall)no*=1-LUCK.wall;if(mask)no*=1-LUCK.mask;if(bones)no*=1-LUCK.bones;no*=1-LUCK.belief*belief/(belief+3);return 1-no}
+export const LUCK={alone:.1,used:.12,dance:.22,each:.1,most:5,fire:.09,wall:.11,mask:.2,bones:.07,belief:.18,music:.12};
+export function chance({trips=0,dance=0,others=0,fire=0,wall=0,mask=0,bones=0,belief=0,music=0}={}){let no=1-LUCK.alone;no*=1-LUCK.used*trips/(trips+4);no*=1-LUCK.dance*clamp(dance);no*=(1-LUCK.each)**min(LUCK.most,max(0,others));if(fire)no*=1-LUCK.fire;if(wall)no*=1-LUCK.wall;if(mask)no*=1-LUCK.mask;if(bones)no*=1-LUCK.bones;if(music)no*=1-LUCK.music;no*=1-LUCK.belief*belief/(belief+3);return 1-no}
 // what kind of trip it turns out to be. have: {idea, place} are true if there is one to show. A bad one is likelier if you're hurt, or on your own in the dark
 export function outcome(o,have,r=random){if(r()<chance(o)){const L=[['idea',have.idea?6:0],['place',have.place?2.5:0],['brave',2.5],['journey',3]];let q=r()*L.reduce((s,l)=>s+l[1],0);for(const[k,w]of L)if((q-=w)<0)return k;return'brave'}
   return r()<.1+(o.hurt?.2:0)+(o.dark&&!o.others?.15:0)?'bad':''}
@@ -36,6 +37,11 @@ export function inspire(bag,lv,done){const L=[],seen=new Set;
 export function choose(L,r=random){let q=r()*L.reduce((s,l)=>s+1+l[2],0);for(const l of L)if((q-=1+l[2])<0)return l;return L.at(-1)||null}
 // Which fallen logs have cups growing on them, and which kind. It goes by where the log lies, so every phone agrees
 export const cupAt=(x,z)=>spotLuck(x,z,61.317)>.2?'':spotLuck(x,z,17.731)<.58?'cup':'badcup';
+// Going round a fire. Everybody goes the same way at the same rate, a push on each stamp, and drifts towards the same ring, so that people who join in at different times end up going round together
+// from: nearest and furthest from the fire you can be and still go round, in metres. ring: where you end up. pace: metres a second there
+export const ROUND={from:[1.2,5.5],ring:2.4,pace:.42};
+// where the next moment of it takes you. x, z: where you are from the fire, in metres. Gives how far to move, and how much to turn so that the fire stays where it was in front of you
+export function round_(x,z,now,dt){const r=hypot(x,z);if(r<ROUND.from[0]||r>ROUND.from[1])return null;const w=ROUND.pace/ROUND.ring*(1-.75*cos(now*TRIP.beat*2*PI))*dt,c=cos(w),s=sin(w),k=1+(ROUND.ring/r-1)*min(1,dt*.35);return{x:(x*c-z*s)*k-x,z:(x*s+z*c)*k-z,turn:-w}}
 // how strong it is at a moment, 0 to 1
 export const strength=t=>t<0||t>TRIP.secs?0:smooth(t/20)*smooth((TRIP.secs-t)/20);
 
@@ -54,7 +60,7 @@ const NS='http://www.w3.org/2000/svg',dots=new Map;
 function dabs(d){if(!d)d=PIC.man;let L=dots.get(d);if(!L){const p=document.createElementNS(NS,'path');p.setAttribute('d',d);const l=p.getTotalLength(),n=min(120,Math.ceil(l/.75));L=[];for(let i=0;i<=n;i++){const q=p.getPointAtLength(l*i/n);L.push(q.x/24-.5,q.y/24-.5)}dots.set(d,L)}return L}
 const RED='#d8653a',YEL='#efc06a',PALE='#f6e7c8',DARK='#2a1a12';
 
-/* G: pics (the round menu's drawings), me, now, look(), fov(), still (true to keep it from moving), stance(s), sound, noise, crew, tripping(p), byFire(), wall(), mask(): is it on you, bones(), place(x,y,z): that spot as drawn, screen(v): where on the screen a place is, data(), levels(), places(), take, scare(b), nearL, HUMANS, taken(), ill(secs) */
+/* G: pics (the round menu's drawings), me, now, look(), fov(), still (true to keep it from moving), stance(s), sound, noise, crew, tripping(p), byFire(), wall(), mask(): is it on you, bones(), place(x,y,z): that spot as drawn, screen(v): where on the screen a place is, data(), levels(), places(), take, scare(b), nearL, HUMANS, taken(), ill(secs), band(): how many are drumming or singing close by, level(k), practise(k,n) */
 export function trance(G){
   const $=i=>document.getElementById(i),cv=$('trance'),g=cv.getContext('2d');let T=null,drawT=0,beatN=0,din=0,daunt=3;
   const pic=k=>PIC[k]||G.pics[k];
@@ -65,7 +71,7 @@ export function trance(G){
   const mates=()=>{const e=G.me();return G.crew().filter(p=>hypot(p.x-e.x,p.z-e.z)<TRIP.near/22)};
   const maskHere=()=>G.mask()||mates().some(p=>p.wear?.[1]==='mask'&&p.st==='dance');
   function settle(e){const D=G.data(),ideas=inspire(D.bag,G.levels(),D.done).filter(l=>!D.shown?.[l[0]]),P=G.places(),spot=P.length?P.reduce((a,b)=>hypot(b.x-e.x,b.z-e.z)<hypot(a.x-e.x,a.z-e.z)?b:a):null;
-    T.kind=outcome({trips:D.trips-1,dance:T.dance/18,others:T.others,fire:G.byFire(),wall:G.wall(),mask:maskHere(),bones:G.bones(),belief:T.others>.5||maskHere()?D.belief||0:0,hurt:e.hp<.5,dark:G.night()>.5},{idea:ideas.length>0,place:!!spot});
+    T.kind=outcome({trips:D.trips-1,dance:T.dance/18,others:T.others,fire:G.byFire(),wall:G.wall(),music:G.band()>0,mask:maskHere(),bones:G.bones(),belief:T.others>.5||maskHere()?D.belief||0:0,hurt:e.hp<.5,dark:G.night()>.5},{idea:ideas.length>0,place:!!spot});
     if(T.kind==='idea'){const l=choose(ideas);T.v={k:l[0],from:l[1]};(D.shown??={})[l[0]]=1}else if(T.kind==='place')T.v=spot;else if(T.kind==='journey')T.v={end:any(END,1)[0],trials:any(TRIAL,3),sun:random()<.5,who:min(4,1+Math.round(T.others))};else if(T.kind==='brave')D.nerve=[1,D.t+TRIP.after*(maskHere()?1.4:1)];else if(T.kind==='bad')D.nerve=[-1,D.t+TRIP.after*.6];
     if(T.kind&&T.kind!=='bad'&&T.others>.5)D.belief=(D.belief||0)+1;
     // the same thing in words, for somebody who can't see the screen. It isn't shown
@@ -76,9 +82,9 @@ export function trance(G){
     if(on&&(e.red>.9||G.wet(e)))G.stance('walk');
     // the beat goes by the clock every phone shares, so everybody stamps together
     const b=floor(now*TRIP.beat);if(b!==beatN){beatN=b;const hit=(x,y,z,v)=>G.sound(b%2?'step':'thud',1.3,v,[x,y,z]);if(on){hit(e.x,e.y,e.z,.6);if(G.mask()&&b%2)G.sound('knock',.2,.25,[e.x,e.y,e.z])}for(const p of G.crew())if(p.st==='dance'&&hypot(p.x-e.x,p.z-e.z)<.8){hit(p.x,p.y,p.z,.55);if(T&&b%4===0)heard('thud',2,.5,G.place(p.x,p.y+.05,p.z),1)}}
-    if(on){if((din-=dt)<0){din=2;G.noise(e.x,e.z,.55)}
+    if(on){G.practise('dance',dt*.1);if((din-=dt)<0){din=2;G.noise(e.x,e.z,.55*(1+.15*min(8,mates().filter(p=>p.st==='dance').length)))}
       // Lots of stamping round a fire puts hunters off. One person hopping about hardly does, and a starving animal doesn't care
-      if((daunt-=dt)<0){daunt=4;const n=1+mates().filter(p=>p.st==='dance').length;for(const b of G.nearL()){if(b.dead||b.bad||b.dom!=='land'||b.P.diet!=='meat'||b.mob||b.prey_||!((G.HUMANS[b.id]?.awake[3]||0)>=15)||hypot(b.x-e.x,b.z-e.z)>1)continue;if(random()<.05*(.4+.6*min(5,n))*(G.byFire()?1.6:1)*(maskHere()?1.4:1)*(b.hunger>.9?.25:1)*(b.mine?.5:1)&&G.take(b))G.scare(b)}}}
+      if((daunt-=dt)<0){daunt=4;const n=1+mates().filter(p=>p.st==='dance').length+G.band();for(const b of G.nearL()){if(b.dead||b.bad||b.dom!=='land'||b.P.diet!=='meat'||b.mob||b.prey_||!((G.HUMANS[b.id]?.awake[3]||0)>=15)||hypot(b.x-e.x,b.z-e.z)>1)continue;if(random()<.05*(.4+.6*min(8,n))*(1+.1*G.level('dance'))*(G.byFire()?1.6:1)*(maskHere()?1.4:1)*(b.hunger>.9?.25:1)*(b.mine?.5:1)&&G.take(b))G.scare(b)}}}
     if(!T)return;const was=T.t;T.t+=dt;if(T.t<TRIP.see[0]){const M=mates().filter(p=>p.st==='dance'||G.tripping(p)).length;T.others=max(T.others-dt*.05,M);if(on)T.dance+=dt}
     if(was<TRIP.see[0]&&T.t>=TRIP.see[0])settle(e);if(T.t>TRIP.secs){stop();return}
     if((drawT-=dt)<=0){drawT=.05;draw(e)}}

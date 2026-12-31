@@ -3,7 +3,7 @@
 // dinosaurs get the same kind of low boom; elephants, horses and people are modelled on living ones.
 // on from the start unless it was turned off last time. Browsers only let a page make noise after a tap or a key, so the first of those starts it
 let ac=null,out,dry,far,lp,on=(()=>{try{return localStorage.getItem('sound')!=='0'}catch{return true}})(),noise,live=0;const last=new Map;
-const rnd=(a,b)=>a+Math.random()*(b-a);
+const rnd=(a,b)=>a+Math.random()*(b-a),max_=Math.max;
 export const soundOn=()=>on;
 export function toggleSound(want=!on){on=want;if(on)wake();else ac?.suspend().catch(()=>{});return on}
 // the same, and remembered for next time
@@ -76,9 +76,14 @@ const side=w=>{const x=w.x-L.x,y=w.y-L.y,z=w.z-L.z,d=Math.hypot(x,y,z)||1,n=Math
 const LEAN=.6,DULL=.6;
 // how many metres off a sound is still at full strength, on foot. m is the animal's length, loud 0 to 1
 export const callReach=(m,loud)=>(.6+1.1*Math.min(m,8))*(.5+loud);
-const REACH={thunder:[60,0],splash:[1.2,3],thud:[.6,3.6],step:[.9,0],snow:[.8,4],crackle:[.7,3.5],rustle:[2.5,0],ripple:[1.2,0],brook:[3.5,0],twig:[4,0],knock:[4,0],cricket:[2,0],pant:[1.2,3]};
+const REACH={thunder:[60,0],splash:[1.2,3],thud:[.6,3.6],step:[.9,0],snow:[.8,4],crackle:[.7,3.5],rustle:[2.5,0],ripple:[1.2,0],brook:[3.5,0],twig:[4,0],knock:[4,0],cricket:[2,0],pant:[1.2,3],drum:[14,0],slap:[11,0],tock:[4,0],clap:[3.5,0],sing:[4.5,0],moan:[10,0]};
+// People's music, and caves breathing. It carries, so it's heard down to very faint, gets dull with distance, and has a count of its own so that a band never drowns out a footstep behind you. The number is how many metres take the top off it
+const TUNES={drum:260,slap:150,tock:110,clap:90,sing:130,moan:400};let band=0;
 export const smallReach=(type,m)=>{const[a,b]=REACH[type]||[.8,2.5];return a+b*Math.min(1,m/7)};
-const FAINT=.025,off=w=>Math.hypot(w.x-L.x,w.y-L.y,w.z-L.z)/L.k;
+const FAINT=.025;
+// the least of a sound that is still worth playing, by the time it gets to you
+export const least=type=>type==='thunder'||type==='crackle'||type==='pant'||TUNES[type]?FAINT:.07;
+const off=w=>Math.hypot(w.x-L.x,w.y-L.y,w.z-L.z)/L.k;
 export function listen(m,k,foot=false){if(!on||!ac)return;L.foot=foot;const e=m.elements,l=ac.listener,t=ac.currentTime;L.x=e[12];L.y=e[13];L.z=e[14];L.k=k;const u=Math.hypot(e[0],e[1],e[2])||1,v=Math.hypot(e[8],e[9],e[10])||1;L.r=[e[0]/u,e[1]/u,e[2]/u];L.f=[-e[8]/v,-e[9]/v,-e[10]/v];const S=(p,v)=>p.setTargetAtTime(v,t,.04);
   if(l.positionX){S(l.positionX,e[12]/k);S(l.positionY,e[13]/k);S(l.positionZ,e[14]/k);S(l.forwardX,-e[8]);S(l.forwardY,-e[9]);S(l.forwardZ,-e[10]);S(l.upX,e[4]);S(l.upY,e[5]);S(l.upZ,e[6])}else{l.setPosition(e[12]/k,e[13]/k,e[14]/k);l.setOrientation(-e[8],-e[9],-e[10],e[4],e[5],e[6])}
   for(const[b,p]of moving)place(p,p.get())}
@@ -93,10 +98,11 @@ export function cry(id,type,loud,metres,get){if(!on||!ac||ac.state!=='running'||
 // rain is so many drops that it's one sound. It's the only thing that plays without a break, and only while it rains. mood is set by the engine
 let bed=null;function beds(){const s=ac.createBufferSource(),b=ac.createBiquadFilter(),g=ac.createGain();s.buffer=noise;s.loop=true;b.type='bandpass';b.frequency.value=3000;b.Q.value=.35;g.gain.value=0;s.connect(b).connect(g).connect(out);s.start(0,Math.random()*1.5);bed={rain:g}}
 export function mood({rain=0}){if(!on||!bed)return;bed.rain.gain.setTargetAtTime(rain*.09,ac.currentTime,1.5)}
+// x: for music, when it starts, in seconds from now, and the note
 // one-off small sounds: leaves in a gust, water, feet, feeding, drinking, digging, insects. m is the animal's length in metres
-let small=0;export function foley(type,m,vol,get){if(!on||!ac||ac.state!=='running'||small>12)return;const w=get(),R=smallReach(type,m);if(L.foot&&vol*Math.min(1,R/off(w))<(type==='thunder'||type==='crackle'||type==='pant'?FAINT:.07))return;const p=ac.createPanner(),g=ac.createGain(),x=w.x/L.k,y=w.y/L.k,z=w.z/L.k;p.panningModel='HRTF';p.distanceModel='inverse';p.refDistance=L.foot?R:.5;p.rolloffFactor=L.foot?1:1.2;if(p.positionX){p.positionX.value=x;p.positionY.value=y;p.positionZ.value=z}else p.setPosition(x,y,z);g.gain.value=vol;let o=dry;const q=L.foot?side(w):null,ln=q&&ac.createStereoPanner?.(),dl=q&&ac.createBiquadFilter();if(ln){ln.pan.value=q.s*LEAN;ln.connect(dry);o=ln}if(dl){dl.type='lowpass';dl.frequency.value=9000*(1-DULL*q.b);dl.connect(p);g.connect(dl)}else g.connect(p);p.connect(o);small++;
+let small=0;export function foley(type,m,vol,get,x={}){const tune=TUNES[type];if(!on||!ac||ac.state!=='running'||(tune?band>22:small>12))return;const w=get(),R=smallReach(type,m),late=x.at||0;if(L.foot&&vol*Math.min(1,R/off(w))<least(type))return;const p=ac.createPanner(),g=ac.createGain(),X=w.x/L.k,y=w.y/L.k,z=w.z/L.k;p.panningModel=tune&&band>5?'equalpower':'HRTF';p.distanceModel='inverse';p.refDistance=L.foot?R:.5;p.rolloffFactor=L.foot?1:1.2;if(p.positionX){p.positionX.value=X;p.positionY.value=y;p.positionZ.value=z}else p.setPosition(X,y,z);g.gain.value=vol;let o=dry;const q=L.foot?side(w):null,ln=q&&ac.createStereoPanner?.(),dl=q&&ac.createBiquadFilter();if(ln){ln.pan.value=q.s*LEAN;ln.connect(dry);o=ln}if(dl){dl.type='lowpass';dl.frequency.value=max_(320,9000*(1-DULL*q.b)*(tune?Math.exp(-off(w)/tune):1));dl.connect(p);g.connect(dl)}else g.connect(p);p.connect(o);if(tune)band++;else small++;
   const big=Math.min(1,m/7);let e=.4;
-  const thump=(f,d,v)=>{const t=ac.currentTime+.01,o=ac.createOscillator(),q=ac.createGain();o.frequency.setValueAtTime(f*1.8,t);o.frequency.exponentialRampToValueAtTime(f*.6,t+d);q.gain.setValueAtTime(0,t);q.gain.linearRampToValueAtTime(v,t+.008);q.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(q).connect(g);o.start(t);o.stop(t+d+.02)};
+  const thump=(f,d,v)=>{const t=ac.currentTime+late+.01,o=ac.createOscillator(),q=ac.createGain();o.frequency.setValueAtTime(f*1.8,t);o.frequency.exponentialRampToValueAtTime(f*.6,t+d);q.gain.setValueAtTime(0,t);q.gain.linearRampToValueAtTime(v,t+.008);q.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(q).connect(g);o.start(t);o.stop(t+d+.02)};
   switch(type){
   case'thud':e=.3+.25*big;hiss(g,{dur:e,f:[260-90*big,95],q:.5,vol:2.2});hiss(g,{at:.03,dur:.2+.15*big,f:[620,300],q:.4,vol:.4});if(m>4)thump(70,.22,.8);break; // weight going into soft ground. A short sharp one sounds like somebody tapping
   case'step':hiss(g,{dur:.17,f:[800,330],q:.45,vol:.6});break;
@@ -115,9 +121,17 @@ let small=0;export function foley(type,m,vol,get){if(!on||!ac||ac.state!=='runni
   case'whittle':e=hiss(g,{dur:.2,f:[2400,3800],q:2.2,vol:.7});break;
   case'rustle':e=rnd(.7,1.5);hiss(g,{dur:e,f:[rnd(500,800),rnd(1100,1900)],q:.5,vol:.35});hiss(g,{at:e*.2,dur:e*.6,f:[rnd(2200,3200),1700],q:.8,vol:.14});break;
   case'brook':case'ripple':for(let i=0,n=1+(Math.random()*3|0);i<n;i++)e=hiss(g,{at:i*rnd(.12,.25),dur:rnd(.25,.5),f:[rnd(420,700),rnd(700,1100)],q:1.2,vol:rnd(.3,.6)});break;
+  case'drum':e=late+.55;thump(86,.5,.22);thump(196,.3,.15);thump(275,.2,.1);hiss(g,{at:late,dur:.05,f:[1100,350],q:.6,vol:.16});break; // the higher two are what a phone's small speaker can play
+  case'slap':e=late+.25;thump(330,.12,.2);hiss(g,{at:late,dur:.07,f:[2300,1100],q:.9,vol:.3});break;
+  case'tock':e=late+.12;thump(430*(.8+.3*m),.05,.9);hiss(g,{at:late,dur:.025,f:[2900,1700],q:3,vol:.8});break;
+  case'clap':for(let i=0;i<3;i++)e=hiss(g,{at:late+i*.011,dur:i===2?.09:.02,f:[1500,1050],q:1.3,vol:.9});break;
+  // an open voice on one note. The vowel is where the two humps lie
+  case'sing':{const[a,b]=[[720,1180],[470,830],[440,1850],[330,720]][x.vowel||0],f=x.hz||110;e=voice(g,{at:late,dur:x.secs||.5,pitch:[f*.95,f,f,f*.985],vib:5.3,vibd:.011,sub:.35,air:.035,throat:[[a,5,1],[b,8,.7],[2600,9,.22]],vol:.8,up:.13,hold:.68});break}
+  // wind over the mouth of a long cave
+  case'moan':{const f=x.hz||90;e=voice(g,{at:late,wave:'triangle',dur:x.secs||3,pitch:[f*.95,f,f*1.02,f*.93],vib:.7,vibd:.02,sub:.2,air:.22,throat:[[f,4,.6],[f*3,6,1.6]],vol:.3,up:.35,hold:.6});break}
   case'whoosh':e=hiss(g,{dur:.18,f:[500,1500],q:1.2,vol:.6});break;
   case'thunder':e=3.6;hiss(g,{dur:.12,f:[2600,500],q:.6,vol:1});for(let i=0;i<7;i++)hiss(g,{at:.05+i*.38+rnd(0,.2),dur:rnd(.5,1.1),f:[rnd(120,260),60],q:.7,vol:1.5*(1-i/8)});break;
   case'crackle':for(let i=0;i<4;i++)e=hiss(g,{at:rnd(0,.5),dur:.03,f:[rnd(1800,4200),1500],q:3,vol:rnd(.3,1)});e=.6;hiss(g,{dur:.6,f:[420,360],q:.7,vol:.25});break;
   case'cricket':{const f=rnd(3100,5200),n=4+(Math.random()*9|0),r=rnd(.045,.075);const t=ac.currentTime+.01,o=ac.createOscillator(),q=ac.createGain();o.frequency.value=f;q.gain.setValueAtTime(0,t);for(let i=0;i<n;i++){q.gain.setValueAtTime(0,t+i*r);q.gain.linearRampToValueAtTime(.3,t+i*r+r*.25);q.gain.linearRampToValueAtTime(0,t+i*r+r*.7)}o.connect(q).connect(g);o.start(t);o.stop(t+n*r+.02);e=n*r}}
-  setTimeout(()=>{small--;g.disconnect();p.disconnect();dl?.disconnect();ln?.disconnect()},(e||.5)*1000+500)}
+  setTimeout(()=>{if(tune)band--;else small--;g.disconnect();p.disconnect();dl?.disconnect();ln?.disconnect()},(e||.5)*1000+500)}
 export const hasBank=()=>!!bank;

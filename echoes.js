@@ -2,7 +2,7 @@
 // People do report seeing sounds, in trance and out of it (it is called synaesthesia). Which colour goes with what is made up.
 // It knows nothing about who is looking or why: life.js says what was heard, and whoever owns the canvas calls draw() with how strongly it should show.
 const {sin,cos,PI,min,max,abs,floor}=Math,clamp=(v,a=0,b=1)=>min(b,max(a,v)),smooth=t=>{t=clamp(t);return t*t*(3-2*t)};
-export const HUE={step:'#efc06a',thud:'#e0573a',knock:'#f6e7c8',whoosh:'#7fc4c9',dig:'#c98a4a',tear:'#e0573a',splash:'#5fa8d8',cricket:'#9fd07a',thunder:'#8f9cf0',pant:'#e79ab0'},LASTS=2.6,MOST=26;
+export const HUE={step:'#efc06a',thud:'#e0573a',knock:'#f6e7c8',whoosh:'#7fc4c9',dig:'#c98a4a',tear:'#e0573a',splash:'#5fa8d8',cricket:'#9fd07a',thunder:'#8f9cf0',pant:'#e79ab0',drum:'#e0573a',slap:'#efa06a',tock:'#f6e7c8',clap:'#f6e7c8',sing:'#f0c04a',moan:'#7fa0c9'},LASTS=2.6,MOST=26;
 // the bigger the animal that calls, the deeper the colour
 const voice=size=>size>.12?'#7a5fd0':size>.04?'#b98be6':'#8fdcb0';
 /* screen(at): where on the screen a place is, as three.js projects it: x and y from -1 to 1, z over 1 behind you. still(): true for no movement. figure(g,x,y,h,a,colour): draws a person, for a sound that a person made */
