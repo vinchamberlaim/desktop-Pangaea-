@@ -9,10 +9,10 @@
 const {min,max}=Math,clamp=(v,a=0,b=1)=>min(b,max(a,v)),DAY=288;
 
 /* ---------------- thirst ---------------- */
-// Vin's rule: thirst takes days to kill, never minutes. A real body lasts about three days without water, so that is the least it takes here from full, even running about in the heat (three days is about 15 minutes of play). Taking it easy in the cool you last about six.
+// Vin's rule: thirst takes days to kill, never minutes, and three times over Vin found it came on too fast. A real body lasts about three days without water. Here it is over a week, on purpose: about 16 minutes of play running in the heat before you are even half dry, and about 39 before it kills you.
 // secs: how long a full body of water lasts doing nothing in the cool. drink: what one good drink is worth. low: when it starts to slow you. harm: share of your hit points a second once you are dry, so there is still over a day left to find water in
 // want: when a drink is the first thing on offer at the water's edge. sea: what a mouthful of the sea costs you. reach: how far from your feet you can get at it, in metres. Nothing on the screen says where water is (Vin): finding it is part of the game. fresh: somebody new dries out this much slower at first, and that wears off over days
-export const THIRST={secs:1300,drink:.4,low:.3,harm:.0025,want:.7,sea:.04,reach:2.2,fresh:{by:.5,days:3}};
+export const THIRST={secs:3900,drink:.4,low:.3,harm:.0025,want:.7,sea:.04,reach:2.2,fresh:{by:.5,days:3}};
 // how far off you hear a river, in map units of 22 m. A guess, from how far small ones carry on a still day. The nearest water to x, z, as [x, z], or null. fresh(x,z): how far off fresh water is. flows(x,z): is there running water here
 export const HEARD=2.8;
 export function nearest(x,z,far,fresh,flows){const f=max(0,fresh(x,z));if(!(f<far))return null;let g=null,bd=1e9;
