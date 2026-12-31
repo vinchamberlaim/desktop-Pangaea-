@@ -29,7 +29,7 @@ export const THINGS={
   charcoal:{n:'lump of charcoal',many:'lumps of charcoal',cap:4},red:{n:'lump of red clay',many:'lumps of red clay',cap:4,back:860},yellow:{n:'lump of yellow clay',many:'lumps of yellow clay',cap:4,back:860},grey:{n:'lump of grey clay',many:'lumps of grey clay',cap:4,back:860},white:{n:'lump of white clay',many:'lumps of white clay',cap:4,back:860},
   blood:{n:'wad of blood',many:'wads of blood',cap:4,verb:'Hold'},green:{n:'dab of leaf green',many:'dabs of leaf green',cap:4},orange:{n:'lump of burnt orange',many:'lumps of burnt orange',cap:4},bone_black:{n:'lump of bone black',many:'lumps of bone black',cap:4},crimson:{n:'dab of beetle red',many:'dabs of beetle red',cap:4},plum:{n:'dab of seed purple',many:'dabs of seed purple',cap:4},
   firesticks:{n:'pair of fire sticks',many:'pairs of fire sticks',cap:1},tinder:{n:'bundle of tinder',many:'bundles of tinder',cap:3},kindling:{n:'handful of kindling',many:'handfuls of kindling',cap:3},
-  twigs:{n:'handful of twigs',many:'handfuls of twigs',cap:8},bark:{n:'strip of dry bark',many:'strips of dry bark',cap:6},log:{n:'log',many:'logs',cap:4},punk:{n:'lump of crumbly rotten wood',many:'lumps of crumbly rotten wood',cap:4},
+  twigs:{n:'handful of twigs',many:'handfuls of twigs',cap:8},bark:{n:'strip of dry bark',many:'strips of dry bark',cap:6},log:{n:'log',many:'logs',cap:4},split:{n:'split log',many:'split logs',cap:12},punk:{n:'lump of crumbly rotten wood',many:'lumps of crumbly rotten wood',cap:4},
   crust:{n:'piece of pale leathery fungus',many:'pieces of pale leathery fungus',cap:4},knob:{n:'lump of hard black fungus',many:'lumps of hard black fungus',cap:3},jelly:{n:'handful of soft orange fungus',many:'handfuls of soft orange fungus',cap:4},
   cup:{n:'blue-rimmed cup fungus',many:'blue-rimmed cup fungi',cap:6,verb:'Eat'},badcup:{n:'brown-rimmed cup fungus',many:'brown-rimmed cup fungi',cap:6,verb:'Eat'},mask:{n:'bark mask',many:'bark masks',cap:2,verb:'Put on',on:'head'},
   resin:{n:'lump of pale resin',many:'lumps of pale resin',cap:4},gum:{n:'lump of dark resin',many:'lumps of dark resin',cap:4},tallow:{n:'lump of hard white fat',many:'lumps of hard white fat',cap:4},grease:{n:'lump of soft yellow fat',many:'lumps of soft yellow fat',cap:4},oil:{n:'lump of oily fat',many:'lumps of oily fat',cap:4},
@@ -38,7 +38,7 @@ export const THINGS={
   made:{n:'torch',many:'torches',cap:3},
   torch:{n:'something burning',many:'burning things',cap:1,verb:'Wave'},
   embers:{n:'bundle of embers',many:'bundles of embers',cap:1,verb:'Blow'}};
-export const HOLD=['bigspear','tuskspear','bonespear','hardspear','spear','torch','embers','axe','knife','stick','stone','made','firesticks','tinder','kindling','fibre','twigs','bark','log','punk','crust','knob','jelly','resin','gum','tallow','grease','oil',...Object.keys(SEEDS),'soakseed','blood','bowl','hide','bighide','rawhide','bigrawhide','cape','cloak','coat','cup','badcup','mask','bone'];
+export const HOLD=['bigspear','tuskspear','bonespear','hardspear','spear','torch','embers','axe','knife','stick','stone','made','firesticks','tinder','kindling','fibre','twigs','bark','log','split','punk','crust','knob','jelly','resin','gum','tallow','grease','oil',...Object.keys(SEEDS),'soakseed','blood','bowl','hide','bighide','rawhide','bigrawhide','cape','cloak','coat','cup','badcup','mask','bone'];
 export const some=(k,n)=>n===1?(/^[aeiou]/.test(THINGS[k].n)?'an ':'a ')+THINGS[k].n:n+' '+THINGS[k].many;
 
 /* ---------------- making things ---------------- */
@@ -59,6 +59,8 @@ export const MAKE=[
   {k:'axe',n:'Stone axe',need:{stick:1,stone:1,fibre:2},have:{},t:5,how:'knap',say:'Gets three sticks off a tree at a time instead of one.'},
   {k:'fire',n:'Campfire',need:{stick:3,stone:3},have:{},t:4,how:'knap',put:1,say:'Sticks inside a ring of stones, which keeps some of the wind off. It isn’t lit.'},
   {k:'heap',n:'Small pile of firewood',need:{stick:1,twigs:1},have:{},t:2.5,how:'knap',put:1,say:'A little heap on the bare ground, with nothing round it. It isn’t lit.'},
+  // makes: how many come of it. txt: what it says while you do it
+  {k:'split',n:'Split logs',do:'Split a log for the fire',txt:'Splitting a log',makes:3,need:{log:1},have:{axe:1},t:5,how:'hit',say:'Short lengths, split down the middle. They catch sooner than a whole log.'},
   {k:'twigs',n:'Twigs',need:{stick:1},have:{},t:2,how:'whittle',say:'A stick, snapped up small.'},
   {k:'firesticks',n:'Fire sticks',tend:1,need:{stick:2},have:{stone:1},t:12,how:'whittle',say:'A flat piece with a notch, and a straight one to spin in it. You can use them again and again.'},
   {k:'tinder',n:'Tinder',tend:1,need:{fibre:4},have:{},t:7,dry:1,how:'whittle',say:'Dry fibre, teased out fine enough to catch from one tiny ember. Can’t be made in the rain.'},
@@ -67,6 +69,7 @@ export const MAKE=[
   {k:'mask',n:'Bark mask',need:{bark:2,bone:1,fibre:3},have:{knife:1},t:14,how:'whittle',say:'A face of bark, with teeth of splintered bone and a crest of fern.'},
   {k:'kindling',n:'Kindling',tend:1,need:{stick:1},have:{knife:1},t:6,how:'whittle',say:'A stick shaved into thin curls.'},
   {k:'basket',n:'Food basket',need:{stick:2,fibre:5},have:{},t:5,how:'whittle',put:1,say:'Woven, for storing food at camp. In the shade it keeps longer, and it isn’t on you, smelling.'},
+  {k:'stash',n:'Stash',do:'Lay sticks out for a stash',need:{stick:6},have:{},t:5,how:'knap',put:1,say:'A frame of sticks to keep your things in and off the wet ground.'},
   {k:'bed',n:'Fern bed',need:{fibre:8},have:{},t:6,how:'whittle',put:1,say:'Fern and soft leaves, heaped up as long as you are.'},
   // paints. art: how good an artist you must be. fire: only beside a lit fire
   {k:'green',n:'Leaf green',art:1,need:{fibre:3},have:{stone:1},t:4,how:'knap',say:'Leaves, pounded to a wet mush.'},
@@ -134,7 +137,7 @@ export const tough=w=>1+.25*over(w)-.2*thin(w),wane=w=>(1+.8*thin(w))/(1+1.5*ove
 // padded: how much longer you take to get cold. stifled: how much faster work wears you out in the heat, heat being 0 to 1. Fat keeps warmth in, which is good at night and bad at noon
 export const padded=w=>1+.5*over(w)-.3*thin(w),stifled=(w,heat)=>1+.4*over(w)*heat;
 // What you carry, in kilos each. Anything not named here is .15, a piece of food .8
-export const KILOS={stick:.6,stone:1.1,flint:.4,fibre:.1,knife:.3,axe:1.4,spear:1.2,hardspear:1.2,bonespear:1.3,tuskspear:1.6,bigspear:4.2,hide:3.5,bighide:8,rawhide:1.3,bigrawhide:3.6,cape:1.6,cloak:3.2,coat:13,bone:.8,tusk:1.5,log:9,rope:1.5,made:.9,torch:.7,red:.7,yellow:.7,grey:.7,white:.7,kindling:.4,twigs:.3,firesticks:.6,nut:.1,bowl:.2,mask:.5,cup:.02,badcup:.02};
+export const KILOS={stick:.6,stone:1.1,flint:.4,fibre:.1,knife:.3,axe:1.4,spear:1.2,hardspear:1.2,bonespear:1.3,tuskspear:1.6,bigspear:4.2,hide:3.5,bighide:8,rawhide:1.3,bigrawhide:3.6,cape:1.6,cloak:3.2,coat:13,bone:.8,tusk:1.5,log:9,split:3,rope:1.5,made:.9,torch:.7,red:.7,yellow:.7,grey:.7,white:.7,kindling:.4,twigs:.3,firesticks:.6,nut:.1,bowl:.2,mask:.5,cup:.02,badcup:.02};
 export const laden=(bag,food)=>{let k=food*.8;for(const q in bag)k+=(bag[q]||0)*(KILOS[q]??.15);return k};
 // Strength and fitness have no top level. strain is the one sum behind it all: your weight and your load against your strength, 1 for an ordinary beginner with empty hands. Twice the weight at the same strength is twice the strain
 // bones: how much harder all of that comes down on your legs in a fall
@@ -204,6 +207,8 @@ export const BURNS={
   twigs:{light:.3,slow:2.5,secs:35,hot:.62,glow:10,damp:.7,wind:.6},
   stick:{light:.5,slow:8,secs:130,hot:.72,glow:60,damp:.6,wind:.4},
   log:{light:1.35,slow:26,secs:560,hot:1.1,glow:260,damp:.5,wind:.2},
+  // three of these are one log, short and split. They catch far sooner, and burn away sooner
+  split:{light:.75,slow:12,secs:205,hot:1,glow:86,damp:.5,wind:.3},
   punk:{light:.1,slow:4,secs:0,hot:0,glow:180,damp:.9,wind:.3},
   crust:{light:.16,slow:3,secs:0,hot:0,glow:50,damp:1,wind:.4},
   knob:{light:.34,slow:9,secs:0,hot:0,glow:240,damp:.35,wind:.15},
@@ -216,14 +221,15 @@ export const BURNS={
 export const FUELS=Object.keys(BURNS);
 // A fire takes only as much as it needs to keep going, and the rest of the heap waits its turn. So more wood makes it last longer, and not just burn bigger.
 // at: the heat at which nothing more catches. over: how far past what the hardest piece needs it may go, so that a log still catches on a wet day. dries: how much of the damp a good bed of embers takes out of the wood lying by it
+// bed: how much less heat from outside a piece needs when it lies in deep embers
 // grow, from: past the first few pieces, how much hotter each bit of wood on the heap makes it. A big heap gets through its wood faster, so twice the wood lasts longer but never twice as long
-export const HEAP={at:2.1,over:1.2,dries:.6,most:500,grow:.2,from:3};
+export const HEAP={at:2.1,over:1.2,dries:.6,most:500,grow:.2,from:3,bed:1.4};
 const heft=f=>{let w=0;for(const k in f.bed)w+=(f.bed[k][0]+f.bed[k][1])*BURNS[k].hot;return w};
 // Embers covered over with their own ash. No flames: what wood is left goes slowly to embers, smallest first, and nothing is kept off by it. People come to it by keeping fires for long enough
 // from: the skill level. need: how deep the embers have to be, which a few sticks never manage. coal: the embers it keeps up while there is wood. rain: how much rain gets through the ash
 // slow: how much longer it all lasts, at the least, and what is added by practice and by embers of the best kind. full: the practice at which you can do it no better
 // keep: how good the embers of each fuel are for it, 0 to 1. Dense wood and fungus hold, thin stuff falls to ash. The order is real, the numbers are guesses, and the game never says which is best
-export const BANK={from:2,need:200,coal:150,rain:2,slow:1.5,skill:1.5,fuel:1.5,full:240,keep:{log:.8,stick:.35,twigs:.1,bark:.15,kindling:.1,punk:.75,knob:1,crust:.5,jelly:0}};
+export const BANK={from:2,need:200,coal:150,rain:2,slow:1.5,skill:1.5,fuel:1.5,full:240,keep:{log:.8,split:.8,stick:.35,twigs:.1,bark:.15,kindling:.1,punk:.75,knob:1,crust:.5,jelly:0}};
 const worth=k=>BURNS[k].secs?BURNS[k].secs*BURNS[k].hot/(HEAP.at-.5):BURNS[k].glow;
 export const bankable=f=>!f.bank&&f.coal>BANK.need;
 // bank on a fire is how many times longer than usual it lasts under the ash. done: your practice with fire
@@ -242,11 +248,12 @@ export const lasts=f=>{let s=0,g=0;for(const k in f.bed){const n=f.bed[k][0]+f.b
 export function burnStep(f,dt,air){if(f.bank){if(f.coal>0){let t=dt*(1+BANK.rain*air.rain);for(const k of Object.keys(f.bed).sort((a,b)=>BURNS[a].light-BURNS[b].light)){const q=f.bed[k],n=q[0]+q[1],each=worth(k)*f.bank,gone=Math.min(n,t/each);t-=gone*each;if(n-gone<.004)delete f.bed[k];else{f.bed[k]=[n-gone,0];break}}
       f.coal=Math.max(Object.keys(f.bed).length?Math.min(f.coal,BANK.coal):0,f.coal-dt/f.bank*(1+BANK.rain*air.rain))}if(!(f.coal>0))f.bank=0;return 0}
   const big=flame(f);f.srcT=Math.max(0,(f.srcT||0)-dt);const h=(big+coalHeat(f.coal)*(f.blow>0?1.7:1)+(f.srcT>0?f.src:0))*(1-.3*air.wind*(big<1?1:0))*(1-.35*air.rain);if(f.blow>0)f.blow-=dt;
+  /* wood lying right in deep embers takes heat straight from them, so a log put on a good bed catches by itself */const bedded=HEAP.bed*Math.min(1,Math.max(0,((f.coal||0)-60)/100));
   const damp=air.damp*(1-HEAP.dries*Math.min(1,(f.coal||0)/150)),needs=B=>B.light*(1+1.5*damp*B.damp);let full=HEAP.at+HEAP.grow*Math.max(0,heft(f)-HEAP.from);for(const k in f.bed)if(f.bed[k][0]>.02&&BURNS[k].secs)full=Math.max(full,needs(BURNS[k])*HEAP.over);
-  for(const k in f.bed){const q=f.bed[k],B=BURNS[k],need=needs(B);
+  for(const k in f.bed){const q=f.bed[k],B=BURNS[k],need=needs(B)-(B.secs?bedded*(1-.35*air.rain):0);
     if(q[1]>0){const n=Math.max(1,q[1]),gone=Math.min(q[1],B.secs?dt*n/B.secs*(1+.8*air.wind*B.wind+1.4*air.rain*(big>1.5?.4:1)):q[1]);q[1]-=gone;const add=gone*B.glow;/* hold: how good the embers are, going by everything they came from */if(add>0)f.hold=((f.hold??BANK.keep.stick)*(f.coal||0)+(BANK.keep[k]||0)*add)/((f.coal||0)+add);f.coal=Math.min(HEAP.most,(f.coal||0)+gone*B.glow)}
     // what only smoulders waits until there is room for its embers
-    if(q[0]>0&&h>=need&&(B.secs?h<full:(f.coal||0)<=HEAP.most-B.glow)){const c=Math.min(q[0],dt/B.slow*Math.min(1,.25+2*(h/need-1))*Math.max(1,q[0]));q[0]-=c;q[1]+=c}
+    if(q[0]>0&&h>=need&&(B.secs?h<full:(f.coal||0)<=HEAP.most-B.glow)){const c=Math.min(q[0],dt/B.slow*Math.min(1,.25+2*(h/Math.max(.1,need)-1))*Math.max(1,q[0]));q[0]-=c;q[1]+=c}
     if(q[0]<.02&&q[1]<.004){delete f.bed[k]}}
   // embers last under a fire that is still burning, and fade once they're on their own
   f.coal=Math.max(0,(f.coal||0)-dt*(big>.25?.25:1)*(1+3*air.rain)*(1+.5*air.wind));return flame(f)}
@@ -301,8 +308,14 @@ export const foodName=p=>isNut(p)?'Roasted '+THINGS[p.from].n:isGrub(p)?'Grubs':
 // What each kind eats is in humans.js. Seeds and shoots are found by eye from close by. Meat is found by smell, further off the older it is and the better the nose.
 // The distances are guesses, in metres. Living scavengers find a carcass from far further, but the smell of a piece this size soon thins out
 export const GREENS=[...Object.keys(SEEDS),'soakseed','shoot','fibre','cup','badcup'];
+// a stash. It is a basket with a g: 1 is a frame of sticks, 2 a hole in the ground under a big stone. holds: how many things. dig: what it takes to make the one into the other, out of your bag or the stash itself. The numbers are guesses
+// toHand: what stays on you when you put everything in
+export const STASH={holds:[0,150,600],dig:{stone:10,stick:2},secs:24,toHand:['knife','axe','spear','hardspear','bonespear','tuskspear','bigspear','torch','embers','bowl','rope','firesticks','made','mask','cape','cloak','coat']};
+export const roomIn=q=>STASH.holds[q.g]-Object.values(q.bag).reduce((a,n)=>a+n,0);
 // what you can put down besides that. Nobody eats it, and it lies there until somebody picks it up
-export const STUFF=['stick','log','stone','flint','bone','tusk','twigs','bark'];
+// STOKE: when you come back to a fire that is still alive, you build it up from the wood lying by it until it should last this many seconds, or there are this many pieces on it
+export const STOKE={secs:1200,most:14};
+export const STUFF=['stick','log','split','stone','flint','bone','tusk','twigs','bark'];
 const seedy=k=>k in SEEDS||k==='soakseed';
 const fungal=k=>k==='cup'||k==='badcup';
 export const eats=(food='',p)=>fungal(p.k)||STUFF.includes(p.k)?false:isNut(p)?/seed|anything/.test(food):p.k?seedy(p.k)?/seed|anything/.test(food):/plant|anything/.test(food):isBug(p)?/grub|insect|bug|anything/.test(food):/meat|scrap|anything|carr/.test(food);

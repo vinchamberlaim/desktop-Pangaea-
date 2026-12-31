@@ -26,6 +26,10 @@ assert(wet.flames<=dry.flames*1.02);assert(wet.left.log===undefined||wet.left.lo
 assert(fire({stick:1}).flames>100);assert(burn({log:2}).flames<1);assert(fire({stick:3},{air:POUR,torch:.35}).flames<5);
 // a finished chimney makes the same wood last longer
 assert(fire({stick:3,log:2},{slow:.6}).flames>fire({stick:3,log:2}).flames*1.4);
+// anyone can keep a fire in: a log put on good embers catches by itself, dry or damp, but not on the last few
+const onto=(k,coal,air=DRY)=>burn({[k]:1},{coal,torch:0,air});for(const k of['log','split','stick']){assert(onto(k,200).flames>R.BURNS[k].secs*.8,k+' on good embers');assert(onto(k,220,WET).flames>R.BURNS[k].secs*.7,k+' on good embers on a damp day')}assert(onto('log',60).flames<1);
+// what a fire of six sticks leaves is enough for a log a minute after the flames die, and then for another, and so on
+{const f={bed:{fibre:[1,0],twigs:[2,0],stick:[6,0]},coal:0,src:.7,srcT:5};let s=0,n=0,out=0;for(;s<6000;s+=.1){const h=R.burnStep(f,.1,DRY);if(s>60&&h<.02&&!R.unlit(f)){if((out+=.1)>40&&n<5){f.bed.log=[1,0];n++;out=0}}else if(h>.02)out=0}assert(n===5&&!f.bed.log,'five logs, one after another')}
 // covered with ash: no flames, longer the more practice you have and the better the embers, and it flames again when raked open
 const settled=wood=>{const f={bed:{fibre:[1,0],twigs:[2,0]},coal:0,src:.7,srcT:5};for(const k in wood)f.bed[k]=[wood[k],0];let s=0;for(;s<1500&&!R.bankable(f);s+=.1)R.burnStep(f,.1,DRY);return s<1500?f:null},run=(f,air=DRY)=>{let s=0;for(;s<8e4&&(f.coal>8||R.flame(f)>.02);s+=.1){const b=f.bank,h=R.burnStep(f,.1,air);if(b)assert.equal(h,0)}return s};
 assert.equal(settled({stick:3}),null,'a few sticks never make embers deep enough');

@@ -25,7 +25,7 @@ export function chance({trips=0,dance=0,others=0,fire=0,wall=0,mask=0,bones=0,be
 export function outcome(o,have,r=random){if(r()<chance(o)){const L=[['idea',have.idea?6:0],['place',have.place?2.5:0],['brave',2.5],['journey',3]];let q=r()*L.reduce((s,l)=>s+l[1],0);for(const[k,w]of L)if((q-=w)<0)return k;return'brave'}
   return r()<.1+(o.hurt?.2:0)+(o.dark&&!o.others?.15:0)?'bad':''}
 // Everything this person has the things, the tools and the skill for, and has never done: [name, the pieces, how much skill it asks]. lv: skill levels
-const DULL=['twigs','heap'];
+const DULL=['twigs','heap','split'];
 export function inspire(bag,lv,done){const L=[],seen=new Set;
   for(const r of MAKE){if(DULL.includes(r.k)||done[r.k]||seen.has(r.k)||lacking(r,bag)||r.without&&bag[r.without]||r.with&&!bag[r.with]||bag[r.k]>=THINGS[r.k]?.cap)continue;const S=Object.entries({art:r.art||0,fire:r.tend||0,...r.skill});if(!S.every(([k,n])=>(lv[k]||0)>=n))continue;seen.add(r.k);L.push([r.k,[...Object.keys(r.need),...Object.keys(r.have)],S.reduce((s,[,n])=>s+n,0)])}
   if(!done.rub&&bag.firesticks&&bag.tinder&&(lv.fire||0)>=RUB.from)L.push(['rub',['firesticks','tinder'],2]);

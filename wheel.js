@@ -19,7 +19,7 @@ I.bowl='M3 10h18c0 5-3.500 9-9 9s-9-4-9-9zM7 6.500c1.500-1.500 3 1.500 4.500 0s3
 I.cup=I.badcup='M4 9c0-2 16-2 16 0 0 5-3 7-6 8v4h-4v-4c-3-1-6-3-6-8zM4 9c0 2 16 2 16 0';
 I.mask='M5 4c4-2 10-2 14 0 1 8-2 15-7 17-5-2-8-9-7-17zM8 9.500l3 1M16 9.500l-3 1M12 10v4M9 16.500h6M9 3L8 0M12 2.500V0M15 3l1-3';
 I.dance='M12 2.500a2 2 0 1 0 .1 0M12 7l1 7M12 8.500L7 8 5 3M12 8.500l5-1 2-5M13 14l-4 3 1 4M13 14l4 2 3-1';
-I.gum=I.resin;I.grease=I.oil=I.tallow;
+I.split='M4 8h11l4 3v6H4zM4 8l4 3h11M8 11v6';I.gum=I.resin;I.grease=I.oil=I.tallow;
 export const pics=I;
 export const icon=k=>{const s=document.createElementNS(NS,'svg'),p=document.createElementNS(NS,'path');s.setAttribute('viewBox','0 0 24 24');s.setAttribute('aria-hidden','true');p.setAttribute('d',I[k]||I.here);s.append(p);return s};
 // how long a press is a hold, and how far to slide before it points at something, in pixels
