@@ -2,7 +2,7 @@
 // Runs boats.js on a pretend lake with a sloping shore: building one, pushing it out, getting in, paddling, landing, tipping over, filling up, and two people in one.
 import {mkdtempSync,writeFileSync,readFileSync,readdirSync} from 'node:fs';import {tmpdir} from 'node:os';import {join} from 'node:path';import {fileURLToPath,pathToFileURL} from 'node:url';import assert from 'node:assert/strict';
 const home=fileURLToPath(new URL('..',import.meta.url)),t=mkdtempSync(join(tmpdir(),'boats-'));writeFileSync(join(t,'package.json'),'{"type":"module"}');for(const f of readdirSync(home).filter(f=>f.endsWith('.js')))writeFileSync(join(t,f),readFileSync(join(home,f),'utf8').replace(/\?v=\d+/g,''));
-const load=f=>import(pathToFileURL(join(t,f)).href),{BOATS,HULLS,AFLOAT,laden,drags,WATERS,boating,power,tipped,deepOf,seep,sealOf}=await load('boats.js'),R=await load('rules.js'),A=await load('aloud.js');
+const load=f=>import(pathToFileURL(join(t,f)).href),{BOATS,HULLS,AFLOAT,cargoKg,WATERS,boating,power,tipped,deepOf,seep,sealOf}=await load('boats.js'),R=await load('rules.js'),A=await load('aloud.js');
 const M=1/22,U=22,{hypot,sin,cos,PI,abs}=Math;
 const V=()=>({x:0,y:0,z:0,set(x,y,z){this.x=x;this.y=y;this.z=z;return this}});
 // dry land where x is below 0, and from there the bed falls away to the right, to 4 metres. land: another shore further out
@@ -17,7 +17,7 @@ function lake({wind=0,gust=0,wide=1e9,iced=()=>false}={}){const live=new Map,D={
   const opt=re=>B.options(e).find(o=>re.test(o.n)),press=re=>{const o=opt(re);assert(o,re+' not in '+B.options(e).map(o=>o.n));o.f();if(S.now){const f=S.now;S.now=null;f()}};
   return{B,D,S,e,G,run,opt,press,build:(k,x=-.12)=>B.place(k,{x,z:0,a:-PI/2})}}
 // what they are made of exists, and each is offered and drawn
-for(const K of BOATS){for(const k in K.gives)assert(R.THINGS[k],k);if(K.k!=='dugout'){const r=R.MAKE.find(r=>r.k===K.k);assert(r?.put,K.k);for(const k in r.need)assert(R.THINGS[k]);/* taking it apart never gives more than went in */for(const k in K.gives)assert(R.MAKE.filter(q=>q.k===K.k).every(q=>K.gives[k]<=(q.need[k]||0)||k==='rawhide'),K.k+' '+k)}}
+for(const K of BOATS){for(const k in K.gives)assert(R.THINGS[k],k);if(K.k!=='dugout'&&!K.bare){const r=R.MAKE.find(r=>r.k===K.k);assert(r?.put,K.k);for(const k in r.need)assert(R.THINGS[k]);/* taking it apart never gives more than went in */for(const k in K.gives)assert(R.MAKE.filter(q=>q.k===K.k).every(q=>K.gives[k]<=(q.need[k]||0)||k==='rawhide'),K.k+' '+k)}}
 assert(R.SKILLS.boat&&R.KILOS.paddle&&R.THINGS.paddle.cap===1);
 for(const n of['Push it out','Carry the boat','Carry the float','Climb on','Climb out','Turn it over','Put it down','Let go of it','Hollow it out','Burn it out','Start a dugout','Seal it with resin','Seal it with fat','Carve a paddle','Tie a paddle together','Take it apart','Get in with Sam',...R.MAKE.filter(r=>HULLS.includes(r.k)).map(r=>r.do)])assert(A.deedOf(n).length,n+' has no picture');
 // each is worth having for something: the raft is steadiest, the dugout fastest, the wicker one turns quickest, stems need no tools
@@ -56,10 +56,10 @@ for(const k of AFLOAT){const W=lake({gust:.2}),o=W.build(k,1);o.s=1;W.e.x=1;W.B.
 // getting out leaves him beside it, and stopping half way leaves nothing behind
 {const W=lake(),o=W.build('raft',1);W.e.x=1;W.B.board(o);W.run(1);W.press(/^Climb out/);assert(!W.e.boat&&!o.r&&hypot(W.e.x-o.x,W.e.z-o.z)*U<3);W.B.board(o);W.B.stop();assert(!W.e.boat&&!W.B.on);const Q=lake(),c=Q.build('coracle');Q.e.x=-.1;Q.press(/^Carry/);Q.B.stop();assert(!Q.B.haul&&!c.c&&hypot(c.x-Q.e.x,c.z-Q.e.z)*U<2)}
 // the sled: it takes the heavy things, trails behind, slows you by what is on it, stays out of the water, and is emptied at home
-{const W=lake(),G=W.G,D=W.D;let home=0;const got={};Object.assign(G,{kilos:R.KILOS,goods:()=>['log','stone'].map(k=>[k,D.bag[k]||0]).filter(q=>q[1]>0),heap(){},home:()=>home,stow:(k,n)=>{got[k]=(got[k]||0)+n;return n}});
-  W.e.x=-1;const o=W.B.place('sled',{x:-1,z:-.05,a:0});assert.deepEqual(o.bag,{});D.bag.log=4;const q=W.opt(/^Load the sled/);assert(q.auto,'he loads it himself');W.press(/^Load the sled/);assert(o.bag.log===4&&!D.bag.log);assert(!W.B.options(W.e).some(a=>/^Load/.test(a.n)),'and then he is done');
-  D.bag.log=90;W.press(/^Load the sled/);assert(laden(o,R.KILOS)<=1&&D.bag.log>0,'it is full');assert(drags(1)<drags(.2)&&drags(1,1)>drags(1));D.bag.log=0;
-  assert(!W.B.options(W.e).some(a=>/Climb|Push|Carry|apart/.test(a.n)));W.press(/^Pull the sled/);assert(W.B.haul===o&&W.B.pace()<.6);W.e.yaw=0;for(let i=0;i<60;i++){W.e.z-=.004;W.e.v=.04;W.B.step(.1,W.e)}const d=hypot(o.x-W.e.x,o.z-W.e.z)*U;assert(d>1&&d<1.6&&o.z>W.e.z,'it trails behind: '+d);
+{const W=lake(),G=W.G,D=W.D;let home=0;const got={};Object.assign(G,{kilos:R.KILOS,pull:()=>R.steadyKg(1,0),stowFood(){},goods:()=>['log','stone'].map(k=>[k,D.bag[k]||0]).filter(q=>q[1]>0),heap(){},home:()=>home,stow:(k,n)=>{got[k]=(got[k]||0)+n;return n}});
+  W.e.x=-1;const o=W.B.place('sled',{x:-1,z:-.05,a:0});assert.deepEqual(o.bag,{});D.bag.log=4;const q=W.opt(/^Load the sled/);assert(q.low);W.press(/^Load the sled/);assert(o.bag.log===4&&!D.bag.log);assert(!W.B.options(W.e).some(a=>/^Load/.test(a.n)),'and then he is done');
+  D.bag.log=90;W.press(/^Load the sled/);const kg=cargoKg(o);assert(kg>150&&kg<250&&D.bag.log>0,'it is full at what he can pull: '+kg);D.bag.log=0;
+  assert(!W.B.options(W.e).some(a=>/Climb|Push|Carry|apart/.test(a.n)));W.press(/^Pull the sled/);assert(W.B.haul===o);W.e.yaw=0;for(let i=0;i<60;i++){W.e.z-=.004;W.e.v=.04;W.B.step(.1,W.e)}const d=hypot(o.x-W.e.x,o.z-W.e.z)*U;assert(d>1&&d<1.6&&o.z>W.e.z,'it trails behind: '+d);assert(abs(W.B.tug-(kg+10)*R.DRAG.sled)<8,'he feels a share of it: '+W.B.tug);
   W.e.v=0;home=2;const u=W.opt(/^Unload the sled/);assert(u.auto);W.press(/^Unload/);assert(got.log>4&&!Object.keys(o.bag).length);
   for(let i=0;i<900&&W.B.haul;i++){W.e.x+=.004;W.e.v=.04;W.B.step(.1,W.e)}assert(!W.B.haul&&o.x*U<1.5&&!W.B.floats(o),'not into the lake');const j=o.x;for(let i=0;i<50;i++)W.B.world(.1);assert.equal(o.x,j)}
 console.log('Rafts, stem floats, wicker boats and dugouts all go as they should');

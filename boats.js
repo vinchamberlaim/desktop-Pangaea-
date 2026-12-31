@@ -2,7 +2,7 @@
 // camp.js calls boating() once with what it needs to know about the world. life.js hands over the walking while ME.boat is set: sail() moves the boat and you with it.
 // What rests on something real: hide over a woven frame (coracles, bull boats) is light enough to carry on your back, spins at every stroke and has to be greased or it lets water in. Bundles of stems float because of the air in them, and soak it up, so they sit lower by the hour.
 // Dugouts were burnt and scraped hollow, and are fast and straight but roll. A raft can't be tipped over, and is slow and heavy. The oldest boat ever found is a dugout. All the numbers are guesses. Nobody was there in the Triassic to build any of them.
-import {knack,takeOff,TREE} from './rules.js?v=1870300000';
+import {knack,takeOff,TREE,DRAG,tugOf,laden} from './rules.js?v=1870300000';
 const {sin,cos,PI,hypot,min,max,abs,random,atan2,floor,round}=Math,U=22,M=1/U,clamp=(v,a=0,b=1)=>min(b,max(a,v)),lerp=(a,b,t)=>a+(b-a)*t,wrap=a=>atan2(sin(a),cos(a));
 // long, wide, floor: metres, floor being how high you sit or stand above its lowest point. draft: how deep it lies. speed: metres a second with a paddle, for a beginner. hands: how much of that without one. turn: radians a second. quick: how soon it answers
 // spin: how much each stroke swings it round. sway: how much waves, a sharp turn and a sudden movement tip it. At 1 it goes over. wind: how far the wind carries it. seats. pace: how fast you walk with it. back: you carry it on your back
@@ -11,11 +11,12 @@ export const BOATS=[
   {k:'float',n:'float',long:2.7,wide:.95,floor:.4,draft:.24,speed:.8,hands:.75,turn:1.2,quick:1.4,spin:0,sway:[.5,.2,.35],wind:.08,seats:1,pace:.8,back:1,gives:{fibre:8}},
   {k:'coracle',n:'wicker boat',long:1.45,wide:1.3,floor:.22,draft:.15,speed:1.15,hands:.4,turn:2.6,quick:2,spin:.9,sway:[.6,.15,.55],wind:.22,seats:1,pace:.85,back:1,gives:{stick:6,rawhide:1}},
   {k:'dugout',n:'dugout',long:4.8,wide:.78,floor:.3,draft:.23,speed:2.2,hands:.35,turn:.6,quick:.6,spin:.05,sway:[.55,.55,.45],wind:.05,seats:2,pace:.28,back:0,gives:{split:4}},
-  // not a boat at all, but it is made, dragged, left and found again like one. land: it never floats, and is pulled along behind on a strap. holds: kilos
-  {k:'sled',n:'sled',long:1.7,wide:.85,floor:.2,draft:9,speed:0,hands:0,turn:1,quick:1,spin:0,sway:[0,0,0],wind:0,seats:1,pace:.92,back:0,land:1,holds:200,gives:{bigbone:2,stick:4}}];
-// how much of what it holds is on it by weight, 0 to 1, and how fast you get along with that behind you
-export const laden=(o,kilos,K=BOATS[o.k])=>{let s=0;for(const k in o.bag||{})s+=(kilos[k]||.15)*o.bag[k];return s/K.holds};
-export const drags=(full,strong=0)=>.92-.45*min(1,full)*(1-.5*strong);
+  // not a boat at all, but it is made, dragged, left and found again like one. land: it never floats, and is pulled along behind on a strap. own: what it weighs, in kilos. What goes on it is a store like any other, but it goes by weight: as much as he is strong enough to pull
+  {k:'sled',n:'sled',long:1.7,wide:.85,floor:.2,draft:9,speed:0,hands:0,turn:1,quick:1,spin:0,sway:[0,0,0],wind:0,seats:1,pace:.92,back:0,land:1,own:10,gives:{bigbone:2,stick:4}},
+  // and nothing under it at all: what he has by the end and pulls over the ground. bare: it is only there while he has hold of it
+  {k:'drag',n:'load',long:1.5,wide:.7,floor:.1,draft:9,speed:0,hands:0,turn:1,quick:1,spin:0,sway:[0,0,0],wind:0,seats:1,pace:.92,back:0,land:1,bare:1,own:0,gives:{}}];
+// what is on it, in kilos. How fast you get along with it behind you comes out of the one sum for all weight, strain in rules.js
+export const cargoKg=o=>laden(o.bag||{},o.food||[]);
 export const HULLS=BOATS.map(b=>b.k),AFLOAT=BOATS.filter(b=>!b.land).map(b=>b.k);
 export const WATERS={
   leak:75,sealed:2600,   // seconds for a hide boat with nothing rubbed into it to fill, and for what you rub in to wear off
@@ -39,7 +40,7 @@ export function seep(o,dt,waves=0){const K=BOATS[o.k];if(K.k==='float'){o.t=min(
 
 export function boating(G){
   const {ht,hw,wl}=G,D=()=>G.data(),L_=()=>D().boats,kind=o=>BOATS[o.k],deep=(x,z)=>-hw(x,z)*U,lv=()=>G.level();
-  let haul=null,launch=0,hop=null,v=0,w=0,ph=0,tip=0,over=0,jolt=0,push=0,busy_='',went=0,far=9,drops=0;const at_=(o,d,s=0)=>[o.x+(-sin(o.a)*d+cos(o.a)*s)*M,o.z+(-cos(o.a)*d-sin(o.a)*s)*M];
+  let haul=null,tug=0,launch=0,hop=null,v=0,w=0,ph=0,tip=0,over=0,jolt=0,push=0,busy_='',went=0,far=9,drops=0;const at_=(o,d,s=0)=>[o.x+(-sin(o.a)*d+cos(o.a)*s)*M,o.z+(-cos(o.a)*d-sin(o.a)*s)*M];
   const floats=o=>o.g>=1&&deep(o.x,o.z)>deepOf(o)+.05&&!G.iced(o.x,o.z);
   // who has it: you, a friend, or nobody. A number left over from somebody who has gone counts for nothing
   const mine=o=>G.me()?.boat===o&&!G.me().pass||haul===o,rider=o=>o.r?G.crew().find(p=>p.n===o.r&&hypot(p.x-o.x,p.z-o.z)<14*M)||null:null,held=o=>mine(o)||!!rider(o);
@@ -47,8 +48,8 @@ export function boating(G){
   const gap=(o,x,z)=>{const K=kind(o),X=(x-o.x)*U,Z=(z-o.z)*U,u=-X*sin(o.a)-Z*cos(o.a),s=X*cos(o.a)-Z*sin(o.a);return hypot(max(0,abs(u)-K.long/2),max(0,abs(s)-K.wide/2))};
 
   /* ---------------- how it looks where it lies ---------------- */
-  const look=o=>kind(o).land?'sled':kind(o).k+(o.k===3?min(4,floor(o.g*4+1e-6)):o.k===2&&o.s>.05?1:'');
-  function show(o){const k=look(o),q=kind(o).land?k+JSON.stringify(o.bag||{}):k,m=G.live.get(o);if(m&&m.userData.look===q){pose(o,0);return}G.hide(o);const n=G.show(o,k);n.rotation.order='YXZ';n.userData.look=q;if(kind(o).land)G.heap(n,o.bag||{});pose(o,0)}
+  const look=o=>kind(o).land?kind(o).k:kind(o).k+(o.k===3?min(4,floor(o.g*4+1e-6)):o.k===2&&o.s>.05?1:'');
+  function show(o){const k=look(o),q=kind(o).land?k+JSON.stringify(o.bag||{})+(o.food?.length||0):k,m=G.live.get(o);if(m&&m.userData.look===q){pose(o,0);return}G.hide(o);const n=G.show(o,k);n.rotation.order='YXZ';n.userData.look=q;if(kind(o).land)G.heap(n,o,kind(o).bare?.12:0);pose(o,0)}
   let clock=0;const bob=o=>{const r=rough(o.x,o.z);return[sin(clock*1.3+o.x*70)*(.012+.07*r),sin(clock*1.05+o.z*60)*(.012+.09*r)*(o.k?1:.5),sin(clock*.9+o.x*50)*(.01+.07*r)*(o.k?1:.5)]};
   // waves are for open water, and need a wind
   const rough=(x,z)=>clamp((G.gust(x,z)-.3)*1.25)*clamp((deep(x,z)-.4)/2.5);
@@ -107,36 +108,41 @@ export function boating(G){
   const shock=k=>{jolt=min(1.6,jolt+k)};
 
   /* ---------------- on land ---------------- */
-  const drop=(say=1)=>{const o=haul;if(!o)return;haul=null;o.c=0;o.r=0;const K=kind(o),e=G.me();if(K.back&&e){const p=[e.x-sin(e.yaw)*(K.long/2+.45)*M,e.z-cos(e.yaw)*(K.long/2+.45)*M],q=G.solid(...p,.015,.3)||G.blocks(e.x,e.z,...p,e.y)?[e.x,e.z]:p;o.x=q[0];o.z=q[1];o.a=e.yaw}o.m=1;show(o);if(say)G.touch();G.save()};
+  const gone=o=>{const i=L_().indexOf(o);if(i>=0)L_().splice(i,1);G.hide(o)};
+  // how hard it pulls on him, in kilos: by its weight, what it slides on, and whether the ground goes up or down
+  const pulls=(o,e)=>{const K=kind(o),d=max(.4,hypot(e.x-o.x,e.z-o.z)*U);return tugOf(cargoKg(o)+K.own,K.bare?DRAG.bare:DRAG.sled,(ht(e.x,e.z)-ht(o.x,o.z))*U/d)};
+  function drag(bag){const e=G.me();if(!e||haul||!able(e))return;const d=(BOATS.at(-1).long/2+.5)*M,o=place('drag',{x:e.x+sin(e.yaw)*d,z:e.z+cos(e.yaw)*d,a:e.yaw},bag);take(o);tug=haul?pulls(o,e):0}
+  const drop=(say=1)=>{const o=haul;if(!o)return;haul=null;tug=0;o.c=0;o.r=0;const K=kind(o),e=G.me();if(K.bare){gone(o);for(const k in o.bag)G.spill(k,o.x,o.z,o.bag[k]);if(say)G.touch();G.save();return}if(K.back&&e){const p=[e.x-sin(e.yaw)*(K.long/2+.45)*M,e.z-cos(e.yaw)*(K.long/2+.45)*M],q=G.solid(...p,.015,.3)||G.blocks(e.x,e.z,...p,e.y)?[e.x,e.z]:p;o.x=q[0];o.z=q[1];o.a=e.yaw}o.m=1;show(o);if(say)G.touch();G.save()};
   function take(o){if(!L_().includes(o)||held(o)||!able(G.me())||G.hands()<2)return;haul=o;launch=0;o.r=G.myN();o.c=1;o.m=0;o.w=0;G.gest(kind(o).back?'lift':'tug',.8);G.touch()}
   function hauling(dt,e){const o=haul,K=kind(o);if(!L_().includes(o)){haul=null;return}if(!able(e)||!G.sound_legs()||(e.red||0)>.6)return drop();const d=K.long/2+.5;
-    if(K.land){
+    if(K.land){tug=lerp(tug,pulls(o,e),min(1,dt*3));
       // it trails behind on its strap, so it cuts the corners
-      const X=e.x-o.x,Z=e.z-o.z,far=hypot(X,Z)*U;if(far>d+1.2||deep(e.x,e.z)>.5)return drop();if(far>d){const a=atan2(-X,-Z),x=e.x+sin(a)*d*M,z=e.z+cos(a)*d*M,t=G.solid(x,z,K.wide*.3*M,.3);if(!(t&&hypot(t.x-x,t.z-z)<hypot(t.x-o.x,t.z-o.z))&&G.inside(x,z)&&deep(x,z)<.35&&!G.blocks(o.x,o.z,x,z,ht(x,z))){o.x=x;o.z=z;o.a=wrap(o.a+wrap(a-o.a)*min(1,dt*6));if((went+=e.v*dt*U)>10){went=0;G.practise('strong',.3+.5*full(o));G.practise('fit',.15)}}if((drops-=dt)<0&&e.v>.004){drops=.8;G.sound('dig',1.5,.35,[o.x,ht(o.x,o.z),o.z])}}
+      const X=e.x-o.x,Z=e.z-o.z,far=hypot(X,Z)*U;if(far>d+1.2||deep(e.x,e.z)>.5)return drop();if(far>d){const a=atan2(-X,-Z),x=e.x+sin(a)*d*M,z=e.z+cos(a)*d*M,t=G.solid(x,z,K.wide*.3*M,.3);if(!(t&&hypot(t.x-x,t.z-z)<hypot(t.x-o.x,t.z-o.z))&&G.inside(x,z)&&deep(x,z)<.35&&!G.blocks(o.x,o.z,x,z,ht(x,z))){o.x=x;o.z=z;o.a=wrap(o.a+wrap(a-o.a)*min(1,dt*6));if((went+=e.v*dt*U)>10){went=0;G.practise('strong',.2+tug/100);G.practise('fit',.15)}}if((drops-=dt)<0&&e.v>.004){drops=.8;G.sound('dig',1.5,.35,[o.x,ht(o.x,o.z),o.z])}}
     }else if(K.back){o.x=e.x;o.z=e.z;o.a=e.yaw}else{if(e.v>.004){const a=wrap(o.a+clamp(wrap(e.yaw-o.a),-1.1*dt,1.1*dt)),x=e.x-sin(a)*d*M,z=e.z-cos(a)*d*M,t=G.solid(x,z,K.wide*.3*M,.3);if(!(t&&hypot(t.x-x,t.z-z)<hypot(t.x-o.x,t.z-o.z))&&G.inside(x,z)&&!G.iced(x,z)){o.x=x;o.z=z;o.a=a}else if(hypot(o.x-e.x,o.z-e.z)*U>d+.9)return drop();if((drops-=dt)<0){drops=.7;G.sound(deep(o.x,o.z)>.05?'splash':'dig',1.2,.5,[o.x,ht(o.x,o.z),o.z]);G.practise('strong',.08)}}}
     if(K.land){launch=0;pose(o,dt);return}
     // once there is enough water under it he gets in by himself
     const[x,z]=K.back?[e.x-sin(e.yaw)*d*M,e.z-cos(e.yaw)*d*M]:[o.x,o.z],wet=deep(e.x,e.z);if(deep(x,z)>deepOf(o)+.12&&wet>.3&&!G.iced(x,z)&&!G.solid(x,z,K.wide*.3*M,.3)){if((launch+=dt)>.25){if(K.back){o.x=x;o.z=z;o.a=e.yaw}haul=null;o.c=0;board(o)}}else launch=0;pose(o,dt)}
   const near=e=>{let g=null,bd=WATERS.reach;for(const o of L_()){const d=gap(o,e.x,e.z);if(d<bd){bd=d;g=o}}return g};
   function carve(o,hot){const there=()=>L_().includes(o)&&o.g<1;G.act(hot?'Burning it out':'Hollowing it out',WATERS.chip,hot?'whittle:hold:=>scrape:axe':'hit:hew:axe',()=>{const e=G.me();if(!e||!there()||!D().bag.axe||hot&&!G.flaming())return;o.g=min(1,o.g+WATERS.chip/WATERS.hollow*(hot?WATERS.burnt:1)*(1+.4*knack(G.building())));if(o.g>.999)o.g=1;G.practise('boat',.5);G.practise('strong',.2);G.practiseBuild(.5);show(o);G.touch();G.save();if(o.g<1&&e.v<.02&&gap(o,e.x,e.z)<WATERS.reach)carve(o,hot&&G.flaming())})}
-  const full=o=>laden(o,G.kilos);
-  // what goes on a sled is what weighs something and isn't wanted in the hand. Out in the country he loads it by himself, and by a stash he puts it all in there by himself
-  function cargo(o){const L=[],home=G.home(o),there=()=>L_().includes(o)&&(!held(o)||haul===o),fits=()=>{o.bag??={};return G.goods().map(([k,n])=>[k,min(n,floor((1-full(o))*kind(o).holds/(G.kilos[k]||.15)))]).filter(q=>q[1]>0)},has=()=>Object.keys(o.bag||{}).length>0;
-    if(fits().length)L.push({n:'Load the sled',now:1,...(home?{low:1}:{auto:1}),f:()=>G.act('',1.8,'grab:stow',()=>{if(!there())return;for(const[k,n]of fits()){G.use(k,n);o.bag[k]=(o.bag[k]||0)+n}G.sound('knock',1,.6,[o.x,ht(o.x,o.z),o.z]);show(o);G.touch();G.save()})});
-    if(has())L.push({n:'Unload the sled',...(home?{now:1}:{low:1}),...(home>1?{auto:1}:{}),f:()=>G.act('',2.4,'grab:stow',()=>{if(!there())return;const was=JSON.stringify(o.bag);for(const k in o.bag){const n=G.stow(k,o.bag[k],o.x,o.z);if((o.bag[k]-=n)<=0)delete o.bag[k]}if(JSON.stringify(o.bag)===was)G.got('There’s no room for it here');show(o);G.touch();G.save()})});return L}
+  // how many more kilos he could still pull at a steady walk, on the flat
+  const spare=o=>max(0,G.pull()/DRAG.sled-kind(o).own-cargoKg(o));
+  // Coming back to it he puts what he carries on it, as in a stash (unload in camp.js), and by a stash he puts it all in there by himself. Loading by hand is only for what weighs something
+  function cargo(o){const L=[],home=G.home(o),there=()=>L_().includes(o)&&(!held(o)||haul===o),fits=()=>{o.bag??={};return G.goods().map(([k,n])=>[k,min(n,floor(spare(o)/(G.kilos[k]||.15)))]).filter(q=>q[1]>0)},has=()=>Object.keys(o.bag||{}).length>0||o.food?.length>0;
+    if(!kind(o).bare&&fits().length)L.push({n:'Load the sled',low:1,f:()=>G.act('',1.8,'grab:stow',()=>{if(!there())return;for(const[k,n]of fits()){G.use(k,n);o.bag[k]=(o.bag[k]||0)+n}G.sound('knock',1,.6,[o.x,ht(o.x,o.z),o.z]);show(o);G.touch();G.save()})});
+    if(has()&&(home||!kind(o).bare))L.push({n:kind(o).bare?'Put the load away':'Unload the sled',...(home?{now:1}:{low:1}),...(home>1?{auto:1}:{}),f:()=>G.act('',2.4,'grab:stow',()=>{if(!there())return;const all=()=>JSON.stringify(o.bag)+(o.food?.length||0),was=all();for(const k in o.bag){const n=G.stow(k,o.bag[k],o.x,o.z);if((o.bag[k]-=n)<=0)delete o.bag[k]}if(o.food?.length)G.stowFood(o.food,o.x,o.z);if(all()===was)G.got('There’s no room for it here');if(kind(o).bare&&!has()){if(haul===o){haul=null;tug=0}gone(o)}else show(o);G.touch();G.save()})});return L}
   // riding, or beside one
   function options(e){if(e.boat){if(hop)return[];return[{n:'Climb out',go:1,low:1,f:out}]}
     if(haul)return[...(kind(haul).land&&e.v<.01?cargo(haul):[]),{n:kind(haul).back?'Put it down':'Let go of it',go:1,now:1,f:()=>drop()}];if(!able(e))return[];const o=near(e);if(!o)return[];const K=kind(o),L=[],there=()=>L_().includes(o)&&!held(o),p=rider(o),B=G.kit();
     if(p)return K.seats>1&&!o.c?[{n:'Get in with '+(p.name||'them'),first:1,now:1,go:1,f:()=>board(o)}]:[];
     if(o.g<1){if(B.axe){if(D().held==='torch'&&G.flaming())L.push({n:'Burn it out',now:1,w:'torch',f:()=>carve(o,1)});L.push({n:'Hollow it out',now:1,f:()=>carve(o,0)})}return L}
     if(o.u){L.push({n:'Turn it over',first:1,now:1,go:1,f:()=>G.act('',2.2,'grab:lift',()=>{if(!there()||!o.u)return;o.u=0;o.w=0;G.wash(o.x,o.z,.7);show(o);G.touch()})});return L}
-    if(K.land){L.push(...cargo(o));if(G.sound_legs()&&G.hands()>1)L.push({n:'Pull the sled',now:1,f:()=>take(o)})}
+    if(K.land){L.push(...cargo(o));if(G.sound_legs()&&G.hands()>1)L.push({n:K.bare?'Drag the load':'Pull the sled',now:1,f:()=>take(o)})}
     const s=K.k==='coracle'&&!(o.s>.45)&&sealOf(B);if(s)L.push({n:'Seal it with '+(s==='resin'||s==='gum'?'resin':'fat'),now:1,auto:1,f:()=>G.act('Sealing it',4,'mud:smear:'+s,()=>{if(!there()||!(G.kit()[s]>0))return;G.use(s);o.s=SEALS[s];show(o);G.practise('boat',.5);G.touch()})});
     if(floats(o))L.push({n:'Climb on',first:1,now:1,go:1,f:()=>board(o)});else if(!K.land&&G.sound_legs()&&G.hands()>1)L.push({n:K.back?'Carry the '+(K.k==='float'?'float':'boat'):'Push it out',now:1,f:()=>take(o)});
-    if(!floats(o)&&G.still()>2&&!Object.keys(o.bag||{}).length)L.push({n:'Take it apart',low:1,f:()=>G.act('Taking it apart',5,'mud:tug',()=>{if(!there())return;L_().splice(L_().indexOf(o),1);G.hide(o);for(const k in K.gives)for(let i=0;i<K.gives[k];i++)if(!G.give(k))G.spill(k,o.x,o.z);G.touch();G.save()})});return L}
+    if(!K.bare&&!floats(o)&&G.still()>2&&!Object.keys(o.bag||{}).length&&!o.food?.length)L.push({n:'Take it apart',low:1,f:()=>G.act('Taking it apart',5,'mud:tug',()=>{if(!there())return;L_().splice(L_().indexOf(o),1);G.hide(o);for(const k in K.gives)for(let i=0;i<K.gives[k];i++)if(!G.give(k))G.spill(k,o.x,o.z);G.touch();G.save()})});return L}
   // is there water near enough to be worth it? he only thinks of it by the water
   const shore=e=>{for(const d of[3,7,WATERS.shore])for(let i=0;i<10;i++){const a=i*PI/5,x=e.x+sin(a)*d*M,z=e.z+cos(a)*d*M;if(G.inside(x,z)&&deep(x,z)>.35)return true}return false};
-  const place=(k,q)=>{const o={x:q.x,z:q.z,a:q.a,k:max(0,HULLS.indexOf(k)),g:1,s:0,w:0,t:0,u:0,m:1,r:0,c:0};if(kind(o).land)o.bag={};L_().push(o);show(o);if(kind(o).land)G.practiseBuild(2);else G.practise('boat',4);G.touch();return o};
+  const place=(k,q,bag={})=>{const o={x:q.x,z:q.z,a:q.a,k:max(0,HULLS.indexOf(k)),g:1,s:0,w:0,t:0,u:0,m:1,r:0,c:0};if(kind(o).land)o.bag=bag;if(kind(o).own)o.food=[];L_().push(o);show(o);if(kind(o).bare);else if(kind(o).land)G.practiseBuild(2);else G.practise('boat',4);G.touch();return o};
   // a felled trunk still in one piece becomes the start of a dugout
   const hull=BOATS.find(b=>b.k==='dugout').long,trunk=f=>f.dn&&f.n>0&&!f.k&&!(f.b>0)&&L_().length<80&&!!takeOff(f,hull,TREE.hull);
   // it takes the thick end. The rest of the trunk stays there, to be cut into logs
@@ -156,14 +162,16 @@ export function boating(G){
   /* ---------------- shared with friends ----------------
      Whoever sits in it, or has hold of it, says where it is, every couple of metres. In between it is drawn under them */
   const keeps=['a','k','g','s','w','t','u','m','r','c'],q=(v,n)=>floor((v||0)*n+1e-6);
-  const sig=o=>[o.k,round(o.x*U/2),round(o.z*U/2),q(o.g,5),o.s>.05?1:0,q(o.w,3),q(o.t,4),o.u||0,o.m||0,o.r||0,o.c||0,o.r?0:round((o.a||0)*3),o.bag?JSON.stringify(o.bag):''].join('.');
+  const sig=o=>[o.k,round(o.x*U/2),round(o.z*U/2),q(o.g,5),o.s>.05?1:0,q(o.w,3),q(o.t,4),o.u||0,o.m||0,o.r||0,o.c||0,o.r?0:round((o.a||0)*3),o.bag?JSON.stringify(o.bag)+(o.food?.map(p=>p.from+p.c+(p.s||''))||''):''].join('.');
   const sane=d=>{d.k=clamp(floor(d.k||0),0,BOATS.length-1);for(const n of['g','s','w','t'])d[n]=clamp(d[n]||0);for(const n of['u','m','c'])d[n]=d[n]?1:0;d.r=max(0,floor(d.r||0));d.a=wrap(d.a||0);return d};
   // word about the one you are in. If two of you got in at the same moment, one of you is the passenger
-  const clash=(o,d)=>{sane(d);const n=G.myN(),e=G.me();if(!d.r||d.r===n||!(d.r<n)||!G.crew().some(p=>p.n===d.r))return;if(haul===o){haul=null}else if(kind(o).seats>1)e.pass=1;else leave(...overboard());for(const k of['x','z',...keeps])o[k]=d[k]??o[k];if(d.bag)o.bag=d.bag};
+  const clash=(o,d)=>{sane(d);const n=G.myN(),e=G.me();if(!d.r||d.r===n||!(d.r<n)||!G.crew().some(p=>p.n===d.r))return;if(haul===o){haul=null}else if(kind(o).seats>1)e.pass=1;else leave(...overboard());for(const k of['x','z',...keeps])o[k]=d[k]??o[k];if(d.bag)o.bag=d.bag;if(d.food)o.food=d.food};
+  // the sleds, which are stores to put things in and take them out of. One a friend is pulling is left alone
+  const sleds=()=>L_().filter(o=>{if(!kind(o).own||o.g<1||!o.bag||o.r&&o.r!==G.myN()&&rider(o))return false;o.food??=[];return true});
   // how the view tips, over and forward
   const lean=calm=>{const e=G.me(),o=e?.boat;if(!o||hop)return null;const[,p,r]=bob(o),k=calm?.25:1;return[(r*.8+(e.pass?0:roll()*.8))*k,p*.5*k]};
   return{keeps,sig,sane,clash,yours:mine,lean,options,step,world,sail,stop,show,stops,shore,place,trunk,hull,begin,shock,board,out,capsize,rider,take,floats,gap,rough,seat,
-    of:n=>L_().find(o=>o.r===n&&!o.c&&rider(o)?.n===n)||null,get arms(){return hop?'':busy_},get beat(){return ph},get roll(){return G.me()?.boat?roll():0},get on(){return!!G.me()?.boat},get haul(){return haul},get tip(){return tip},get speed(){return v},pace:()=>!haul?1:kind(haul).land?drags(full(haul),knack(G.strong())):kind(haul).pace*(1+.5*knack(G.strong())),get towing(){return haul?kind(haul).land?'draw':kind(haul).back?'shoulder':'heave':''}}}
+    of:n=>L_().find(o=>o.r===n&&!o.c&&rider(o)?.n===n)||null,get arms(){return hop?'':busy_},get beat(){return ph},get roll(){return G.me()?.boat?roll():0},get on(){return!!G.me()?.boat},get haul(){return haul},get tug(){return haul?tug:0},drag,spare,sleds,get tip(){return tip},get speed(){return v},pace:()=>!haul?1:kind(haul).land?kind(haul).pace:kind(haul).pace*(1+.5*knack(G.strong())),get towing(){return haul?kind(haul).land?'draw':kind(haul).back?'shoulder':'heave':''}}}
 const WADE_=.055;
 
 // what each looks like, in metres. The bow points away from you, to -z, and the lowest point is at 0
@@ -189,7 +197,9 @@ export const shapes=({T,paint,fuse,rod,lump})=>{const BARK='#5f4631',PALE='#b08d
     for(const s of[-1,1]){L.push(tube([[s*.34,.06,.8],[s*.34,.05,.2],[s*.34,.05,-.5],[s*.33,.12,-.8],[s*.31,.27,-.95]],.05,P));L.push(paint(new T.SphereGeometry(.07,8,6).translate(s*.34,.07,.82),'#cbbd98',.12));L.push(rod(1.5,.024).rotateX(PI/2).translate(s*.36,.32,.02));for(const z of[-.55,.05,.65])L.push(rod(.24,.02).translate(s*.35,.2,z))}
     for(let i=0;i<8;i++)L.push(rod(.84,.026).rotateZ(PI/2).translate(0,.13+.008*sin(i*5),-.62+i*.19));for(const s of[-1,1])for(const z of[-.55,.05,.65])L.push(ring(.055,.012,CORD).rotateY(PI/2).translate(s*.35,.13,z));
     for(const s of[-1,1])L.push(tube([[s*.31,.27,-.95],[s*.2,.24,-1.25],[0,.3,-1.5]],.012,CORD));return fuse(L)};
-  return{sled,raft:()=>{const L=[];for(let i=0;i<4;i++){const x=(i-1.5)*.42,l=3.2+.18*sin(i*4),z=.08*cos(i*3);L.push(paint(new T.CylinderGeometry(.18,.205,l,10).rotateX(PI/2).translate(x,.2,z),i%2?BARK:'#6a4d33',.2));for(const s of[1,-1])L.push(paint(new T.CylinderGeometry(s>0?.182:.16,.17,.01,10).rotateX(PI/2).translate(x,.2,z+s*(l/2+.003)),PALE,.12))}
+  // the ends of the cord he pulls by
+  const drag=()=>fuse([-1,1].map(s=>paint(new T.TubeGeometry(new T.CatmullRomCurve3([[s*.25,.12,-.3],[s*.18,.2,-.9],[0,.34,-1.35]].map(p=>new T.Vector3(...p))),8,.012,5,false),CORD,.15)));
+  return{sled,drag,raft:()=>{const L=[];for(let i=0;i<4;i++){const x=(i-1.5)*.42,l=3.2+.18*sin(i*4),z=.08*cos(i*3);L.push(paint(new T.CylinderGeometry(.18,.205,l,10).rotateX(PI/2).translate(x,.2,z),i%2?BARK:'#6a4d33',.2));for(const s of[1,-1])L.push(paint(new T.CylinderGeometry(s>0?.182:.16,.17,.01,10).rotateX(PI/2).translate(x,.2,z+s*(l/2+.003)),PALE,.12))}
       for(const z of[-1.15,0,1.15]){L.push(rod(1.78,.042).rotateZ(PI/2).translate(0,.425,z));for(let i=0;i<4;i++)for(const s of[-.03,.03])L.push(ring(.215,.011,CORD).scale(1,1.12,1).translate((i-1.5)*.42,.215,z+s*1.9))}return fuse(L)},
     float:()=>{const L=[],bundle=(x,y,r,l,n)=>{for(let k=0;k<n;k++){const a=k/n*2*PI,q=r*.62,g=new T.CylinderGeometry(r*.42,r*.42,l,6,10).rotateX(PI/2).translate(x+cos(a)*q,y+sin(a)*q,0),p=g.attributes.position;for(let i=0;i<p.count;i++){const z=p.getZ(i),t=abs(z)/(l/2),f=1-.75*t**3;p.setX(i,x+(p.getX(i)-x)*f);p.setY(i,y+(p.getY(i)-y)*f+(z<0?.34:.16)*t**4)}g.computeVertexNormals();L.push(paint(g,STEM[k%3],.25))}for(const z of[-.95,-.5,0,.5,.95])L.push(ring(r*1.07*(1-.75*(abs(z)/(l/2))**3),.013,CORD).translate(x,y+(z<0?.34:.16)*(abs(z)/(l/2))**4,z))};bundle(-.25,.2,.21,2.7,9);bundle(.25,.2,.21,2.7,9);bundle(0,.27,.13,2.3,7);return fuse(L)},
     coracle:wicker(0),coracle1:wicker(1),...Object.fromEntries([0,1,2,3,4].map(i=>['dugout'+i,dug(i/4)])),dugout:dug(1),

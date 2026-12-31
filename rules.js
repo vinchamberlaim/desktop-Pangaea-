@@ -5,7 +5,7 @@
 import {SEEDS,isNut,kernelOf} from './grove.js?v=1870300000';
 import {SMOKE} from './winter.js?v=1870300000';
 /* ---------------- things ---------------- */
-// cap: the most you can carry. reach in metres. power: hit points a good hit takes off (a person has 100). point: the toughest hide it gets through (see toughness.js)
+// cap: 1 is a tool or something to wear, and one is all he makes. How much you can carry goes by weight alone (room_). reach in metres. power: hit points a good hit takes off (a person has 100). point: the toughest hide it gets through (see toughness.js)
 export const THINGS={
   stick:{n:'stick',many:'sticks',cap:20,back:860,reach:1.7,power:7,point:1,verb:'Hit'},
   stone:{n:'stone',many:'stones',cap:20,back:2880,power:25,point:1,verb:'Throw'},
@@ -274,15 +274,19 @@ export const padded=w=>1+.5*over(w)-.3*thin(w),stifled=(w,heat)=>1+.4*over(w)*he
 // Bones big enough to build with come off animals built heavily enough. from: how long each kind of animal has to be, in metres, before a leg bone is about as long as your arm. Two then, and each: how many more for every metre beyond that. Guesses
 export const BIGBONE={from:{sauro:3.5,saurq:4,rauiq:4,raui:4.2,thero:4.5,dicyno:2.4,phyto:5,aeto:3.5},each:1.2,most:10};
 // Marrow: only in the bones of something not long dead. food: what one bone is worth to you, want: how hungry he is before he cracks one by himself
-// With a pack on: how much more of each he can take, how many more pieces of food, and how much of the load he still feels
-export const PACK={room:{bone:8,bigbone:3,hide:2,bighide:1,rawhide:4,bigrawhide:2,stone:10,stick:10,fibre:10,flint:4,tallow:4,grease:4,oil:4,sinew:8,twigs:6,bark:4},food:8,feels:.75};
+// A hide pack on your back: how much of the load you still feel, as it sits close and leaves your hands free
+export const PACK={feels:.75};
 // A stone from a sling: how much faster and harder than from the hand, the seconds until the next, and how much wider it goes
 export const SLING={fast:1.6,hard:1.8,slow:1.6,wide:1.6};
 // A bone left in boiled water while it's hot: how hot it has to be, what a bowlful is worth, and how hungry he is when he does it by himself
 export const BROTH={hot:.6,food:.14,want:.75};
 export const MARROW={food:.16,want:.6,secs:3};
 export const bigBones=(plan,long)=>{const f=BIGBONE.from[plan];return!f||!(long>=f)?0:Math.min(BIGBONE.most,2+Math.floor((long-f)*BIGBONE.each))};
-export const KILOS={hidepack:1.5,sling:.15,waterskin:.5,stick:.6,paddle:1.2,stone:1.1,flint:.4,fibre:.1,knife:.3,axe:1.4,spear:1.2,hardspear:1.2,bonespear:1.3,tuskspear:1.6,bigspear:4.2,hide:3.5,bighide:8,rawhide:1.3,bigrawhide:3.6,cape:1.6,cloak:3.2,coat:13,sinew:.05,needle:.02,shirt:4,plated:19,leggings:2.6,shoes:.9,hood:1,toothband:.4,skullhat:1.6,clawneck:.3,beadneck:.2,bone:.8,bigbone:3.5,tusk:1.5,log:9,slab:24,split:3,rope:1.5,made:.9,torch:.7,red:.7,yellow:.7,grey:.7,white:.7,kindling:.4,twigs:.3,firesticks:.6,nut:.1,bowl:.2,cord:.1,gorge:.02,hook:.02,line:.15,rod:.8,net:.7,harpoon:2.4,castnet:2.6,gillnet:1.8,noose:.6,lure:.05,fishtrap:1.6,leister:1.3,mask:.5,drum:3.4,cup:.02,badcup:.02};
+export const KILOS={hidepack:1.5,sling:.15,waterskin:.5,stick:.6,paddle:1.2,stone:1.1,flint:.4,fibre:.1,knife:.3,axe:1.4,spear:1.2,hardspear:1.2,bonespear:1.3,tuskspear:1.6,bigspear:4.2,hide:3.5,bighide:8,rawhide:1.3,bigrawhide:3.6,cape:1.6,cloak:3.2,coat:13,sinew:.05,needle:.02,shirt:4,plated:19,leggings:2.6,shoes:.9,hood:1,toothband:.4,skullhat:1.6,clawneck:.3,beadneck:.2,bone:.8,bigbone:3.5,tusk:1.5,log:9,slab:24,split:3,rope:1.5,made:.9,torch:.7,red:.7,yellow:.7,grey:.7,white:.7,kindling:.4,twigs:.3,firesticks:.6,nut:.1,bowl:.2,cord:.1,gorge:.02,hook:.02,line:.15,rod:.8,net:.7,harpoon:2.4,castnet:2.6,gillnet:1.8,noose:.6,lure:.05,fishtrap:1.6,leister:1.3,mask:.5,drum:3.4,cup:.02,badcup:.02,beetle:.01,seed:.03,shoot:.03,redseed:.05,yellowseed:.04,soakseed:.04,charcoal:.1,blood:.2,green:.05,orange:.2,bone_black:.1,crimson:.05,plum:.05,tinder:.1,bark:.2,punk:.15,crust:.05,knob:.1,jelly:.1,resin:.15,gum:.15,tallow:.4,grease:.4,oil:.4,embers:.5};
+// a piece of food by what it is: a bug, a seed, something in a shell, or meat, which loses water as it cooks and most of it as it dries
+export const foodKg=p=>p.from===undefined?KILOS[p.k]??.15:isBug(p)?.03:isNut(p)?.1:p.diet==='bug'?.15:p.s===2?.3:p.c?.65:.8;
+// food: the pieces, or how many
+export const laden=(bag,food)=>{let k=typeof food==='number'?food*.8:food.reduce((s,p)=>s+foodKg(p),0);for(const q in bag)k+=(bag[q]||0)*(KILOS[q]??.15);return k};
 /* What is in a tree comes from its own size, h being its height in the game's units, and everything cut from it is taken off that. thick: radius at the foot for its height. taper: how much of that is gone at the top. wet, dry: kilos in a cubic metre
    of a live one and a dead one. notch: how much wood the axe turns to chips, as a share of the radius. boughs: what the branches weigh beside the trunk. goes: how many it takes to strip them all. log: seconds for each log. bark: how far in the bark goes. snap: how often a branch comes down while he chops. hull: metres a trunk must be across for a boat */
 export const TREE={thick:.03,taper:.72,wet:730,dry:480,notch:.8,boughs:.2,goes:16,log:4.5,bark:.2,snap:.12,hull:.28};
@@ -300,16 +304,24 @@ export function takeOff(o,long,least=0){const s=span(o),u=s.from+long;if(long>s.
 export const limbing=(o,b=o.b)=>{const kg=Math.min(b,Math.max(.9,boughKg(o.h,o.k)/TREE.goes+.05));return{kg,secs:1.2+kg/8,stick:Math.max(1,Math.round(kg*.7/KILOS.stick)),twigs:Math.round(kg*.3/KILOS.twigs)}};
 // trees felled before their size counted held six logs at most: the same share of them is left
 export const resize=o=>{if(o.dn&&o.b===undefined){o.n=o.n>0?Math.max(1,Math.min(logsIn(o.h,o.k),Math.round(o.n/Math.max(1,Math.min(6,Math.round(o.h*22*.55)))*logsIn(o.h,o.k)))):0;o.b=0}return o};
-export const laden=(bag,food)=>{let k=food*.8;for(const q in bag)k+=(bag[q]||0)*(KILOS[q]??.15);return k};
 // Strength and fitness have no top level. strain is the one sum behind it all: your weight and your load against your strength, 1 for an ordinary beginner with empty hands. Twice the weight at the same strength is twice the strain
 // bones: how much harder all of that comes down on your legs in a fall
 export const PERSON=60,total=(w,load)=>.7+.3*w+load/PERSON,strain=(w,load,strong)=>total(w,load)/(1+strong/50),bones=(w,load)=>Math.max(1,total(w,load));
 // Fitness is how much breath you have in all, and the more you have the sooner it comes back. What the game keeps is the share of it that's left, so a bigger tank empties more slowly
 export const tank=fit=>1+fit/50,
 // how much faster running and jumping wear you out
-  winded=(s,w,fit)=>Math.sqrt(s)*(1+.25*over(w)+.15*thin(w))/tank(fit);
+  winded=(s,w,fit)=>s*(1+.25*over(w)+.15*thin(w))/tank(fit);
 // how fast you run, against somebody ordinary with empty hands. Being weak for your weight slows you a good deal; being strong for it helps less and less, and so does being fit. The quickest hunters, at about 3.3 metres a second to your 2.8, stay ahead of all but the very best
-export const swift=(s,fit)=>s**(s>1?-.35:-.1)*(1+fit/50)**.05;
+// What you can hold up at all is where strain reaches LIFT: 120 kilos for a beginner, and about 200 (Vin) for somebody fit, at Strength 22. There is no other limit.
+// burden: how far along the way there you are, 0 with nothing on you and 1 when you can only just stagger. Everything below comes from it: 20 kilos you hardly notice, 45 is a soldier's march, 80 across the camp is hard work
+export const LIFT=3,burden=s=>Math.min(1.3,Math.max(0,(s-1)/(LIFT-1))),spareKg=(w,strong,feels=1)=>PERSON*(LIFT*(1+strong/50)-total(w,0))/feels,
+  swift=(s,fit)=>s**(s>1?-.35:-.1)*(1-.82*Math.min(1,burden(s)**1.2))*(1+fit/50)**.05,
+// the same at a walk, and how much of your breath comes back as you walk (Vin: the more you carry, the faster you get knackered). Below 0 it runs out, and you have to stop, or drag it
+  tread=s=>Math.max(.12,1-.75*burden(s)**1.6),easeOf=s=>1-2.4*burden(s)**2;
+// Dragging: how much of what lies behind you comes on you, on the flat: over bare ground, and on a sled. A slope adds as much as it rises, and takes off as much as it falls. of: what is worth a drag. least: kilos
+// steady: how far along the way to LIFT he still gets back as much breath as he spends at a walk. What a sled holds goes by that, so by his strength
+export const steadyKg=(w,strong,feels=1)=>PERSON*((1+.6*(LIFT-1))*(1+strong/50)-total(w,0))/feels;
+export const DRAG={bare:.6,sled:.35,of:['log','split','slab','bigbone','stone'],least:20,/* what he has on him besides, as he pulls */kit:10},tugOf=(kg,mu,rise=0)=>Math.max(0,kg*(mu+Math.min(.7,Math.max(-.7,rise))));
 // Climbing costs you all the time, and you get some of it back all the time, so somebody strong, light and practised enough can go on for as long as they like. need is how hard the handhold is
 // BREATH: what comes back each second, of 1. grips: how much of the cost goes on when you're only hanging there, from smooth rock to cracks, on a bare trunk, and with a rope round it
 export const BREATH=.03;
@@ -449,7 +461,7 @@ export const MUD=240,masked=m=>1-.83*Math.sqrt(m);
 /* ---------------- food ---------------- */
 // a piece of food: {from: which animal, diet: what that animal ate, f: 1 fresh to 0 rotten, c: 0 raw, 1 cooked, 2 burnt}
 // HUNGER: seconds a full stomach lasts, doing nothing much. STARVE: share of your hit points a second once it is empty. Going without food must always take clearly longer to kill than going without water, as it does in life, even running all day
-export const HUNGER=2400,STARVE=.0005,FOODCAP=12,BASKETCAP=24,COOK=26,BURN=62;
+export const HUNGER=2400,STARVE=.0005,/* what he takes by himself, and no limit on you */FOODCAP=12,BASKETCAP=24,COOK=26,BURN=62;
 const LASTS=[600,1500,3000];
 /* ---------------- keeping food ----------------
    Three ways round what gets at it: hung in a tree, dried, or in a hole with the beetles burnt out. None of them beats rot, bugs, thieves and wet all at once, and the game never says so.
@@ -518,9 +530,10 @@ export const GREENS=[...Object.keys(SEEDS),'soakseed','shoot','fibre','cup','bad
 // a stash. It is a basket with a g: 1 is a frame of sticks, 2 a hole in the ground under a big stone. holds: how many things, and food: how many pieces of food besides. dig: what it takes to make the one into the other, out of your bag or the stash itself. The numbers are guesses
 // toHand: what stays on you when you put everything in
 export const STASH={holds:[0,400,1500],food:[0,60,150],dig:{stone:10,stick:2},secs:24,toHand:['knife','axe','spear','hardspear','bonespear','tuskspear','bigspear','leister','harpoon','rod','line','lure','net','castnet','gillnet','noose','torch','embers','bowl','rope','firesticks','made','mask','drum','needle','cape','cloak','coat','shirt','plated','leggings','shoes','hood','toothband','skullhat','clawneck','beadneck']};
-// Tools and clothes: you make one of each, but can pick up spares, off a body for one. In the stash the spares go in and one stays on you
+// Tools and clothes: you make one of each, but can pick up spares, off a body for one (the numbers are for a kit, and no limit). In the stash the spares go in and one stays on you
 export const SPARE={hidepack:2,sling:2,waterskin:2,knife:3,axe:3,spear:5,hardspear:5,bonespear:3,tuskspear:3,bigspear:2,leister:3,harpoon:2,castnet:2,gillnet:3,noose:2,lure:3,rod:2,line:3,net:2,firesticks:2,rope:3,bowl:2,mask:2,drum:2,cape:2,cloak:2,coat:2,shirt:2,plated:2,leggings:2,shoes:2,hood:2,toothband:2,skullhat:2,clawneck:2,beadneck:2};
-export const most=k=>SPARE[k]||THINGS[k].cap;
+// the things there can only be one of, as they burn while he has them
+export const ONLY=['torch','embers'];
 // Spears are the one thing he carries spares of (Vin: at least five), so that a throw that misses doesn't leave him without. of: the ones that are thrown, best first: plain wood. Those with a point of bone or tusk lashed on, the heavy one and the pronged one stay in his hands (Vin: some are for throwing and some aren't, and the bone one isn't), and he has one of each
 export const ARMS={most:5,of:['hardspear','spear']};
 export const arms=bag=>ARMS.of.reduce((n,k)=>n+(bag[k]||0),0),
@@ -629,7 +642,7 @@ export const sameBag=(a,b)=>[...new Set([...Object.keys(a),...Object.keys(b)])].
 export const foodKey=p=>typeof p==='string'?p:(p.from||p.k)+'.'+(p.c||0)+(p.s||'');
 export function bothFood(was,now,mine){const left=[...was],add=[],out=[...mine];for(const p of now){const i=left.indexOf(foodKey(p));i<0?add.push(p):left.splice(i,1)}for(const k of left){const i=out.findIndex(p=>foodKey(p)===k);if(i>=0)out.splice(i,1)}return[...out,...add]}
 export const kitTools=['knife','axe','firesticks','bowl','waterskin','needle'];
-export const CHORES={turn:2,gather:{stick:3,stone:4,flint:2,fibre:6,bone:1,tusk:1},aside:{stick:3,fibre:5},bait:3,chilly:.25,ember:.35,scoop:{stick:6,stone:4,flint:2,fibre:6},arm:1,again:90,splits:6,carry:{stick:3,stone:3,fibre:5,flint:1,tinder:1,kindling:1},camp:6,near:4,tidy:6,laid:20,wait:2.5,soon:1.2,next:.7,eat:.5,starving:.25,cooks:3,gets:6,passing:2,late:44,putby:20,reach:12,keeps:3,low:120,swift:.88,hides:2,sinew:6,racks:3};
+export const CHORES={turn:2,gather:{stick:3,stone:4,flint:2,fibre:6,bone:1,tusk:1},aside:{stick:3,fibre:5},bait:3,chilly:.25,ember:.35,scoop:{stick:6,stone:4,flint:2,fibre:6},arm:1,again:90,splits:6,carry:{stick:3,stone:3,fibre:5,flint:1,tinder:1,kindling:1},camp:6,near:4,tidy:6,laid:20,wait:2.5,soon:1.2,next:.7,eat:.5,starving:.25,cooks:3,gets:6,passing:2,late:44,putby:20,reach:12,keeps:3,low:120,swift:.76,hides:2,sinew:6,racks:3};
 // the tools he makes for himself at camp when he has what they take, best first
 export const TOOLS=['knife','axe','bowl','tuskspear','bonespear','spear','needle','rod','line','waterskin'];
 // The clothes he sews for himself, one for each part of him that has nothing on it. What slows you down, takes a lot of hide or is only to look at is up to you, and comes up at your fire once you have what it takes
