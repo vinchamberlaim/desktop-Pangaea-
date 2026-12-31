@@ -6,7 +6,7 @@
 //  crocodiles come to splashing; heavy animals are hurt far worse by a fall than light ones (Haldane, "On Being the Right Size", 1926);
 //  people have driven herds over drops for thousands of years, as at Head-Smashed-In in Canada.
 // The distances, chances and speeds are guesses made to fit that. No one can know how these animals took to a shouting person.
-import {SNOW} from './winter.js?v=1859300000';
+import {SNOW} from './winter.js?v=1860300000';
 const {sin,cos,PI,hypot,min,max,abs,random,floor,atan2}=Math,U=22,M=1/U,clamp=(v,a=0,b=1)=>min(b,max(a,v)),lerp=(a,b,t)=>a+(b-a)*t,rnd=(a,b)=>a+random()*(b-a),wrap=a=>atan2(sin(a),cos(a));
 // how loud your feet are, by what is on them. Only bare feet for now: hide shoes and wooden soles belong with clothing
 export const FEET={bare:1};
@@ -31,11 +31,15 @@ export function stalk(G){
 
   /* ---------------- fish ---------------- */
   // k: how badly it is scared, 0 to 1
-  function spook(b,x,z,k){const now=G.now();if(!b.sc)b.back=b.back||[b.x,b.z];const s=b.sc;b.br=0;b.sc={x,z,k:max(k,s?s.k*.7:0),t:now+1+2.6*k,n:s?s.n:random()*.12};if(!s){b.to=null;b.stuck=0}}
+  function spook(b,x,z,k){const now=G.now();if(!b.sc)b.back=b.back||[b.x,b.z];const s=b.sc;b.br=0;b.sc={x,z,k:max(k,s?s.k*.7:0),t:now+1+2.6*k,n:s?s.n:random()*.12,burst:s?.burst||0};if(!s){b.to=null;b.stuck=0}}
+  // one that has been stabbed and isn't dead: it bursts away through the water, and leaves blood on it for a while. part: how much of its life that blow took
+  const GASH={burst:1.6,speed:3.4*M,secs:25,every:.5};
+  function gash(b,part){const e=me();if(e)spook(b,e.x,e.z,1);if(!b.sc)return;b.sc.burst=G.now()+GASH.burst;b.sc.n=0;b.puff=1;b.gash=max(b.gash||0,GASH.secs*clamp(.3+part));b.drip=0;G.wash(b.x,b.z,clamp(b.size*8,.3,1))}
+  function bleeds(b,dt){if(!(b.gash>0))return;b.gash-=dt;if((b.drip=(b.drip||0)-dt)>0)return;b.drip=GASH.every;G.blood(b.x,b.z);if(b.sc?.burst>G.now())G.wash(b.x,b.z,.3)}
   // everyone on foot. mates are your friends, and is empty when you play alone
   const mates=[],crew=()=>{const e=me();return e&&!e.dead?[e,...mates]:[]};
   // called for each fish near you, a few times a second
-  function fish(b,dt){const e=me(),H=HUMANS[b.id];if(!H||b.prey_||b.chaser)return;const now=G.now(),dp=-hw(e.x,e.z),wet=dp>.004&&!G.iced(e.x,e.z),go=clamp(e.v/.03,0,2),calm=min(1,(e.still||0)/8),d=max(0,hypot(b.x-e.x,b.z-e.z)-b.size*.3);
+  function fish(b,dt){bleeds(b,dt);const e=me(),H=HUMANS[b.id];if(!H||b.prey_||b.chaser)return;const now=G.now(),dp=-hw(e.x,e.z),wet=dp>.004&&!G.iced(e.x,e.z),go=clamp(e.v/.03,0,2),calm=min(1,(e.still||0)/8),d=max(0,hypot(b.x-e.x,b.z-e.z)-b.size*.3);
     const R=H.at*M*(1-.8*(b.tame||0))*ease(b)*(e.st==='sneak'?.62:1)*(wet?.32+.33*(1-calm)+.75*go:.22+.28*go);if(d>R||now<(b.brave||0))return;
     if(b.sc&&b.sc.t>now+.8)return;if(random()*100>H.awake[0]){b.brave=now+rnd(2,5);return}if(!G.take(b))return;spook(b,e.x,e.z,clamp(.25+.45*go+(wet?.1:0)))}
   // something hits the water
@@ -60,9 +64,9 @@ export function stalk(G){
         if(d0<.11&&random()<.16){const t=T.reduce((p,q)=>hypot(q.x-b.x,q.z-b.z)<hypot(p.x-b.x,p.z-b.z)?q:p),a=atan2(t.z-b.z,t.x-b.x);for(const o of[.35,-.35,.7,-.7,1,-1]){const x=b.x+cos(a+o)*.3,z=b.z+sin(a+o)*.3;if(b.ok(x,z)&&b.ok((x+b.x)/2,(z+b.z)/2)){best=[x,z];b.pin=0;s.n=.8;s.k=1;b.puff=max(b.puff,.6);break}}}
         else for(let i=0;i<10;i++){const x=(n?lerp(b.x,cx,.6):b.x)+rnd(-.03,.03),z=(n?lerp(b.z,cz,.6):b.z)+rnd(-.03,.03);if(b.ok(x,z)&&far(x,z)>d0*.8){best=[x,z];break}}}
       if(best)b.to=best;b.txt=b.pin?'Packed in tight with the others':'Darting away'}
-    const top=b.speed*(b.pin?1.1:(1.9+3*s.k*(.3+.7*b.puff)));
+    const burst=s.burst>now,top=max(burst?GASH.speed:0,b.speed*(b.pin?1.1:(1.9+3*s.k*(.3+.7*b.puff))));
     // it snaps round and goes. steer() alone would turn it like something out for a cruise
-    if(b.to){const a=wrap(atan2(-(b.to[1]-b.z),b.to[0]-b.x)-b.yaw);b.yaw+=clamp(a,-9*dt,9*dt);if(abs(a)<.9&&b.v<top)b.v=min(top,b.v+dt*(b.pin?.12:.55))}return top}
+    if(b.to){const a=wrap(atan2(-(b.to[1]-b.z),b.to[0]-b.x)-b.yaw);b.yaw+=clamp(a,-9*dt,9*dt);if(abs(a)<.9&&b.v<top)b.v=min(top,b.v+dt*(burst?.8:b.pin?.12:.55))}return top}
   // it was driven off from somewhere, all is quiet, and it works its way back
   // under ice, some come to a hole for the light and the air
   function drift(b){b.puff=min(1,(b.puff??1)+.15);
@@ -142,4 +146,4 @@ export function stalk(G){
     if(e.st==='loud'){e.yell=(e.yell??.3)-dt;if(e.yell<=0){if(e.air>.14){e.air-=.085;e.yell=rnd(1.5,2.2);shout();if(wet)G.splash()}else e.yell=.8}}
     // you learn it by getting near things that don't know you're there
     if(e.st==='sneak'&&(sec+=dt)>1){sec=0;if(G.nearL().some(b=>!b.dead&&!b.bad&&!b.met&&!b.mine&&!b.sc&&!(b.tame>.3)&&b.pose!=='sleep'&&b.size>.02&&HUMANS[b.id]&&hypot(b.x-e.x,b.z-e.z)<HUMANS[b.id].at*M*1.15))G.practise()}}
-  return{backOff,back,crew,mates,learn,ease,odds,sour,haunt,remember,keep,recall,mind,step,stride,cover,under,spook,fish,disturb,dart,drift,shout,drive,brink,tumble,cowed}}
+  return{backOff,back,crew,mates,learn,ease,odds,sour,haunt,remember,keep,recall,mind,step,stride,cover,under,spook,gash,fish,disturb,dart,drift,shout,drive,brink,tumble,cowed}}
