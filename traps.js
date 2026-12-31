@@ -68,26 +68,31 @@ export function traps(K){const {G,data,T,wor,mat,M_=M}=K,P=TRAP.pit,look=new Wea
   /* ---- what it looks like ---- */
   // a pit is made to fit the ground it is in, so that its edge lies on the slope
   function pitMesh(o){const n=6,h=P.half,d=depth(o)*U,L=[],full=min(1,(o.g||1)),sd=(o.x*977+o.z*613)%1,rn=(()=>{let i=0;return()=>{const v=sin((++i+sd)*127.1)*43758.5;return v-Math.floor(v)}})(),y0=raw(o.x,o.z),c=cos(o.a||0),s=sin(o.a||0),Y=(u,v)=>(raw(o.x+(u*c+v*s)*M,o.z+(-u*s+v*c)*M)-y0)*U,q=(a,b,e,f)=>L.push(...a,...b,...e,...a,...e,...f),C=[],col=(k,m)=>{const w=new T.Color(k);for(let i=0;i<6;i++){const j=m*(.86+.28*rn());C.push(w.r*j,w.g*j,w.b*j)}};
-    // sticks across it, level with the ground, and fern laid flat over them. n and m: how much of each is there so far
-    const flat=(g,u,y,v,a)=>g.scale(1,1,.12).rotateX(PI/2).rotateY(a).translate(u,y,v),cover=(n,m)=>{const G_=[];for(let i=0;i<n;i++)G_.push(K.rod(2.16,.018,'#6a4d33').rotateX(PI/2).translate(-h+.12+i*.22,.004,0));for(let i=0;i<m;i++){const u=(rn()*2-1)*(h+.08),v=(rn()*2-1)*(h+.08);G_.push(K.paint(flat(new T.ConeGeometry(.1,.55,4,1),u,.022+rn()*.012,v,rn()*6.3),['#59652f','#6b6636','#4b5729','#7a6f3f'][i%4],.3))}
-      if(o.c){// earth and litter strewn over it, thinning out past the edge, so that it is lost in the ground round it
-        for(let i=0;i<90;i++){const e=i%3===0,a=rn()*6.3,w=e?h+.05+rn()*.25:rn()*h,u=max(-h-.3,min(h+.3,cos(a)*w*1.2)),v=max(-h-.3,min(h+.3,sin(a)*w*1.2));G_.push(K.paint(new T.CylinderGeometry(.05+.13*rn(),.09+.16*rn(),.012,6).rotateY(rn()*3).translate(u,.012+.014*rn(),v),['#6b573c','#7a6545','#5d4c34','#6f6238'][i%4],.25))}
-        // a short peg at each corner with a twist of pale fibre round it, so that you and your friends know where it is. It means nothing to an animal
-        for(const[u,v]of[[-1.2,-1.2],[1.2,-1.2],[1.2,1.2],[-1.2,1.2]]){G_.push(K.rod(.42,.018,'#8a6a45').translate(u,.16,v),K.paint(new T.CylinderGeometry(.028,.028,.1,7).translate(u,.31,v),'#e2cf98',.15))}}
+    // Sticks across it, level with the ground, and fern laid flat over them. n and m: how much of each is there so far. Nothing stands up: covered, it is ordinary ground with fallen fern lying about on it
+    const frond=(u,y,v,a,l,k)=>{const V=[],I=[],ca=cos(a),sa=sin(a),J=9,pt=(x,z,h)=>{V.push(u+x*ca+z*sa,y+h,v-x*sa+z*ca);return V.length/3-1},tri=(a,b,c)=>I.push(a,b,c);
+        // a stalk with leaflets down both sides, longest a third of the way along
+        for(let j=0;j<J;j++){const t=j/J,z=t*l,w=l*.27*(t<.33?.45+t*1.67:1.5*(1-t)+.06),g=l*.075;for(const e of[-1,1]){const p=pt(0,z,0),q=pt(0,z+g,0),r=pt(e*w,z+g*1.7,-.004);e>0?tri(p,q,r):tri(p,r,q)}}
+        {const p=pt(-.007,-.06*l,0),q=pt(.007,-.06*l,0),r=pt(0,l,0);tri(p,r,q)}
+        const F=new Float32Array(I.length*3);I.forEach((i,n)=>{for(let c=0;c<3;c++)F[n*3+c]=V[i*3+c]});const G_=new T.BufferGeometry;G_.setAttribute('position',new T.BufferAttribute(F,3));G_.computeVertexNormals();return K.paint(G_,k,.12)},
+      LEAF=['#6f7a35','#8a8438','#5d6b30','#93803f','#7b7434'],
+      cover=(n,m)=>{const G_=[];for(let i=0;i<n;i++)G_.push(K.rod(2.16,.018,'#6a4d33').rotateX(PI/2).translate(-h+.12+i*.22,.004,0));
+        for(let i=0;i<m;i++){const w=o.c?h*(1.05+.45*rn()*rn()):h*.98,l=.5+.3*rn(),a=rn()*6.3,u=(rn()*2-1)*w-sin(a)*l/2,v=(rn()*2-1)*w-cos(a)*l/2;G_.push(frond(u,.014+rn()*.012,v,a,l,LEAF[Math.floor(rn()*5)]))}
+        // a flat pale stone at each corner, so that you and your friends know where it is. It means nothing to an animal
+        if(o.c)for(const[u,v]of[[-1.15,-1.15],[1.15,-1.15],[1.15,1.15],[-1.15,1.15]])G_.push(K.paint(new T.CylinderGeometry(.05,.075,.03,7).rotateY(rn()*3).translate(u,.012,v),'#cfc6ae',.12));
       // made flat, and then laid over the lie of the land
       const g=K.fuse(G_),p=g.attributes.position;for(let i=0;i<p.count;i++)p.setY(i,p.getY(i)+Y(p.getX(i),p.getZ(i)));return g};
     // loose earth round the hole: hardly higher than the ground, and ragged on the outside
     const edge=(p,m,k)=>{const j=Math.sin(p[0]*41.3+p[1]*17.9+sd*20)*.5+.5;return[p[0]*(m+k*j),p[1]*(m+k*j)]};
-    if(o.c)return cover(9,95);
+    if(o.c)return cover(0,34);
     for(const[ax,az,bx,bz]of[[-1,-1,1,-1],[1,-1,1,1],[1,1,-1,1],[-1,1,-1,-1]])for(let i=0;i<n;i++){const t=i/n,t2=(i+1)/n,A=[(ax+(bx-ax)*t)*h,(az+(bz-az)*t)*h],B=[(ax+(bx-ax)*t2)*h,(az+(bz-az)*t2)*h],ya=Y(...A),yb=Y(...B);
       // the side, darker the further down, and a thin skirt of loose earth round the top that hides where the ground was cut
-      for(let j=0;j<3;j++){const f=j/3,g=(j+1)/3,y=(a,w)=>a+(-d-a)*w;q([A[0],y(ya,f),A[1]],[A[0],y(ya,g),A[1]],[B[0],y(yb,g),B[1]],[B[0],y(yb,f),B[1]]);col('#6d5238',.95-.2*j)}
-      const r=.025*full;for(const[m1,h1,k1,m2,h2,k2]of[[1,.004,0,1.07,r,.04],[1.07,r,.04,1.16,-.02,.22]]){const a1=edge(A,m1,k1),b1=edge(B,m1,k1),a2=edge(A,m2,k2),b2=edge(B,m2,k2),z=(p,k)=>Y(...p)+k;q([a1[0],z(a1,h1),a1[1]],[b1[0],z(b1,h1),b1[1]],[b2[0],z(b2,h2),b2[1]],[a2[0],z(a2,h2),a2[1]]);col('#6b543a',.95)}}
-    q([-h,-d,-h],[-h,-d,h],[h,-d,h],[h,-d,-h]);col('#5a4430',.6);
-    // the heap it all goes on, to one side, which grows as you go down
-    {const k=Math.cbrt((o.g||1)/P.goes),R=.35+.85*k,H=.05+.42*k,cu=HEAP,ring=[1,.86,.66,.42,.18,0],top=[-.05,.12,.45,.8,.97,1],N=18,pt=(j,i)=>{const a=(i%N)/N*2*PI,r=R*ring[j]*(1+.1*sin(a*3+sd*9)+.07*sin(a*7+sd*30)),u=cu+r*cos(a)*.78,v=r*sin(a)*1.3;return[u,Y(u,v)+H*top[j]*(1+(j?.14*sin(a*2+j*2+sd*5):0)),v]};for(let j=0;j<5;j++)for(let i=0;i<N;i++){q(pt(j,i+1),pt(j,i),pt(j+1,i),pt(j+1,i+1));col('#6b543a',.92+.03*j)}}
+      for(let j=0;j<3;j++){const f=j/3,g=(j+1)/3,y=(a,w)=>a+(-d-a)*w;q([A[0],y(ya,f),A[1]],[A[0],y(ya,g),A[1]],[B[0],y(yb,g),B[1]],[B[0],y(yb,f),B[1]]);col('#6d5238',[.72,.42,.24][j])}
+      const r=.018*full;for(const[m1,h1,k1,m2,h2,k2]of[[1,.004,0,1.05,r,.12],[1.05,r,.12,1.12,-.02,.34]]){const a1=edge(A,m1,k1),b1=edge(B,m1,k1),a2=edge(A,m2,k2),b2=edge(B,m2,k2),z=(p,k)=>Y(...p)+k;q([a1[0],z(a1,h1),a1[1]],[b1[0],z(b1,h1),b1[1]],[b2[0],z(b2,h2),b2[1]],[a2[0],z(a2,h2),a2[1]]);col('#6b543a',.95)}}
+    q([-h,-d,-h],[-h,-d,h],[h,-d,h],[h,-d,-h]);col('#5a4430',.3);
+    // the heap it all goes on, to one side: low and round, growing as you go down, and used up again as the cover goes on
+    {const k=Math.cbrt((o.g||1)/P.goes),R=.35+.85*k,H=(.04+.24*k)*(1-.35*(o.l||0)/P.stick-.35*(o.f||0)/P.fibre),cu=HEAP,ring=[1,.86,.66,.42,.18,0],top=[-.06,.2,.55,.85,.98,1],N=18,pt=(j,i)=>{const a=(i%N)/N*2*PI,r=R*ring[j]*(1+.1*sin(a*3+sd*9)+.07*sin(a*7+sd*30)),u=cu+r*cos(a)*.78,v=r*sin(a)*1.3;return[u,Y(u,v)+H*top[j]*(1+(j?.14*sin(a*2+j*2+sd*5):0)),v]};for(let j=0;j<5;j++)for(let i=0;i<N;i++){q(pt(j,i+1),pt(j,i),pt(j+1,i),pt(j+1,i+1));col('#6b543a',.92+.03*j)}}
     const g=new T.BufferGeometry;g.setAttribute('position',new T.BufferAttribute(new Float32Array(L),3));g.setAttribute('color',new T.BufferAttribute(new Float32Array(C),3));g.computeVertexNormals();
-    if(!o.s&&!o.l)return g;const S=[g];if(o.l)S.push(cover(Math.ceil(9*o.l/P.stick),Math.ceil(95*(o.f||0)/P.fibre)));if(o.s)for(let i=0;i<12;i++)S.push(K.paint(new T.CylinderGeometry(.004,.026,.62,6).rotateX((rn()-.5)*.24).rotateZ((rn()-.5)*.24).translate(-.6+.4*(i%4)+(rn()-.5)*.12,-d+.27,-.55+.55*Math.floor(i/4)+(rn()-.5)*.12),i%2?'#c9a878':'#a98a5e',.15));return K.fuse(S)}
+    if(!o.s&&!o.l)return g;const S=[g];if(o.l)S.push(cover(Math.ceil(9*o.l/P.stick),Math.ceil(52*(o.f||0)/P.fibre)));if(o.s)for(let i=0;i<12;i++)S.push(K.paint(new T.CylinderGeometry(.004,.026,.62,6).rotateX((rn()-.5)*.24).rotateZ((rn()-.5)*.24).translate(-.6+.4*(i%4)+(rn()-.5)*.12,-d+.27,-.55+.55*Math.floor(i/4)+(rn()-.5)*.12),i%2?'#c9a878':'#a98a5e',.15));return K.fuse(S)}
   // a length of trench. Where another one runs into it there is no wall and no bank. The earth from it lies along one side
   function trenchMesh(o){const R=TRAP.trench,d=depth(o)*U,L=[],C=[],y0=raw(o.x,o.z),c=cos(o.a||0),s=sin(o.a||0),W=(u,v)=>[o.x+(u*c+v*s)*M,o.z+(-u*s+v*c)*M],Y=(u,v)=>(raw(...W(u,v))-y0)*U,sd=(o.x*977+o.z*613)%1,rn=(()=>{let i=0;return()=>{const v=sin((++i+sd)*127.1)*43758.5;return v-Math.floor(v)}})();
     const N=holes.filter(q=>q!==o&&!q.c&&hypot(q.x-o.x,q.z-o.z)<.24),other=(u,v)=>{const[x,z]=W(u,v);let k=0;for(const q of N)if(inPit(q,x,z,P.half-.02))k=max(k,depth(q)*U);return k};
@@ -254,7 +259,7 @@ export function traps(K){const {G,data,T,wor,mat,M_=M}=K,P=TRAP.pit,look=new Wea
   // Down in a pit there is one thing to do, and nobody needs hands for it to be offered
   function around(e){const o=at(e.x,e.z);if(!o||!steep(o))return[];return[{n:'Climb out',nh:1,first:1,f:()=>K.act('Climbing out',max(1.5,2.95*depth(o)*U)*(data().leg>0?2.5:1),'mud:clamber',()=>over(o))}]}
   // for walking: from inside, the sides stop you a little short of the wall, except in one that is hardly begun
-  // Nobody walks onto a cover they can see the pegs of, but running you may not stop in time
+  // Nobody walks onto a cover they can see the marker stones of, but running you may not stop in time
   const stops=(x,z,X,Z,run)=>{if(!run&&holes.some(o=>o.c&&inPit(o,X,Z,P.half+.15)&&!inPit(o,x,z,P.half+.15)))return true;if(!run&&!at(x,z)){const q=at(X,Z);if(q?.k===3&&steep(q))return true}
     // from inside, along it is open and the sides are not
     const o=at(x,z);if(!o||!steep(o))return false;const D=(x,z)=>{let k=9;for(const q of holes)if(!q.c&&steep(q)&&abs(q.x-x)<.14&&abs(q.z-z)<.14)k=min(k,off(q,x,z)+(q.k===3?.2:.28));return k},n=D(X,Z);return n>0&&n>D(x,z)},shallow=(x,z)=>{const o=at(x,z);return!!o&&!steep(o)};
