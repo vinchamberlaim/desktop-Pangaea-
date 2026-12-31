@@ -1,7 +1,7 @@
 // Run with: node tools/test-maim.mjs
 // Plays the rules for lasting injuries thousands of times, to see that they come out as meant, and that nothing odd from another phone or a save gets through.
 import {readFileSync,writeFileSync,mkdtempSync} from 'node:fs';import {tmpdir} from 'node:os';import {join} from 'node:path';import {pathToFileURL,fileURLToPath} from 'node:url';import assert from 'node:assert/strict';
-const t=mkdtempSync(join(tmpdir(),'maim-'));writeFileSync(join(t,'package.json'),'{"type":"module"}');for(const f of['maim.js','rules.js','grove.js','winter.js','remedy.js'])writeFileSync(join(t,f),readFileSync(fileURLToPath(new URL('../'+f,import.meta.url))));
+const t=mkdtempSync(join(tmpdir(),'maim-'));writeFileSync(join(t,'package.json'),'{"type":"module"}');for(const f of['maim.js','water.js','rules.js','grove.js','winter.js','remedy.js'])writeFileSync(join(t,f),readFileSync(fileURLToPath(new URL('../'+f,import.meta.url))));
 const X=await import(pathToFileURL(join(t,'maim.js')).href),N=20000,DAY=288,pc=v=>(100*v).toFixed(0)+'%';
 {const go=(t,b)=>{let k=0,p=0,n=0;for(let i=0;i<N;i++){const f=X.fate(t,b);if(f.where!=='neck')continue;n++;if(f.kill)k++;else if(f.neck>1)p++}return[k/n,p/(n-k)]},full=go(1,1),soon=go(.3,1),tough=go(1,1.4);console.log('Shaken by the neck: '+pc(full[0])+' die, and of the rest '+pc(full[1])+' are paralysed. Dropped early: '+pc(soon[0])+' die');
   assert(full[0]>.6&&full[0]<.85);assert(soon[0]<.25);assert(tough[0]<full[0])}
@@ -28,3 +28,5 @@ const Y=await import(pathToFileURL(join(t,'remedy.js')).href);for(const[i,q]of Y
   assert(a[0]<=b[0]&&a[1]<=b[1]);for(const c of['charcoal','red'])for(const s of Y.pictureOf(i,c)){assert.equal(s.p.length%2,0);for(const v of s.p)assert(v>=0&&v<=1000)}}
 assert.deepEqual(Y.CURES.map(q=>q.k),['resin','crust','fat','jelly','punk'],'new ones go on the end');
 console.log('Lasting injuries come out as meant');
+// the water carries a bad leg: less of a hindrance the deeper it is, least of all when swimming, and no different on land
+{const R=await import(pathToFileURL(join(t,'rules.js')).href);for(const k of[.45,.65,.8,1]){assert(Math.abs(R.buoyed(k)-k)<1e-9);const a=[R.buoyed(k,.5),R.buoyed(k,1),R.buoyed(k,1,true)];if(k<1)assert(k<a[0]&&a[0]<a[1]&&a[1]<a[2]&&a[2]<1);else assert(a.every(v=>v===1))}console.log('In a splint: on land '+pc(R.buoyed(.65))+', wading deep '+pc(R.buoyed(.65,1))+', swimming '+pc(R.buoyed(.65,1,true)))}

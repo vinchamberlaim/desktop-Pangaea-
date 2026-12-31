@@ -5,7 +5,8 @@
 // What is real: people did this very early. Somebody on Borneo had a lower leg taken off about 31,000 years ago and lived for years afterwards (Maloney and others, Nature 2022),
 // which took stone tools, a way to stop the bleeding, and somebody nursing them for a long time. Healed stumps are the ones we find. How many died of it nobody knows.
 // Guesses: every number, how these animals would take hold of a person, and that one can be shouted off what it has in its jaws. People have shouted big cats and bears off a friend.
-import {knack} from './rules.js?v=1861300000';
+import {knack} from './rules.js?v=1863300000';
+import {nibbled} from './water.js?v=1863300000';
 const {min,max,random,hypot,sin}=Math,DAY=288,U=22,M=1/U,clamp=(v,a=0,b=1)=>min(b,max(a,v));
 
 export const LIMB=['armL','armR','legL','legR'],WORD={armL:'left arm',armR:'right arm',legL:'left leg',legR:'right leg'};
@@ -49,7 +50,7 @@ export const debride=(o,l)=>{if(o.q>.05)o.q=max(.05,o.q-.12-.5*knack(l))};
 export const RESIN={clean:.45,keeps:.5,fights:.3,lasts:1.2*DAY};
 // One moment of it. b: fed, watered and resting, 0 to 1. Gives what has just happened: 'open' it is bleeding again, 'bad' it has gone bad, 'healed', or nothing
 export function stumpStep(o,dt,b,luck=random){o.fresh=max(0,o.fresh-dt/STUMP.fresh);o.r=max(0,(o.r||0)-dt/RESIN.lasts);const safe=clamp(o.good*min(1,o.fresh*2.5)),young=1-.7*o.heal;let was='';o.b=o.b>.02?o.b*Math.exp(-dt/STUMP.clot):0;
-  if(o.q>0){const f=.3*b.fed+.25*b.watered+.3*b.resting+.55*safe+RESIN.fights*(o.r||0);o.q=min(1,o.q+(f<1?(1-f)*dt/STUMP.sick:-(f-1)*dt/STUMP.mend*2.5));if(o.q<=0)o.q=0}
+  if(nibbled(o,dt)){}else if(o.q>0){const f=.3*b.fed+.25*b.watered+.3*b.resting+.55*safe+RESIN.fights*(o.r||0);o.q=min(1,o.q+(f<1?(1-f)*dt/STUMP.sick:-(f-1)*dt/STUMP.mend*2.5));if(o.q<=0)o.q=0}
   else{o.heal+=dt/STUMP.heal*(.45+.55*safe)*(.6+.4*min(b.fed,b.watered));if(luck()<STUMP.bad*(1-.88*safe)*(1-(1-RESIN.keeps)*(o.r>0?1:0))*young*dt/DAY){o.q=.06;was='bad'}}
   if(!was&&!(o.b>.1)&&luck()<STUMP.open*(1-.9*safe)*(1.4-.8*b.resting)*young*dt/DAY){o.b=.4;was='open'}
   if(o.heal>=1&&!o.q){o.s=3;o.b=0;return'healed'}return was}
@@ -66,7 +67,7 @@ export const ways=w=>({leg:clamp(+w?.leg||0),arm:clamp(+w?.arm||0)});
 export function maims(G){
   const D=()=>G.data(),lv=()=>G.skilled('mend'),st=k=>D().limb[k]?.s||0,good=k=>!st(k),hurts=G.hurts;let hold='',holdT=0,tow=null,towed=null,sure=0,sureOff='',sureT=0,sent=-1,sentT=0;
   const paralysed=()=>D().neck>1,part=k=>works(D().limb[k]),hands=()=>paralysed()?0:['armL','armR'].reduce((s,k)=>s+(good(k)?1:part(k)?.5:0),0),weak=()=>['legL','legR'].filter(part),lost=()=>['legL','legR'].filter(k=>st(k)&&!D().limb[k].peg&&!part(k)).length,pegs=()=>['legL','legR'].filter(k=>D().limb[k]?.peg).length;
-  const grounded=()=>paralysed()||lost()>1||lost()===1&&!(D().crutch===1&&hands()),lame=()=>lost()+pegs()+weak().length>0||!!tow,stride=()=>(grounded()?1:pace(lost(),pegs(),weak().map(k=>D().limb[k].u),D().crutch&&hands(),D().ways.leg))*(tow?.42:1)*(D().neck===1?.85:1);
+  const grounded=()=>paralysed()||lost()>1||lost()===1&&!(D().crutch===1&&hands()),lame=()=>lost()+pegs()+weak().length>0||!!tow,stride=(leg=k=>k)=>(grounded()?1:leg(pace(lost(),pegs(),weak().map(k=>D().limb[k].u),D().crutch&&hands(),D().ways.leg)))*(tow?.42:1)*(D().neck===1?.85:1);
   const open_=()=>LIMB.filter(k=>st(k)===2),bad=()=>open_().reduce((m,k)=>max(m,D().limb[k].q),0);
   function lose(k){const d=D();d.limb[k]=raw();d.cuts=d.cuts.filter(c=>c.l!==k);if(d.crutch&&!hands())d.crutch=0;if(!hands())d.held='';if(k[0]==='l')d.leg=d.splint=d.set=d.sprain=0;hold='';G.touch()}
   function mangle(k){if(st(k))return false;const d=D();d.limb[k]={s:1};G.cut(1,MANGLE.dirt,'bite',k);if(!hands())d.held='';G.touch();return true}
@@ -112,7 +113,7 @@ export function maims(G){
     if(!lost()&&!d.crutch&&pegs()+weak().length&&d.bag.stick)L.push({n:'Cut a stick to lean on',w:'stick',auto:1,f:()=>G.act('Trimming a stick',5,'whittle:whittle:knife:stick',()=>{if(!D().bag.stick||D().crutch)return;G.use('stick');D().crutch=2;G.touch()})});
     for(const k of['legL','legR'])if(st(k)===3&&!d.limb[k].peg&&d.bag.log&&d.bag.knife&&F()>=3){L.push({n:'Carve a wooden leg',w:'log',f:()=>G.act('Carving a leg',22,'whittle:whittle:knife:log>whittle:knife:split>tie:fibre:split',()=>{if(!D().bag.log||F()<3)return;G.use('log');G.use('fibre',3);D().limb[k].peg=1;G.touch();G.save()})});break}
     return L}
-  function others(){const d=D(),L=[];if(hands()<1||G.crawling())return L;if(tow){const p=G.crew().find(p=>p.n===tow.n);L.push({n:'Let go of '+(p?.name||'them'),w:'*',f:()=>{if(tow)G.send('aid',tow.n,'tow',0);tow=null}})}
+  function others(){const d=D(),L=[];if(hands()<1||G.crawling())return L;if(tow){const p=G.crew().find(p=>p.n===tow.n);L.push({n:'Let go of '+(p?.name||'them'),go:1,w:'*',f:()=>{if(tow)G.send('aid',tow.n,'tow',0);tow=null}})}
     for(const p of by(1.9).slice(0,2)){const m=p.maim,to=(...a)=>G.send('aid',p.n,...a),N=p.name;if(!tow&&down(p)&&(p.st!=='lame'||m?.neck>1))L.push({n:'Drag '+N,w:'*',f:()=>{tow={n:p.n,t:0}}});if(!m)continue;
       if(m.bleeds&&F())L.push({n:'Press on '+N+'’s wound and bind it',w:'*',first:3,auto:1,f:()=>G.act('Holding it shut',3,'whittle:press:fibre>bind:fibre',()=>{if(!near(p.n)||!F())return;G.use('fibre');to('press',1);G.practise('mend',4)})});
       if(m.sore&&F()>=STUMP.fibre&&water())L.push({n:'Clean and bind '+N+'’s wound',w:'*',f:()=>G.act('Cleaning it',slow(),'mud:wash>bind:fibre',()=>{if(!near(p.n)||F()<STUMP.fibre)return;const q=scoop();if(!q)return;G.use('fibre',STUMP.fibre);to('dress',r3(dressing(lv(),0,G.clean(q))),r3(q.g),q.salt?1:0);G.practise('mend',8)})});

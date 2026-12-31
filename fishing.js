@@ -2,9 +2,9 @@
 // camp.js calls fishing() once with what it needs to know about the world. The numbers are at the top. Nothing in here tells the player which way is best.
 // What rests on something real: straight bone gorges and basket traps are old, and so are stone walls that the falling tide leaves fish behind (one off Alaska is about 11,100 years old).
 // Fish coming to a light at night, and hiding under banks and stones, is how living ones behave. The times, chances and distances are all guesses.
-import {BIG} from './cast.js?v=1861300000';
-import {BARB} from './barbs.js?v=1861300000';
-import {ARMS,arms,nextSpear} from './rules.js?v=1861300000';
+import {BIG} from './cast.js?v=1863300000';
+import {BARB} from './barbs.js?v=1863300000';
+import {ARMS,arms,nextSpear} from './rules.js?v=1863300000';
 const {sin,cos,PI,hypot,min,max,abs,random,floor,exp,atan2,ceil}=Math,U=22,M=1/U,clamp=(v,a=0,b=1)=>min(b,max(a,v)),lerp=(a,b,t)=>a+(b-a)*t,rnd=(a,b)=>a+random()*(b-a),wrap=a=>atan2(sin(a),cos(a));
 export const FISHING={
   // your hands. reach in metres, longest: the longest fish you could hold on to. calm, scared: how often you get one that hasn't noticed you, and one that has
@@ -149,7 +149,9 @@ export function fishing(G){
   // somewhere in front of you deep enough, as far out as it will go
   function water(e,far,deep=.012,shallow=9){for(let d=far;d>.7;d-=.25){const[x,z]=fwd(e,d);if(!G.inside(x,z))continue;const p=G.pitAt(x,z,.02);if(p)return[p.x,p.z];const h=hw(x,z);if(h<-deep&&h>-shallow&&!G.iced(x,z))return[x,z]}return null}
   const lineG=()=>new T.BufferGeometry().setAttribute('position',new T.BufferAttribute(new Float32Array(9),3)),lineM=new T.LineBasicMaterial({color:'#b9aa80'}),again=c=>{const e=me();c.next=c.t+max(4,-Math.log(1-random()*.97)*meanBite(c.R,{lv:lv(),dim:G.dim(),stock:stockAt(c.x,c.z),seen:G.nearL().some(b=>live(b)&&hypot(b.x-c.x,b.z-c.z)<2.5*M)?1:0}))};
-  function throwIn(k){const e=me(),kind=kindOf(k),R=myRig(k),at=e&&water(e,R.cast);if(gear().hook<0)return G.got('There’s no hook on it');if(!at)return G.got('It won’t reach deep enough water');const d=D();if(!(d.baited>0)&&!(d.baited=bait()))return G.got('There’s nothing on the end for a fish to want');
+  function throwIn(k){const e=me(),kind=kindOf(k),R=myRig(k),at=e&&water(e,R.cast);if(gear().hook<0)return G.got('There’s no hook on it');if(!at)return G.got('It won’t reach deep enough water');const d=D();if(!(d.baited>0)){const p=baitOf();if(!p)return G.got('There’s nothing on the end for a fish to want');
+      // he puts it on first, a bug if he has one, and then throws
+      return G.act('Baiting the hook',1.1,'mud:tie:'+(G.isBug(p)?'bug0':'food0')+':gorge',()=>{const d=D();if(cast||d.held!==k||!(d.baited>0)&&!(d.baited=bait()))return;throwIn(k);if(cast)G.gest?.('cast:=',.9)})}
     cast={k,kind,R,x:at[0],z:at[1],t:0,bite:0,o:G.mesh('float'+(gear().float||0),at[0],at[1]),l:new T.Line(lineG(),lineM)};cast.l.frustumCulled=false;wor.add(cast.l);again(cast);G.sound('splash',2.2,.4,[at[0],wl(...at),at[1]]);G.ripple(at[0],at[1],.5);G.touch()}
   function stop(){if(!cast)return;wor.remove(cast.o,cast.l);cast.l.geometry.dispose();cast=null}
   function pull(){const c=cast;if(!c)return;const d=D(),e=me();G.sound('splash',2,.5,[c.x,wl(c.x,c.z),c.z]);if(!(c.bite>0)){stop();return G.got('Nothing on it')}
@@ -206,7 +208,7 @@ export function fishing(G){
   function at(o){const there=()=>TR().includes(o),L=[],B=D().bag;if(o.k===3)return L;
     if(o.k===1){L.push(act('Pull the line in','*',1.6,'grab:reel',()=>{if(!there())return;const L=o.food.length?ROW[o.food[0].from]?.[2]||.3:0;if(L&&!empty(o))return;const got=G.give('line');if(L&&!o.food.length&&gear().hook>=0&&dulled(L))G.got('That was the end of the hook');if(got&&!o.food.length)lift(o)}));return L}
     if(o.food.length)L.push(act('Take the fish out','*',1.2,'grab:pick:fish',()=>{if(there())empty(o)},{now:1,auto:G.foodRoom()>0}));
-    if((!o.k||o.k===4)&&!(o.n>0)&&baitOf())L.push(act('Put some bait in','food',1,'grab:put:food0',()=>{if(there()&&!(o.n>0)){o.n=bait();G.touch()}},{auto:D().food.length>G.spareFood}));
+    if((!o.k||o.k===4)&&!(o.n>0)&&baitOf())L.push(act('Put some bait in','food',1,'grab:put:food0',()=>{if(there()&&!(o.n>0)){o.n=bait();G.touch()}},{auto:D().food.length>G.spareFood||G.isBug(baitOf())&&D().belly>G.starving}));
     // built better where it stands
     if(!o.u&&(o.k===2||o.k>3)&&lv()>1){const Q=[0,0,F.better.wall,0,F.better.pool,F.better.weir][o.k],q=Q.stone?'stone':'fibre',n=Q[q];if((G.kit()[q]||0)>=n)L.push(act(o.k===2?'Pile it higher':o.k===4?'Line the pool':'Weave the stakes',q,8,'mud:'+(q==='stone'?'lay:stone':'weave:fibre:stick'),()=>{if(!there()||o.u||(G.kit()[q]||0)<n)return;G.use(q,n);o.u=1;show(o);G.practise(2);G.touch()},{now:1}))}
     if(!o.food.length&&G.still()>1)L.push(o.k===4?act('Fill the pool in','-',5,'mud:scoop',()=>{if(there()&&!o.food.length)lift(o)},{low:1}):o.k===5?act('Pull the stakes out','-',4,'mud:tug:stick',()=>{if(!there()||o.food.length)return;lift(o);G.give('stick',F.weir.sticks);if(o.u)G.give('fibre',F.better.weir.fibre)},{low:1}):o.k?act('Take the stones back','-',4,'mud:lift:stone',()=>{if(!there()||o.food.length)return;lift(o);G.give('stone',F.wall.stones+(o.u?F.better.wall.stone:0))},{low:1}):act('Lift the trap out','-',1.2,'grab:lift:fishtrap',()=>{if(there()&&!o.food.length&&G.give('fishtrap'))lift(o)}));return L}
@@ -214,7 +216,7 @@ export function fishing(G){
     const L=[],d=D(),k=d.held,B=d.bag,K=G.kit(),wet=wade(e);
     if(k==='line'||k==='rod'){const p=gear().hook<0?null:water(e,myRig(k).cast);if(p){L.push({n:'Throw the line in',w:k,now:1,f:()=>throwIn(k)});if(k==='line'&&K.stone&&(d.baited>0||baitOf())&&!G.iced(...p)&&clear(...p))L.push(act('Leave the line in',k,2.5,'mud:tie:line:stone>cast:stone',()=>{const q=water(me(),myRig('line').cast);if(!q||!D().bag.line||!G.kit().stone||!clear(...q))return;const n=D().baited>0?D().baited:bait();if(!n)return;D().baited=0;G.use('line');G.use('stone');put({x:q[0],z:q[1],a:e.yaw,k:1,n})}))}}
     if(k==='fishtrap'&&K.stone){const p=water(e,1.6,.012,.06);if(p&&!G.iced(...p)&&clear(...p))L.push(act('Sink the trap',k,2.5,'mud:put:fishtrap',()=>{const q=water(me(),1.6,.012,.06);if(!q||!D().bag.fishtrap||!G.kit().stone||!clear(...q))return;G.use('fishtrap');G.use('stone');put({x:q[0],z:q[1],a:me().yaw,k:0,n:0,u:gear().trap||0})}))}
-    if(k==='torch'&&G.flaming()>0&&G.night()>.4){const s=SPEARS.find(q=>B[q]);if(s&&ahead(e,G.reachOf(s),F.jab.cone))L.push({n:'Jab at the fish',w:'*',now:1,f:()=>G.jab(s)})}
+    if(k==='torch'&&G.flaming()>0&&G.night()>.4){const s=SPEARS.find(q=>B[q]);if(s&&ahead(e,G.reachOf(s),F.jab.cone))L.push({n:'Jab at the fish',go:1,w:'*',now:1,f:()=>G.jab(s)})}
     if(wet){const b=ahead(e,F.hand.reach,1.2,F.hand.longest);if(b&&!isSpear(k)&&k!=='net')L.push(act('Grab the fish',k==='torch'?'-':undefined,.4,'grab:catch',()=>snatch(b)));if(k==='stone'&&hw(e.x,e.z)>-.03)L.push(act('Slam the stone down',k,.8,'grab:slam:stone',slam));
       if(!salt(e.x,e.z)&&bankBy(e)&&since(spot('u',e.x,e.z,1.5))>F.under.back)L.push(act('Feel under the bank',undefined,2.2,'grab:grope',feel))}
     if(shelly(e)&&G.still()>.6&&since(spot('s',e.x,e.z,2.5))>F.shells.back)L.push(act('Feel about for shells',undefined,2,'grab:grope',shells,{auto:G.foodRoom()>0}));

@@ -2,8 +2,8 @@
 // Nothing in here draws anything, so it can be run and changed on its own. Distances are in the game's units (1 unit = 22 m), times in seconds.
 // A day in this world is about 288 seconds.
 
-import {SEEDS,isNut,kernelOf} from './grove.js?v=1861300000';
-import {SMOKE} from './winter.js?v=1861300000';
+import {SEEDS,isNut,kernelOf} from './grove.js?v=1863300000';
+import {SMOKE} from './winter.js?v=1863300000';
 /* ---------------- things ---------------- */
 // cap: the most you can carry. reach in metres. power: hit points a good hit takes off (a person has 100). point: the toughest hide it gets through (see toughness.js)
 export const THINGS={
@@ -193,6 +193,8 @@ export const pull=(need,s,l)=>{const q=1-knack(l);return(.035+.07*need)*s**1.2*(
 export const hang={rock:h=>.9-.7*h,bare:.85,loop:.1,limb:need=>Math.max(0,need-.09)*.9};
 // A broken leg, in seconds spent on foot. A guess, and far quicker than a real one. Without a splint you can only drag yourself along. walking: how much slower it knits while you move. tied: how fast you hobble in a splint. bent: how long you go on feeling one that knit crooked
 // alone and helped: how good a splint is when you tie it yourself, and when a friend does
+// A bad leg in the water, which carries your weight. k: how fast it lets you go on land, deep: how far up you the water comes, 0 to 1. What it costs you shrinks with the depth, down to half of it with your feet still on the bottom, and to a quarter when you swim. Guesses
+export const FLOAT={wading:.5,swimming:.25},buoyed=(k,deep=0,swim=false)=>1-(1-k)*(swim?FLOAT.swimming:1-(1-FLOAT.wading)*Math.min(1,Math.max(0,deep)));
 export const BREAK={secs:6*288,walking:.6,tied:.65,bent:20*288,crooked:.6,learn:60,stick:2,fibre:2,alone:.4,helped:.9};
 // what is still missing, as [thing, how many more], or null if it can be made
 export function lacking(r,bag){const L=[];for(const k in r.need){const w=r.need[k]+(r.have[k]||0);if((bag[k]||0)<w)L.push([k,w-(bag[k]||0)])}for(const k in r.have)if(!r.need[k]&&(bag[k]||0)<r.have[k])L.push([k,r.have[k]-(bag[k]||0)]);return L.length?L:null}
@@ -360,14 +362,25 @@ export const CATCH={reach:1.5,slip:1.9,secs:.35,most:.25,still:.92,quick:.25,awa
 // food kept from before a small animal was taken out of the game turns into the nearest thing to it
 export const OUT={Obrienia:'Ademosyne'},brought=p=>{if(p&&Object.hasOwn(OUT,p.from||''))p.from=OUT[p.from];return p};
 export const critter=p=>Object.hasOwn(CRITTERS,p.from||'')?CRITTERS[p.from]:null,isBug=p=>isGrub(p)||!!critter(p);
+// Bugs on a stick (Vin: "one of the first recipes"). He threads what he has on a stick and props it over the fire. holds: how many go on one stick. sticks: how many sticks or pieces of meat there is room for round a fire. secs: how long he takes to put one on. hook: how many he keeps back for bait when he has something to fish with
+// Shells don't go on: they are the ones that never run
+export const SPIT={holds:4,sticks:3,secs:.75,hook:1},threads=p=>isGrub(p)||!!critter(p)&&critter(p).quick<1;
+// what hangs on each stick over a fire. Meat has one to itself
+export function spits(food){const L=[];let s=null;for(const p of food){if(!threads(p)){L.push([p]);continue}if(!s||s.length>=SPIT.holds)L.push(s=[]);s.push(p)}return L}
+// which of these there is still room for
+export const fits=(food,raw)=>{const on=[];for(const p of raw)if(spits([...food,...on,p]).length<=SPIT.sticks)on.push(p);return on};
+// Some beetles have wing cases that shine, and he keeps one now and then. Real ones shine in the same way from layers in the shell, and still do as fossils, though the oldest known are later than this. Which of ours shone is a guess
+export const SHINY={of:['Notocupes','Holcoptera'],odds:.35};
+// meat with maggots in it
+export const maggoted=p=>!p.k&&!p.c&&!p.s&&p.f<=0&&!isNut(p)&&!isBug(p);
 export const catchOdds=(base,sneaking,skill)=>Math.min(.97,base+(sneaking?CATCH.sneak:0)+CATCH.skill*skill);
 export function age(p,dt,k=1){p.f=Math.max(0,p.f-dt*k/(isBug(p)&&!p.c?500:isNut(p)?6000:LASTS[p.c]*(p.s===2?STRIPS.keeps:p.s?SMOKE.keeps:1)))}
-export const fill=p=>isNut(p)?kernelOf(p.from).kernel*(p.f>0?1:.5):isGrub(p)?.16:critter(p)?critter(p).fill*[1,1.15,.5][p.c]*(p.f>0?1:.5):[.28,.42,.16][p.c]*(FRY.includes(p.from)?.55:1)*(p.f>0?1:.5);
+export const fill=p=>isNut(p)?kernelOf(p.from).kernel*(p.f>0?1:.5):isGrub(p)?.16*[1,1.15,.5][p.c||0]:critter(p)?critter(p).fill*[1,1.15,.5][p.c]*(p.f>0?1:.5):[.28,.42,.16][p.c]*(FRY.includes(p.from)?.55:1)*(p.f>0?1:.5);
 // the chance it makes you ill. Animals that eat other animals pick up their parasites; cooking right through kills most of them, but does little for rotten meat. Fresh grubs are always safe, because you may go days without a fire
 const RISK={plant:.1,root:.12,bug:.12,any:.25,meat:.5};
 export function risk(p){if(isNut(p))return p.f>0?kernelOf(p.from).kbad:.6;if(isGrub(p))return p.f>0?0:.4;if(critter(p))return p.f>0?critter(p).bad*[1,.05,.02][p.c]:.4;if(p.f<=0)return p.c?.75:.95;return Math.min(.95,(RISK[p.diet]??.25)*(1+1.6*(1-p.f))*[1,.05,.02][p.c]*(p.s===2?.5:1))}
 export const stateOf=p=>p.f<=0?'rotten':p.f<.3?'going off':p.f<.7?'a day or two old':'fresh';
-export const foodName=p=>isNut(p)?'Roasted '+THINGS[p.from].n:isGrub(p)?'Grubs':critter(p)?['','Cooked ','Burnt '][p.c]+(p.c?critter(p).n:critter(p).n[0].toUpperCase()+critter(p).n.slice(1)):(p.s===2?'Dried ':p.s?'Smoked ':['Raw ','Cooked ','Burnt '][p.c])+p.from+' meat';
+export const foodName=p=>isNut(p)?'Roasted '+THINGS[p.from].n:isGrub(p)?['Grubs','Roasted grubs','Burnt grubs'][p.c||0]:critter(p)?['','Cooked ','Burnt '][p.c]+(p.c?critter(p).n:critter(p).n[0].toUpperCase()+critter(p).n.slice(1)):(p.s===2?'Dried ':p.s?'Smoked ':['Raw ','Cooked ','Burnt '][p.c])+p.from+' meat';
 // how many pieces a carcass has in it when nobody has eaten any
 /* ---------------- food lying on the ground ---------------- */
 // What each kind eats is in humans.js. Seeds and shoots are found by eye from close by. Meat is found by smell, further off the older it is and the better the nose.
@@ -514,6 +527,8 @@ export function fold(L,held){const out=[],G=new Map;for(const o of L){const i=o.
   return out.map(g=>!g.of?g:g.of.length<2?g.of[0]:{...g,of:[...g.of].sort((a,b)=>LOGS.test(b.n)-LOGS.test(a.n))}).sort((a,b)=>best(a,held)-best(b,held))}
 const best=(o,held)=>o.of?Math.min(...o.of.map(q=>rank(q,held))):rank(o,held);
 // The first few go on the screen. He does one job at a time, so only the next one has a place there, and it always has one. Seeing to a broken leg (first: 2) never gives up its place
+// Vin: "the menu should disappear while you're moving". t is how long you have been walking, or below 0 how long you haven't. A step or two leaves the list alone, and so does a pause of a moment. v is the speed below which you aren't getting anywhere
+export const ROAM={v:.004,go:.3,back:.25},away=(was,t)=>was?t>-ROAM.back:t>=ROAM.go;
 export function front(L,n){const i=L.findIndex(o=>o.auto),top=[],rest=[];L.forEach((o,j)=>(top.length<n-(i>j?1:0)&&(!o.auto||j===i||o.first>1)?top:rest).push(o));return[top,rest]}
 // Longer lists come a page at a time
 export const PAGE=6,page=(L,more,n=PAGE)=>L.length<=n?L:[...L.slice(0,n-1),more(L.slice(n-1))];

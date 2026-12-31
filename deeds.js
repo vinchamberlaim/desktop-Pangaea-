@@ -27,6 +27,8 @@ export const MOVES={
   catch:{fly:['dust',.05,-.28,-.65],say:'Snatching at something',low:.75,bow:.6,f:s=>{const c=span(s,.42,.56),o=span(s,0,.35)*(1-c),r=span(s,.72,1);return over_([.06+.15*o,-.16-.08*c+.06*r,-.42-.2*max(o,c)+.14*r,-.35-.2*c+.6*r,.5+.5*c,0])}},
   grope:{fly:['drips',.1,-.3,-.6],say:'Feeling about under the water',beat:1.1,low:.7,bow:.65,f:s=>[[.15+.06*turn(s),-.24,-.55+.06*cos(2*PI*s),-.6,.15,.2*turn(s)],over([.15+.06*turn(s+.5),-.24,-.55+.06*cos(2*PI*s+PI),-.6,.15,.2*turn(s+.5)])]},
   lift:{say:'Lifting something',low:.4,bow:.35,grip:1,f:s=>{const u=span(s,.3,.85),d=span(s,0,.25);return over_([.13,-.18-.07*d*(1-u)+.24*u,-.42-.14*d,-.35*d+.6*u,.25,0])}},
+  // one bug after another pushed down over the end of a stick
+  thread:{say:'Threading bugs',beat:.75,from:.06,till:.66,low:.5,bow:.3,f:s=>{const u=span(s,.02,.36)-span(s,.7,1),d=span(s,.4,.62)-span(s,.72,.98);return[[.17-.14*u,-.26+.25*u-.085*d,-.38-.05*u,.1-.2*d,.4-.3*u,0],[-.05,-.2,-.42,.05,-.3,.12]]}},
   /* ---- tools ---- */
   chop:{fly:['chips',.05,-.12,-.85],say:'Chopping',beat:.9,two:.17,f:s=>{const w=blow(s);return[[.08+.13*w,-.14+.2*w,-.56+.16*w,-.75+1.35*w,.35-.25*w,.25-.75*w]]}},
   hew:{fly:['chips',.05,-.34,-.8],bench:'log',say:'Splitting wood',beat:.95,two:.17,low:.2,bow:.3,f:s=>{const w=blow(s);return[[.06+.05*w,-.24+.3*w,-.56+.14*w,-1.45+2.1*w,.1,0]]}},
