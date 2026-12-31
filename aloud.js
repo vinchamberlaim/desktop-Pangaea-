@@ -2,8 +2,8 @@
 // It only watches the page, so nothing else has to know about it. Whatever turns up in #msg, #got and #say is read when Read aloud is on, and gets a picture whether it's on or not.
 // A new way to die or a new warning needs a line in SIGNS, and a new thing to do needs one in DEEDS: node tools/test-aloud.mjs says which have none.
 // It reads out what is on the screen and never more, so it gives nothing away that the game keeps to itself.
-import {pics} from './wheel.js?v=1841300000';
-import {THINGS,CRITTERS} from './rules.js?v=1841300000';
+import {pics} from './wheel.js?v=1842300000';
+import {THINGS,CRITTERS} from './rules.js?v=1842300000';
 
 export const DRAW={
   jaws:'M3 5c5-2 12-2 18 1l-1 4-2.500-1.500L16 11l-2.500-2.500L11 11 8.500 8.500 6 11 3.500 9zM4 19c5 1.500 11 1 16-2l-1.500-3-2.500 1.500-2-2-2.500 2.500-2.500-2.500L6.500 16 4 14.500z',
@@ -38,7 +38,7 @@ export const SIGNS=[[/pack of/,'pack'],[/^(Eaten|Killed) by an? (?!fall)|in its 
 // what a button does. The thing it does it to is added from its name, so "Pick up 2 sticks" is a hand and a stick
 export const DEEDS=[[/^(Eat|Feed)\b/,'eat'],[/^Catch/,'hand'],[/^(Drink|Give .* a drink)/,'drink'],[/^Fill the bowl/,'drink','bowl'],[/hide clean|^Wash|^Clean/,'wash'],[/mud/,'mud'],[/^Dig/,'down'],[/dancing|^Dance/,'dance'],[/^Call out/,'shout'],[/^(Paint|Show)/,'paint'],[/^Scrub/,'wash'],
   [/^Climb down/,'down'],[/^(Climb|Step onto|Loop the rope|Get up)/,'climb'],[/^Lie down/,'lie'],[/^Look/,'eye'],[/^Throw/,'throw'],[/fire\b|torch|embers|^Char |the ash off|glowing|burning|^(Light|Cook|Roast|Rub up|Burn)/i,'flame'],[/^(Not yet|Never mind|Let go|Done|It won’t)/,'no'],[/^(Yes|Put it here|OK$)/,'yes'],
-  [/^(Tie|Press|Bind .*wound)/,'wound'],[/^(Cut|Chop|Keep chopping|Carve|Peel|Take .* off$|Hold out)/,'cut'],[/^(Make|Stretch|Patch|Mend|Bind)/,'make'],[/^(Build|Lay|Put stones)/,'build'],[/^(Put|Drop|Tip)/,'down'],[/^Start again|new start/,'person'],[/^Back to my desk/,'home'],[/door/,'hand'],[/^(Pick|Take|Gather|Break|Pull|Soak|Wrap|Add|Drag|Turn|Hold|An empty)/,'hand']];
+  [/^(Tie|Press|Bind .*wound)/,'wound'],[/^(Cut|Chop|Keep chopping|Carve|Peel|Take .* off$|Hold out)/,'cut'],[/^(Make|Stretch|Patch|Mend|Bind)/,'make'],[/^(Build|Lay|Put stones)/,'build'],[/^(Put|Drop|Tip|Let the food)/,'down'],[/^Start again|new start/,'person'],[/^Back to my desk/,'home'],[/door/,'hand'],[/^(Pick|Take|Gather|Break|Pull|Soak|Wrap|Add|Drag|Turn|Hold|An empty)/,'hand']];
 const NAMES=Object.entries(THINGS).flatMap(([k,t])=>[[t.many,k],[t.n,k]]).sort((a,b)=>b[0].length-a[0].length);
 const CRAWLS=new RegExp('\\b('+[...new Set(Object.values(CRITTERS).map(c=>c.n))].join('|')+')$');
 const thing=t=>{const l=t.toLowerCase();if(CRAWLS.test(l)&&!l.includes('dark beetle'))return'bug';const f=NAMES.find(([n])=>l.includes(n));return f?f[1]:/\bmeat\b|food|carcass/.test(l)?'meat':/bone/.test(l)?'bone':/stick|poles/.test(l)?'stick':/stones/.test(l)?'stone':''};
@@ -80,7 +80,7 @@ function start(){const $=i=>document.getElementById(i),NS='http://www.w3.org/200
   let was='';watch(card,()=>{dress();if(card.hidden){was='';return}const t=whole();if(t!==was){was=t;tell(t,CARD)}},{attributes:true,attributeFilter:['hidden'],childList:true,subtree:true});
 
   // warnings and small notes
-  const last={};const line=(id,p,quiet)=>{const e=$(id),f=()=>{if(e.hidden||e.querySelector('.sign'))return;const t=e.textContent.trim();if(!t)return;const s=signOf(t)||(/^\+ /.test(t)?thing(t):'');if(s)e.prepend(draw(s));if(quiet?.test(t))return;const n=performance.now();if(last[id]?.t===t&&n-last[id].n<4000)return;last[id]={t,n};tell(t,p)};
+  const last={};const line=(id,p,quiet)=>{const e=$(id),f=()=>{if(e.hidden||e.querySelector('.sign'))return;const t=e.textContent.trim();if(!t)return;const s=signOf(t)||(/^\+ /.test(t)?thing(t):'');if(DRAW[s]||pics[s])e.prepend(draw(s));if(quiet?.test(t))return;const n=performance.now();if(last[id]?.t===t&&n-last[id].n<4000)return;last[id]={t,n};tell(t,p)};
     watch(e,f,{childList:true,attributes:true,attributeFilter:['hidden']})};
   line('msg',NEWS);line('got',SMALL,/^\+ /); // picking things up is a picture only, or it would never stop talking
 
