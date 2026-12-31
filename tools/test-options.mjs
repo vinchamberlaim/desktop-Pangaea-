@@ -38,3 +38,5 @@ const f=(from,c=0)=>({from,c}),F=[f('x'),f('x'),f('y',1)],k=F.map(R.foodKey);ass
 // the list is out of the way while he walks, but not for a step or two, and a short pause doesn't bring it back
 {const run=L=>{let off=false,t=0,n=0,at=0;for(const[w,secs]of L)for(let i=0;i<secs*20;i++){at+=.05;t=w===t>0?t+(w?.05:-.05):w?.05:-.05;const o=R.away(off,t);if(o!==off){off=o;n++}}return[off,n]};
 assert.deepEqual(run([[0,1],[1,.2],[0,1],[1,.2],[0,1]].map(q=>[!!q[0],q[1]])),[false,0]);assert.deepEqual(run([[true,2]]),[true,1]);assert.deepEqual(run([[true,2],[false,.15],[true,1],[false,.15],[true,1]]),[true,1]);assert.deepEqual(run([[true,2],[false,.5]]),[false,2])}
+// getting food in, cooking it and drying the rest
+{const C=R.CHORES;assert(C.gets>C.cooks&&C.gets<=R.FOODCAP&&C.keeps<=C.cooks);for(const n of['Get the raw meat out','Put up a frame and dry the meat'])assert(A.deedOf(n).length,n);const S=R.MAKE.find(r=>r.k==='strips');assert(S.need.stick<=C.aside.stick+3&&S.put)}
