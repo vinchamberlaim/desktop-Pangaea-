@@ -62,7 +62,13 @@ export const fight=(fed,watered,resting,care)=>.45*fed+.3*watered+.5*resting+.75
 // one moment of a wound. Gives false once it has healed
 export function fester(c,dt,b,luck=Math.random){c.age+=dt;c.care=max(0,c.care-dt/WOUND.care);
   if(!c.q){if(c.age<c.due)return true;if(luck()>=c.g)return false;c.q=WOUND.start;return true}
+  if(nibbled(c,dt))return true;
   const f=fight(b.fed,b.watered,b.resting,c.care);c.q=min(1,c.q+(f<1?(1-f)*dt/WOUND.sick:-(f-1)*dt/WOUND.mend*2));return c.q>0}
+/* Maggots in a wound that has gone bad. They eat dead flesh and leave the living, and hospitals still use them. There were flies by now, but blowflies, whose maggots do it best, came much later, so that these did it too is a guess.
+   from: how bad a wound is before it's worth it. secs: how long they are at it. clears: how long they would take over the worst there is. left: what they can't get at. cold: no flies when it is this wintry */
+export const MAGGOTS={from:.12,secs:.6*DAY,clears:.9*DAY,left:.03,cold:.6};
+// a moment of that. o is a cut or a stump. True while they are at it, when it can't get any worse
+export function nibbled(o,dt){if(!(o.mg>0))return false;o.mg=max(0,o.mg-dt);if(!(o.q>0)){o.mg=0;return false}o.q=max(min(o.q,MAGGOTS.left),o.q-dt/MAGGOTS.clears);return o.q>MAGGOTS.left}
 /* ---------------- venom ---------------- */
 // Two reptiles of the time have teeth that look made for venom: Uatchitodon, with a groove or a closed tube down each tooth, and the tiny Microzemiotes, with grooves (PeerJ 18279, whose authors call venom a hypothesis).
 // No dinosaur is accepted as venomous, there were no snakes yet, and I found no scorpion on record from this late in the Triassic. How strong either venom was is a guess, taken from living beaded lizards.
