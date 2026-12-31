@@ -77,6 +77,9 @@ const same=(a,b,c,d,t=.3)=>hypot(a-c,b-d)<t*M;
 
 /* ---------------- shapes, in metres ---------------- */
 // rough: a beginner's work is crooked and full of gaps, and gets straighter with skill
+const ONE={g:0,len:S,i:0,l:0,r:0},chance=(a,b)=>{const n=abs(sin(a*127.1+b*311.7)*43758.5);return n-floor(n)};
+// a row longer than this is more than one log end to end, as no trunk goes on for ever
+export const ROW=4;
 export function shapes({rod,paint,fuse,lump}){const W='#7a5a3c',D='#5f4631',L='#8b6a48',ST='#b39a5a',LEAF=['#6f7a3a','#7d7440','#5f6a34','#8a7f49'];
   const tie=(x,y,z,r=.06)=>paint(new T.TorusGeometry(r,.014,3,6).rotateY(PI/2).translate(x,y,z),ST);
   const bar=(l,r,x,y,z,c=L)=>rod(l,r,c).rotateZ(PI/2).translate(x,y,z);
@@ -91,24 +94,27 @@ export function shapes({rod,paint,fuse,lump}){const W='#7a5a3c',D='#5f4631',L='#
     const tilt=(O,run,rise)=>O.map(g=>g.rotateX(-Math.atan2(rise,run)).translate(0,rise/2,0));
     const len=hypot(S,RISE),steep=1.8,run=sqrt(len*len-steep*steep);
     // logs lying on their sides. f: how far they have been worked, 0 round with the bark on, 1 rough slabs with bark left along the edges. No two are at quite the same stage
-    const PITCH=.245,PALE=['#96734b','#876540','#a07d53','#8d6d49'],lie=(l,x,y,i,f)=>{const R=.114+j(.008),ph=i*1.9+x,bend=.012*(r?1.7:1),n8=max(2,round(l/.32)),g0=new T.CylinderGeometry(R,R,l,10,n8).rotateZ(PI/2),p=g0.attributes.position,
+    // Walls in a row are one long log to look at (Vin). So everything about a log goes by where along the whole row you are, and which log up it is, and never by chance: two pieces that meet have the same thickness, bend, bark and axe marks there. It gets thinner towards one end, like a trunk, every other one the other way about
+    // run: this piece's share of the row. g: how far its middle is from the middle of the row, len: how long the row is, l and r: how many courses the piece on that side has (0: nothing there, so the end shows)
+    const PITCH=.245,PALE=['#96734b','#876540','#a07d53','#8d6d49'],lie=(l,x,y,i,f,run=ONE)=>{const V=x+run.g,ph=i*1.9+run.len*.7,R0=.114+(chance(i,run.len)*2-1)*.008*(r?1:.3),rad=X=>R0+.012*(i%2?1:-1)*(X+V)/run.len*min(2,run.len/S),bend=.012*(r?1.7:1),n8=max(2,round(l/.32)),g0=new T.CylinderGeometry(1,1,l,10,n8).rotateZ(PI/2),p=g0.attributes.position,
         // how far each stretch of it has got, how thick it is there and how far up and down it reaches: hacked, not sawn
-        far=X=>f>0&&f<1?clamp(f+.34*sin(i*2.7+X*2.2+1)):f,t=X=>R+(.05+.012*sin(X*5+ph*3)-R)*far(X),h=(X,s)=>R+(PITCH/2+.009+.012*(r?1.3:1)*sin(X*4.3+ph*4+s)-R)*far(X);
-      for(let n=0;n<p.count;n++){const X=p.getX(n),Y=p.getY(n);p.setY(n,clamp(Y*(1+.3*far(X)),-h(X,2),h(X,0))+bend*(1-.8*f)*sin(X*2+ph));p.setZ(n,clamp(p.getZ(n),-t(X),t(X))+bend*sin(X*2.6+ph*2))}
+        far=X=>f>0&&f<1?clamp(f+.34*sin(i*2.7+(X+V)*2.2+1)):f,t=X=>rad(X)+(.05+.012*sin((X+V)*5+ph*3)-rad(X))*far(X),h=(X,s)=>rad(X)+(PITCH/2+.009+.012*(r?1.3:1)*sin((X+V)*4.3+ph*4+s)-rad(X))*far(X);
+      for(let n=0;n<p.count;n++){const X=p.getX(n),Y=p.getY(n)*rad(X);p.setY(n,clamp(Y*(1+.3*far(X)),-h(X,2),h(X,0))+bend*(1-.8*f)*sin((X+V)*2+ph));p.setZ(n,clamp(p.getZ(n)*rad(X),-t(X),t(X))+bend*sin((X+V)*2.6+ph*2))}
       const g=paint(g0.translate(x,y,0),i%3?'#5f4631':'#6a4d33',.2);if(f>0)g.computeVertexNormals();
       // bare wood where the axe has been and at the ends, with bark left along the edges and in the hollows
-      const c=new T.Color(PALE[i%4]),N=g.attributes.normal,C=g.attributes.color,P_=g.attributes.position;for(let n=0;n<C.count;n+=3){const e=abs(N.getX(n))>.9,X=(P_.getX(n)+P_.getX(n+1)+P_.getX(n+2))/3-x,a=far(X)>.3+.12*sin(X*9+ph)&&abs(N.getZ(n))>.8;if(e||a){const s=1+j(.16);for(let m=0;m<3;m++)C.setXYZ(n+m,c.r*s,c.g*s,c.b*s)}}return g};
-    const logs=(x0,x1,f,a=-2,b=9)=>{const O=[];for(let i=a;i<b;i++)O.push(lie(x1-x0+j(.06),(x0+x1)/2,.12+i*PITCH,i+2,f));return O},pegs=(x,f)=>[-1,1].map(s=>rod(H+.55,.045,D).translate(x+j(.03),H/2-.22,s*(.16-.055*f))),
-      logwall=f=>fuse([...logs(-1.1,1.1,f),...pegs(-.88,f),...pegs(.88,f)]),
-      logdoor=f=>fuse([...logs(-1.1,-.52,f,-2,8),...logs(.52,1.1,f,-2,8),...logs(-1.12,1.12,f,8,9),...pegs(-.95,f),...pegs(.95,f),...[-.5,.5].map(x=>rod(H+.2,.065,D).translate(x,H/2-.35,0))]),
+      const c=new T.Color(PALE[i%4]),N=g.attributes.normal,C=g.attributes.color,P_=g.attributes.position;for(let n=0;n<C.count;n+=3){const w=P_.getX(n),e=abs(N.getX(n))>.9&&!(run.l&&w<-1.09&&w>-1.11||run.r&&w>1.09&&w<1.11),X=(w+P_.getX(n+1)+P_.getX(n+2))/3-x,a=far(X)>.3+.12*sin((X+V)*9+ph)&&abs(N.getZ(n))>.8;if(e||a){const s=1+j(.16);for(let m=0;m<3;m++)C.setXYZ(n+m,c.r*s,c.g*s,c.b*s)}}return g};
+    const logs=(x0,x1,f,a=-2,b=9,run=ONE)=>{const O=[];for(let i=a;i<b;i++){/* an end that meets another is cut dead square at the edge of the piece */const l=run.l&&x0<-1.05?-1.1:x0+j(.03),e=run.r&&x1>1.05?1.1:x1+j(.03);O.push(lie(e-l,(l+e)/2,.12+i*PITCH,i+2,f,run))}return O},pegs=(x,f)=>[-1,1].map(s=>rod(H+.55,.045,D).translate(x+j(.03),H/2-.22,s*(.16-.055*f))),
+      // the posts stand at the ends of the row, and by every other piece along it
+      logwall=(f,run=ONE)=>fuse([...logs(-1.1,1.1,f,-2,9,run),...(run.l?[]:pegs(-.88,f)),...(run.r?[]:pegs(.88,f)),...(run.l&&run.r&&run.i%2?pegs(0,f):[])]),
+      logdoor=(f,run=ONE)=>fuse([...logs(-1.1,-.52,f,-2,8,run),...logs(.52,1.1,f,-2,8,run),...logs(-1.1,1.1,f,8,9,run),...(run.l?[]:pegs(-.95,f)),...(run.r?[]:pegs(.95,f)),...[-.5,.5].map(x=>rod(H+.2,.065,D).translate(x,H/2-.35,0))]),
       logflap=f=>{const O=[];for(let i=0;i<4;i++)O.push(lie(1.72+j(.05),0,0,i,f).rotateZ(PI/2).translate(-.36+i*.24,.92,0));for(const y of[.4,1.4])O.push(bar(.98,.035,0,y,.1-.03*f,D));return fuse(O)};
     // each course is three logs. up: this is the way that lies half a log higher. The gaps are stuffed with moss
-    const MOSS=['#5d6a35','#6b6a3c','#535c33'],cabin=(g,up,door)=>{const O=[],E=1.1+.24,top=3*g,moss=(x0,x1,y,i)=>O.push(paint(new T.BoxGeometry(x1-x0,.06,.1+j(.01)).translate((x0+x1)/2,y,0),MOSS[(i+9)%3],.3));
-      for(let i=-2;i<top;i++){const y=(up?0:PITCH/2)+i*PITCH,full=!door||i>=8,last=up&&i===8;for(const[x0,x1]of full?[[-E,E]]:[[-E,-.52],[.52,E]]){O.push(lie(x1-x0+j(.1),(x0+x1)/2+j(.03),y,i+2+(up?1:0),0));if(i<top-1||last)moss(max(x0,-1.08),min(x1,1.08),y+PITCH/2,i)}}
+    const MOSS=['#5d6a35','#6b6a3c','#535c33'],cabin=(g,up,door,run=ONE)=>{const O=[],top=3*g,moss=(x0,x1,y,i)=>O.push(paint(new T.BoxGeometry(x1-x0,.06,.1+.02*chance(i,7)-.01).translate((x0+x1)/2,y,0),MOSS[(i+9)%3],.3));
+      for(let i=-2;i<top;i++){const y=(up?0:PITCH/2)+i*PITCH,full=!door||i>=8,last=up&&i===8,c=max(1,floor(i/3)+1),jl=run.l>=c,jr=run.r>=c,e0=jl?-1.1:-1.34+j(.06),e1=jr?1.1:1.34+j(.06);for(const[x0,x1]of full?[[e0,e1]]:[[e0,-.52+j(.02)],[.52+j(.02),e1]]){O.push(lie(x1-x0,(x0+x1)/2,y,i+2+(up?1:0),0,run));if(i<top-1||last)moss(jl?max(x0,-1.1):max(x0,-1.08),jr?min(x1,1.1):min(x1,1.08),y+PITCH/2,i)}}
       // a thin one to finish the lower side level with the top
-      if(up&&g===COURSES)O.push(lie(2*E,0,9*PITCH-.055,3,0).scale(1,.55,1).translate(0,(9*PITCH-.055)*.45,0));
+      if(up&&g===COURSES){const e0=run.l>=g?-1.1:-1.34,e1=run.r>=g?1.1:1.34;O.push(lie(e1-e0,(e0+e1)/2,0,3,0,run).scale(1,.55,1).translate(0,9*PITCH-.055,0))}
       if(door)for(const x of[-.5,.5])O.push(rod(top*PITCH+.3-(g===COURSES?.25:0),.065,D).translate(x,(top*PITCH-.3-(g===COURSES?.25:0))/2,0));return fuse(O)};
-    const cabins=Object.fromEntries(['cabin','cabindoor'].flatMap((k,d)=>[0,1].flatMap(up=>[1,2,3].map(g=>[k+(up?'up':'')+(g>1?g:''),()=>cabin(g,up,d)]))));
+    const cabins=Object.fromEntries(['cabin','cabindoor'].flatMap((k,d)=>[0,1].flatMap(up=>[1,2,3].map(g=>[k+(up?'up':'')+(g>1?g:''),run=>cabin(g,up,d,run)]))));
     const log={logwall,logdoor,logflap};
     /* the hut. The way in is at +z. Bones thick at the foot, bent in over the middle, and a hide between each two, pegged down with more bones */
     const BONE=['#d3c6a4','#cbbd98','#ddd2b4'],HIDES=['#8d6a48','#7d5c3e','#9a7752','#84603f','#a3835c'],arc=(t,s=0)=>{const y=HUT.h*sin(t),r=HUT.r*max(0,1-max(0,y/HUT.h)**2.6)**(1/2.6)+s;return[r,y]},top=Math.asin(domed(HUT.hole)/HUT.h),
@@ -139,7 +145,7 @@ export function shapes({rod,paint,fuse,lump}){const W='#7a5a3c',D='#5f4631',L='#
       hut:()=>fuse(low()),hut2:()=>fuse(frame()),hut3:()=>fuse([...frame(),...skins()]),
       hutflap:()=>fuse([sheet((u,v)=>[(u*2-1)*.6,.03+(HUT.way-.02)*v,HUT.r*cos(HALF)+.09+.04*sin(u*9)*(1-v)],8,5,HIDES[4])]),
       hutopen:()=>fuse([sheet((u,v)=>{const w=.12+.26*abs(v-.45);return[.6-w*u*1.1,.05+(HUT.way-.04)*v,HUT.r*cos(HALF)+.1+.05*sin(u*14)]},8,6,HIDES[4]),tie(.5,.82,HUT.r*cos(HALF)+.1,.09)]),
-      ...Object.fromEntries(LOGS.map(([id,k,f])=>[id,()=>log[k](f)])),...cabins,fence:null,
+      ...Object.fromEntries(LOGS.map(([id,k,f])=>[id,run=>log[k](f,run)])),...cabins,fence:null,
       base:()=>{const O=deck();for(const z of[-.95,.95])O.push(bar(2.3,.085,0,-.2,z,D));for(const x of[-.9,.9])for(const z of[-.95,.95])O.push(tie(x,-.16,z,.11));return fuse(O)},
       wall:()=>fuse(wall()),
       corner:()=>fuse([...wall().map(g=>g.translate(0,0,1.1)),...wall().map(g=>g.translate(0,0,1.1).rotateY(PI/2)),rod(H+.75,.075,D).translate(1.1,H/2-.12,1.1)]),
@@ -168,7 +174,8 @@ export function shapes({rod,paint,fuse,lump}){const W='#7a5a3c',D='#5f4631',L='#
     if(li){if(li<2)O.push(rod(1.95,.1,D).rotateZ(PI/2).translate(0,UNDER+.09,.08),rod(1.9,.085,W).rotateZ(PI/2).translate(.03,UNDER+.085,-.1));else O.push(lump(1,'#857d70',1).scale(.86,THICK*.62,.27).rotateY(.03).translate(0,UNDER+THICK/2,0));row(-1.1,1.1,UNDER+THICK-.01,H-UNDER-THICK+.03,7,7,.23);for(const s of[-1,1])row(s*.98-.12,s*.98+.12,UNDER,THICK,1,90+s,.25)}
     return fuse(O)}
   const both=[make(true),make(false)],G={};
-  return(k,neat)=>G[k+neat]??=both[neat?1:0][k]().scale(M,M,M)}
+  // a log piece in a row has its place in it after an @: how many there are in the row, which this is, and the courses on its left and right
+  return(k,neat)=>G[k+neat]??=(()=>{const[b,q]=k.split('@'),[n,i,l,r]=q?q.split(',').map(Number):[];return both[neat?1:0][b](q?{g:(i-(n-1)/2)*S,len:n*S,i,l,r}:undefined)})().scale(M,M,M)}
 
 // stone round a fire: a hearth, and then its chimney one course at a time. g is how far it has got
 export function hearthShape({lump,paint,fuse},g){const O=[],C=['#6b665f','#7a746a','#5c5852'],put=(r,x,y,z,i)=>O.push(lump(r,C[i%3],.8).rotateY(i*1.7).translate(x,y,z));
@@ -258,7 +265,7 @@ export function build(G){
       if(k==='stakes'&&Y-ht(o.x,o.z)<1.2*M){if(wall&&!isDoor(o)||K==='lean')for(const[X,Z,a]of wallsOf(o)){const[u,v]=OUT(a);for(const i of[1,-1])add(X+u*STAKES.out*i*M,Z+v*STAKES.out*i*M,null,i>0?a:a+PI,i>0?0:.15)}
         if(K==='stakes'){const[u,v]=ALONG(o.a);for(const i of[-1,1])add(o.x+u*S*i*M,o.z+v*S*i*M,null,o.a,.1)}}
       if(sort==='edge'){if(deck&&!isRock(k))for(const[X,Z,a]of E)add(X,Z,Y,a);
-        if(wall||K==='lean')for(const[X,Z,a]of wallsOf(o)){const[u,v]=ALONG(a),[c,d]=OUT(a),up=(X,Z)=>{const g=ht(X,Z);return abs(Y-g)<.55*M?g:Y};for(const i of[-1,1]){const ex=X+u*S*i*M,ez=Z+v*S*i*M;add(ex,ez,up(ex,ez),a);if(k!=='lean'&&K!=='lean')for(const j of[-1,1]){const cx=X+(u*i*S/2+c*j*S/2)*M,cz=Z+(v*i*S/2+d*j*S/2)*M;add(cx,cz,up(cx,cz),a+PI/2*i,.15)}}
+        if(wall||K==='lean')for(const[X,Z,a]of wallsOf(o)){const[u,v]=ALONG(a),[c,d]=OUT(a),up=(X,Z)=>{const g=ht(X,Z);/* logs go on level, so that the next one can carry on from them */return abs(Y-g)<((isLog(o)||isCabin(o))&&(PIECES[p].log||PIECES[p].wood)?.02:.55)*M?g:abs(Y-g)<.55*M&&Y<g-.4*M?g:Y};for(const i of[-1,1]){const ex=X+u*S*i*M,ez=Z+v*S*i*M;add(ex,ez,up(ex,ez),a);if(k!=='lean'&&K!=='lean')for(const j of[-1,1]){const cx=X+(u*i*S/2+c*j*S/2)*M,cz=Z+(v*i*S/2+d*j*S/2)*M;add(cx,cz,up(cx,cz),a+PI/2*i,.15)}}
           // the other half of a tent
           if(k==='lean'){const cx=X-c*S*M,cz=Z-d*S*M;add(cx,cz,up(cx,cz),a+PI)}}}
       if(sort==='corner'){if(deck)for(let i=0;i<4;i++)add(o.x,o.z,Y,o.a+i*PI/2,i*.01);if(wall)for(const[X,Z,a]of wallsOf(o)){const[u,v]=ALONG(a),[c,d]=OUT(a);for(const i of[-1,1]){const cx=X+(u*S*i-c*S/2)*M,cz=Z+(v*S*i-d*S/2)*M,g=ht(cx,cz);add(cx,cz,abs(Y-g)<.55*M?g:Y,i>0?a:a-PI/2)}}}
@@ -310,9 +317,9 @@ export function build(G){
   const form=o=>{const k=kind(o).k;return isHut(o)?k+(o.g>1?min(HUT.stages,o.g):''):isCabin(o)?k+(floor((wrap(o.a)+2*PI+.013)/(PI/2))&1?'up':'')+(o.g>1?min(COURSES,o.g):''):isLaid(o)?k+(o.g>1?min(COURSES,o.g)+(k==='stonedoor'&&o.g>=COURSES?o.w>1?'2':'1':''):''):isLog(o)&&o.w?k+min(HEWN,o.w):k};
   function draw(c){const L=list().filter(o=>max(abs(o.x-c.x),abs(o.z-c.z))<1.7),n=new Map,put=(k,neat,x,y,z,a,sy=1,rx=0,rz=0)=>{const id=k+(neat?1:0);let im=ims.get(id),i=n.get(id)||0;if(!im||i>=im.cap){const cap=im?im.cap*2:24,w=new T.InstancedMesh(G.shape(k,neat),G.mat,cap);w.cap=cap;w.castShadow=w.receiveShadow=true;w.frustumCulled=false;for(let j=0;j<i;j++){im.getMatrixAt(j,m4);w.setMatrixAt(j,m4)}if(im){G.wor.remove(im);im.dispose()}G.wor.add(w);ims.set(id,im=w)}
       im.setMatrixAt(i,m4.compose(p3.set(x,y,z),q4.setFromEuler(e3.set(rx,a,rz,'YXZ')),s3.set(1,sy,1)));n.set(id,i+1)};
-    for(const o of L){const k=kind(o).k,Y=bottom(o),neat=(o.s||0)>=2,st=isLaid(o),lg=isLog(o),w=(1-clamp(o.hp/strength(o)))*(st?.3:lg?.5:1),sh=(st?.3:1)*(o.sh||0)*.03*sin(G.time()*40),t=EDGE.has(kind(o).sort)?w*.22+sh:w*.05+sh;
+    for(const o of L){const k=kind(o).k,q=rows.get(o),Y=q?q.y:bottom(o),neat=q?q.neat:(o.s||0)>=2,st=isLaid(o),lg=isLog(o),w=(q?q.worn():1-clamp(o.hp/strength(o)))*(st?.3:lg?.5:1),sh=(st?.3:1)*(q?q.shook():o.sh||0)*.03*sin(G.time()*40),t=EDGE.has(kind(o).sort)?w*.22+sh:w*.05+sh;
       if(k==='ladder'){const g=ht(o.x,o.z),l=(Y-g)*U,f=l*.42,[u,v]=OUT(o.a),L=hypot(l,f);put(k,neat,o.x+u*f*M,g-.02*M,o.z+v*f*M,o.a,L,-Math.atan2(f,l));continue}
-      put(form(o),neat,o.x,Y,o.z,o.a,1,t,w*.03);
+      if(q)put(form(o)+q.at,neat,o.x,Y,o.z,q.a,1,t,w*.03);else put(form(o),neat,o.x,Y,o.z,o.a,1,t,w*.03);
       // props from the trunk out to a floor that is lashed to it
       if(k==='floor'&&o.tr!==undefined&&!G.down?.(o.tr)){const q=trees.find(q=>q.id===o.tr);if(q&&Y>ht(o.x,o.z)+1.2*M){const d=hypot(o.x-q.x,o.z-q.z)||1,u=(o.x-q.x)/d,v=(o.z-q.z)/d;for(const i of[-1,1]){const X=q.x+(u*.6-v*i*.8)*q.r,Z=q.z+(v*.6+u*i*.8)*q.r,y0=Y-1.25*M,ex=o.x+(u*.45-v*i*.75)*M,ez=o.z+(v*.45+u*i*.75)*M,h=1.1*M,l=hypot(ex-X,ez-Z);put('leg',neat,X,y0,Z,Math.atan2(ex-X,ez-Z),hypot(l,h)*U,Math.atan2(l,h))}}}
       if(isTent(o))put(o.d?'tentflap':'tentopen',neat,o.x,Y,o.z,o.a);else if(isHut(o)){if(whole(o))put(o.d?'hutflap':'hutopen',neat,o.x,Y,o.z,o.a)}else if(isDoor(o)&&whole(o)){const[u,v]=ALONG(o.a),[c,d]=OUT(o.a),big=lg||st,id=big?'logflap'+(lg&&o.w||''):'hurdle',q=big?.17:.1,r=lg?.29:st?.2:.16;if(o.d)put(id,neat,o.x+c*q*M,Y,o.z+d*q*M,o.a);else put(id,neat,o.x+(u*.98+c*r)*M,Y,o.z+(v*.98+d*r)*M,o.a)}
@@ -323,7 +330,14 @@ export function build(G){
     for(const[id,im]of ims){im.count=n.get(id)||0;im.instanceMatrix.needsUpdate=true}}
   // a roof meets another at the ridge, or rests on something, or needs props
   function ridge(){const L=list();for(const o of L)if(kind(o).k==='roof'){const[c,d]=OUT(o.a),hx=o.x+c*S*M,hz=o.z+d*S*M;o.met=L.some(q=>q!==o&&kind(q).k==='roof'&&same(q.x,q.z,hx,hz)&&abs(bottom(q)-bottom(o))<.3*M&&cos(q.a-o.a)<-.9)}}
-  let drawn=-1,dx=9,dz=9;function show(c,shaking){if(drawn===ver&&!shaking&&max(abs(c.x-dx),abs(c.z-dz))<.35)return;if(drawn!==ver)ridge();drawn=ver;dx=c.x;dz=c.z;draw(c)}
+  // Log walls side by side in a line are drawn as one long log, and those that touch as level with each other, where the ground made them a hand higher or lower. at: its place in the row, for shapes(). a: they all face the same way, as the front and back of a log are the same
+  let rows=new Map;const isWood=o=>isLog(o)||isCabin(o),ends=o=>{const[u,v]=ALONG(o.a);return[-1,1].map(i=>[o.x+u*i*S/2*M,o.z+v*i*S/2*M])};
+  function line(){rows=new Map;const L=list().filter(isWood);for(const o of L){if(rows.has(o))continue;const C=[o];rows.set(o,{});for(const p of C)for(const e of ends(p))for(const q of by(...e))if(isWood(q)&&!rows.has(q)&&abs(bottom(q)-bottom(o))<.3*M&&ends(q).some(f=>same(...e,...f))){rows.set(q,{});C.push(q)}
+      const Y=C.map(bottom),lo=min(...Y),hi=max(...Y),y=hi-lo<.3*M?(lo+hi)/2:null;for(const p of C){let a=((p.a%PI)+PI)%PI;if(a>PI-.02)a-=PI;Object.assign(rows.get(p),{y:y??bottom(p),a,neat:(p.s||0)>1})}}
+    const next=(o,i)=>{const q=rows.get(o),[u,v]=ALONG(q.a),x=o.x+u*i*S*M,z=o.z+v*i*S*M;return by(x,z).find(p=>p!==o&&rows.has(p)&&isLog(p)===isLog(o)&&(p.w||0)===(o.w||0)&&same(p.x,p.z,x,z,.12)&&abs(sin(rows.get(p).a-q.a))<.03&&abs(rows.get(p).y-q.y)<.02*M)},tall=o=>o?isLog(o)?1:o.g||1:0;
+    for(const o of L){if(next(o,-1))continue;const R=[o];for(let p=o;(p=next(p,1))&&R.length<200;)R.push(p);for(let i=0;i<R.length;i+=ROW){const T=R.slice(i,i+ROW),neat=T.some(p=>rows.get(p).neat);T.forEach((p,k)=>{const q=rows.get(p),me=tall(p);q.neat=neat;/* what shakes or pushes over one of them moves the logs all along */q.worn=()=>T.reduce((s,p)=>s+1-clamp(p.hp/strength(p)),0)/T.length;q.shook=()=>max(...T.map(p=>p.sh||0));q.at='@'+[T.length,k,min(me,tall(T[k-1])),min(me,tall(T[k+1]))].join(',')})}}
+    for(const q of rows.values())q.at??=''}
+  let drawn=-1,dx=9,dz=9;function show(c,shaking){if(drawn===ver&&!shaking&&max(abs(c.x-dx),abs(c.z-dz))<.35)return;if(drawn!==ver){ridge();line()}drawn=ver;dx=c.x;dz=c.z;draw(c)}
   // how many of its ends are notched into another cabin wall that crosses it there, 0 to 2. Each makes both of them harder to push in
   const locked=o=>{if(!isCabin(o))return 0;const[u,v]=ALONG(o.a);let n=0;for(const i of[-1,1]){const x=o.x+u*i*S/2*M,z=o.z+v*i*S/2*M;if(by(x,z).some(q=>{if(q===o||!isCabin(q)||abs(cos(q.a-o.a))>.3||abs(bottom(q)-bottom(o))>.6*M)return false;const[c,d]=ALONG(q.a);return[-1,1].some(j=>same(x,z,q.x+c*j*S/2*M,q.z+d*j*S/2*M,.35))}))n++}return n};
   return{sides:o=>isHut(o)?sidesOf(o):isTent(o)?tentSides(o):[],wide:o=>isHut(o)?HUT.r*M:isTent(o)?TENT.w*M:0,changed,onIce,form,locked,firm:o=>1+.25*locked(o),whole,before,show,top,ceil,blocks,posts,weigh,falling,spots,fits,aim,room,closed,dry,near,bottom,kind,wallsOf,edgesOf,rest,by,
