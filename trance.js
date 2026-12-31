@@ -28,7 +28,7 @@ export function outcome(o,have,r=random){if(r()<chance(o)){const L=[['idea',have
 // Everything this person has the things, the tools and the skill for, and has never done: [name, the pieces, how much skill it asks]. lv: skill levels
 const DULL=['twigs','heap','split'];
 export function inspire(bag,lv,done){const L=[],seen=new Set;
-  for(const r of MAKE){if(DULL.includes(r.k)||done[r.k]||seen.has(r.k)||lacking(r,bag)||r.without&&bag[r.without]||r.with&&!bag[r.with]||bag[r.k]>=THINGS[r.k]?.cap)continue;const S=Object.entries({art:r.art||0,fire:r.tend||0,...r.skill});if(!S.every(([k,n])=>(lv[k]||0)>=n))continue;seen.add(r.k);L.push([r.k,[...Object.keys(r.need),...Object.keys(r.have)],S.reduce((s,[,n])=>s+n,0)])}
+  for(const r of MAKE){if(r.up||DULL.includes(r.k)||done[r.k]||seen.has(r.k)||lacking(r,bag)||r.without&&bag[r.without]||r.with&&!bag[r.with]||bag[r.k]>=THINGS[r.k]?.cap)continue;const S=Object.entries({art:r.art||0,fire:r.tend||0,...r.skill});if(!S.every(([k,n])=>(lv[k]||0)>=n))continue;seen.add(r.k);L.push([r.k,[...Object.keys(r.need),...Object.keys(r.have)],S.reduce((s,[,n])=>s+n,0)])}
   if(!done.rub&&bag.firesticks&&bag.tinder&&(lv.fire||0)>=RUB.from)L.push(['rub',['firesticks','tinder'],2]);
   const oil=Object.keys(OILS).find(k=>bag[k]),wick=Object.keys(WICKS).find(k=>bag[k]);if(!done.made&&oil&&wick&&bag.stick&&(lv.fire||0)>1)L.push(['made',['stick',wick,oil],2]);
   if(!done.hardspear&&bag.spear)L.push(['hardspear',['spear','fire'],1]);
