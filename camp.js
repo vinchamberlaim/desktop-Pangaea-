@@ -717,7 +717,7 @@ export function camp(G){
   // Seeing to an ordinary wound: tie it to stop the blood, and wash it, only in water he has boiled himself. Without anything to tie, he can still press on it
   const blood=()=>D.cuts.reduce((s,c)=>s+(c.b||0),0),clear_=()=>{const o=D.bag.bowl?D.bowl:null;return o?.w>.2&&cleanEnough(o)?o:null},dirty_=()=>D.cuts.some(c=>(c.q>0||c.g>.1)&&!(c.care>.3)&&D.t-c.w>WOUND.again)||MA.stumps().some(o=>o.fresh<.5);
   function staunch(){if(!MA.hands()||!(blood()>FELT.bleed))return[];const tied=()=>kit().fibre>0;if(!tied()&&blood()<.15)return[];
-    return[{n:tied()?'Tie up the wound':'Press on the wound',w:'*',first:3,auto:1,down:1,f:()=>act(tied()?'Tying it up':'Pressing on it',4,'whittle',()=>{const k=tied();if(k)use('fibre');for(const c of D.cuts)c.b=k?0:(c.b||0)*.4;practise('mend',k?1.5:.5);got(k?'The bleeding has stopped':'The bleeding is slowing');touch()})}]}
+    return[{n:tied()?'Bind the wound':'Press on the wound',w:'*',first:3,auto:1,down:1,f:()=>act(tied()?'Binding it':'Pressing on it',4,'whittle',()=>{const k=tied();if(k)use('fibre');for(const c of D.cuts)c.b=k?0:(c.b||0)*.4;practise('mend',k?1.5:.5);got(k?'The bleeding has stopped':'The bleeding is slowing');touch()})}]}
   // He sees to his own water (Vin): at the edge he drinks and fills his bowl, and at a fire he boils it. Finding water is the player's, he leaves the sea and fouled water alone, and nothing is ever said about which water is safe
   const raw=o=>o?.w>.1&&!o.salt&&o.h<1&&o.g>BOIL.still,boils=e=>D.fires.some(f=>(f.fuel>0||f.coal>60)&&hypot(f.x-e.x,f.z-e.z)<3.5*M&&((f.rocks?.n||0)>=BOIL.stones||(kit().stone||0)>=BOIL.stones-(f.rocks?.n||0)));
   function watery(){const e=G.me(),L=[],o=D.bag.bowl?D.bowl:null,s=e&&!e.up&&!e.face?shore(e):null;

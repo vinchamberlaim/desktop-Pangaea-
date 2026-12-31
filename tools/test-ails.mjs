@@ -1,7 +1,7 @@
 // Run with: node tools/test-ails.mjs
 // Everything that can be wrong with you shows, worst first, in two or three words with a picture, and nothing gives away what you couldn't know.
 import {readFileSync,writeFileSync,mkdtempSync} from 'fs';import {tmpdir} from 'os';import {join,dirname} from 'path';import {fileURLToPath,pathToFileURL} from 'url';import assert from 'assert';
-const home=join(dirname(fileURLToPath(import.meta.url)),'..'),t=mkdtempSync(join(tmpdir(),'ails-'));writeFileSync(join(t,'package.json'),'{"type":"module"}');for(const f of['ails.js','wheel.js'])writeFileSync(join(t,f),readFileSync(join(home,f),'utf8').replace(/\?v=\d+/g,''));
+const home=join(dirname(fileURLToPath(import.meta.url)),'..'),t=mkdtempSync(join(tmpdir(),'ails-'));writeFileSync(join(t,'package.json'),'{"type":"module"}');for(const f of['ails.js','wheel.js','rules.js','grove.js','winter.js'])writeFileSync(join(t,f),readFileSync(join(home,f),'utf8').replace(/\?v=\d+/g,''));
 const {ails}=await import(pathToFileURL(join(t,'ails.js')).href),{pics}=await import(pathToFileURL(join(t,'wheel.js')).href);
 const well={neck:0,leg:0,splint:0,sprain:0,bent:0,limb:{},cuts:[],part:()=>false,sting:0,ill:0,cold:0,numb:0,hot:0,hp:1,air:1,belly:1,water:1,low:{water:.3,belly:.2},self:true},on=o=>ails({...well,...o}),cut={d:.5,g:.6,q:0,b:0,care:0};
 assert.deepEqual(on({}),[]);
