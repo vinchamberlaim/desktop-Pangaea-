@@ -1091,7 +1091,9 @@ export function camp(G){
   let aim=0,gait='',gaitT=0,pathT=0,src_='',mix_=1,lastR=[.23,-.6,-.45,-.3,.12,0],lastL=[-.23,-.6,-.45,-.3,-.12,0],fromR=lastR,fromL=lastL,was_=null;const AWAY=[.21,-.62,-.42,-.35,.12,0],AWAY2=[-.21,-.62,-.42,-.35,-.12,0];
   // how big a thing looks in his hand. What nobody could hold up in front of their face is drawn smaller
   const HELD={food:.5,stone:.75,drum:.72,fibre:.4,log:.5,slab:.5,fishtrap:.55,basket:.55,net:.6,cape:.62,tinder:.8,made:.8,kindling:.8,skull:.6},LOOSE=[[0,.05,-.03],[0,.4,.3]],SEAT={fish:[[.02,.03,-.04],[.15,-1.35,1.25]],bark:[[0,.04,-.03],[.2,0,1.2]],cord:[[0,.02,-.02],[.3,0,0]],rope:[[0,.02,-.02],[.3,0,0]]};
-  function fit_(o,k,g){const q=k==='bone'&&g?.[0][1]<-.3?[[-.13,0,0],[.5,0,PI/2]]/* a bone is short, and lies the other way */:g||GRIP[k]||SEAT[k]||LOOSE;o.rotation.set(...q[1]);o.position.set(...q[0]).applyEuler(o.rotation).multiplyScalar(M);o.scale.setScalar(HELD[k]||(/hide$/.test(k)||THINGS[k]?.on?.62:1));return o}
+  function fit_(o,k,g){const q=k==='bone'&&g?.[0][1]<-.3?[[-.13,0,0],[.5,0,PI/2]]/* a bone is short, and lies the other way */:g||GRIP[k]||SEAT[k]||LOOSE;o.rotation.set(...q[1]);o.position.set(...q[0]).applyEuler(o.rotation).multiplyScalar(M);o.scale.setScalar(HELD[k]||(/hide$/.test(k)||THINGS[k]?.on?.62:isPrize(k)?inHand(k):1));if(!g&&k.startsWith('skull_'))o.translateY(-.45*o.scale.y*shape(k).boundingBox.max.y);return o}
+  // a big skull at its own size would fill the screen, so nothing of that sort is longer than this in the hand, in metres
+  const inHand=k=>{const g=shape(k);if(!g.boundingBox)g.computeBoundingBox();const b=g.boundingBox;return min(1,.3*M/max(b.max.x-b.min.x,b.max.y-b.min.y,b.max.z-b.min.z))};
   // what he uses for it if he hasn't the proper thing
   const stand=k=>(k==='axe'||k==='knife')&&!D.bag[k]?'stone':k&&!Object.hasOwn(SHAPE,k)?'':k;
   // what his arms do by themselves as he goes along. own: his own arms already show it, further down, and this is only for friends
