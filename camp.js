@@ -1,20 +1,20 @@
 // Living off the land on foot: gathering, making, fire, food, walls and weapons. The numbers are in rules.js; this puts them in the world.
 // life.js calls camp() once with what it needs to know about the world, and then the functions at the bottom.
 import * as T from 'three';
-import {swelter,felt,exposure,soaking,burning,missing,SMOKE,SNOW,WINTER} from './winter.js?v=1839300000';
-import {skilled,knack,shin,LIMBS,ROPE_AT,TREETOP,BREAK,SPRAIN,THINGS,HOLD,some,MAKE,lacking,HUNGER,STARVE,FOODCAP,BASKETCAP,COOK,BURN,isGrub,critter,isBug,CATCH,CRITTERS,catchOdds,age,fill,risk,stateOf,foodName,pieces,wound,CELL,looseAt,EMBERS,BURNS,FUELS,burnStep,lasts,BANK,bankable,bank,unbank,flame,coalHeat,unlit,HAND,OILS,WICKS,torchOf,fatOf,HARDEN,MUD,daunt,masked,boneYards,YARDR,BONEBACK,PAINTS,LUMP,SKILLS,DAB,level,RUB,rubbing,SOAK,DRY,TEND,LIGHTNING,DAY,CHILL,GREENS,STUFF,STOKE,STASH,roomIn,eats,reach,emberSecs,fungusAt,spotLuck,spotId,GRATE,FLESH,fleshStep,tough as hardy,wane,bones,laden,strain,winded,tank,swift,padded,stifled,FELL,fellSecs,BED,restful,LIVES,SOFT,remains} from './rules.js?v=1839300000';
-import {grove,SEEDS,SOAKED,SOAKING,SINK,FEED as RICHER,DIG,GROW,AGAIN,bears,isNut} from './grove.js?v=1839300000';
-import {build,shapes,trunkHold,hearthShape,PIECES,P as PC,strength,COURSES,LAY,STAKES,HEWN,HEW} from './build.js?v=1839300000';
-import {easel,redraw,swatches,cost,PW,PH} from './paint.js?v=1839300000';
-import {icon,pics} from './wheel.js?v=1839300000';
-import {trance,cupAt} from './trance.js?v=1839300000';
-import {CAVES} from './caves.js?v=1839300000';
-import {THIRST,settling,drying,slowed,germs,ROT,reaches,BOIL,heated,cool as settle,DIRT,WOUND,newWound,HARMS,harmOf,BLEED,bleeding,wash as treat,fester,cleanEnough,worst,VENOM,strength as sting,sicken} from './water.js?v=1839300000';
-import {maims,sound,ways} from './maim.js?v=1839300000';
-import {remedies,pictureOf,CURES} from './remedy.js?v=1839300000';
-import {HIDE,hideOf,RACK,drying as hang_,stage,WEAR,CLOTHES,BARE,turned,PATCH,wardrobe} from './clothes.js?v=1839300000';
-import {toughness} from './toughness.js?v=1839300000';
-import {HANG,STRIPS,airing,thinned,WEEVIL,storedSeeds,edible,crawl,found as finds,washedAt} from './rules.js?v=1839300000';
+import {swelter,felt,exposure,soaking,burning,missing,SMOKE,SNOW,WINTER} from './winter.js?v=1840300000';
+import {skilled,knack,shin,LIMBS,ROPE_AT,TREETOP,BREAK,SPRAIN,THINGS,HOLD,some,MAKE,lacking,HUNGER,STARVE,FOODCAP,BASKETCAP,COOK,BURN,isGrub,critter,isBug,CATCH,CRITTERS,catchOdds,age,fill,risk,stateOf,foodName,pieces,wound,CELL,looseAt,EMBERS,BURNS,FUELS,burnStep,lasts,BANK,bankable,bank,unbank,flame,coalHeat,unlit,HAND,OILS,WICKS,torchOf,fatOf,HARDEN,MUD,daunt,masked,boneYards,YARDR,BONEBACK,PAINTS,LUMP,SKILLS,DAB,level,RUB,rubbing,SOAK,DRY,TEND,LIGHTNING,DAY,CHILL,GREENS,STUFF,STOKE,STASH,roomIn,eats,reach,emberSecs,fungusAt,spotLuck,spotId,GRATE,FLESH,fleshStep,tough as hardy,wane,bones,laden,strain,winded,tank,swift,padded,stifled,FELL,fellSecs,BED,restful,LIVES,SOFT,remains} from './rules.js?v=1840300000';
+import {grove,SEEDS,SOAKED,SOAKING,SINK,FEED as RICHER,DIG,GROW,AGAIN,bears,isNut} from './grove.js?v=1840300000';
+import {build,shapes,trunkHold,hearthShape,PIECES,P as PC,strength,COURSES,LAY,HANG,STAKES,HEWN,HEW} from './build.js?v=1840300000';
+import {easel,redraw,swatches,cost,PW,PH} from './paint.js?v=1840300000';
+import {icon,pics} from './wheel.js?v=1840300000';
+import {trance,cupAt} from './trance.js?v=1840300000';
+import {CAVES} from './caves.js?v=1840300000';
+import {THIRST,settling,drying,slowed,germs,ROT,reaches,BOIL,heated,cool as settle,DIRT,WOUND,newWound,HARMS,harmOf,BLEED,bleeding,wash as treat,fester,cleanEnough,worst,VENOM,strength as sting,sicken} from './water.js?v=1840300000';
+import {maims,sound,ways} from './maim.js?v=1840300000';
+import {remedies,pictureOf,CURES} from './remedy.js?v=1840300000';
+import {HIDE,hideOf,RACK,drying as hang_,stage,WEAR,CLOTHES,BARE,turned,PATCH,wardrobe} from './clothes.js?v=1840300000';
+import {toughness} from './toughness.js?v=1840300000';
+import {HOIST,STRIPS,airing,thinned,WEEVIL,storedSeeds,edible,crawl,found as finds,washedAt} from './rules.js?v=1840300000';
 const {sin,cos,PI,sqrt,hypot,min,max,abs,random,floor,exp}=Math,U=22,M=1/U,clamp=(v,a=0,b=1)=>min(b,max(a,v)),rnd=(a,b)=>a+random()*(b-a),lerp=(a,b,t)=>a+(b-a)*t,$=i=>document.getElementById(i);
 const wrap=a=>Math.atan2(sin(a),cos(a)),el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e};
 // animals keep this far from a fire that is burning well: 7 metres
@@ -457,14 +457,14 @@ export function camp(G){
       if(harm(b,share)){b.txt='Killed on sharp stakes';if((w.by||G.myName())===G.myName())D.killed[b.id]=(D.killed[b.id]||0)+1;continue}G.learn(b,'hurt',at);if(share>.12)b.lame=max(b.lame||0,G.now()+90*min(1,share));
       // most have had enough. A big one that is hardly scratched may come on again
       if(!chasing||random()<.3+share*2.5){b.mine=b.trail=null;b.prey_&&(b.prey_.chaser===b&&(b.prey_.chaser=null),b.prey_=null);b.full=G.now()+rnd(25,50);b.met={w:'run',t:0,off:0,nx:G.now()+4};b.q=[];b.bolt(at,'Hurt on sharp stakes, and backing off',1.5,.5)}}}}
-  function ram(dt){let sh=0;lairs(dt);impale(dt);for(const w of[...D.walls]){const[x,y,z]=B.mid(w);if(w.sh>0)w.sh=max(0,w.sh-dt*2),sh=1;for(const b of G.nearL())if((b.mine&&b.size>.1||b.lean>0&&b.q[0]?.lair&&b.pose==='dig'&&b.size>=.05)&&!b.dead&&hypot(b.x-w.x,b.z-w.z)<b.size*.5+.06&&B.bottom(w)<ht(w.x,w.z)+b.size*.4){w.hp-=dt*b.size*1.6;w.sh=1;dirty=1;if(random()<dt*2.5)G.sound('knock',b.row[2],1.3,[x,y,z])}
+  function ram(dt){let sh=0;lairs(dt);impale(dt);for(const w of[...D.walls]){const[x,y,z]=B.mid(w);if(w.sh>0)w.sh=max(0,w.sh-dt*2),sh=1;for(const b of G.nearL())if((b.mine&&b.size>.1||b.lean>0&&b.q[0]?.lair&&b.pose==='dig'&&b.size>=.05)&&!b.dead&&hypot(b.x-w.x,b.z-w.z)<b.size*.5+.06&&B.bottom(w)<ht(w.x,w.z)+b.size*.4){w.hp-=dt*b.size*1.6/B.firm(w);w.sh=1;dirty=1;if(random()<dt*2.5)G.sound('knock',b.row[2],1.3,[x,y,z])}
       if(w.hp<=0&&G.tends(w.x,w.z)&&D.walls.includes(w))gone(w,0)}
     B.show(G.me()||G.OFF,sh)}
   // everything that has to know when something is built, changed or gone
   const rebuilt=()=>{B.changed();G.blocked();dirty=1;findT=0};
   // a piece goes, and so does whatever it was holding up. neat: someone took it apart, so it doesn't come down on anybody
   function gone(w,neat){const fell=w?[w]:[];if(w)D.walls.splice(D.walls.indexOf(w),1);B.changed();for(let n=0;n<9;n++){const F=B.falling();if(!F.length)break;for(const o of F){D.walls.splice(D.walls.indexOf(o),1);fell.push(o)}B.changed()}
-    const e=G.me();for(const o of fell){const m=B.mid(o);G.sound('tear',4,2,m);if(rock(o)){if(!(neat&&o===w))for(let i=0;i<2*(o.g||1);i++)drop('stone',o.x+rnd(-.05,.05),o.z+rnd(-.05,.05))}else if(B.kind(o).log){if(!(neat&&o===w)&&!o.f)spill('log',o.x,o.z)}else if(!(neat&&o===w)&&!o.f){drop('stick',o.x+rnd(-.02,.02),o.z+rnd(-.02,.02));if(random()<.6)drop('stick',o.x+rnd(-.03,.03),o.z+rnd(-.03,.03))}
+    const e=G.me();for(const o of fell){const m=B.mid(o);G.sound('tear',4,2,m);if(rock(o)){if(!(neat&&o===w))for(let i=0;i<2*(o.g||1);i++)drop('stone',o.x+rnd(-.05,.05),o.z+rnd(-.05,.05))}else if(B.kind(o).log||B.kind(o).wood){if(!(neat&&o===w)&&!o.f)spill('log',o.x,o.z,o.g||1)}else if(!(neat&&o===w)&&!o.f){drop('stick',o.x+rnd(-.02,.02),o.z+rnd(-.02,.02));if(random()<.6)drop('stick',o.x+rnd(-.03,.03),o.z+rnd(-.03,.03))}
       if(e&&!e.dead&&!(neat&&o===w)&&B.bottom(o)>e.y+M&&hypot(o.x-e.x,o.z-e.z)<1.3*M){e.hp-=.22;e.red=1;if(e.hp<=0)G.die('Crushed','It all came down on you.')}}
     // whatever stood on a floor that has gone is on the ground now
     for(const[L,k]of[[D.fires,0],[D.baskets,'basket'],[D.piles,'pile'],[D.ground,1],[D.beds,2],[D.hung,'hung']])for(const o of L)if(o.y!==undefined&&B.top(o.x,o.z,o.y+.1*M)<o.y-.1*M){delete o.y;hide(o);k===0?showFire(o):k===1?lay(o):k===2?showBed(o):k==='basket'?showStore(o):k==='hung'?showHung(o):show(o,k)}
@@ -485,7 +485,7 @@ export function camp(G){
   const STANDS=.3;
   // it can be taken apart by whoever put it up or lives there, unless that would bring down what somebody else built while they are away
   function mayTake(w){const me=G.myName(),who=homeOf([w]);if(who.has(me))return true;if((w.by||me)!==me)return false;if(mayRuin(who))return true;const L=D.walls.filter(o=>o!==w),h=B.weigh(L);return!L.some(o=>o.by&&o.by!==me&&h.get(o)<.2)}
-  function breakIn(w){act('Breaking it',1.3,'hit',()=>{const e=G.me();if(!e||!D.bag.axe||!D.walls.includes(w))return;const low=mayRuin(homeOf([w]))?0:strength(w)*STANDS;w.hp=max(min(w.hp,low),w.hp-1);w.sh=1;dirty=1;findT=0;G.noise(e.x,e.z,FELL.loud);if(w.hp<=0){gone(w,0);return}if(w.hp>low&&e.v<.02&&hypot(e.x-w.x,e.z-w.z)<3*M)breakIn(w)})}
+  function breakIn(w){act('Breaking it',1.3,'hit',()=>{const e=G.me();if(!e||!D.bag.axe||!D.walls.includes(w))return;const low=mayRuin(homeOf([w]))?0:strength(w)*STANDS;w.hp=max(min(w.hp,low),w.hp-1/B.firm(w));w.sh=1;dirty=1;findT=0;G.noise(e.x,e.z,FELL.loud);if(w.hp<=0){gone(w,0);return}if(w.hp>low&&e.v<.02&&hypot(e.x-w.x,e.z-w.z)<3*M)breakIn(w)})}
   // the trunks lying about, for life.js to draw and to walk round like any other fallen log
   const fallen=()=>D.felled.filter(o=>o.dn&&o.n>0&&!dropping.has(o)).map(o=>{const s=min(o.h*.62,.32),d=o.h*.03+s/2+.008,x=o.x+cos(o.a)*d,z=o.z+sin(o.a)*d,l=[x,ht(x,z),z,s,-o.a,1];l.f=o;return l});
   function chop(t){act('Chopping',FELL.chip,'hit',()=>{const e=G.me();if(!e||!D.bag.axe||isDown(t.id))return;let o=cutOf(t);if(!o){if(D.felled.length>=240){const i=D.felled.findIndex(q=>!q.dn);if(i<0)return;hide(D.felled[i]);D.felled.splice(i,1)}o={x:t.x,z:t.z,t:t.id,h:t.h,k:t.k==='snag'?1:0,w:0,a:0,dn:0,n:0};D.felled.push(o)}
@@ -502,7 +502,7 @@ export function camp(G){
 
   /* ---------------- fire and smoke indoors ---------------- */
   // sticks and thatch catch if a fire that isn't walled in with stone burns too big too close. Nothing here is luck, so every phone sees it go the same way
-  const alight=new Map,rock=o=>B.kind(o).k==='stone',slow=o=>B.kind(o).log?.4:1; /* whole logs take a lot of lighting, and a long time to burn through */ let haze=0;
+  const alight=new Map,rock=o=>B.kind(o).k==='stone',coursed=o=>!!B.kind(o).laid,slow=o=>B.kind(o).log||B.kind(o).wood?.4:1; /* whole logs take a lot of lighting, and a long time to burn through */ let haze=0;
   function singe(dt){let any=0;for(const f of D.fires){if(!(f.fuel>0))continue;const g=grade(f),big=flame(f),y=lev(f);if(g>1)continue;const tall=.45+.55*big;
       for(const o of B.near(f.x,f.z,2.4*M)){const k=B.kind(o).k;let c=0;if(k==='stone')continue;if(k==='base'||k==='floor'&&abs(B.bottom(o)-y)<.2*M){if(f.y!==undefined&&abs(B.bottom(o)-y)<.2*M&&hypot(o.x-f.x,o.z-f.z)<1.3*M)c=big*(g?.12:.5)}
         else if(k==='roof'||k==='leanto'||k==='floor'||k==='lean'){for(const[i,j]of[[0,0],[.35,0],[-.35,0],[0,.35],[0,-.35]]){if(hypot(o.x-f.x-i*M,o.z-f.z-j*M)>1.5*M)continue;const h=(B.ceil(f.x+i*M,f.z+j*M,y)-y)*U;if(h<8)c=max(c,(tall-h)*1.4)}}
@@ -529,10 +529,10 @@ export function camp(G){
   const choose_=i=>{if(!laying||doing)return;laying.p=i;laying.turn=0;laying.t=0;try{navigator.vibrate?.(8)}catch{}};
   function lay_(dt,e){const l=laying,L=can();if(doing){buttons([]);return}if(!L.length||inWater(e)&&hw(e.x,e.z)<-1.1*M){end_();return}if(!L.includes(l.p)){l.p=L[0];l.turn=0;l.t=0}strip(L);
     if((l.t-=dt)<=0){l.t=.1;const was=l.s;l.s=B.aim(l.p,e,G.eyeAt(),G.look(),l.turn);if(l.s?.snap&&!(was?.snap&&hypot(was.x-l.s.x,was.z-l.s.z)<.01))try{navigator.vibrate?.(6)}catch{}}
-    const s=l.s;if(s){const g=pieceGeo(PIECES[s.p].k,know('build')>1);l.o??=(()=>{const m=new T.Mesh(g,ghostM.clone());m.renderOrder=5;wor.add(m);return m})();l.o.geometry=g;l.o.visible=true;const Y=s.y??ht(s.x,s.z);l.o.position.set(s.x,Y+.0005,s.z);l.o.rotation.set(0,s.a,0,'YXZ');l.o.scale.y=1;if(PIECES[s.p].k==='ladder'){const h=(Y-ht(s.x,s.z))*U,f=h*.42;l.o.position.set(s.x+sin(s.a)*f*M,ht(s.x,s.z),s.z+cos(s.a)*f*M);l.o.rotation.x=-Math.atan2(f,h);l.o.scale.y=hypot(h,f)}
+    const s=l.s;if(s){const g=pieceGeo(B.form({...s,g:1}),know('build')>1);l.o??=(()=>{const m=new T.Mesh(g,ghostM.clone());m.renderOrder=5;wor.add(m);return m})();l.o.geometry=g;l.o.visible=true;const Y=s.y??ht(s.x,s.z);l.o.position.set(s.x,Y+.0005,s.z);l.o.rotation.set(0,s.a,0,'YXZ');l.o.scale.y=1;if(PIECES[s.p].k==='ladder'){const h=(Y-ht(s.x,s.z))*U,f=h*.42;l.o.position.set(s.x+sin(s.a)*f*M,ht(s.x,s.z),s.z+cos(s.a)*f*M);l.o.rotation.x=-Math.atan2(f,h);l.o.scale.y=hypot(h,f)}
       l.o.material.color.set(s.bad?'#ff7a5a':s.snap?'#8dff9a':'#e9f6c8');l.o.material.opacity=.34+.08*sin(G.TIME.value*4)}else if(l.o)l.o.visible=false;
     const ok=s&&!s.bad;buttons([{n:ok?'Put it here':'It won’t stand here',f:raise,off:!ok},{n:'Turn it',f:()=>{l.turn++;l.t=0}},{n:'Done building',f:end_}],3)}
-  function raise(){const l=laying,s=l?.s;if(!s||s.bad)return;const K=PIECES[l.p],lv=know('build'),r={need:K.need,have:K.have||{}};act('Building',K.t*(1-.12*min(3,lv)),'hit',()=>{const o={x:+s.x.toFixed(5),z:+s.z.toFixed(5),y:+(s.y??ht(s.x,s.z)).toFixed(5),a:+s.a.toFixed(4),p:s.p,s:lv,by:G.myName()};if(rock(o))o.g=1;if(lacking(r,kit())||!B.fits(o)){got('It won’t stand here');return}
+  function raise(){const l=laying,s=l?.s;if(!s||s.bad)return;const K=PIECES[l.p],lv=know('build'),r={need:K.need,have:K.have||{}};act('Building',K.t*(1-.12*min(3,lv)),'hit',()=>{const o={x:+s.x.toFixed(5),z:+s.z.toFixed(5),y:+(s.y??ht(s.x,s.z)).toFixed(5),a:+s.a.toFixed(4),p:s.p,s:lv,by:G.myName()};if(coursed(o))o.g=1;if(lacking(r,kit())||!B.fits(o)){got('It won’t stand here');return}
       for(const k in r.need)use(k,r.need[k]);o.hp=strength(o);D.walls.push(o);practise('build',1);D.done.build=1;if(laying){laying.turn=0;laying.t=0}rebuilt();tread();touch();save()})}
 
   /* ---------------- hitting and throwing ---------------- */
@@ -701,14 +701,14 @@ export function camp(G){
   // what comes out of a store that has weevils in it has some in it too
   const riddled=(q,p)=>{if(q.w>0)p.b=1};
   const dryness=g=>g.d>=1?2:g.d>.45?1:0,showHung=g=>{hide(g);return show(g,g.k?'strips:'+min(4,g.food.length)+':'+dryness(g):'bundle:'+min(3,Math.ceil(g.food.length/3))+':'+g.h)},unhook=g=>{const i=D.hung.indexOf(g);if(i>=0)D.hung.splice(i,1);hide(g);dirty=1;findT=0};
-  const bough=t=>t.id!==undefined&&t.k!=='snag'&&t.h*U>=HANG.from&&!isDown(t.id);
-  function hangs(t){const g=D.hung.find(g=>!g.k&&g.t===t.id),L=[],there=()=>D.hung.includes(g),up=q=>{q.food.push(...D.food.splice(0,HANG.holds-q.food.length));emptied();showHung(q);practise('keep',3);touch();save()};
+  const bough=t=>t.id!==undefined&&t.k!=='snag'&&t.h*U>=HOIST.from&&!isDown(t.id);
+  function hangs(t){const g=D.hung.find(g=>!g.k&&g.t===t.id),L=[],there=()=>D.hung.includes(g),up=q=>{q.food.push(...D.food.splice(0,HOIST.holds-q.food.length));emptied();showHung(q);practise('keep',3);touch();save()};
     // the rope comes away with the last of it, unless you have one already
     const free_=()=>{if((D.bag.rope||0)>=THINGS.rope.cap)return showHung(g);unhook(g);give('rope')};
     if(g){if(g.food.length)L.push({n:'Let the food down',w:'*',f:()=>act('',2.2,'grab',()=>{if(!there())return;while(g.food.length&&D.food.length<FOODCAP)D.food.push(g.food.shift());if(g.food.length){got(D.food.length?'You can’t carry any more food':'');showHung(g)}else free_();touch();save()})});else if(!((D.bag.rope||0)>=THINGS.rope.cap))L.push({n:'Take the rope down',w:'*',f:()=>act('',1.6,'grab',()=>{if(there()&&!g.food.length){free_();save()}})});
-      if(D.food.length&&g.food.length<HANG.holds)L.push({n:'Pull this up with it',w:'food',f:()=>act('Pulling it up',3,'whittle',()=>{if(there()&&D.food.length&&g.food.length<HANG.holds)up(g)})});return L}
+      if(D.food.length&&g.food.length<HOIST.holds)L.push({n:'Pull this up with it',w:'food',f:()=>act('Pulling it up',3,'whittle',()=>{if(there()&&D.food.length&&g.food.length<HOIST.holds)up(g)})});return L}
     if(!D.food.length||!kit().rope||know('keep')<1||!bough(t)||D.hung.length>=80)return L;
-    L.push({n:'Pull the food up into the tree',w:still>1?'*':'food',f:()=>act('Pulling it up',4,'whittle',()=>{const e=G.me();if(!e||!D.food.length||!kit().rope||!bough(t)||D.hung.some(g=>!g.k&&g.t===t.id))return;use('rope');const a=Math.atan2(e.z-t.z,e.x-t.x),r=t.r+.95*M,o={x:r4(t.x+cos(a)*r),z:r4(t.z+sin(a)*r),a:-a,k:0,t:t.id,h:Math.round(2*clamp((LIMBS[t.k]??.34)*t.h*U-1.2,...HANG.high))/2,food:[]};D.hung.push(o);up(o)})});return L}
+    L.push({n:'Pull the food up into the tree',w:still>1?'*':'food',f:()=>act('Pulling it up',4,'whittle',()=>{const e=G.me();if(!e||!D.food.length||!kit().rope||!bough(t)||D.hung.some(g=>!g.k&&g.t===t.id))return;use('rope');const a=Math.atan2(e.z-t.z,e.x-t.x),r=t.r+.95*M,o={x:r4(t.x+cos(a)*r),z:r4(t.z+sin(a)*r),a:-a,k:0,t:t.id,h:Math.round(2*clamp((LIMBS[t.k]??.34)*t.h*U-1.2,...HOIST.high))/2,food:[]};D.hung.push(o);up(o)})});return L}
   // laid over the sticks for the sun and the wind to dry
   const layOut=(g,n)=>{const m=rawMeat().slice(0,n),had=g.food.length;for(const p of m)D.food.splice(D.food.indexOf(p),1);g.food.push(...m);g.d=m.length?(g.d||0)*had/(had+m.length):g.d;emptied()};
   function frame(g){const L=[],there=()=>D.hung.includes(g),take=dry=>()=>act('',1.6,'grab',()=>{if(!there()||dry&&g.d<1)return;let n=0;while(g.food.length&&D.food.length<FOODCAP){const p=g.food.shift();if(dry&&p.f>0){p.s=2;p.f=max(p.f,.8);delete p.b}D.food.push(p);n++}if(!n)return got('You can’t carry any more food');if(dry)practise('keep',3);if(!g.food.length)g.d=0;showHung(g);touch();save()});
@@ -724,15 +724,15 @@ export function camp(G){
     if((airT+=dt)<1)return;const d=airT;airT=0;const look=(sniffT-=d)<=0,e=G.me();if(look)sniffT=3;
     for(const g of[...D.hung]){dirty=1;if(g.k){const s=dryness(g),roof=covered(g)?1:clamp(B.room(g.x,g.z,lev(g)).cover);if(g.food.length)airing(g,d,{sun:1-G.night(),rain:G.rain()*(1-roof),damp:D.damp,fire:D.fires.some(f=>f.fuel>0&&hypot(f.x-g.x,f.z-g.z)<3.2*M)?1:0});
         if(G.tends(g.x,g.z)&&wl(g.x,g.z)>lev(g)+.3*M){unhook(g);continue}if(dryness(g)!==s){showHung(g);findT=0}continue}
-      for(const p of g.food)age(p,d*airy_()/HANG.keeps);
+      for(const p of g.food)age(p,d*airy_()/HOIST.keeps);
       if(isDown(g.t)){if(G.tends(g.x,g.z)){unhook(g);for(const p of g.food){if(D.ground.length>=80)break;const q={x:r4(g.x+rnd(-.03,.03)),z:r4(g.z+rnd(-.03,.03)),a:random()*6,lie:1,by:1,food:[p]};D.ground.push(q);lay(q)}for(let i=0;i<3;i++)drop('fibre',g.x+rnd(-.03,.03),g.z+rnd(-.03,.03))}continue}
       // What flies can still get at it, and what climbs that very tree. What can't comes and looks up at it
       if(!look||!g.food.length||e&&hypot(e.x-g.x,e.z-g.z)<.14||D.fires.some(f=>f.fuel>0&&hypot(f.x-g.x,f.z-g.z)<heat(f)))continue;
       for(const b of beasts){if(!b.near||b.dead||b.bad||!G.mine(b)||b.steal||!g.food.some(p=>wants(b,p)))continue;const r=hypot(b.x-g.x,b.z-g.z);
-        if(b.dom==='air'){if(r<1.2&&random()<HANG.swoop){b.steal=g;b.to=b.aim=[g.x,g.z];b.dip=0;b.txt='Coming down to something in a tree';swooping.add(b);break}continue}
-        if(b.dom==='tree'){if(b.tr?.id===g.t&&random()<HANG.swoop){g.food.splice(g.food.findIndex(p=>wants(b,p)),1);showHung(g);break}continue}
+        if(b.dom==='air'){if(r<1.2&&random()<HOIST.swoop){b.steal=g;b.to=b.aim=[g.x,g.z];b.dip=0;b.txt='Coming down to something in a tree';swooping.add(b);break}continue}
+        if(b.dom==='tree'){if(b.tr?.id===g.t&&random()<HOIST.swoop){g.food.splice(g.food.findIndex(p=>wants(b,p)),1);showHung(g);break}continue}
         const q=b.q[0],p=g.food.find(p=>wants(b,p));if(b.dom!=='land'||b.mine||b.met||b.prey_||b.chaser||b.with||b.trek?.on||b.pose==='sleep'||b.hunger<.25||D.t<(snubbed.get(b)||0)||q?.cur||q?.hunt||q?.raid||q?.lie||q?.hot||q?.c)continue;
-        if(r*U>reach(p,G.nose(b))*G.carry(g.x,g.z,b.x,b.z)||!b.ok(g.x,g.z)||random()>HANG.sniff*(1+clamp(b.hunger)))continue;snubbed.set(b,D.t+rnd(100,200));b.lk=0;b.q=[{go:[g.x+rnd(-.02,.02),g.z+rnd(-.02,.02)],txt:'Following a smell of food',run:.85},{pose:'look',t:rnd(6,11),txt:'Looking up at something it can smell',face:[g.x,g.z]}];break}}}
+        if(r*U>reach(p,G.nose(b))*G.carry(g.x,g.z,b.x,b.z)||!b.ok(g.x,g.z)||random()>HOIST.sniff*(1+clamp(b.hunger)))continue;snubbed.set(b,D.t+rnd(100,200));b.lk=0;b.q=[{go:[g.x+rnd(-.02,.02),g.z+rnd(-.02,.02)],txt:'Following a smell of food',run:.85},{pose:'look',t:rnd(6,11),txt:'Looking up at something it can smell',face:[g.x,g.z]}];break}}}
   // a piece of what is in there, gone
   function nibble(k){const S=storedSeeds(k),i=floor(random()*(k.food.length+S.length));if(i<k.food.length)k.food.splice(i,1);else{const q=S[i-k.food.length];if(--k.bag[q]<=0)delete k.bag[q]}if(k.g)showStore(k);if(k===store&&!$('bag').hidden)panel();findT=0}
   let crawlT=0;function weevils(dt){if((crawlT+=dt)<1)return;const d=crawlT;crawlT=0;
@@ -807,12 +807,12 @@ export function camp(G){
     case'yard':return[opt(o.o.k?'Take a tusk':'Take a bone',()=>act('',o.o.k?2.4:1.6,'grab',()=>{if(give(o.o.k?'tusk':'bone')){D.taken[o.o.key]=D.t;snd('dig')}}))];
     case'face':{const a=o.o;return[opt(a.L.length?'Paint some more':'Paint on the rock',()=>paintOn(a)),...(a.L.length?[]:tellings().map(([i,c])=>opt('Paint what you do with '+RE.name(i),()=>act('Painting',12,'mud',()=>{const L=pictureOf(i,c),n=L.reduce((s,q)=>s+cost(q),0);if(left(c)<n||art.includes(a))return;const l=left(c)-n,b=Math.ceil(l/LUMP-1e-6);D.bag[c]=b;D.used[c]=b*LUMP-l;a.L=L;a.k=i+1;art.push(a);hang(a);keepArt();practise('art',n);touch()})))),...(a.L.length?[opt('Scrub the painting off',()=>act('Scrubbing it off',4,'mud',()=>{art.splice(art.indexOf(a),1);unhang(a);keepArt()}))]:[])]}
     case'mud':return[opt('Rub on mud to hide your smell',()=>act('Rubbing on mud',2.6,'mud',()=>{D.mud=1;got('You smell of the riverbank');touch()}))];
-    case'wall':{const near_=kit(),w=o.o,K=B.kind(w),L=[],there=()=>D.walls.includes(w);if(K.door)L.push(opt(w.d?'Open the door':'Pull the door across',()=>{if(!there())return;w.d=w.d?0:1;swing=.4;snd('knock',.6);rebuilt()},0,'*'));
-      if(rock(w)){const g=w.g||1,n=K.need.stone,per=strength(w)/g;
-        if(near_.stone&&w.hp<strength(w)*.96)L.push(opt('Mend it',()=>act('Mending it',2.2,'knap',()=>{if(!there()||!kit().stone)return;use('stone');w.hp=min(strength(w),w.hp+per/3);practise('build',.5);rebuilt()}),0,'stone'));
-        if(g<COURSES&&know('build')>=LAY[g]&&(near_.stone||0)>=n)L.push(opt('Lay more stones on it',()=>act('Laying stones',K.t+2*g,'knap',()=>{if(!there()||(w.g||1)!==g||(kit().stone||0)<n)return;use('stone',n);w.g=g+1;w.hp=min(strength(w),w.hp+per);practise('build',1.5);rebuilt();touch();save()}),0,'stone'));
-        if(can().length)L.push(opt('Build on from here',()=>begin_(PC.stone),0,'stone'));
-        if(!mayTake(w)){if(b.axe&&w.hp>(mayRuin(homeOf([w]))?0:strength(w)*STANDS)+.01)L.push(opt('Break it',()=>breakIn(w),0,'axe'))}else if(still>1)L.push(opt(g>1?'Take the top stones off':'Take it down',()=>act('Taking stones off',3,'knap',()=>{if(!there()||(w.g||1)!==g)return;if(g>1){w.g=g-1;w.hp=max(.5,w.hp-per);gone(null)}else gone(w,1);give('stone',8)}),0,'-'));return L}
+    case'wall':{const near_=kit(),w=o.o,K=B.kind(w),L=[],there=()=>D.walls.includes(w);if(K.door&&B.whole(w))L.push(opt(w.d?'Open the door':'Pull the door across',()=>{if(!there())return;w.d=w.d?0:1;swing=.4;snd('knock',.6);rebuilt()},0,'*'));
+      if(coursed(w)){const st=rock(w),m=st?'stone':'log',how=st?'knap':'hit',by_=st?LAY:HANG,g=w.g||1,n=K.need[m],per=strength(w)/g,fix=st?near_.stone&&'stone':near_.split?'split':near_.log&&'log';
+        if(fix&&w.hp<strength(w)*.96)L.push(opt('Mend it',()=>act('Mending it',2.2,how,()=>{if(!there()||!kit()[fix])return;use(fix);w.hp=min(strength(w),w.hp+per/(fix==='log'?1:3));w.b=0;practise('build',.5);rebuilt()}),0,fix));
+        if(g<COURSES&&know('build')>=by_[g]&&(near_[m]||0)>=n&&(st||b.axe))L.push(opt(st?'Lay more stones on it':'Notch more logs onto it',()=>act(st?'Laying stones':'Notching logs',K.t+2*g,how,()=>{if(!there()||(w.g||1)!==g||(kit()[m]||0)<n||!st&&!D.bag.axe)return;use(m,n);w.g=g+1;w.hp=min(strength(w),w.hp+per);practise('build',1.5);rebuilt();touch();save()}),0,m));
+        if(can().length)L.push(opt('Build on from here',()=>begin_(w.p),0,m));
+        if(!mayTake(w)){if(b.axe&&w.hp>(mayRuin(homeOf([w]))?0:strength(w)*STANDS)+.01)L.push(opt('Break it',()=>breakIn(w),0,'axe'))}else if(still>1)L.push(opt(g>1?st?'Take the top stones off':'Take the top logs off':'Take it down',()=>act(st?'Taking stones off':'Taking logs off',3,how,()=>{if(!there()||(w.g||1)!==g)return;if(g>1){w.g=g-1;w.d=0;w.hp=max(.5,w.hp-per);gone(null)}else gone(w,1);if(st)give('stone',8);else if(!give('log',1))spill('log',w.x,w.z)}),0,'-'));return L}
       if(K.log){const n=w.w||0,fix=near_.split?'split':near_.log?'log':0,hew=()=>act(n<2?'Flattening the logs':'Working them into planks',6,'hit',()=>{const e=G.me();if(!e||!D.bag.axe||!there())return;const was=strength(w);w.w=min(HEWN,(w.w||0)+1);w.s=max(w.s||0,know('build'));w.hp=min(strength(w),w.hp+strength(w)-was);w.sh=.5;practise('build',.8);rebuilt();touch();save();if(w.w<HEWN&&know('build')>=HEW[w.w]&&e.v<.02&&hypot(e.x-w.x,e.z-w.z)<3*M)hew()});
         if(fix&&w.hp<strength(w)*.96)L.push(opt('Mend it',()=>act('Mending it',3,'hit',()=>{const k=kit().split?'split':'log';if(!there()||!kit()[k])return;use(k);w.hp=min(strength(w),w.hp+(k==='log'?6:2.5));w.b=0;practise('build',.5);rebuilt()}),0,fix));
         if(b.axe&&n<HEWN&&know('build')>=HEW[n])L.push(opt(n?'Work the logs some more':'Work the logs flat',hew,0,'axe'))}
@@ -953,7 +953,7 @@ export function camp(G){
     if(k==='ground'){if(STUFF.includes(d.food[0].k))d.n=clamp(floor(d.n||1),1,PILE);else delete d.n}
     if(k==='fires'){d.fuel=clamp(d.fuel||0,0,300);d.coal=clamp(d.coal||0,0,500);d.src=clamp(d.src||0,0,1);d.srcT=clamp(d.srcT||0,0,6);d.blow=clamp(d.blow||0,0,6);d.open=d.open?1:0;if(d.lit!==undefined)d.lit=d.lit?1:0;d.v=max(0,d.v||0);d.bank=d.bank>0?clamp(d.bank,1,5):0;if(d.hold!==undefined)d.hold=clamp(d.hold);d.bed={};if(m.bed&&typeof m.bed==='object')for(const q in m.bed)if(Object.hasOwn(BURNS,q)&&Array.isArray(m.bed[q])&&num(m.bed[q][0],0,20)&&num(m.bed[q][1],0,20))d.bed[q]=[m.bed[q][0],m.bed[q][1]]}if(d.y!==undefined&&!num(d.y,-1,9))delete d.y;if(k==='fires'){d.g=clamp(floor(d.g||1),1,GRATE.length-1);
       // it went on burning while nobody was near to see
-      if(num(m.v?.late,1,1e6)){const S=GRATE[grade(d)].slow;for(let t=min(m.v.late,2e4)*S;t>0&&(d.coal>0||flame(d)>0);t-=.5)burnStep(d,min(t,.5),{rain:0,damp:0,wind:0});const h=flame(d);d.fuel=h>.02?min(300,h*40):0}}if(k==='walls'){d.p=clamp(floor(d.p||0),0,PIECES.length-1);d.s=clamp(d.s||0,0,99);d.d=d.d?1:0;d.f=d.f?1:0;if(rock(d)){d.f=0;d.g=clamp(floor(d.g||1),1,COURSES)}else delete d.g;if(B.kind(d).log)d.w=clamp(floor(d.w||0),0,HEWN);else delete d.w;d.hp=clamp(d.hp??3,0,strength(d))}if(k==='beds')d.g=clamp(floor(d.g||1),1,BED.top.length-1);if(k==='struck')d.left=clamp(d.left||0,0,LIGHTNING.smoulder);if(k==='art'){if(!num(d.gx,-1,1)||!num(d.gz,-1,1)||!num(d.y,-1,2)||!strokesOk(m.L))return;d.k=Number.isInteger(d.k)&&d.k>0&&d.k<=CURES.length?d.k:0;d.L=m.L.map(l=>({t:l.t,...(l.c!==undefined?{c:l.c}:{}),s:l.s,p:l.p.map(Math.round)}));
+      if(num(m.v?.late,1,1e6)){const S=GRATE[grade(d)].slow;for(let t=min(m.v.late,2e4)*S;t>0&&(d.coal>0||flame(d)>0);t-=.5)burnStep(d,min(t,.5),{rain:0,damp:0,wind:0});const h=flame(d);d.fuel=h>.02?min(300,h*40):0}}if(k==='walls'){d.p=clamp(floor(d.p||0),0,PIECES.length-1);d.s=clamp(d.s||0,0,99);d.d=d.d?1:0;d.f=d.f?1:0;if(rock(d))d.f=0;if(coursed(d)){d.g=clamp(floor(d.g||1),1,COURSES);if(d.g<COURSES)d.d=0}else delete d.g;if(B.kind(d).log)d.w=clamp(floor(d.w||0),0,HEWN);else delete d.w;d.hp=clamp(d.hp??3,0,strength(d))}if(k==='beds')d.g=clamp(floor(d.g||1),1,BED.top.length-1);if(k==='struck')d.left=clamp(d.left||0,0,LIGHTNING.smoulder);if(k==='art'){if(!num(d.gx,-1,1)||!num(d.gz,-1,1)||!num(d.y,-1,2)||!strokesOk(m.L))return;d.k=Number.isInteger(d.k)&&d.k>0&&d.k<=CURES.length?d.k:0;d.L=m.L.map(l=>({t:l.t,...(l.c!==undefined?{c:l.c}:{}),s:l.s,p:l.p.map(Math.round)}));
       // all the paintings together have to fit on the phone, or it couldn't save anything any more
       if(art.reduce((s,a)=>s+(a.id===d.id?0:a.L.reduce((n,l)=>n+l.p.length,0)),0)+d.L.reduce((n,l)=>n+l.p.length,0)>120000)return}
     if(k==='felled'){const q=o||L.find(q=>q.t===d.t),was=q?.dn,had=q?.n;if(!q&&L.length>=240)return;const c=q||d;if(q){if(was)d.dn=1;d.w=max(d.w,q.w);if(q.id!==d.id&&q.id>d.id){delete d.id}Object.assign(q,d)}else L.push(d);showFelled(c);if(c.dn&&!was)timber(c,trees.find(t=>t.id===c.t),0);else if(c.dn&&had!==c.n)G.treeGone();known.set(c.id,{s:sigOf(k,c)});dirty=1;findT=0;return}

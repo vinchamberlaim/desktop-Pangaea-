@@ -1,36 +1,36 @@
 import * as T from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
-import {BUGGROUP,RARITY} from './cast.js?v=1839300000';
-import {SCENES} from './scenes.js?v=1839300000';
-import * as LAND from './land.js?v=1839300000';
-import {den,CAVES} from './caves.js?v=1839300000';
-import {caveView,CUTGL,cutUniforms} from './cave-view.js?v=1839300000';
-import {ground as makeGround} from './ground.js?v=1839300000';
-import {far as makeFar} from './far.js?v=1839300000';
-import {HUMANS,humanLine} from './humans.js?v=1839300000';
-import {windSeed,wind as W1,TOP,blow,windWord,shed,drift,clearScent,cloud,whiff,scentAt,track,carry} from './scent.js?v=1839300000';
-import {rate,senseLine} from './senses.js?v=1839300000';
-import {camp} from './camp.js?v=1839300000';import {wheel} from './wheel.js?v=1839300000';
-import {tracks as makeTracks,heading} from './tracks.js?v=1839300000';
-import {sheets,TRAITS} from './traits.js?v=1839300000';
-import {foodweb} from './foodweb.js?v=1839300000';
-import {nearest,HEARD} from './water.js?v=1839300000';
-import {winterOf,turning,snowOf,SNOWGL,SNOW,stormy,sleeps,asleep} from './winter.js?v=1839300000';
-import {herds} from './herds.js?v=1839300000';
-import {wildfire,FIRE} from './wild.js?v=1839300000';
-import {stalk,WADE,STANCE} from './stalk.js?v=1839300000';
-import {mob} from './mob.js?v=1839300000';
-import {SPRAIN,spring,knack,slips,catches,rockNeed,trunkNeed,HANDHOLD,LIMBS,BREATH,RESPITE,daring,pull,hang,LIVES,GRAB} from './rules.js?v=1839300000';
-import {sight as makeSight} from './sight.js?v=1839300000';
-import {seen as makeSeen} from './seen.js?v=1839300000';
-import {grab as makeGrab} from './grab.js?v=1839300000';
-import {JAWS,told} from './maim.js?v=1839300000';
-import {sky as makeSky,veil} from './sky.js?v=1839300000';
-import {net} from './net.js?v=1839300000';
-import {crew,colour} from './crew.js?v=1839300000';
-import {track as tracking} from './track.js?v=1839300000';
-import {faces,head as faceOf,told as faceTold,MOOD} from './face.js?v=1839300000';
-import {keepSound,soundOn,listen,cry,mood,foley as foley_,hasBank} from './sound.js?v=1839300000';
+import {BUGGROUP,RARITY} from './cast.js?v=1840300000';
+import {SCENES} from './scenes.js?v=1840300000';
+import * as LAND from './land.js?v=1840300000';
+import {den,CAVES} from './caves.js?v=1840300000';
+import {caveView,CUTGL,cutUniforms} from './cave-view.js?v=1840300000';
+import {ground as makeGround} from './ground.js?v=1840300000';
+import {far as makeFar} from './far.js?v=1840300000';
+import {HUMANS,humanLine} from './humans.js?v=1840300000';
+import {windSeed,wind as W1,TOP,blow,windWord,shed,drift,clearScent,cloud,whiff,scentAt,track,carry} from './scent.js?v=1840300000';
+import {rate,senseLine} from './senses.js?v=1840300000';
+import {camp} from './camp.js?v=1840300000';import {wheel} from './wheel.js?v=1840300000';
+import {tracks as makeTracks,heading} from './tracks.js?v=1840300000';
+import {sheets,TRAITS} from './traits.js?v=1840300000';
+import {foodweb} from './foodweb.js?v=1840300000';
+import {nearest,HEARD} from './water.js?v=1840300000';
+import {winterOf,turning,snowOf,SNOWGL,SNOW,stormy,sleeps,asleep} from './winter.js?v=1840300000';
+import {herds} from './herds.js?v=1840300000';
+import {wildfire,FIRE} from './wild.js?v=1840300000';
+import {stalk,WADE,STANCE} from './stalk.js?v=1840300000';
+import {mob} from './mob.js?v=1840300000';
+import {SPRAIN,spring,knack,slips,catches,rockNeed,trunkNeed,HANDHOLD,LIMBS,BREATH,RESPITE,daring,pull,hang,LIVES,GRAB} from './rules.js?v=1840300000';
+import {sight as makeSight} from './sight.js?v=1840300000';
+import {seen as makeSeen} from './seen.js?v=1840300000';
+import {grab as makeGrab} from './grab.js?v=1840300000';
+import {JAWS,told} from './maim.js?v=1840300000';
+import {sky as makeSky,veil} from './sky.js?v=1840300000';
+import {net} from './net.js?v=1840300000';
+import {crew,colour} from './crew.js?v=1840300000';
+import {track as tracking} from './track.js?v=1840300000';
+import {faces,head as faceOf,told as faceTold,MOOD} from './face.js?v=1840300000';
+import {keepSound,soundOn,listen,cry,mood,foley as foley_,hasBank} from './sound.js?v=1840300000';
 // which moment to show: the part after # in the address
 const SC=SCENES.find(s=>s.key===decodeURIComponent(location.hash.slice(1)))||SCENES[0],{BIG,BUGS,LOOK}=SC,SENSES=rate([...BIG,...BUGS].filter(r=>HUMANS[r[0]]));
 const $=i=>document.getElementById(i),{sin,cos,PI,hypot,min,max,abs,random,sqrt,floor}=Math;
@@ -1599,5 +1599,5 @@ const bar=v=>$('load').querySelector('b').style.width=v*100+'%',tick=()=>new Pro
     const veg=(x,z)=>{const d=vTex.image.data,q=GR.cell(VM,x,z)*4,i=GR.cell(N,x,z),lit=max(0,T.DataUtils.fromHalfFloat(hTex.image.data[i*2+1]));return d[q]/255*.95+d[q+1]/255*.25+lit*.6-1.2*snowOn(x,z)};
     WILD=wildfire({tell,tough:()=>CAMP?CAMP.tough():1,mine,friends,tends,GR,ht,hw,veg,salt:(x,z)=>coast(x,z)<.05,wetAt:(x,z)=>at(FR,x,z),worn:(x,z)=>TRF[GR.cell(TN,x,z)*2+1],wetness:()=>WX.value.w,wetSeason:()=>wetSeason(today()),rising:()=>wetSeason(today()+1)>wetSeason(today()),daySecs:TIDE.daySecs,rain:()=>rainLv,night:()=>night,wind:W1,carry,beasts,me:()=>ME,OFF,wor,PX,TIME,WD,WX,uO,uS,light:mistCol,scale:()=>W.scale.x,die,
       land:(x,z)=>LAND.height(x,z),camp:()=>CAMP.data,dry:(x,z)=>hw(x,z)>-.025&&slope(x,z)<1,hadFire:()=>{const D=CAMP.data;return!!(D.hadFire||D.fires.some(f=>f.fuel>0&&!CAMP.unknown(f.x,f.z))||D.bag.embers||D.bag.torch)},strikeTree:(x,z,s)=>CAMP.strike(x,z,s),
-      fires:()=>CAMP.data.fires,walls:()=>CAMP.data.walls,charred:()=>{charT=1},thunder:p=>{thunder(p);NET?.tell('bolt',...p)},sound:(k,m,v,p)=>{if(hearOn()&&onT(p,1.05))foley(k,m,v,()=>toW(p))}});uF.value=WILD.tex;CAMP.sources.push(WILD.sources);if(CAMP.data.felled.some(o=>o.dn))stockPlants();CAMP.clock=false;connect()}
+      fires:()=>CAMP.data.fires,walls:()=>CAMP.data.walls.filter(w=>CAMP.B.kind(w).k!=='stone'),charred:()=>{charT=1},thunder:p=>{thunder(p);NET?.tell('bolt',...p)},sound:(k,m,v,p)=>{if(hearOn()&&onT(p,1.05))foley(k,m,v,()=>toW(p))}});uF.value=WILD.tex;CAMP.sources.push(WILD.sources);if(CAMP.data.felled.some(o=>o.dn))stockPlants();CAMP.clock=false;connect()}
   window.P={FINDS,get MOB(){return MOB},GRABS,LOOKED,horror,pal,faceOn,WIN,AUT,snowOn,iceOn,holes,winterDay:v=>{const y=TIDE.year,now=today()%y;tideShift+=((TIDE.wettest+v)*y-now+2*y)%y;weather(0)},walkT:dt=>walk(dt),DEN,CAVES,get CAVE(){return CAVE},R,holds,lean,climbTree,trees,plants,stem,stand,LAND,GR,travel,SIGHT,VIEW,SEEN,get NET(){return NET},PALS,CREW,WEB,shift:d=>{tideShift+=d},today,TRAITS:WEB&&sheets(BIG,BUGS),quick(dt){time+=dt;tideShift+=dt/TIDE.daySecs;day=(day+dt*(day>.8||day<.22?.42/48:.58/DAY))%1;light();nearL=[];for(const b of beasts){b.near=false;if(b.away)continue;try{b.step(dt,false)}catch(e){slip(b,e)}}HERDS?.step(dt);WEB?.step(dt)},CAMP,STALK,stance,quietAt,omens,get prowlers(){return PROWLERS},danger,landing,tell,get day(){return day},get ME(){return ME},TIDE,TM,tideAt,tideTxt,today,wl,hw,get sea(){return SEA*U},get surge(){return surge},set tideShift(d){tideShift=d},get tideShift(){return tideShift},goDown,goUp,prowl,meets,noticed,HUMANS,SENSES,clear,solid,BOOK,spot,openList,haunt,TRF,carpet,relics,TRACKS,HERDS,WILD,wetSeason,setQ,wor,holdFood,get food(){return food},feed,get time(){return time},voiceOf,gustAt,eyes,noses,tracks,noseOf,wind:W1,cloud,whiff,scentAt,WD,hasBank,call,setOnCall,WX,beasts,swarms,OFF,cam,ctl,goTo,look,sim,BIG,BUGS,ht,set day(v){day=v},W,R,S,frame,bodyGeo,get focus(){return focus}};$('load').hidden=true;GR.onMove=groundMoved;{resume=wasAt();const b=cutShort();if(b&&CAMP&&!CAMP.data.dead){day=b[3];light();resume=b.slice(0,3);say('Welcome back','Carry on where you left off, with everything you had.','Carry on',()=>$('down').click())}}{let d=0;try{d=sessionStorage.getItem('desk');sessionStorage.removeItem('desk')}catch{}if(d)say(SC.title+' is ready','Point the phone at your desk again.','Put it on my desk',()=>onDesk())}R.setAnimationLoop(frame)})().catch(e=>{$('load').firstElementChild.textContent='Something went wrong: '+e.message;console.error(e.stack||e)});

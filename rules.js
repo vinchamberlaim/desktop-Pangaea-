@@ -2,8 +2,8 @@
 // Nothing in here draws anything, so it can be run and changed on its own. Distances are in the game's units (1 unit = 22 m), times in seconds.
 // A day in this world is about 288 seconds.
 
-import {SEEDS,isNut,kernelOf} from './grove.js?v=1839300000';
-import {SMOKE} from './winter.js?v=1839300000';
+import {SEEDS,isNut,kernelOf} from './grove.js?v=1840300000';
+import {SMOKE} from './winter.js?v=1840300000';
 /* ---------------- things ---------------- */
 // cap: the most you can carry. reach in metres. power: hit points a good hit takes off (a person has 100). point: the toughest hide it gets through (see toughness.js)
 export const THINGS={
@@ -291,8 +291,8 @@ const LASTS=[600,1500,3000];
 /* ---------------- keeping food ----------------
    Three ways round what gets at it: hung in a tree, dried, or in a hole with the weevils burnt out. None of them beats rot, bugs, thieves and wet all at once, and the game never says so.
    All the numbers are guesses. That dried meat keeps for months is well known; here it is some two weeks of the game, as everything in it goes faster */
-// HANG. from: the lowest tree with a branch that will do, in metres. high: how far up the food ends up. keeps: how much slower it spoils up in the wind. sniff, swoop: how often, each time it is asked, something on the ground comes to look up at it, and something that flies takes a piece
-export const HANG={from:5,high:[2.6,4],keeps:1.2,holds:12,sniff:.05,swoop:.07};
+// HOIST. from: the lowest tree with a branch that will do, in metres. high: how far up the food ends up. keeps: how much slower it spoils up in the wind. sniff, swoop: how often, each time it is asked, something on the ground comes to look up at it, and something that flies takes a piece
+export const HOIST={from:5,high:[2.6,4],keeps:1.2,holds:12,sniff:.05,swoop:.07};
 // STRIPS. secs: in full sun on a dry day. night: how fast it goes in the dark. fire: how much faster beside a fire. damp: how much a damp spell takes off. wet: how fast rain undoes it. raw: how fast the meat spoils meanwhile, and rained: in the rain. thin: how much sooner for somebody who has done a lot of it
 export const STRIPS={secs:130,night:.15,fire:2.2,damp:.6,wet:1.6,raw:.5,rained:1.5,keeps:6,holds:4,thin:1.35,sticks:3};
 // one moment of a frame of meat. o.d: how dry, 0 to 1. sun, rain, damp and fire: 0 to 1
