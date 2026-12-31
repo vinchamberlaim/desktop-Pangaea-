@@ -15,7 +15,7 @@ import {maims,sound,ways} from './maim.js?v=1850300000';
 import {remedies,pictureOf,CURES} from './remedy.js?v=1850300000';
 import {HIDE,hideOf,RACK,drying as hang_,stage,WEAR,CLOTHES,BARE,turned,PATCH,SOG,sogging,sheds,wardrobe} from './clothes.js?v=1850300000';
 import {toughness} from './toughness.js?v=1850300000';
-import {HOIST,STRIPS,airing,thinned,WEEVIL,storedSeeds,edible,crawl,found as finds,washedAt} from './rules.js?v=1850300000';
+import {HOIST,STRIPS,airing,thinned,PEST,storedSeeds,edible,crawl,found as finds,brought,washedAt} from './rules.js?v=1850300000';
 const {sin,cos,PI,sqrt,hypot,min,max,abs,random,floor,exp}=Math,U=22,M=1/U,clamp=(v,a=0,b=1)=>min(b,max(a,v)),rnd=(a,b)=>a+random()*(b-a),lerp=(a,b,t)=>a+(b-a)*t,$=i=>document.getElementById(i);
 const wrap=a=>Math.atan2(sin(a),cos(a)),el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e};
 // animals keep this far from a fire that is burning well: 7 metres
@@ -128,6 +128,8 @@ export function camp(G){
   const fresh=()=>({...person(),t:0,dead:null,lost:[],marks:[],fires:[],baskets:[],beds:[],walls:[],piles:[],ground:[],taken:{},extra:[],eaten:{},killed:{},told:{},damp:0,struck:[],next:0,gone:[],felled:[],grove:[],soil:[],racks:[],hung:[]});
   // in a friend's world you start with nothing but what you've learnt
   let api=null,D=fresh();if(G.world)try{const s=JSON.parse(localStorage.getItem('camp1'));D.skill={...s?.skill};D.flesh=s?.flesh??1}catch{}try{const raw=localStorage.getItem(KEY);let s=null;try{s=JSON.parse(raw)}catch{/* never write over what can't be read */localStorage.setItem(KEY+'-unread',raw)}if(s&&s.bag){D={...D,...s};if(!Array.isArray(s.marks))D.marks=null;if(!Array.isArray(s.hearths)&&!G.world)D.hearths=null;/* legs broke far more easily before there were sprains */if(D.leg>0&&!D.splint&&D.sprain===undefined){D.sprain=min(D.leg,SPRAIN.secs);D.leg=0}D.sprain??=0}}catch{}if(!(D.flesh>=0&&D.flesh<=FLESH.most))D.flesh=1;D.wear={body:'',head:'',...D.wear};D.sog={...D.sog};D.fat={...D.fat};if(!(D.numb>=0&&D.numb<1))D.numb=0;if(!(D.surplus>=0))D.surplus=0;D.limb=sound(D.limb);D.ways=ways(D.ways);if(![0,1,2].includes(D.neck))D.neck=0;
+  // food from an animal that is no longer in the game
+  for(const L of[[D],D.baskets,D.ground,D.hung])for(const o of L)o.food?.forEach(brought);
   // what this person has made or done with their own hands. A camp from before that was kept: go by what is there
   if(!D.known_){D.known_=1;for(const k in D.bag)if(D.bag[k])D.done[k]=1;if(D.fires.length)D.done.fire=1;if(D.baskets.length)D.done.basket=1;if(D.beds.length)D.done.bed=1}
   // a camp from before fires were made of anything
@@ -345,7 +347,7 @@ export function camp(G){
   function snatch({b,w,n}){const e=G.me(),odds=q=>random()<catchOdds(q,e.st==='sneak',level('stalk',D.skill.stalk)),here=()=>reachable(b,CATCH.slip)<9,miss=()=>got('It got away'),eat_=(from,diet)=>{const p={from,diet,f:1,c:0};if(!takeFood(p))return;caught=p;caughtT=D.t+20;practise('stalk',1);D.killed[from]=(D.killed[from]||0)+1;got('+ '+n);G.spotted(w?w.row:b.row)};
     if(w){if(!b.ok||!w.L.includes(b))return;if(!here()||!odds(b.shy===1?CRITTERS[w.row[0]].quick:CATCH.still)){b.shy=1;b.sct=0;return miss()}
       // it's gone, and there is one fewer about for a while
-      if(b.nest){const q=b.nest.q;if(q.w>0){q.w=max(WEEVIL.least,q.w-WEEVIL.each);dirty=1}}b.ok=0;b.x=undefined;b.t=CATCH.back;G.fewer(w.row[0],e.x,e.z);eat_(w.row[0],'bug');return}
+      if(b.nest){const q=b.nest.q;if(q.w>0){q.w=max(PEST.least,q.w-PEST.each);dirty=1}}b.ok=0;b.x=undefined;b.t=CATCH.back;G.fewer(w.row[0],e.x,e.z);eat_(w.row[0],'bug');return}
     if(!holdable(b))return;G.take(b,1);if(!here()||!odds(b.pose==='sleep'?CATCH.asleep:b.met||b.v>.02?CATCH.quick:CATCH.awake)){G.learn(b,'hurt');const H=HUMANS[b.id];if(H){b.met={w:'run',t:0,off:0,nx:G.now()+1.5};G.flee(b,H)}return miss()}
     b.hpl=null;b.hush=0;eat_(b.id,b.P.diet);G.carried(b)}
   function catching(e){const L=[],i=caught&&D.t<caughtT?D.food.indexOf(caught):-1;if(i>=0)L.push({n:'Eat the '+(critter(caught)?.n||caught.from),nh:1,w:'*',f:()=>eat(D.food.indexOf(caught))});if(e.up||e.face||D.food.length>=FOODCAP||MA.grounded())return L;
@@ -747,7 +749,7 @@ export function camp(G){
   const emptied=()=>{if(!D.food.length&&D.held==='food')D.held=HOLD.find(k=>D.bag[k])||''},rawMeat=()=>D.food.filter(thinned),airy_=()=>1-WINTER.dry*G.winter();
   // you learn about keeping food by keeping it, but not by taking the same piece in and out
   let keptT=-99;const kept=q=>{if(D.food.length&&q.food.length<foodRoom(q)&&D.t-keptT>45){keptT=D.t;practise('keep',2)}};
-  // what comes out of a store that has weevils in it has some in it too
+  // what comes out of a store with beetles in it has some in it too
   const riddled=(q,p)=>{if(q.w>0)p.b=1};
   const dryness=g=>g.d>=1?2:g.d>.45?1:0,showHung=g=>{hide(g);return show(g,g.k?'strips:'+min(4,g.food.length)+':'+dryness(g):'bundle:'+min(3,Math.ceil(g.food.length/3))+':'+g.h)},unhook=g=>{const i=D.hung.indexOf(g);if(i>=0)D.hung.splice(i,1);hide(g);dirty=1;findT=0};
   const bough=t=>t.id!==undefined&&t.k!=='snag'&&t.h*U>=HOIST.from&&!isDown(t.id);
@@ -765,8 +767,8 @@ export function camp(G){
     if(D.bag.knife&&rawMeat().length&&g.food.length<STRIPS.holds&&know('keep')>=1)L.push({n:'Cut some more thin and lay it out',w:'food',f:()=>act('Cutting it thin',4,'cut',()=>{if(!there()||!D.bag.knife)return;layOut(g,STRIPS.holds-g.food.length);showHung(g);touch();save()})});
     if(!g.food.length&&still>1)L.push({n:'Take the frame apart',w:'-',f:()=>act('Taking it apart',2,'whittle',()=>{if(!there()||g.food.length)return;unhook(g);give('stick',STRIPS.sticks);save()})});return L}
   // Fire down the hole, once it is empty, does for whatever lives in it. Sticks and basketwork burn away altogether, and so does what was in them
-  function burnOut(k){const bare=()=>!k.food.length&&!Object.values(k.bag||{}).some(n=>n>0),dry=()=>{const K=kit();return WEEVIL.fuel.find(q=>K[q]>=WEEVIL.burn)},there=()=>D.baskets.includes(k)&&bare()&&flaming()>0;if(!there()||know('keep')<1||rainOn()>.35)return[];
-    if(k.g>1)return dry()?[{n:'Burn the hole out',w:'torch',f:()=>act('Burning it out',WEEVIL.secs,'touch',()=>{const q=dry();if(!there()||!q)return;use(q,WEEVIL.burn);k.w=0;snd('crackle',1);got('The hole is scorched black');practise('keep',2);touch();save()})}]:[];
+  function burnOut(k){const bare=()=>!k.food.length&&!Object.values(k.bag||{}).some(n=>n>0),dry=()=>{const K=kit();return PEST.fuel.find(q=>K[q]>=PEST.burn)},there=()=>D.baskets.includes(k)&&bare()&&flaming()>0;if(!there()||know('keep')<1||rainOn()>.35)return[];
+    if(k.g>1)return dry()?[{n:'Burn the hole out',w:'torch',f:()=>act('Burning it out',PEST.secs,'touch',()=>{const q=dry();if(!there()||!q)return;use(q,PEST.burn);k.w=0;snd('crackle',1);got('The hole is scorched black');practise('keep',2);touch();save()})}]:[];
     return k.y===undefined?[{n:'Set fire to it',w:'torch',f:()=>act('Setting fire to it',2.6,'touch',()=>{if(!there())return;D.baskets.splice(D.baskets.indexOf(k),1);hide(k);const o={x:k.x,z:k.z,a:k.a||0,open:1,fuel:0,coal:0,lit:0,bed:{stick:[k.g?3:1,1]},food:[]};D.fires.push(o);showFire(o);findT=0;touch();save()})}]:[]}
   let airT=0,sniffT=0;const swooping=new Set,snubbed=new WeakMap;
   function hanging(dt){for(const b of[...swooping]){const g=b.steal,d=g?hypot(b.x-g.x,b.z-g.z):9;if(!g||b.dead||!D.hung.includes(g)||!g.food.length||b.to!==b.aim&&d>.2){swooping.delete(b);b.steal=b.aim=null;continue}if(d<.13||b.to!==b.aim){const i=g.food.findIndex(p=>wants(b,p));if(i>=0){g.food.splice(i,1);b.hunger=max(0,(b.hunger||0)-.4);showHung(g);findT=0;dirty=1}swooping.delete(b);b.steal=b.aim=null}}
@@ -784,11 +786,11 @@ export function camp(G){
         if(r*U>reach(p,G.nose(b))*G.carry(g.x,g.z,b.x,b.z)||!b.ok(g.x,g.z)||random()>HOIST.sniff*(1+clamp(b.hunger)))continue;snubbed.set(b,D.t+rnd(100,200));b.lk=0;b.q=[{go:[g.x+rnd(-.02,.02),g.z+rnd(-.02,.02)],txt:'Following a smell of food',run:.85},{pose:'look',t:rnd(6,11),txt:'Looking up at something it can smell',face:[g.x,g.z]}];break}}}
   // a piece of what is in there, gone
   function eatenInto(k){const S=storedSeeds(k),i=floor(random()*(k.food.length+S.length));if(i<k.food.length)k.food.splice(i,1);else{const q=S[i-k.food.length];if(--k.bag[q]<=0)delete k.bag[q]}if(k.g)showStore(k);if(k===store&&!$('bag').hidden)panel();findT=0}
-  let crawlT=0;function weevils(dt){if((crawlT+=dt)<1)return;const d=crawlT;crawlT=0;
-    for(const k of D.baskets){if(!(k.w>=WEEVIL.first)&&k.food.some(p=>p.b))k.w=WEEVIL.first;if(k.w>0){crawl(k,d);dirty=1;if(k.w>0&&edible(k)&&G.tends(k.x,k.z)&&(k.et=(k.et||0)+d*k.w)>WEEVIL.eats){k.et=0;eatenInto(k)}}
-      else if(edible(k)&&G.tends(k.x,k.z)&&random()<finds(k,{close:D.baskets.some(q=>q!==k&&q.w>0&&hypot(q.x-k.x,q.z-k.z)<WEEVIL.near[1]*M)?1:0,damp:D.damp,winter:G.winter()})*d/DAY){k.w=WEEVIL.first;dirty=1}}
+  let crawlT=0;function pests(dt){if((crawlT+=dt)<1)return;const d=crawlT;crawlT=0;
+    for(const k of D.baskets){if(!(k.w>=PEST.first)&&k.food.some(p=>p.b))k.w=PEST.first;if(k.w>0){crawl(k,d);dirty=1;if(k.w>0&&edible(k)&&G.tends(k.x,k.z)&&(k.et=(k.et||0)+d*k.w)>PEST.eats){k.et=0;eatenInto(k)}}
+      else if(edible(k)&&G.tends(k.x,k.z)&&random()<finds(k,{close:D.baskets.some(q=>q!==k&&q.w>0&&hypot(q.x-k.x,q.z-k.z)<PEST.near[1]*M)?1:0,damp:D.damp,winter:G.winter()})*d/DAY){k.w=PEST.first;dirty=1}}
     // the ones you see belong to this phone, like all small life
-    const e=G.me();let g=null,bd=1;if(e)for(const k of D.baskets){const r=hypot(k.x-e.x,k.z-e.z);if(k.w>0&&r<bd){bd=r;g=k}}G.nest?.('Obrienia',g,g?Math.ceil(g.w*WEEVIL.shown):0)}
+    const e=G.me();let g=null,bd=1;if(e)for(const k of D.baskets){const r=hypot(k.x-e.x,k.z-e.z);if(k.w>0&&r<bd){bd=r;g=k}}G.nest?.(PEST.kind,g,g?Math.ceil(g.w*PEST.shown):0)}
 
   /* ---------------- doing things that take time ---------------- */
   let doing=null,placing=null;
@@ -951,7 +953,7 @@ export function camp(G){
 
   /* ---------------- called from life.js ---------------- */
   for(const f of D.fires)showFire(f);for(const k of D.baskets)showStore(k);D.beds.forEach(showBed);D.racks.forEach(showRack);D.hung.forEach(showHung);for(const p of D.piles)lies_(p);for(const g of D.ground)lay(g);for(const o of D.struck)showStruck(o);for(const o of D.felled)showFelled(o);let scareT=0;
-  function step(dt){draws();D.t+=dt;D.damp=clamp(D.damp+(G.rain()>.15?G.rain()*dt/SOAK:-dt/DRY));burn(dt);carry(dt);haunt(dt);storms(dt);chill(dt);rotting(dt);if((scareT-=dt)<0){scareT=.4;scare()}const me_=G.me(),rot=(x,z)=>G.DEN.near.length&&G.DEN.under(x,z)?.foul>.5?2.6:1;air(dt,me_&&!me_.top&&!me_.dead?rot(me_.x,me_.z)>1:0);const airy=1-WINTER.dry*G.winter();for(const p of D.food)age(p,dt*airy*(me_?rot(me_.x,me_.z):1));for(const p of D.piles)for(const q of p.food)age(q,dt*rot(p.x,p.z));for(const f of D.fires)for(const p of f.food)if(!p.c)age(p,dt);for(const k of D.baskets){for(const p of k.food)age(p,dt*airy*rot(k.x,k.z),.65);if(k.food.length&&lev(k)<wl(k.x,k.z)){k.food=[];dirty=1}}raids(dt);bodies(dt);lure(dt);floods(dt);racks(dt);hanging(dt);weevils(dt);GROVE.step(dt);ram(dt);thaw(dt);toppling(dt);singe(dt);flying(dt);if((saveT+=dt)>6){saveT=0;if(artNews){artNews=0;keepArt()}tread();for(const k in D.taken)if(k.endsWith('n')?!(k.slice(0,-1)in D.taken):D.t-D.taken[k]>3000)delete D.taken[k];if(dirty||G.me())save()}}
+  function step(dt){draws();D.t+=dt;D.damp=clamp(D.damp+(G.rain()>.15?G.rain()*dt/SOAK:-dt/DRY));burn(dt);carry(dt);haunt(dt);storms(dt);chill(dt);rotting(dt);if((scareT-=dt)<0){scareT=.4;scare()}const me_=G.me(),rot=(x,z)=>G.DEN.near.length&&G.DEN.under(x,z)?.foul>.5?2.6:1;air(dt,me_&&!me_.top&&!me_.dead?rot(me_.x,me_.z)>1:0);const airy=1-WINTER.dry*G.winter();for(const p of D.food)age(p,dt*airy*(me_?rot(me_.x,me_.z):1));for(const p of D.piles)for(const q of p.food)age(q,dt*rot(p.x,p.z));for(const f of D.fires)for(const p of f.food)if(!p.c)age(p,dt);for(const k of D.baskets){for(const p of k.food)age(p,dt*airy*rot(k.x,k.z),.65);if(k.food.length&&lev(k)<wl(k.x,k.z)){k.food=[];dirty=1}}raids(dt);bodies(dt);lure(dt);floods(dt);racks(dt);hanging(dt);pests(dt);GROVE.step(dt);ram(dt);thaw(dt);toppling(dt);singe(dt);flying(dt);if((saveT+=dt)>6){saveT=0;if(artNews){artNews=0;keepArt()}tread();for(const k in D.taken)if(k.endsWith('n')?!(k.slice(0,-1)in D.taken):D.t-D.taken[k]>3000)delete D.taken[k];if(dirty||G.me())save()}}
   function walk(dt){const e=G.me();if(!e)return;resting(dt,e);hunger(dt);thirst(dt);if(!e.dead&&G.me())MA.step(dt,e,state(e)),RE.step(dt);if(e.dead||!G.me())return;D.alive+=dt;TR.step(dt);MU.step(dt);if(TR.deep){if(laying)end_();if(placing)cancel()}search(e);reached(e);comeHome(dt,e);still=e.v<.01?still+dt:0;swing=max(0,swing-dt*2.1);cool-=dt;scoop=max(0,scoop-dt*2.1);if(jab&&(jab.t-=dt)<=0)land(e);if(gotT>0&&(gotT-=dt)<=0)$('got').style.opacity=0;const c=floor(e.x/CELL)+','+floor(e.z/CELL);if(c!==cell)scatter(e.x,e.z);EYE.value.set(e.x,e.y,e.z);
     if(doing){const d=doing;d.t-=dt;d.n-=dt;if(d.n<0&&d.how!=='grab'&&d.how!=='touch'&&d.how!=='sip'){d.n=d.how==='hit'?.66:d.how==='knap'?.7:d.how==='eat'?.8:.45;snd({hit:'knock',knap:'knap',whittle:'whittle',cut:'tear',eat:'munch',mud:'dig'}[d.how],1,2)}if(e.v>.03&&d.T>.5||e.red>.9){doing=null;got(d.txt?'You stopped':'')}else if(d.t<=0){doing=null;if(d.how==='hit'||d.how==='mud')practise('strong',d.T*(d.how==='hit'?.5:.2));d.done()}}
     const pr=$('prog');pr.hidden=!doing||doing.T<1;if(!pr.hidden){pr.firstElementChild.style.transform='scaleX('+clamp(1-doing.t/doing.T).toFixed(3)+')';pr.lastElementChild.textContent=doing.txt}
@@ -1006,7 +1008,7 @@ export function camp(G){
     if(k==='extra'){if(!BLOCKK.includes(m.of))return;d.k=m.of}if(k==='grove'){if(typeof m.of!=='string'||!Object.hasOwn(SEEDS,m.of)||!num(d.a,0,7))return;d.k=m.of;d.g=clamp(d.g||0)}if(k==='soil')d.n=clamp(d.n||0,0,1.3);
     if(k==='piles'){d.by=str(m.by,20)&&m.by!==G.myName()?m.by:'';d.bag={};for(const q in m.bag||{})if(Object.hasOwn(THINGS,q)&&num(m.bag[q],0,999))d.bag[q]=m.bag[q];d.body=d.body?1:0;d.rot=clamp(d.rot||0,0,1e6);d.meat=clamp(d.meat||0);d.fat=clamp(d.fat??1,0,2.5);if(o){d.rot=max(d.rot,o.rot||0);d.meat=min(d.meat,o.meat??1);d.body=o.body||d.body}if(d.body&&d.meat<=0)for(const q of SOFT)delete d.bag[q]}
     if(k==='racks'){d.k=d.k?1:0;d.c=d.c||o?.c?1:0;d.d=max(clamp(d.d||0),o&&stage(o)>1?1:0);d.t=clamp(d.t||0,0,1e6)}
-    if(HAS[k]){if(!Array.isArray(m.food)||m.food.length>(k==='baskets'?foodRoom({g:clamp(floor(+m.v?.g||0),0,2)}):BASKETCAP)||!m.food.every(foodOk)||k==='ground'&&m.food.length!==1)return;d.food=m.food.map(p=>p.from?{from:p.from,diet:str(p.diet,12)?p.diet:'any',f:p.f,c:p.c,...(num(p.k,0,1e5)?{k:p.k}:{}),...(p.s?{s:p.s===2?2:1}:{}),...(p.b?{b:1}:{})}:{k:p.k})}
+    if(HAS[k]){if(!Array.isArray(m.food)||m.food.length>(k==='baskets'?foodRoom({g:clamp(floor(+m.v?.g||0),0,2)}):BASKETCAP)||!m.food.every(p=>foodOk(brought(p)))||k==='ground'&&m.food.length!==1)return;d.food=m.food.map(p=>p.from?{from:p.from,diet:str(p.diet,12)?p.diet:'any',f:p.f,c:p.c,...(num(p.k,0,1e5)?{k:p.k}:{}),...(p.s?{s:p.s===2?2:1}:{}),...(p.b?{b:1}:{})}:{k:p.k})}
     if(k==='hung'){if(d.food.some(p=>!p.from))return;d.k=d.k?1:0;d.d=clamp(d.d||0);d.c=d.c?1:0;if(d.k){delete d.t;delete d.h}else{if(!(d.t>=0))return;d.h=clamp(d.h||3,1,6)}}
     if(k==='baskets'){d.w=clamp(d.w||0);if(d.g>=1){d.g=max(o?.g||1,clamp(floor(d.g),1,2));d.bag={};for(const q in m.bag||{})if(Object.hasOwn(THINGS,q)&&num(m.bag[q],1,999))d.bag[q]=floor(m.bag[q])}else delete d.g}
     if(k==='ground'){if(STUFF.includes(d.food[0].k))d.n=clamp(floor(d.n||1),1,PILE);else delete d.n}

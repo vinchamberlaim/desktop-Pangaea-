@@ -53,6 +53,6 @@ const FIELD={thero:V(26,285,'relatives'),sauro:V(15,315,'guess'),saurq:V(10,320,
 const WIDE={Silesaurus:1,Eucoelophysis:1,Kwanasaurus:1,Sacisaurus:1,Technosaurus:1,Soumyasaurus:1}; // side-facing eyes
 export const SENSES={};
 // rows: the cast, BIG and BUGS together. Fills SENSES by name
-export function rate(rows){const own={...EXTRA};for(const k in SAME)for(const n of k.split(' '))own[n]=SAME[k];for(const r of rows){const s=own[r[0]]||(r.length===7?BUG[r[1]==='weevil'?'beetle':r[1]]||BUG0:BUILD[r[1]]),f=WIDE[r[0]]?V(10,322,'guess'):FIELD[r[1]];SENSES[r[0]]=f&&s?{...s,field:f}:s}return SENSES}
+export function rate(rows){const own={...EXTRA};for(const k in SAME)for(const n of k.split(' '))own[n]=SAME[k];for(const r of rows){const s=own[r[0]]||(r.length===7?BUG[r[1]]||BUG0:BUILD[r[1]]),f=WIDE[r[0]]?V(10,322,'guess'):FIELD[r[1]];SENSES[r[0]]=f&&s?{...s,field:f}:s}return SENSES}
 const how=v=>v>.8?'superb':v>.6?'good':v>.4?'fair':v>.2?'poor':'very poor';
 export function senseLine(n){const s=SENSES[n];return s?'Sight '+how(s.see)+', hearing '+how(s.hear)+', smell '+how(s.smell)+(s.from==='guess'?' (a guess)':'')+'. '+(s.field?'Sees about '+s.field.all+'° round its head, with both eyes on the middle '+s.field.ov+'°'+(s.field.from==='fossil'?'':s.field.from==='guess'?' (a guess)':' (going by its relatives)')+'. ':'')+s.note:''}
