@@ -227,9 +227,9 @@ export const level=(k,done=0)=>Math.floor(skilled(k,done)+1e-9);
 export const practiceFor=(k,l)=>SKILLS[k].A*(1.1**l-1)/.1;
 const marks=Object.fromEntries(Object.entries(SKILLS).map(([k,S])=>[k,Object.keys(S.learn).map(Number).sort((a,b)=>a-b)]));
 // how many of its ideas have come to you, for what you can and can't do yet
-export const ideas=(k,done=0)=>{const l=level(k,done);return marks[k].filter(m=>m<=l).length};
+export const learnt=(k,done=0)=>{const l=level(k,done);return marks[k].filter(m=>m<=l).length};
 // the same with everything in between, for how well you do it: 1 at the first idea, 2 at the second, and on past the last without end
-export const grade=(k,done=0)=>{const l=skilled(k,done)+1e-9,L=marks[k],i=L.findIndex(m=>m>l),a=i>0?L[i-1]:0;return i<0?L.length+(l-L.at(-1))/L.at(-1):i+(l-a)/(L[i]-a)};
+export const mastery=(k,done=0)=>{const l=skilled(k,done)+1e-9,L=marks[k],i=L.findIndex(m=>m>l),a=i>0?L[i-1]:0;return i<0?L.length+(l-L.at(-1))/L.at(-1):i+(l-a)/(L[i]-a)};
 // Three rules for what a level is worth, for every skill that has no better one of its own. In Tibia everyone begins at 10 and harm goes up in a straight line with skill, so ten levels are worth as much again as you began with: that is able(), for throwing
 // deft: how much faster a job goes, and how much harder a blow lands. Twice as much at 25
 export const able=l=>1+l/10,deft=l=>1+l/25,brawn=strong=>1+strong/50;
@@ -381,7 +381,7 @@ export const BANK={from:2,need:200,coal:150,rain:2,slow:1.5,skill:1.5,fuel:1.5,f
 const worth=k=>BURNS[k].secs?BURNS[k].secs*BURNS[k].hot/(HEAP.at-.5):BURNS[k].glow;
 export const bankable=f=>!f.bank&&f.coal>BANK.need;
 // bank on a fire is how many times longer than usual it lasts under the ash. done: your practice with fire
-export const holding=(f,done)=>{return BANK.slow+BANK.skill*Math.max(0,grade('fire',done)-BANK.from)/BANK.full+BANK.fuel*(f.hold??BANK.keep.stick)};
+export const holding=(f,done)=>{return BANK.slow+BANK.skill*Math.max(0,mastery('fire',done)-BANK.from)/BANK.full+BANK.fuel*(f.hold??BANK.keep.stick)};
 export function bank(f,done=0){f.bank=holding(f,done);f.srcT=f.blow=0;for(const k in f.bed)f.bed[k]=[f.bed[k][0]+f.bed[k][1],0]}
 // raked open again, what was smouldering soon flames
 export function unbank(f){if(!f.bank)return;f.bank=0;if(f.coal>8)for(const k in f.bed){const q=f.bed[k],n=BURNS[k].secs?Math.min(q[0],1):0;q[0]-=n;q[1]+=n}}
