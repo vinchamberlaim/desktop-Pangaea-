@@ -21,7 +21,7 @@ I.mask='M5 4c4-2 10-2 14 0 1 8-2 15-7 17-5-2-8-9-7-17zM8 9.500l3 1M16 9.500l-3 1
 I.ear='M7 10a5.500 5.500 0 0 1 11 0c0 4-3.500 4.500-4 8a3 3 0 0 1-5.500 1M10 10a2.500 2.500 0 0 1 5 0c0 1.800-2 2-2 4';
 I.dance='M12 2.500a2 2 0 1 0 .1 0M12 7l1 7M12 8.500L7 8 5 3M12 8.500l5-1 2-5M13 14l-4 3 1 4M13 14l4 2 3-1';
 I.drum='M5 7c0-4 14-4 14 0s-14 4-14 0zM5 7l1.500 12c2 2.500 9 2.500 11 0L19 7M8 10l2.500 10.500M12 10.300l-2 10M16 10l-2.500 10.500';
-I.slab='M2 13l4-4h15l1 3-4 4H3zM2 13l16 0 4-1';I.split='M4 8h11l4 3v6H4zM4 8l4 3h11M8 11v6';I.gum=I.resin;I.grease=I.oil=I.tallow;
+I.cord='M4 8c4-5 12-5 16 0M4 8c0 4 16 4 16 8s-12 5-16 1M20 16l1 4';I.slab='M2 13l4-4h15l1 3-4 4H3zM2 13l16 0 4-1';I.split='M4 8h11l4 3v6H4zM4 8l4 3h11M8 11v6';I.gum=I.resin;I.grease=I.oil=I.tallow;
 export const pics=I;
 export const icon=k=>{const s=document.createElementNS(NS,'svg'),p=document.createElementNS(NS,'path');s.setAttribute('viewBox','0 0 24 24');s.setAttribute('aria-hidden','true');p.setAttribute('d',I[k]||I.here);s.append(p);return s};
 // how long a press is a hold, and how far to slide before it points at something, in pixels

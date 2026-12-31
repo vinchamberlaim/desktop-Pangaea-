@@ -1,0 +1,168 @@
+// Traps on land: a snare, a deadfall, and a pit with a cover over it. What stands where is in camp.js with everything else you put up (D.snares); this says what happens at one.
+// Fish traps are another matter and aren't here. Nothing in the game explains a trap or says that something is in it: you go and look.
+//
+// How much each one holds is a guess. It is set beside what the same traps do today: a hand-twisted loop takes a hare or a small deer and is broken by anything bigger,
+// a propped log or stone kills what is well under its own weight, and a pit holds whatever can't reach the rim.
+const {hypot,min,max,abs,random,sin,cos,exp,PI}=Math,U=22,M=1/U,DAY=288,clamp=(v,a=0,b=1)=>min(b,max(a,v)),rnd=(a,b)=>a+random()*(b-a);
+
+/* ---------------- the numbers ---------------- */
+// kg: what each can deal with. secs: how long something lasts in it. A day is 288 seconds
+export const TRAP={
+  // under slip it walks through the loop, over snap it breaks the cord, over tread it hardly notices
+  snare:{slip:.12,small:.4,snap:15,tread:60,near:.34,secs:[45,130],loose:.0022},
+  // log and flat stone: what each weighs down on. Under light, it eats the bait and nothing falls
+  fall:{kg:[5,14],light:.02,near:.4},
+  // half: half the width in metres. deep: metres for each go at digging. goes: how many until it is a trap. tread: what it takes to go through the cover. long: metres of animal that still fits in
+  pit:{half:1,deep:.475,goes:4,tread:8,long:3.6,secs:[320,620],stick:4,fibre:4,stakes:4},
+  // away: how good a day is for one trap with one animal living by it that would go in, when nobody is there to see
+  away:.3,wary:500,least:30};
+// what a loop does with something of this weight that has put its head in it. luck 0 to 1
+export function looped(kg,luck=.5){const S=TRAP.snare;return kg<S.slip?'slip':kg<S.small?luck<.4?'slip':'hold':kg<=S.snap?'hold':kg<=S.tread?'break':'trample'}
+// what a falling log (g 0) or flat stone (g 1) does to it
+export function struck(kg,g,lv=0,luck=.5){const F=TRAP.fall,q=kg/F.kg[g?1:0];return kg<F.light&&luck<.6?'steal':q<1.6&&luck<clamp(1.15-.45*q+.06*lv,.15,.97)?'kill':q<4?'hurt':'knock'}
+// whether anything went in over so many seconds. n: animals living close by that would, bait: 0 none, 1 something they eat
+export const lucky=(secs,n,bait,k)=>secs<TRAP.least||!n?0:1-exp(-secs/DAY*TRAP.away*min(3,n)*(k===1?bait?1.3:.15:k===2?.5:.8));
+const lit=(o,x,z)=>{const c=cos(o.a||0),s=sin(o.a||0),X=(x-o.x)*U,Z=(z-o.z)*U;return[X*c-Z*s,X*s+Z*c]};
+export const inPit=(o,x,z,m=TRAP.pit.half)=>{if(abs(x-o.x)>.08||abs(z-o.z)>.08)return false;const[u,v]=lit(o,x,z);return max(abs(u),abs(v))<m};
+export const depth=o=>o.c?0:(o.g||1)*TRAP.pit.deep*M;
+
+/* ---------------- shapes, in metres ---------------- */
+export function trapShapes({T,rod,lump,paint,fuse}){const CORD='#b39a5a',loop=(r,y,flat)=>{const g=new T.TorusGeometry(r,.007,5,20);return paint(flat?g.rotateX(PI/2-.12).translate(.05,y,.03):g.translate(0,y,0),CORD,.12)},stake=(x,h,lean=0)=>rod(h,.02,'#6a4d33').rotateZ(lean).translate(x,h/2-.05,0),cord=(x,y,X,Y,z=0)=>paint(new T.CylinderGeometry(.006,.006,hypot(X-x,Y-y),5).rotateZ(-Math.atan2(X-x,Y-y)).translate((x+X)/2,(y+Y)/2,z),CORD,.12);
+  const log=()=>rod(1.25,.085,'#5f4631'),slab=()=>lump(1,'#857d70',1).scale(.5,.07,.42),props=[rod(.42,.014,'#a98a5e').rotateZ(.12).translate(.3,.2,0),rod(.34,.012,'#8a6a45').rotateZ(1.1).translate(.16,.17,.02),rod(.4,.011,'#a98a5e').rotateZ(PI/2).translate(.1,.1,-.02)],down=()=>[rod(.42,.014,'#a98a5e').rotateZ(1.5).rotateY(.5).translate(.42,.02,.2),rod(.34,.012,'#8a6a45').rotateZ(1.5).rotateY(-.8).translate(.36,.02,-.2)];
+  return{cord:()=>fuse([0,1,2].map(i=>paint(new T.TorusGeometry(.06+.006*i,.007,5,18).scale(1,1.35,1).rotateY(.3*i).translate(0,0,.008*(i-1)),CORD,.15)).concat(paint(new T.TorusGeometry(.022,.006,5,10).rotateX(PI/2).translate(0,-.03,0).scale(1,1,1.2),CORD,.15))),
+    snare0:()=>fuse([stake(-.24,.42),loop(.13,.2),cord(-.24,.3,-.09,.3),rod(.16,.01,'#6a4d33').translate(.14,.07,0),rod(.16,.01,'#6a4d33').translate(-.13,.07,0)]),
+    snare1:()=>fuse([stake(-.24,.42,.12),loop(.05,.015,1),cord(-.24,.3,.02,.02)]),snare2:()=>fuse([stake(-.24,.42,-.22),cord(-.2,.3,.1,.1),loop(.06,.1)]),snare3:()=>fuse([stake(-.24,.42,.4),cord(-.38,.28,-.33,.03)]),
+    fall00:()=>fuse([log().rotateZ(PI/2-.42).translate(-.12,.3,0),...props]),fall01:()=>fuse([log().rotateZ(PI/2-.04).translate(-.1,.09,0),...down()]),
+    fall10:()=>fuse([slab().rotateZ(.62).translate(-.02,.31,0),...props]),fall11:()=>fuse([slab().rotateZ(.06).translate(-.02,.1,0),...down()]),
+    // what you see of a pit before it is dug
+    pitmark:()=>paint(new T.BoxGeometry(2,.06,2),'#6d5238',.2)}}
+
+/* ---------------- in the world ---------------- */
+// K is what camp.js gives it: the camp's data, the ways to show and hide things, and G, which is what life.js gives camp.js
+export function traps(K){const {G,data,T,wor,mat,M_=M}=K,P=TRAP.pit,look=new WeakMap,seen=new WeakMap;
+  // the pits that are open, for ht() in life.js, and the ones the ground is cut away over
+  const holes=[],own=o=>{let q=look.get(o);if(!q)look.set(o,q={t:0,lost:0});return q},list=()=>data().snares;
+  const dug=(x,z)=>{for(const o of holes)if(!o.c&&inPit(o,x,z))return depth(o);return 0},at=(x,z)=>holes.find(o=>!o.c&&inPit(o,x,z))||null,raw=(x,z)=>G.ht(x,z)+dug(x,z);
+  const again=()=>{holes.length=0;for(const o of list())if(o.k===2)holes.push(o);cuts()};
+  let cutT=0;function cuts(){const e=G.OFF,L=holes.filter(o=>!o.c).sort((a,b)=>hypot(a.x-e.x,a.z-e.z)-hypot(b.x-e.x,b.z-e.z));G.cutPits?.(L.map(o=>[o.x,o.z,cos(o.a||0),sin(o.a||0)]))}
+  const kgOf=b=>K.tuf(b).kg*max(.02,(b.grow||1)**3),longOf=b=>b.size*U*(b.grow||1),lv=()=>K.know('trap');
+  const changed=o=>{K.dirty();show(o)};
+
+  /* ---- what it looks like ---- */
+  // a pit is made to fit the ground it is in, so that its edge lies on the slope
+  function pitMesh(o){const n=6,h=P.half,d=depth(o)*U,L=[],y0=raw(o.x,o.z),c=cos(o.a||0),s=sin(o.a||0),Y=(u,v)=>(raw(o.x+(u*c+v*s)*M,o.z+(-u*s+v*c)*M)-y0)*U,q=(a,b,e,f)=>L.push(...a,...b,...e,...a,...e,...f),C=[],col=(k,m)=>{const w=new T.Color(k);for(let i=0;i<6;i++){const j=m*(.86+.28*random());C.push(w.r*j,w.g*j,w.b*j)}};
+    if(o.c){// sticks across it, with fern over them, lying a little proud of the ground
+      const G_=[];for(let i=0;i<9;i++){const u=-h+.12+i*.22;G_.push(K.rod(2.3,.02,'#6a4d33').rotateX(PI/2).translate(u,.03+Y(u,0),0))}for(let i=0;i<70;i++){const u=rnd(-1,1)*(h+.1),v=rnd(-1,1)*(h+.1);G_.push(K.paint(new T.ConeGeometry(.07,.6,4,1).scale(1,1,.2).rotateX(PI/2+rnd(-.1,.1)).rotateY(random()*6.3).translate(u,.05+Y(u,v)+random()*.04,v),['#59652f','#6b6636','#4b5729','#7a6f3f'][i%4],.3))}
+      // a peg at each corner with a twist of pale fibre round it, so that you and your friends know where it is. It means nothing to an animal
+      for(const[u,v]of[[-1.2,-1.2],[1.2,-1.2],[1.2,1.2],[-1.2,1.2]]){G_.push(K.rod(.75,.022,'#8a6a45').translate(u,.33+Y(u,v),v),K.paint(new T.CylinderGeometry(.034,.034,.13,7).translate(u,.6+Y(u,v),v),'#e2cf98',.15))}return K.fuse(G_)}
+    for(const[ax,az,bx,bz]of[[-1,-1,1,-1],[1,-1,1,1],[1,1,-1,1],[-1,1,-1,-1]])for(let i=0;i<n;i++){const t=i/n,t2=(i+1)/n,A=[(ax+(bx-ax)*t)*h,(az+(bz-az)*t)*h],B=[(ax+(bx-ax)*t2)*h,(az+(bz-az)*t2)*h],ya=Y(...A),yb=Y(...B);
+      // the side, darker the further down, and a bank of loose earth round the top that hides where the ground was cut
+      for(let j=0;j<3;j++){const f=j/3,g=(j+1)/3,y=(a,w)=>a+(-d-a)*w;q([A[0],y(ya,f),A[1]],[A[0],y(ya,g),A[1]],[B[0],y(yb,g),B[1]],[B[0],y(yb,f),B[1]]);col('#6d5238',.95-.2*j)}
+      const out=(p,m)=>[p[0]*m,p[1]*m],r=.05+.05*((i*7)%3)/2;for(const[m1,h1,m2,h2]of[[1,0,1.12,r],[1.12,r,1.4,-.02]]){const a1=out(A,m1),b1=out(B,m1),a2=out(A,m2),b2=out(B,m2),z=(p,k)=>Y(...p)+k;q([a1[0],z(a1,h1),a1[1]],[b1[0],z(b1,h1),b1[1]],[b2[0],z(b2,h2),b2[1]],[a2[0],z(a2,h2),a2[1]]);col('#7d6044',1)}}
+    q([-h,-d,-h],[-h,-d,h],[h,-d,h],[h,-d,-h]);col('#5a4430',.6);const g=new T.BufferGeometry;g.setAttribute('position',new T.BufferAttribute(new Float32Array(L),3));g.setAttribute('color',new T.BufferAttribute(new Float32Array(C),3));g.computeVertexNormals();
+    if(!o.s)return g;const S=[g];for(let i=0;i<12;i++)S.push(K.paint(new T.CylinderGeometry(.004,.026,.62,6).rotateX(rnd(-.12,.12)).rotateZ(rnd(-.12,.12)).translate(-.6+.4*(i%4)+rnd(-.06,.06),-d+.27,-.55+.55*Math.floor(i/4)+rnd(-.06,.06)),i%2?'#c9a878':'#a98a5e',.15));return K.fuse(S)}
+  function show(o){hide(o);if(o.k===2){again();const m=new T.Mesh(pitMesh(o).scale(M,M,M),mat);m.position.set(o.x,raw(o.x,o.z),o.z);m.rotation.y=o.a||0;m.castShadow=m.receiveShadow=true;m.own=1;wor.add(m);K.live.set(o,m);G.press(o.x,o.z,P.half*1.2*M,1,1);G.blocked();return}
+    const m=K.show(o,o.k?'fall'+(o.g?1:0)+(o.st?1:0):'snare'+(o.st||0));if(o.k===1&&o.food[0]&&!o.st){const p=o.food[0],q=new T.Mesh(K.bait(p),mat);q.position.set(.08*M,.06*M,-.02*M);q.castShadow=true;m.add(q)}}
+  function hide(o){const m=K.live.get(o);if(m?.own)m.geometry.dispose();K.hide(o)}
+  function gone(o){hide(o);const L=list(),i=L.indexOf(o);if(i>=0)L.splice(i,1);if(o.k===2){again();G.blocked()}K.dirty()}
+
+  /* ---- something is in it ---- */
+  const mineToo=o=>(o.by||G.myName())===G.myName();
+  // the animal in a trap, whoever's phone it is run by
+  const held=o=>o.st!==2?null:G.beasts.find(b=>b.trap===o&&!b.dead&&!b.away&&!b.bad)||G.beasts.find(b=>b.id===o.kd&&!b.dead&&!b.away&&!b.bad&&hypot(b.x-o.x,b.z-o.z)<.07)||null;
+  function slay(b,o,txt){b.hpl=null;b.mine=b.trail=b.met=null;b.hush=0;b.trap=null;b.kill({id:'fall'});b.txt=txt;won(b,o)}
+  function won(b,o){if(!mineToo(o))return;const D=data();D.killed[b.id]=(D.killed[b.id]||0)+1;K.practise('trap',3)}
+  const free=b=>{b.with&&(b.with.with=null);b.with=null;if(b.chaser)b.chaser.prey_===b&&(b.chaser.prey_=null);b.chaser=null;if(b.prey_)b.prey_.chaser=null;b.prey_=b.mine=b.trail=b.met=null;b.trek&&(b.trek.on=0);b.lean=0;b.v=0;b.q=[]};
+  function hold(b,o,left){free(b);b.trap=o;b.tug=3;o.st=2;o.kd=b.id;[b.x,b.z]=o.k===2?within(o,b.x,b.z,.45):[o.x+rnd(-.35,.35)*M,o.z+rnd(-.35,.35)*M];o.left=left??rnd(...(o.k===2?P.secs:TRAP.snare.secs));own(o).lost=0;changed(o)}
+  const within=(o,x,z,m)=>{const[u,v]=lit(o,x,z),c=cos(o.a||0),s=sin(o.a||0),p=clamp(u,-m,m)*M,q=clamp(v,-m,m)*M;return[o.x+p*c+q*s,o.z-p*s+q*c]};
+  const away=(b,o,txt,run=1.6,r=.6)=>{b.trap=null;b.q=[];b.lk=0;seen.set(b,G.now()+TRAP.wary);b.bolt({x:o.x,z:o.z},txt,run,r)};
+  // life.js hands over an animal that is held, in place of everything else it might do. False: it isn't any more
+  function held_(b,dt){const o=b.trap;if(o.st!==2||!list().includes(o)){b.trap=null;return false}
+    b.q=[];b.v=0;b.mine=b.met=null;b.tug=(b.tug||0)-dt;if(b.tug<-rnd(3,9))b.tug=rnd(2,5);const on=b.tug>0;b.pose=on?'mired':'look';b.txt=o.k===2?on?'Trying to get out of a pit':'Down in a pit':on?'Fighting a cord round its neck':'Held by a cord';if(on)b.yaw+=sin(G.now()*2.3+b.seed)*dt*1.5;
+    o.left-=dt*(on?1.4:.6);if((b.cry_=(b.cry_??rnd(1,5))-dt)<0){b.cry_=rnd(9,22);if(b.near){G.call(b,'distress',.5);G.sound(o.k===2?'dig':'rustle',1.5,.9,[b.x,b.y,b.z])}if(o.k!==2)heard(b)}
+    if(o.left<=0){const t=o.k===2?'Died in a pit':'Strangled in a snare';o.st=o.k===2?0:1;slay(b,o,t);changed(o);return true}
+    // a strong one may tear loose. The better you are at it, the less often
+    const S=TRAP.snare,kg=kgOf(b);if(on&&random()<dt*(o.k===2?longOf(b)>2.6?.0012:0:S.loose*(1+3*kg/S.snap)/(1+.35*lv()))){o.st=o.k===2?0:3;away(b,o,o.k===2?'Scrambling out of a pit':'Tearing loose');if(o.k===2){const a=random()*6.3;b.x=o.x+cos(a)*1.7*M;b.z=o.z+sin(a)*1.7*M}changed(o)}return true}
+  // one in trouble makes a noise, and a hungry hunter close by comes to see
+  function heard(b){for(const h of G.beasts)if(h!==b&&!h.away&&!h.bad&&!h.dead&&h.dom==='land'&&h.P.diet==='meat'&&h.hunger>.55&&!h.trap&&!h.mine&&!h.met&&!h.prey_&&!h.chaser&&h.pose!=='sleep'&&!h.q[0]?.hunt&&h.size>b.size*1.15&&hypot(h.x-b.x,h.z-b.z)<1.1&&G.mine(h)&&G.mine(b)&&random()<.3){h.with=null;h.lk=0;h.q=[{hunt:b,t:0}];return}}
+
+  /* ---- something comes to it ---- */
+  const can=b=>!b.away&&!b.bad&&!b.dead&&!b.trap&&!b.fall&&b.dom==='land'&&!b.P.man&&G.mine(b);
+  const say=(o,k,s,v)=>G.sound(k,s,v,[o.x,G.ht(o.x,o.z)+.02,o.z]);
+  function drop(o,b){const kg=kgOf(b),r=struck(kg,o.g,lv(),random());if(r==='steal'){o.food=[];changed(o);return}
+    o.st=1;o.food=[];say(o,'thud',2+o.g,1.6);if(r==='kill'){b.x+=(o.x-b.x)*.8;b.z+=(o.z-b.z)*.8;free(b);G.call(b,'distress',.4);slay(b,o,'Killed under a '+(o.g?'stone':'log'))}
+    else{if(r==='hurt'){const s=clamp(.55*TRAP.fall.kg[o.g?1:0]/kg,.08,.7);if(K.harm(b,s)){b.txt='Killed under a '+(o.g?'stone':'log');won(b,o);changed(o);return}b.lame=max(b.lame||0,G.now()+90*s)}free(b);away(b,o,r==='hurt'?'Hurt, and getting away':'Startled')}changed(o)}
+  function catches(o,b){const kg=kgOf(b),r=looped(kg,random());if(r==='slip')return;if(r==='hold'){hold(b,o);if(b.near)G.call(b,'alarm',.6);say(o,'twig',1,1);return}
+    o.st=r==='break'?3:1;say(o,'twig',1.6,1.2);if(r==='break'){free(b);if(random()<.4)b.lame=max(b.lame||0,G.now()+40);away(b,o,'Breaking loose')}changed(o)}
+  // through the cover. Too long for the hole, and it only gets a leg in
+  function through(o,b){o.c=0;say(o,'knock',2,1.6);changed(o);if(longOf(b)<=P.long)return into(o,b);
+    // the big ones don't fit, but a leg goes down to the hip, and with sharp sticks at the bottom that is the end of most chases
+    const s=rnd(.04,.1)+(o.s?spiked(b,1.3):0),hunted=!!b.mine;if(K.harm(b,s)){b.txt=o.s?'Killed on sharp stakes':'Broke its leg in a pit';won(b,o);return}G.learn(b,'hurt',{x:o.x,z:o.z});free(b);b.lame=max(b.lame||0,G.now()+60+120*min(1,s));if(hunted){b.full=G.now()+rnd(30,60);b.met={w:'run',t:0,off:0,nx:G.now()+4}}away(b,o,'Pulling its leg out of a hole',1.2,.7)}
+  // what the points do, as a share of all it can take. The same sum as for the stakes you put up in a row: impale() in camp.js
+  const spiked=(b,pace)=>{const t=K.tuf(b);return 26*(max(1,t.kg)/70)**.3*pace*(t.hide<=2?1:t.hide===3?.45:.08)*rnd(.75,1.25)/(t.hp*max(.15,(b.grow||1)**1.8))};
+  function into(o,b){free(b);hold(b,o);say(o,'thud',max(2,b.row[2]),1.6);let k=.02*K.tuf(b).kg**.25*rnd(.5,1.5);if(o.s){k+=spiked(b,1.6);o.left=min(o.left,rnd(60,160))}if(K.harm(b,k)){b.txt=o.s?'Killed on sharp stakes':'Killed by the fall';b.trap=null;o.st=0;won(b,o);changed(o)}}
+  const PERIOD=.1;let tick=0,slow=0;
+  function step(dt){const L=list();if(!L.length)return;if((cutT-=dt)<0){cutT=1;if(holes.length)cuts()}if((tick-=dt)>0)return;const el=PERIOD-tick;tick=PERIOD;const S=slow-el<=0;slow=S?1:slow-el;const e=G.me(),now=G.now(),D=data();
+    for(const o of[...L]){if(!G.inside(o.x,o.z,2.9))continue;const q=own(o);
+      if(o.food[0]){K.age(o.food[0],el);if(o.food[0].from&&o.food[0].f<=0&&random()<el/60){o.food=[];changed(o)}}
+      if(o.st===2)keep(o,q,el);
+      // the first moments after you come back to one that has been left
+      if(q.back===undefined){q.back=D.t-(o.t??D.t);q.wait=2.5}if(q.wait>0&&(q.wait-=el)<=0&&G.tends(o.x,o.z))while_(o,q.back);if(D.t-(o.t??D.t)>TRAP.least&&!(q.wait>0)){q.back=D.t-o.t;q.wait=2.5}if(!(q.wait>0))o.t=D.t;
+      if(e&&o.k===2&&!e.dead&&!e.vr)person(o,q,e);
+      if(o.st&&o.k!==2||o.k===2&&!o.c&&(o.g||0)<3)continue;
+      for(const b of G.beasts){if(abs(b.x-o.x)>.16||abs(b.z-o.z)>.16||!can(b))continue;const d=hypot(b.x-o.x,b.z-o.z)*U,len=longOf(b);
+        if(o.k===2){if(inPit(o,b.x,b.z)){if(!o.c){if(len<=P.long)into(o,b)}else if(kgOf(b)>=P.tread)through(o,b)}continue}
+        const mind=b.q[0]?.trap===o;if(o.k===1&&mind&&d<TRAP.fall.near+len*.4){drop(o,b);break}
+        if(d>(o.k?TRAP.fall.near*.6:TRAP.snare.near)+len*.1||b.v<b.speed*.15||now<(seen.get(b)||0))continue;seen.set(b,now+4);if(random()<(o.k?.2:.5+.1*lv())){o.k?drop(o,b):catches(o,b);break}}
+      if(S&&o.k===1&&!o.st&&o.food[0])lure(o,now)}}
+  // the smell of the bait works as it does for any food that lies about: see lure() in camp.js
+  function lure(o,now){const p=o.food[0];if(G.beasts.some(b=>b.q[0]?.trap===o))return;for(const b of G.beasts){if(!can(b)||b.mine||b.met||b.prey_||b.chaser||b.with||b.trek?.on||b.pose==='sleep'||b.hunger<.12||now<(seen.get(b)||0)||!K.wants(b,p))continue;const q=b.q[0];if(q?.cur||q?.hunt||q?.raid||q?.lie||q?.hot||q?.c)continue;
+      const d=hypot(b.x-o.x,b.z-o.z)*U,far=K.reach(p,G.nose(b))*(p.k?1:G.carry(o.x,o.z,b.x,b.z));if(d>far||!b.ok(o.x,o.z)||random()>(.05+.16*clamp(b.hunger))*(1.2-d/far))continue;
+      b.with=null;b.lk=0;b.q=[{go:[o.x,o.z],txt:p.k?'Going over to something it can eat':'Following a smell of food',run:.85,lie:o,trap:o},{pose:'eat',t:3,txt:'Reaching for something under a '+(o.g?'stone':'log'),trap:o,face:[o.x,o.z]}];return}}
+  // somebody walks on the cover, or lands on what is under it
+  function person(o,q,e){const in_=inPit(o,e.x,e.z);if(!in_){q.me=0;return}if(o.c){if(e.y<raw(o.x,o.z)+.5*M&&!e.up&&!e.face){say(o,'knock',2,1.6);o.c=0;changed(o)}return}
+    const n=G.beasts.find(b=>b.trap===o);if(n&&!n.dead&&n.P.diet==='meat'&&(q.bit=(q.bit||1)-PERIOD)<0){q.bit=rnd(1.5,3);K.nipped(e,n)}
+    if(o.s&&!q.me&&e.y<raw(o.x,o.z)-depth(o)+.25*M){q.me=1;K.staked(e)}}
+  // the animal in it may have been killed, or gone to another phone, or not be there yet after a rest
+  function keep(o,q,el){const b=G.beasts.find(b=>b.trap===o);if(b){if(b.dead||b.away||b.bad){b.trap=null;if(b.dead){o.st=o.k===2?0:3;changed(o)}}else q.lost=0;return}
+    const n=held(o);if(n){q.lost=0;if(G.mine(n)){const l=o.left;hold(n,o,l)}return}if((q.lost+=el)<4||!G.tends(o.x,o.z))return;
+    const f=G.beasts.filter(b=>b.id===o.kd&&can(b)&&!b.near).sort((a,b)=>hypot(a.x-o.x,a.z-o.z)-hypot(b.x-o.x,b.z-o.z))[0];if(f&&hypot(f.x-o.x,f.z-o.z)<1&&!shown(o))hold(f,o,o.left);else{o.st=o.k===2?0:1;changed(o)}}
+  const shown=o=>max(abs(o.x-G.OFF.x),abs(o.z-G.OFF.z))<1.85;
+  // What happened while nobody was near. Only real animals that live close to it can be in it, and only if you are too far off to see one turn up there
+  function while_(o,secs){if(secs<TRAP.least)return;if(o.st===2){o.left-=secs;const b=held(o);if(b&&o.left<=0&&G.mine(b)){const t=-o.left;o.st=o.k===2?0:1;slay(b,o,o.k===2?'Died in a pit':'Strangled in a snare');stale(b,t);changed(o)}return}
+    if(o.st||o.k===2&&!o.c||shown(o))return;const bait=o.food[0],fit=b=>{const kg=kgOf(b);return o.k===0?looped(kg,.6)==='hold':o.k===1?kg>=TRAP.fall.light&&kg<TRAP.fall.kg[o.g?1:0]*1.4:kg>=P.tread&&longOf(b)<=P.long};
+    const N=G.beasts.filter(b=>can(b)&&!b.near&&!b.trek?.on&&!b.with&&hypot(b.x-o.x,b.z-o.z)<.9&&!(max(abs(b.x-G.OFF.x),abs(b.z-G.OFF.z))<1.85)&&fit(b)&&(!bait||K.wants(b,bait)));
+    if(random()>=lucky(secs,N.length,!!bait,o.k)){if(bait&&secs>DAY&&random()<.5){o.food=[];changed(o)}return}
+    const b=N[random()*N.length|0],ago=random()*secs;o.food=[];b.x=o.x;b.z=o.z;b.y=G.ht(o.x,o.z);
+    if(o.k===1){o.st=1;free(b);slay(b,o,'Killed under a '+(o.g?'stone':'log'));stale(b,ago)}else{if(o.k===2){o.c=0;show(o)}hold(b,o);if(o.k===2&&o.s)o.left*=.3;if((o.left-=ago)<=0){const t=-o.left;o.st=o.k===2?0:1;slay(b,o,o.k===2?'Died in a pit':'Strangled in a snare');stale(b,t)}}changed(o)}
+  // it has been lying there a while, and others may have been at it
+  const stale=(b,t)=>{b.dt=t;b.meat=clamp(1-max(0,t-75)*.004*rnd(.4,1.6),.08,1)};
+
+  /* ---- what you can do at one ---- */
+  const there=o=>list().includes(o),need=(k,n)=>(K.kit()[k]||0)>=n,TOOLS=['bigspear','tuskspear','bonespear','hardspear','spear','axe','knife','stone','stick'];
+  function options(o){const D=data(),L=[],act=K.act,opt=(n,f,x={})=>({n,f,...x}),b=held(o);
+    if(b){const t=TOOLS.find(k=>D.bag[k]&&(o.k!==2||/spear|stone/.test(k)));if(t||o.k!==2&&kgOf(b)<3)L.push(opt('Finish it off',()=>act('',1.3,'hit',()=>{if(!there(o)||held(o)!==b)return;G.take(b,1);o.st=o.k===2?0:1;free(b);b.trap=null;G.call(b,'distress',.4);b.hpl=null;b.kill({id:'you'});b.txt='Killed by you';won(b,o);changed(o)}),{now:1,w:t}));
+      if(o.k!==2)L.push(opt('Let it go',()=>act('',1.6,'grab',()=>{if(!there(o)||held(o)!==b)return;G.take(b,1);o.st=1;free(b);away(b,o,'Running free');changed(o)}),{low:1,idea:1}));return L}
+    if(o.k===2)return pitOptions(o,L,opt);
+    if(o.k===1&&!o.st&&!o.food.length){const g=D.bag[D.held]>0&&K.greens(D.held)?{k:D.held}:null,p=D.food.find(p=>!(p.c===1));for(const q of[g,p])if(q)L.push(opt('Put the '+K.nameOf(q)+' under it',()=>act('',1.2,'grab',()=>{if(!there(o)||o.st||o.food.length)return;if(q.k){if(!(D.bag[q.k]>0))return;K.use(q.k);o.food=[{k:q.k}]}else{const i=D.food.indexOf(q);if(i<0)return;D.food.splice(i,1);if(!D.food.length&&D.held==='food')D.held='';o.food=[q];K.touch()}changed(o)}),{w:q.k||'food'}))}
+    if(o.st&&(o.st!==3||need('cord',1)))L.push(opt(o.k?'Prop the '+(o.g?'stone':'log')+' up again':o.st===3?'Tie a new loop':'Open the loop again',()=>act('',o.k?3.5:2,o.k?'hit':'whittle',()=>{if(!there(o)||!o.st||o.st===2)return;if(o.st===3){if(!need('cord',1))return;K.use('cord',1)}o.st=0;K.practise('trap',.5);changed(o)}),{auto:1}));
+    L.push(opt(o.k?'Take it apart':'Take the snare down',()=>act('',1.6,'grab',()=>{if(!there(o)||o.st===2)return;gone(o);if(o.k){K.spill('stick',o.x,o.z,3);K.spill(o.g?'slab':'log',o.x,o.z)}else{K.give('stick');if(o.st!==3)K.give('cord')}if(o.food[0]&&!o.food[0].k)D.food.length<12&&D.food.push(o.food[0]);K.touch()}),{low:1,idea:1}));return L}
+  function pitOptions(o,L,opt){const D=data(),act=K.act,e=G.me();if(inPit(o,e.x,e.z)&&!o.c)return L;if((o.g||1)<P.goes){if(D.bag.stick)L.push(opt('Dig it deeper',()=>act('Digging',14,'mud',()=>{if(!there(o)||o.g>=P.goes||inPit(o,G.me().x,G.me().z))return;o.g++;if(random()<.25)K.use('stick');K.practise('trap',1);changed(o)}),{w:'stick'}))}
+    else if(!o.c){if(!o.s&&need('stick',P.stakes)&&D.bag.knife)L.push(opt('Stand sharp sticks in the bottom',()=>act('',7,'whittle',()=>{if(!there(o)||o.s||!need('stick',P.stakes))return;K.use('stick',P.stakes);o.s=1;K.practise('trap',1);changed(o)}),{w:'knife'}));
+      if(need('stick',P.stick)&&need('fibre',P.fibre))L.push(opt('Cover it with sticks and fern',()=>act('',6,'whittle',()=>{if(!there(o)||o.c||!need('stick',P.stick)||!need('fibre',P.fibre)||inPit(o,G.me().x,G.me().z)||G.beasts.some(b=>b.trap===o))return;K.use('stick',P.stick);K.use('fibre',P.fibre);o.c=1;K.practise('trap',1);changed(o)}),{w:'fibre'}))}
+    L.push(opt('Fill it in',()=>act('Filling it in',10,'mud',()=>{const e=G.me();if(!there(o)||inPit(o,e.x,e.z)||G.beasts.some(b=>b.trap===o))return;gone(o)}),{low:1,idea:1}));return L}
+  // Down in a pit there is one thing to do, and nobody needs hands for it to be offered
+  function around(e){const o=at(e.x,e.z);if(!o||(o.g||1)<2)return[];return[{n:'Climb out',nh:1,first:1,f:()=>K.act('Climbing out',max(1.5,1.4*o.g)*(data().leg>0?2.5:1),'mud',()=>{const e=G.me();if(!e||!inPit(o,e.x,e.z))return;for(const a of[0,.6,-.6,1.2,-1.2,1.9,-1.9,2.6,-2.6,3.1]){const w=e.yaw+a,x=o.x-sin(w)*1.75*M,z=o.z-cos(w)*1.75*M;if(at(x,z)||G.solid(x,z,.012,.3)||!G.inside(x,z,2.95))continue;e.x=x;e.z=z;e.y=e.peak=G.ht(x,z);e.vy=e.vx=e.vz=0;e.face=null;K.practiseClimb();return}})}]}
+  // for walking: from inside, the sides stop you a little short of the wall, except in one that is hardly begun
+  // Nobody walks onto a cover they can see the pegs of, but running you may not stop in time
+  const stops=(x,z,X,Z,run)=>{if(!run&&holes.some(o=>o.c&&inPit(o,X,Z,P.half+.15)&&!inPit(o,x,z,P.half+.15)))return true;const o=at(x,z);if(!o||(o.g||1)<2)return false;const a=lit(o,x,z),b=lit(o,X,Z),m=P.half-.28;return[0,1].some(i=>abs(b[i])>m&&abs(b[i])>abs(a[i]))},shallow=(x,z)=>{const o=at(x,z);return!!o&&(o.g||1)<2};
+  // where one may go. The ground under a pit has to be dry all the way down
+  function fits(k,x,z){const D=data();if(!G.inside(x,z,2.85)||G.DEN.near.length&&G.DEN.at(x,z))return false;if(k!=='pit')return G.slope(x,z)<.6&&G.hw(x,z)>.002&&!at(x,z)&&!list().some(o=>hypot(o.x-x,o.z-z)<(o.k===2?1.7:.7)*M);
+    const deep=P.goes*P.deep*M;for(let i=0;i<9;i++){const X=x+(i%3-1)*1.3*M,Z=z+(Math.floor(i/3)-1)*1.3*M;if(G.hw(X,Z)<deep+.004||G.slope(X,Z)>.4||G.solid(X,Z,.006,.3))return false}
+    return![...D.walls,...D.fires,...D.baskets,...D.beds,...D.racks,...D.piles,...list()].some(o=>hypot(o.x-x,o.z-z)<2.6*M)}
+  function place(r,o){const k=/^deadfall/.test(r.k)?1:r.k==='pit'?2:0;Object.assign(o,{k,st:0,food:[],by:G.myName(),t:data().t});delete o.y;if(k===1)o.g=+r.k[8];if(k===2){o.g=1;o.c=0;o.s=0}list().push(o);show(o);K.practise('trap',1);G.blocked()}
+  // word from a friend's phone about one, put right. False if it makes no sense
+  function sane(d,m){const whole=(v,a,b)=>clamp(Math.floor(+v||0),a,b);d.k=whole(d.k,0,2);d.st=whole(d.st,0,3);d.a||=0;d.g=d.k===2?whole(d.g,1,P.goes):whole(d.g,0,1);d.left=clamp(+d.left||0,0,P.secs[1]);if(d.k===2){d.c=d.c&&d.g>=P.goes?1:0;d.s=d.s?1:0}else{delete d.c;delete d.s}if(typeof m.by==='string'&&m.by.length<=20)d.by=m.by;if(typeof m.kd==='string'&&Object.hasOwn(G.HUMANS,m.kd))d.kd=m.kd;if(d.st===2&&!d.kd)d.st=0;return d.food.length<2}
+  return{step,options,around,place,fits,show,hide,gone,again,dug,at,stops,shallow,hold:held_,held,sane,sig:o=>[o.k,o.st,o.g||0,o.c||0,o.s||0,o.kd||'',o.food.map(p=>(p.from||p.k)+p.c).join()].join('.'),holes,
+    // for tests
+    _:{hold,catches,drop,through,into,while_}}}
