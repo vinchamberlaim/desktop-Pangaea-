@@ -2,8 +2,8 @@
 // It only watches the page, so nothing else has to know about it. Whatever turns up in #msg, #got and #say is read when Read aloud is on, and gets a picture whether it's on or not.
 // A new way to die or a new warning needs a line in SIGNS, and a new thing to do needs one in DEEDS: node tools/test-aloud.mjs says which have none.
 // It reads out what is on the screen and never more, so it gives nothing away that the game keeps to itself.
-import {pics} from './wheel.js?v=1848300000';
-import {THINGS,CRITTERS} from './rules.js?v=1848300000';
+import {pics} from './wheel.js?v=1849300000';
+import {THINGS,CRITTERS} from './rules.js?v=1849300000';
 
 export const DRAW={
   jaws:'M3 5c5-2 12-2 18 1l-1 4-2.500-1.500L16 11l-2.500-2.500L11 11 8.500 8.500 6 11 3.500 9zM4 19c5 1.500 11 1 16-2l-1.500-3-2.500 1.500-2-2-2.500 2.500-2.500-2.500L6.500 16 4 14.500z',
@@ -27,16 +27,16 @@ export const DRAW={
   home:'M4 11l8-7 8 7M6 9.500V20h12V9.500',make:'M4 20l9-9M10 8l4-4 6 6-4 4zM17 3l1-1M21 7l1-1',eat:'M4 9c4-4 12-4 16 0M4 9c1 7 4 10 8 10s7-3 8-10M7.500 7.500V10M12 6.500V9.500M16.500 7.500V10',drink:'M12 3c4 5 6 8 6 11a6 6 0 0 1-12 0c0-3 2-6 6-11zM9 14.500a3 3 0 0 0 3 3',
   bug:'M12 8c3 0 4.500 2.500 4.500 6s-1.500 6-4.500 6-4.500-2.500-4.500-6 1.500-6 4.500-6zM12 8v12M9.500 8.500a2.500 2.500 0 0 1 5 0M10.500 5.800L8.500 3M13.500 5.800L15.500 3M7.500 11.500L3.500 9M7.500 14.500H3M8 17.500L4.500 20.500M16.500 11.500L20.500 9M16.500 14.500H21M16 17.500l3.500 3',
   climb:'M6 21V3M6 8h4M6 14h4M17 20V7M13.500 10.500L17 7l3.500 3.500',lie:'M2 18h20M4 14.500a1.800 1.800 0 1 0 .1 0M8 17v-3h9c2.500 0 4 1 4 3',down:'M12 4v13M6.500 11.500L12 17l5.500-5.500M4 21h16',meat:pics.food,cut:pics.knife,hand:pics.hand,throw:'M4 18C6 9 12 6 19 8M15 4l4.500 4-4 4.500',
-  build:'M4 20V5M8 20V4M12 20V5M16 20V4M20 20V5M3 9h18M3 15h18',paint:'M4 20c3 0 5-1 5-3.500L7 14.500C5 15 5 18 4 20zM9 14l9-10 2.500 2L11 16',wash:'M4 13h16l-2 7H6zM8 3v3M12 5v4M16 3v3',shout:pics.loud,dance:pics.dance,mud:'M5 13c0-4 3-5 5-8 3 3 9 3 9 9 0 4-3 6-7 6s-7-3-7-7zM10 12h.1M14 15h.1',
+  build:'M4 20V5M8 20V4M12 20V5M16 20V4M20 20V5M3 9h18M3 15h18',paint:'M4 20c3 0 5-1 5-3.500L7 14.500C5 15 5 18 4 20zM9 14l9-10 2.500 2L11 16',wash:'M4 13h16l-2 7H6zM8 3v3M12 5v4M16 3v3',shout:pics.loud,dance:pics.dance,drum:pics.drum,sing:'M4 13c0-5 3-8 7-8M5 15a5 5 0 0 0 9 1c.5-2-1-4-4.500-4S5 13 5 15zM17 14V4l4 2M17 14a2 2 0 1 1-1.500-1.900',mud:'M5 13c0-4 3-5 5-8 3 3 9 3 9 9 0 4-3 6-7 6s-7-3-7-7zM10 12h.1M14 15h.1',
   read:'M3 20c0-3 1-4 1-6-1-5 2-10 7-10 4 0 6 3 6 6l1.500 2.500-1.500.8V16c0 1-1 1.500-3 1.300V20M19.500 6.500a5 5 0 0 1 0 6M21.500 5a7.500 7.500 0 0 1 0 9'};
 
 // what killed you, and what the game warns you about. The first that fits wins
 export const SIGNS=[[/pack of/,'pack'],[/^(Eaten|Killed) by an? (?!fall)|in its jaws/,'jaws'],[/^Killed by a fall|hard landing/,'fall'],[/^Crushed/,'crushed'],[/^Burnt|burning|^The embers/,'flame'],[/^Starved/,'hungry'],[/^Died of thirst/,'thirst'],
   [/^Bled|bleeding/i,'blood'],[/^Died of a wound|torn your|closed|healed over/,'wound'],[/^Died of a bite/,'fangs'],[/knife$|It’s off/,'cut'],[/^Their story/,'end'],
-  [/lightning/,'bolt'],[/ankle| leg /,'leg'],[/stomach|chest is tight|Bitter/,'ill'],[/shivering/,'cold'],[/gone quiet/,'quiet'],[/close to you/,'near'],[/^The ice/,'ice'],[/^Bones|old body/,'bones'],[/in your book|lives round here/,'book'],[/Somebody new/,'person'],
+  [/lightning/,'bolt'],[/ankle| leg /,'leg'],[/stomach|chest is tight|Bitter/,'ill'],[/shivering|^Your fingers won|^You feel warm|^Froze/,'cold'],[/gone quiet/,'quiet'],[/close to you/,'near'],[/^The ice|through the ice/,'ice'],[/^Bones|old body/,'bones'],[/in your book|lives round here/,'book'],[/Somebody new/,'person'],
   [/^Look round|haven’t seen one|No room to stand/,'eye'],[/out of breath/,'ill'],[/You killed/,'yes'],[/got away/,'no'],[/can’t carry|were carrying/,'bag'],[/mark stone|painting/,'paint'],[/smells of animal|long was here/,'near'],[/calling out/,'shout'],[/cleaned it and bound|on your wound|shows you/,'wound'],[/your weight again|hand again/,'yes'],[/^(Drag to look|W A S D or)| was .* to the | was here/,'eye'],[/as a friend|[Ff]riend|[Tt]eam|online|offline|Connected|can’t right now|on the way|is here|has gone/,'people'],[/hisses|won’t catch|too wet/,'thirst'],[/mud|riverbank/,'mud']];
 // what a button does. The thing it does it to is added from its name, so "Pick up 2 sticks" is a hand and a stick
-export const DEEDS=[[/through the ice/,'ice'],[/^(Eat|Feed)\b/,'eat'],[/^Catch/,'hand'],[/^(Drink|Give .* a drink)/,'drink'],[/^Fill the bowl/,'drink','bowl'],[/hide clean|^Wash|^Clean/,'wash'],[/mud/,'mud'],[/^Dig/,'down'],[/dancing|^Dance/,'dance'],[/^Call out/,'shout'],[/^(Paint|Show)/,'paint'],[/^Scrub/,'wash'],
+export const DEEDS=[[/through the ice/,'ice'],[/^(Eat|Feed)\b/,'eat'],[/^Rub the fat/,'hand'],[/^Catch/,'hand'],[/^(Drink|Give .* a drink)/,'drink'],[/^Fill the bowl/,'drink','bowl'],[/hide clean|^Wash|^Clean/,'wash'],[/mud/,'mud'],[/^Dig/,'down'],[/dancing|^Dance/,'dance'],[/^Sing|singing/,'sing'],[/^(Drum|Knock out|Keep that beat|Stop (drumming|the beat))/,'drum'],[/^Call out/,'shout'],[/^(Paint|Show)/,'paint'],[/^Scrub/,'wash'],
   [/^Climb down/,'down'],[/^(Climb|Step onto|Loop the rope|Get up)/,'climb'],[/^Lie down/,'lie'],[/^Look/,'eye'],[/^Throw/,'throw'],[/fire\b|torch|embers|^Char |the ash off|glowing|burning|^(Light|Cook|Roast|Rub up|Burn)/i,'flame'],[/^(Not yet|Never mind|Let go|Done|It won’t)/,'no'],[/^(Yes|Put it here|OK$)/,'yes'],
   [/^(Tie|Press|Bind .*wound)/,'wound'],[/^(Cut|Chop|Keep chopping|Carve|Peel|Take .* off$|Hold out)/,'cut'],[/^(Make|Stretch|Patch|Mend|Bind)/,'make'],[/^(Build|Lay|Put stones)/,'build'],[/^(Put|Drop|Tip|Let the food)/,'down'],[/^Start again|new start/,'person'],[/^Back to my desk/,'home'],[/door/,'hand'],[/^(Pick|Take|Gather|Break|Pull|Soak|Wrap|Add|Drag|Turn|Hold|An empty)/,'hand']];
 const NAMES=Object.entries(THINGS).flatMap(([k,t])=>[[t.many,k],[t.n,k]]).sort((a,b)=>b[0].length-a[0].length);

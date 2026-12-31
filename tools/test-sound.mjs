@@ -6,7 +6,7 @@ for(const[f,t]of Object.entries(src))if(f!=='sound.js')assert(!/createOscillator
 for(const l of S.split('\n'))if(l.includes('.loop=true'))assert(l.includes('.stop(')||l.includes('function beds'),'only rain may play without a break');
 // each small sound asked for by name exists
 const kinds=new Set([...S.slice(S.indexOf('export function foley')).matchAll(/case'(\w+)'/g)].map(m=>m[1]));let n=0;
-for(const[f,t]of Object.entries(src))for(const m of t.matchAll(/\b(?:foley_?|fol|snd|sound)\((?:[\w>.&|!]+\?)?'(\w+)'/g)){if(f==='sound.js')continue;n++;assert(kinds.has(m[1]),f+' asks for '+m[1]+', which sound.js can’t make')}
+for(const[f,t]of Object.entries(src))for(const m of t.matchAll(/\b(?:foley_?|fol|snd|sound|tune)\((?:[\w>.&|!]+\?)?'(\w+)'/g)){if(f==='sound.js')continue;n++;assert(kinds.has(m[1]),f+' asks for '+m[1]+', which sound.js can’t make')}
 assert(n>20);
 // listening: something to the side is at that edge, and right behind is the middle of the bottom
 const E=src['hark.js'].match(/export const (edge=.*)/)[1],edge=new Function('const {min,max,abs,sign,PI}=Math;const '+E+';return edge')(),near=(a,b)=>assert(Math.abs(a-b)<1e-9,a+' is not '+b);
