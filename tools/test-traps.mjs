@@ -36,6 +36,12 @@ function world(at=[0,0]){const D={t:0,snares:[],walls:[],fires:[],baskets:[],bed
 {const go=(far,n,near)=>many(()=>{const w=world([far,0]),o=w.trap('snare',0,0);for(let i=0;i<n;i++)w.beast('Small',3,1,near?far:-.5,0,{near:!!near,v:0});w.run(1);w.skip(600);w.run(4);return o.st>0},300);const a=go(2.4,3);console.log('two days away, three animals by it: '+(a*100).toFixed(0)+'% have caught something');assert(a>.4&&a<.95);assert.equal(go(2.4,0),0);assert.equal(go(1,3),0);assert.equal(go(2.4,3,1),0)}
 // what a friend's phone says is put right or left out
 {const w=world(),d={k:9,st:7,g:99,left:1e9,food:[]};w.W.sane(d,{kd:'Nobody',by:3});assert.deepEqual([d.k,d.st,d.g,d.kd,d.by],[2,3,4,undefined,undefined])}
+// digging: slow with a stick, quicker with a bone to scoop with, hard ground slower but less so with an axe
+{const T=(h,o)=>[0,1,2,3].reduce((s,g)=>s+X.goSecs(h,g+.5,o),0);assert(T(.4,{})>600&&T(.4,{})<900,'ten to fifteen minutes');assert(T(.4,{bone:1})<T(.4,{})*.8);assert(T(1,{})>T(0,{})*1.5);assert(T(1,{axe:1})<T(1,{})*.8)}
+// two at the same hole: it never gets shallower, and nonsense about it is put right
+{const w=world(),o=w.trap('pit',0,0,{g:1.5,id:'aaaaaaaa'}),d={id:'aaaaaaaa',k:2,g:1.2,l:3,f:9,c:1,food:[]};w.W.sane(d,{});assert.equal(d.g,1.5);assert.deepEqual([d.c,d.l,d.f],[0,0,0])}
+// a cover goes on a bit at a time, with whatever there is
+{const w=world([.5,.5]),o=w.trap('pit',0,0,{g:4,s:1}),pick=()=>w.W.options(o).find(q=>q.auto),B=w.D.bag;w.me.x=.1;assert(!pick());B.stick=3;pick().f();assert.equal(o.l,3);assert.equal(o.c,0);B.stick=5;pick().f();assert.equal(o.l,4);assert.equal(B.stick,4);assert(!pick());B.fibre=2;pick().f();assert.equal(o.f,2);B.fibre=2;pick().f();assert.equal(o.c,1);assert(!pick())}
 // taken apart, you have back what went into it
 {const w=world([.5,.5]),o=w.trap('snare',0,0);w.W.options(o).find(q=>/down/.test(q.n)).f();assert.deepEqual(w.D.bag,{stick:1,cord:1});assert.equal(w.D.snares.length,0)}
 console.log('Traps catch what they should');

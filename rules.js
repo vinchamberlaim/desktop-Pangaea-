@@ -98,7 +98,7 @@ export const MAKE=[
   {k:'snare',n:'Snare',do:'Tie a loop across the path',need:{cord:1,stick:1},have:{},t:6,how:'whittle',put:1,say:'A loop of cord held open on a stick, at the height of a small animal’s head.'},
   {k:'deadfall0',n:'Log deadfall',do:'Prop the log up on sticks',w:'log',skill:{trap:1},need:{log:1,stick:3},have:{knife:1},t:9,how:'whittle',put:1,say:'A log held up by three notched sticks.'},
   {k:'deadfall1',n:'Stone deadfall',do:'Prop the flat stone up on sticks',w:'slab',skill:{trap:1},need:{slab:1,stick:3},have:{knife:1},t:9,how:'whittle',put:1,say:'A flat stone held up by three notched sticks.'},
-  {k:'pit',n:'Pit',do:'Dig a hole',w:'stick',need:{},have:{stick:1},t:14,how:'mud',put:1,say:'A stick, a lot of earth, and a long time.'},
+  {k:'pit',n:'Pit',do:'Dig a hole',w:'stick',need:{},have:{stick:1},t:1,how:'dig',put:1,say:'A stick, a lot of earth, and a long time.'},
   // paints. art: how good an artist you must be. fire: only beside a lit fire
   {k:'green',n:'Leaf green',art:1,need:{fibre:3},have:{stone:1},t:4,how:'knap',say:'Leaves, pounded to a wet mush.'},
   {k:'orange',n:'Burnt orange',art:2,fire:1,need:{yellow:1},have:{},t:6,how:'whittle',say:'Yellow clay turns red as it bakes. Take it out halfway.'},
