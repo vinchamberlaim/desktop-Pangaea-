@@ -1,38 +1,38 @@
 import * as T from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
-import {BUGGROUP,RARITY} from './cast.js?v=1862300000';
-import {SCENES} from './scenes.js?v=1862300000';
-import * as LAND from './land.js?v=1862300000';
-import {den,CAVES} from './caves.js?v=1862300000';
-import {caveView,CUTGL,cutUniforms,cutPits} from './cave-view.js?v=1862300000';
-import {ground as makeGround} from './ground.js?v=1862300000';
-import {far as makeFar} from './far.js?v=1862300000';
-import {HUMANS,humanLine} from './humans.js?v=1862300000';
-import {windSeed,wind as W1,TOP,blow,windWord,shed,drift,clearScent,cloud,whiff,scentAt,track,carry} from './scent.js?v=1862300000';
-import {rate,senseLine} from './senses.js?v=1862300000';
-import {camp} from './camp.js?v=1862300000';import {wheel} from './wheel.js?v=1862300000';
-import {hark as makeHark,EAR} from './hark.js?v=1862300000';
-import {tracks as makeTracks,heading} from './tracks.js?v=1862300000';
-import {sheets,TRAITS} from './traits.js?v=1862300000';
-import {foodweb} from './foodweb.js?v=1862300000';
-import {nearest,HEARD} from './water.js?v=1862300000';
-import {winterOf,turning,snowOf,SNOWGL,SNOW,stormy,sleeps,asleep} from './winter.js?v=1862300000';
-import {herds} from './herds.js?v=1862300000';
-import {wildfire,FIRE} from './wild.js?v=1862300000';
-import {stalk,WADE,STANCE} from './stalk.js?v=1862300000';
-import {mob} from './mob.js?v=1862300000';
-import {SPRAIN,spring,knack,slips,catches,rockNeed,trunkNeed,HANDHOLD,LIMBS,BREATH,RESPITE,daring,pull,hang,LIVES,GRAB} from './rules.js?v=1862300000';
-import {sight as makeSight} from './sight.js?v=1862300000';
-import {seen as makeSeen} from './seen.js?v=1862300000';
-import {grab as makeGrab} from './grab.js?v=1862300000';
-import {read as readDeed,at as atDeed,pose as deedPose} from './deeds.js?v=1862300000';
-import {JAWS,told} from './maim.js?v=1862300000';
-import {sky as makeSky,veil} from './sky.js?v=1862300000';
-import {net} from './net.js?v=1862300000';
-import {crew,colour} from './crew.js?v=1862300000';
-import {track as tracking} from './track.js?v=1862300000';
-import {faces,head as faceOf,told as faceTold,MOOD} from './face.js?v=1862300000';
-import {keepSound,soundOn,listen,cry,mood,foley as foley_,hasBank,callReach,smallReach,least} from './sound.js?v=1862300000';
+import {BUGGROUP,RARITY} from './cast.js?v=1863300000';
+import {SCENES} from './scenes.js?v=1863300000';
+import * as LAND from './land.js?v=1863300000';
+import {den,CAVES} from './caves.js?v=1863300000';
+import {caveView,CUTGL,cutUniforms,cutPits} from './cave-view.js?v=1863300000';
+import {ground as makeGround} from './ground.js?v=1863300000';
+import {far as makeFar} from './far.js?v=1863300000';
+import {HUMANS,humanLine} from './humans.js?v=1863300000';
+import {windSeed,wind as W1,TOP,blow,windWord,shed,drift,clearScent,cloud,whiff,scentAt,track,carry} from './scent.js?v=1863300000';
+import {rate,senseLine} from './senses.js?v=1863300000';
+import {camp} from './camp.js?v=1863300000';import {wheel} from './wheel.js?v=1863300000';
+import {hark as makeHark,EAR} from './hark.js?v=1863300000';
+import {tracks as makeTracks,heading} from './tracks.js?v=1863300000';
+import {sheets,TRAITS} from './traits.js?v=1863300000';
+import {foodweb} from './foodweb.js?v=1863300000';
+import {nearest,HEARD} from './water.js?v=1863300000';
+import {winterOf,turning,snowOf,SNOWGL,SNOW,stormy,sleeps,asleep} from './winter.js?v=1863300000';
+import {herds} from './herds.js?v=1863300000';
+import {wildfire,FIRE} from './wild.js?v=1863300000';
+import {stalk,WADE,STANCE} from './stalk.js?v=1863300000';
+import {mob} from './mob.js?v=1863300000';
+import {buoyed,SPRAIN,spring,knack,slips,catches,rockNeed,trunkNeed,HANDHOLD,LIMBS,BREATH,RESPITE,daring,pull,hang,LIVES,GRAB} from './rules.js?v=1863300000';
+import {sight as makeSight} from './sight.js?v=1863300000';
+import {seen as makeSeen} from './seen.js?v=1863300000';
+import {grab as makeGrab} from './grab.js?v=1863300000';
+import {read as readDeed,at as atDeed,pose as deedPose} from './deeds.js?v=1863300000';
+import {JAWS,told} from './maim.js?v=1863300000';
+import {sky as makeSky,veil} from './sky.js?v=1863300000';
+import {net} from './net.js?v=1863300000';
+import {crew,colour} from './crew.js?v=1863300000';
+import {track as tracking} from './track.js?v=1863300000';
+import {faces,head as faceOf,told as faceTold,MOOD} from './face.js?v=1863300000';
+import {keepSound,soundOn,listen,cry,mood,foley as foley_,hasBank,callReach,smallReach,least} from './sound.js?v=1863300000';
 // which moment to show: the part after # in the address
 const SC=SCENES.find(s=>s.key===decodeURIComponent(location.hash.slice(1)))||SCENES[0],{BIG,BUGS,LOOK}=SC,SENSES=rate([...BIG,...BUGS].filter(r=>HUMANS[r[0]]));
 const $=i=>document.getElementById(i),{sin,cos,PI,hypot,min,max,abs,random,sqrt,floor}=Math;
@@ -1462,7 +1462,7 @@ function afoot(dt){const m=ME;let hx=0,hz=0;if(m.seek){skyNow(cam.getWorldDirect
   {const flat=!!CAMP?.MA.paralysed();if(m.held)m.st='held';else if(flat||crawling()&&!m.vr){m.face=m.up=null;const s=flat?'limp':'crawl';if(m.st!==s)m.st=s}else if(['crawl','limp','held'].includes(m.st))stance('walk');
     // flat on your back you can only turn your head
     if(m.st==='limp'){hx=hz=0;if(!m.lie){m.by??=m.yaw;const o=wrap(m.yaw-m.by),d=clamp(o,-1.2,1.2)-o;if(d&&!m.vr){m.yaw+=d;if(m.tq)m.ty+=d}}}else m.by=undefined;if(m.held)hx=hz=0;else if(!m.dead&&m.fall>0)m.fall=max(0,m.fall-dt*.7)}
-  const ice=WIN.value&&!m.top?iceOn(m.x,m.z):0,over=ice>SNOW.crack&&m.y>wl(m.x,m.z)-.006,wl0=over?-99:wl(m.x,m.z),wet=m.y<=wl0&&ht(m.x,m.z)-wl0<-.004,wantRun=(keys.shift||hypot(m.mx,m.my)>.93)&&n>.5,S_=STANCE[m.lie?'lie':m.st]||STANCE.walk,deep=clamp((wl0-m.y)/WADE),swim=wl0-ht(m.x,m.z)>WADE*1.05,held=m.up||m.face,run=wantRun&&!held&&!swim&&!limping()&&m.st!=='sneak'&&m.st!=='dance'&&!CAMP?.deep&&!(MOB?.on>1)&&m.air>(m.puffed?.35:.02);if(wantRun&&!run)m.puffed=1;if(!wantRun||run)m.puffed=0;CAMP?.limp(dt,m.v>.01);if(!held){m.spent=0;m.air=clamp(m.air+dt*(run?-.085*(CAMP?CAMP.winded():1):swim?-.02/(CAMP?CAMP.tank():1):(n<.1?.12:.06)*(CAMP?sqrt(CAMP.tank())*CAMP.ease:1)))}const sp=(run?.128*(CAMP?CAMP.swift():1):.062*n)*(wet?lerp(.6,.32,deep):1)*S_.pace*(m.st==='sneak'&&CAMP?1+.08*CAMP.skill('stalk'):1)*(m.hp<.5?.85:1)*(CAMP?CAMP.pace():1)*(CAMP?CAMP.stride():1)*(MOB?MOB.drag():1)*(swim&&m.air<.02?.5:1),s=sin(m.yaw),c=cos(m.yaw),tx=(mx*c-my*s)*(n?sp/n:0)*(n?1:0),tz=(-mx*s-my*c)*(n?sp/n:0),k=min(1,dt*9);m.vx=lerp(m.vx,tx,k);m.vz=lerp(m.vz,tz,k);
+  const ice=WIN.value&&!m.top?iceOn(m.x,m.z):0,over=ice>SNOW.crack&&m.y>wl(m.x,m.z)-.006,wl0=over?-99:wl(m.x,m.z),wet=m.y<=wl0&&ht(m.x,m.z)-wl0<-.004,wantRun=(keys.shift||hypot(m.mx,m.my)>.93)&&n>.5,S_=STANCE[m.lie?'lie':m.st]||STANCE.walk,deep=clamp((wl0-m.y)/WADE),swim=wl0-ht(m.x,m.z)>WADE*1.05,held=m.up||m.face,run=wantRun&&!held&&!swim&&!limping()&&m.st!=='sneak'&&m.st!=='dance'&&!CAMP?.deep&&!(MOB?.on>1)&&m.air>(m.puffed?.35:.02);if(wantRun&&!run)m.puffed=1;if(!wantRun||run)m.puffed=0;CAMP?.limp(dt,m.v>.01);if(!held){m.spent=0;m.air=clamp(m.air+dt*(run?-.085*(CAMP?CAMP.winded():1):swim?-.02/(CAMP?CAMP.tank():1):(n<.1?.12:.06)*(CAMP?sqrt(CAMP.tank())*CAMP.ease:1)))}const sp=(run?.128*(CAMP?CAMP.swift():1):.062*n)*(wet?lerp(.6,.32,deep):1)*(m.st==='crawl'&&!MOB?.down?buoyed(S_.pace,deep,swim):S_.pace)*(m.st==='sneak'&&CAMP?1+.08*CAMP.skill('stalk'):1)*(m.hp<.5?.85:1)*(CAMP?CAMP.pace():1)*(CAMP?CAMP.stride(deep,swim):1)*(MOB?MOB.drag():1)*(swim&&m.air<.02?.5:1),s=sin(m.yaw),c=cos(m.yaw),tx=(mx*c-my*s)*(n?sp/n:0)*(n?1:0),tz=(-mx*s-my*c)*(n?sp/n:0),k=min(1,dt*9);m.vx=lerp(m.vx,tx,k);m.vz=lerp(m.vz,tz,k);
   // you slip round trunks and animals, climb over logs and rocks, and only a cliff face is too steep to go up. Down is always open, whatever that costs you.
   // go: 1 if you got there, 0 if something is in the way, 2 if you have to climb onto it first
   let wall=0;const go=(dx,dz)=>{const x=m.x+dx,z=m.z+dz,t0=ATOP;if(DEN.near.length&&!ATOP){if(DEN.wall(m.x,m.z,x,z)){if(DEN.under(m.x,m.z))return 0;ATOP=1}else if(!DEN.fits(m.x,m.z,x,z))return 0}const r=onto(x,z,dx,dz);if(r===1)m.top=ATOP=ATOP&&DEN.under(m.x,m.z)?1:0;else ATOP=t0;return r},onto=(x,z,dx,dz)=>{if(!inside(x,z,REACH)||CAMP&&!m.vr&&CAMP.TRAPS.stops(m.x,m.z,x,z,run))return 0;const T=stem(x,z,.0095);if(T&&hypot(T.x-x,T.z-z)<hypot(T.x-m.x,T.z-m.z))return 0;if(CAMP){const c=CAMP.B.ceil(x,z,m.y)-m.y;if(CAMP.B.blocks(m.x,m.z,x,z,m.y)||c<.75/U&&c<CAMP.B.ceil(m.x,m.z,m.y)-m.y)return 0}
