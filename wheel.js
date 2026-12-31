@@ -21,7 +21,9 @@ I.mask='M5 4c4-2 10-2 14 0 1 8-2 15-7 17-5-2-8-9-7-17zM8 9.500l3 1M16 9.500l-3 1
 I.ear='M7 10a5.500 5.500 0 0 1 11 0c0 4-3.500 4.500-4 8a3 3 0 0 1-5.500 1M10 10a2.500 2.500 0 0 1 5 0c0 1.800-2 2-2 4';
 I.dance='M12 2.500a2 2 0 1 0 .1 0M12 7l1 7M12 8.500L7 8 5 3M12 8.500l5-1 2-5M13 14l-4 3 1 4M13 14l4 2 3-1';
 I.drum='M5 7c0-4 14-4 14 0s-14 4-14 0zM5 7l1.500 12c2 2.500 9 2.500 11 0L19 7M8 10l2.500 10.500M12 10.300l-2 10M16 10l-2.500 10.500';
-I.cord='M4 8c4-5 12-5 16 0M4 8c0 4 16 4 16 8s-12 5-16 1M20 16l1 4';I.slab='M2 13l4-4h15l1 3-4 4H3zM2 13l16 0 4-1';I.split='M4 8h11l4 3v6H4zM4 8l4 3h11M8 11v6';I.gum=I.resin;I.grease=I.oil=I.tallow;
+I.slab='M2 13l4-4h15l1 3-4 4H3zM2 13l16 0 4-1';I.split='M4 8h11l4 3v6H4zM4 8l4 3h11M8 11v6';I.gum=I.resin;I.grease=I.oil=I.tallow;
+// for fishing
+Object.assign(I,{leister:'M4 20L15 9M12.500 6.500l5 5M12.500 6.500L15 2.500M15 9l5.500-5.500M17.500 11.500l4-2.500',line:'M5 4c6 0 8 3 8 8v3a3.500 3.500 0 0 1-7 0M13 12v3M4.500 16.500L6 14.500l2 1.500',rod:'M3 21L19 4M19 4v10a2.500 2.500 0 0 1-5 0',hook:'M15 3v11a4.500 4.500 0 0 1-9 0v-2l3 2.500M13 3h4',gorge:'M4 18L20 6M9 12l6 0',cord:'M12 5c5 0 8 2 8 4s-3 4-8 4-8-2-8-4 3-4 8-4zM4 9v5c0 2 3 4 8 4s8-2 8-4V9M18 17l3 3',net:'M3 21l8-8M9 9a5.500 5.500 0 1 0 11-1 5.500 5.500 0 1 0-11 1zM10 6l9 6M12.500 13.500L18 4M9.500 10L16 3M13 14l7-5',fishtrap:'M3 12c4-6 10-7 18-6v12c-8 1-14 0-18-6zM9 7.500v9M15 6v12M21 9l-6 3 6 3'});
 export const pics=I;
 export const icon=k=>{const s=document.createElementNS(NS,'svg'),p=document.createElementNS(NS,'path');s.setAttribute('viewBox','0 0 24 24');s.setAttribute('aria-hidden','true');p.setAttribute('d',I[k]||I.here);s.append(p);return s};
 // how long a press is a hold, and how far to slide before it points at something, in pixels
