@@ -11,7 +11,7 @@ const span=(s,a,b)=>smooth((s-a)/(b-a)),there=s=>(1-cos(2*PI*s))/2,turn=s=>sin(2
 const blow=s=>s<.38?smooth(s/.38):s<.5?1-((s-.38)/.12)**2:0;
 // what is lifted and put down with both hands is held between them
 const BOTH=[[-.09,0,-.02],[0,0,0]],ACROSS=[[.04,.11,-.02],[0,0,PI/2]],DOWN=[[0,-.42,0],[.5,0,0]],SMALL=[[0,.05,-.03],[0,.4,.3]];
-const LONG=['log','stick','split','bigspear','spear','slab'];
+const LONG=['log','bigbone','stick','split','bigspear','spear','slab'];
 
 /* beat: seconds for one go, and it is fitted so that a whole number of them fills the time. Without one it happens once.
    from, till: the part of each go in which the thing in the right hand is there. low, bow: how far somebody crouches and leans over it, which only shows on a friend. rope: a line runs through the hands. fly: what comes flying off as it lands: the sort of bits, where, and when if not at .5. noise: a sound with that. bench: what lies before him to be worked on. hot: what is in his hand glows. say: what they're doing, in words */
@@ -22,6 +22,7 @@ export const MOVES={
   stow:{say:'Putting things away',beat:.55,till:.5,low:.6,bow:.5,f:s=>{const h=there(s);return[[.12-.05*h,-.16-.1*h,-.42-.16*h,.1-.6*h,.15,0],over([.13,-.22,-.5,-.2,.3,0])]}},
   gather:{say:'Gathering',beat:.7,low:.45,bow:.45,f:s=>{const a=there(s),b=there(s+.5);return[[.13-.05*a,-.24+.07*a,-.4-.22*a,-.05-.4*a,.2,-.3*a],over([.13-.05*b,-.24+.07*b,-.4-.22*b,-.05-.4*b,.2,-.3*b])]}},
   snap:{fly:['chips',.05,-.02,-.55],say:'Breaking off a branch',beat:1.4,from:.55,f:s=>{const u=span(s,0,.35),j=span(s,.46,.58),q=u-j*1.15+.15*span(s,.8,1),w=s>.3&&s<.46?.012*sin(s*140):0;return[[.13,-.2+.26*q+w,-.42-.14*u*(1-j),.2+.6*q,.15,0],over([.1,-.24+.24*q+w,-.4-.14*u*(1-j),.2+.6*q,.15,0])]}},
+  sew:{say:'Sewing',beat:1.2,low:.5,bow:.4,f:s=>{const u=span(s,.12,.55)-span(s,.66,1),o=turn(s);return[[.03+.2*u,-.2+.17*u,-.43+.05*u,.35+.5*u,.3-.3*u,-1.1+.7*u],over([.1,-.21+.01*o,-.44,.35,.35,0])]}},
   break:{say:'Snapping sticks',beat:.9,f:s=>{const b=span(s,.2,.5)-span(s,.62,.95);return[[.1+.03*b,-.14-.03*b,-.42,.2,.1,-1.3-.55*b],over([.1+.03*b,-.14-.03*b,-.42,.2,.1,-1.3-.55*b])]}},
   tug:{fly:['dust',0,-.3,-.65],say:'Pulling something loose',beat:.8,from:.0,low:.45,bow:.4,f:s=>{const j=blow(1-s*.98);return[[.05,-.2+.06*j,-.62+.2*j,-.3+.3*j,.2,0],over([.05,-.23+.06*j,-.56+.2*j,-.3+.3*j,.2,0])]}},
   catch:{fly:['dust',.05,-.28,-.65],say:'Snatching at something',low:.75,bow:.6,f:s=>{const c=span(s,.42,.56),o=span(s,0,.35)*(1-c),r=span(s,.72,1);return over_([.06+.15*o,-.16-.08*c+.06*r,-.42-.2*max(o,c)+.14*r,-.35-.2*c+.6*r,.5+.5*c,0])}},
@@ -105,15 +106,15 @@ export const NAMES=Object.keys(MOVES);
 // how each thing you can make is made. test-deeds.mjs fails if one is missing
 const PAINTY='grind:stone:';
 export const MAKING={knife:'knap:stone:flint',spear:'whittle:knife:stick',bonespear:'whittle:knife:bone>tie:fibre:stick',tuskspear:'whittle:knife:stick>tie:fibre:stick',bigspear:'hew:axe>whittle:knife:stick>tie:fibre:stick',
-  rack0:'lay:stick>tie:fibre:stick',rack1:'lay:stick>tie:fibre:stick',cape:'tie:fibre:cape',cloak:'cut:knife:rawhide>tie:fibre:cloak',coat:'cut:knife:bigrawhide>tie:fibre:coat',axe:'knap:stone:stone>tie:fibre:stick',
+  rack0:'lay:stick>tie:fibre:stick',rack1:'lay:stick>tie:fibre:stick',cape:'tie:fibre:cape',cloak:'cut:knife:rawhide>tie:fibre:cloak',coat:'cut:knife:bigrawhide>tie:fibre:coat',needle:'grind:stone:bone',shirt:'cut:knife:rawhide>sew:needle:sewing',leggings:'cut:knife:rawhide>sew:needle:sewing',shoes:'cut:knife:rawhide>sew:needle:sewing',hood:'cut:knife:rawhide>sew:needle:sewing',plated:'sew:needle:sewing',clawneck:'tie:sinew:clawneck',beadneck:'grind:flint:bone>tie:sinew:beadneck',toothband:'cut:knife:rawhide>sew:needle:sewing',skullhat:'cut:knife:rawhide>sew:needle:sewing',axe:'knap:stone:stone>tie:fibre:stick',
   fire:'lay:stone>lay:stick',heap:'lay:stick',split:'hew:axe',twigs:'break:stick:stick',firesticks:'whittle:stone:stick',tinder:'twist:fibre:tinder',rope:'twist:fibre:cord',bowl:'break:bark:bark>tie:fibre:bowl',mask:'cut:knife:bark>tie:fibre:mask',
-  drum:'pound:axe:log>tie:fibre:drum',kindling:'whittle:knife:stick',basket:'weave:fibre:basket',stash:'lay:stick',stonepile:'lay:stone',shelf:'lay:stick>tie:fibre:stick',seat:'lay:log',rug:'lay:rawhide',bigrug:'lay:bigrawhide',logpile:'lay:stick',strips:'cut:knife:food0>lay:food0',bed:'lay:fibre',cord:'twist:fibre:cord',gorge:'pound:stone:bone',line:'tie:gorge:cord',
+  drum:'pound:axe:log>tie:fibre:drum',kindling:'whittle:knife:stick',basket:'weave:fibre:basket',stash:'lay:stick',stonepile:'lay:stone',shelf:'lay:stick>tie:fibre:stick',seat:'lay:log',bench:'hew:axe>tie:fibre:stick',chair:'tie:fibre:stick>lay:rawhide',bonechair:'tie:fibre:bigbone>lay:rawhide',mat:'weave:fibre:fibre',table:'hew:axe>lay:split>tie:fibre:stick',bonetable:'lay:bigbone>tie:fibre:bigbone',stonetable:'lay:stone>lay:slab',lamp:'pound:stone:stone',hammock:'weave:cord:cord>tie:cord:log',logbed:'hew:axe>lay:split>lay:fibre',bonebed:'lay:bigbone>tie:fibre:rawhide',rug:'lay:rawhide',bigrug:'lay:bigrawhide',logpile:'lay:stick',strips:'cut:knife:food0>lay:food0',bed:'lay:fibre',cord:'twist:fibre:cord',gorge:'pound:stone:bone',line:'tie:gorge:cord',
   leister:'whittle:knife:gorge>tie:cord:stick',fishtrap:'weave:fibre:fishtrap',rod:'whittle:knife:stick>tie:cord:stick',net:'weave:cord:net',harpoon:'whittle:knife:tusk>tie:cord:stick',castnet:'weave:cord:castnet>tie:cord:stone',gillnet:'weave:cord:gillnet',noose:'tie:cord:stick',lure:'whittle:knife:bone',snare:'tie:cord:stick',deadfall0:'whittle:knife:stick>prop:log',deadfall1:'whittle:knife:stick>prop:slab',pit:'dig:stick',trench:'dig:stick',
   green:PAINTY+'fibre',orange:'hold:yellow',bone_black:PAINTY+'bone',crimson:PAINTY+'beetle',plum:PAINTY+'seed'};
 // r: a line of MAKE in rules.js
-export const making=r=>r.k==='spear'&&r.without?'grind:stick:stone':r.up?'tie:cord:'+({trap:'fishtrap',net:'net',prong:'leister',barb:'spear',buoy:'buoy1'}[r.up]||'line'):MAKING[r.k]||'';
+export const making=r=>r.k==='spear'&&r.without?'grind:stick:stone':r.k==='cord'&&r.need.sinew?'twist:sinew:cord':r.up?'tie:cord:'+({trap:'fishtrap',net:'net',prong:'leister',barb:'spear',buoy:'buoy1'}[r.up]||'line'):MAKING[r.k]||'';
 // a piece of a building, by what it takes. need: its line in PIECES in build.js
-export const raising=K=>K.need.stone?'lay:stone':K.need.log?'lay:log>hew:axe':K.sort==='roof'||K.sort==='floor'||K.k==='ladder'?'lay:stick>tie:fibre:stick':'stake:stick>tie:fibre:stick';
+export const raising=K=>K.hut?'stake:bigbone>lift:bigbone>tie:fibre:bigbone':K.need.stone?'lay:stone':K.need.log?'lay:log>hew:axe':K.sort==='roof'||K.sort==='floor'||K.k==='ladder'?'lay:stick>tie:fibre:stick':'stake:stick>tie:fibre:stick';
 // what somebody is seen to do when nobody said: by the sort of work alone
 const USUAL={grab:'pick',cut:'cut:knife',hit:'chop:=',knap:'knap:stone:flint',whittle:'whittle:knife:stick',mud:'smear',touch:'hold:=',eat:'eat:=',sip:'sip:bowl',dig:'delve:stick'};
 

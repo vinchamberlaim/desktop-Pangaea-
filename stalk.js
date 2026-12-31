@@ -6,7 +6,7 @@
 //  crocodiles come to splashing; heavy animals are hurt far worse by a fall than light ones (Haldane, "On Being the Right Size", 1926);
 //  people have driven herds over drops for thousands of years, as at Head-Smashed-In in Canada.
 // The distances, chances and speeds are guesses made to fit that. No one can know how these animals took to a shouting person.
-import {SNOW} from './winter.js?v=1867300000';
+import {SNOW} from './winter.js?v=1868300000';
 const {sin,cos,PI,hypot,min,max,abs,random,floor,atan2}=Math,U=22,M=1/U,clamp=(v,a=0,b=1)=>min(b,max(a,v)),lerp=(a,b,t)=>a+(b-a)*t,rnd=(a,b)=>a+random()*(b-a),wrap=a=>atan2(sin(a),cos(a));
 // how loud your feet are, by what is on them. Only bare feet for now: hide shoes and wooden soles belong with clothing
 export const FEET={bare:1};
@@ -14,7 +14,7 @@ export const FEET={bare:1};
 export const WADE=.055;
 // crawl is dragging a broken leg: as slow as sneaking, and louder than walking
 // what each way of moving does: pace, how easily you are seen, how loud your steps are, how far you crouch in metres
-export const STANCE={sneak:{pace:.45,seen:.8,heard:.4,low:.62},walk:{pace:1,seen:1,heard:1,low:0},loud:{pace:.8,seen:1.6,heard:1.6,low:0},crawl:{pace:.45,seen:.8,heard:3.8,low:1.1},lie:{pace:0,seen:.8,heard:.4,low:1.24},
+export const STANCE={sneak:{pace:.45,seen:.8,heard:.4,low:.62},walk:{pace:1,seen:1,heard:1,low:0},loud:{pace:.8,seen:1.6,heard:1.6,low:0},crawl:{pace:.45,seen:.8,heard:3.8,low:1.1},lie:{pace:0,seen:.8,heard:.4,low:1.24},sit:{pace:0,seen:.9,heard:.6,low:.45},
   /* limp: on the ground and unable to move. lame: dragging yourself, but in a bed. held: in something's jaws */limp:{pace:0,seen:.8,heard:.2,low:1.36},lame:{pace:0,seen:.8,heard:.4,low:1.24},held:{pace:0,seen:1,heard:1,low:0},dance:{pace:.45,seen:1.5,heard:1.5,low:0}};
 
 export function stalk(G){

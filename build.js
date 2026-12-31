@@ -33,7 +33,9 @@ export const PIECES=[
   {k:'cabin',n:'Cabin wall',sort:'edge',laid:1,wood:1,hp:6.5,skill:2,t:8,need:{log:2},have:{axe:1}},
   {k:'cabindoor',n:'Cabin doorway',sort:'edge',laid:1,wood:1,door:1,hp:6,skill:2,t:8,need:{log:2},have:{axe:1}},
   // two stone sides, and across the top of them one long piece, the lintel (w: 1 a log, 2 a long flat stone), which goes on with the last course
-  {k:'stonedoor',n:'Stone doorway',sort:'edge',laid:1,door:1,hp:8,skill:2,t:7,need:{stone:7}}];
+  {k:'stonedoor',n:'Stone doorway',sort:'edge',laid:1,door:1,hp:8,skill:2,t:7,need:{stone:7}},
+  // a round hut on a frame of big bones, as people really built them out of mammoth. It stands by itself on the ground, and goes up in stages (g, 1 to 3): the ring of bones, the ribs that meet over it, and hides over them. hp is for each stage
+  {k:'hut',n:'Bone and hide hut',sort:'hut',hut:1,door:1,hp:5.5,skill:0,t:9,need:{bigbone:6,fibre:3}}];
 export const P=Object.fromEntries(PIECES.map((p,i)=>[p.k,i]));
 // a camp may hold a piece from a newer version of the game than this one: that counts as a fence
 const kind=o=>PIECES[o.p||0]||PIECES[0],EDGE=new Set(['edge','ladder']);
@@ -43,14 +45,21 @@ export const COURSE=H/3,COURSES=3,LAY=[2,2,3],HANG=[2,3,3];
 export const STAKES={out:.55,tip:.95};
 // how many goes with the axe it takes to turn logs into rough planks, how good a builder you must be for each, and how much stronger each makes it
 export const HEWN=4,HEW=[1,1,2,2],BETTER=.15;
+// The hut. r: how far out its ring stands, h: how high it is in the middle, n: how many sides, one of them the way in. more: what the second stage takes, hides: any one of these for the third, with tie as well. back: what is left when it comes down, for each stage
+export const HUT={r:2,h:2.35,n:10,way:1.72,hole:.3,lie:.9,stages:3,more:{bigbone:6,fibre:3},hides:[{rawhide:6},{bigrawhide:3},{rawhide:2,bigrawhide:2},{rawhide:4,bigrawhide:1}],tie:{fibre:4},tight:.95};
+const isHut=o=>!!kind(o).hut,HALF=PI/HUT.n;
+// how high the hides are, so far out from the middle, in metres
+export const domed=r=>HUT.h*(1-min(1,r/HUT.r)**2.6)**(1/2.6);
+// its sides, as [middle x, middle z, facing], the way in first
+const sidesOf=o=>Array.from({length:HUT.n},(_,i)=>{const a=o.a+i*2*HALF,[u,v]=OUT(a),r=HUT.r*cos(HALF)*M;return[o.x+u*r,o.z+v*r,a]});
 const isLog=o=>!!kind(o).log,isDoor=o=>!!kind(o).door,LOGS=["logwall","logdoor","logflap"].flatMap(k=>[0,1,2,3,4].map(w=>[k+(w||""),k,w/HEWN]));
 // how much of the wind a piece keeps out where it stands: sticks and round logs have gaps between them, and working the logs closes them
-const tight=o=>isLaid(o)?1:isLog(o)?.9+.1*(o.w||0)/HEWN:.9;
+const tight=o=>isHut(o)?HUT.tight:isLaid(o)?1:isLog(o)?.9+.1*(o.w||0)/HEWN:.9;
 // what holds the wall up over a stone doorway
 export const LINTEL=['','log','slab'];
 const isRock=k=>k==='stone'||k==='stonedoor';
-const isLaid=o=>!!kind(o).laid,isCabin=o=>isLaid(o)&&!!kind(o).wood,whole=o=>!isLaid(o)||o.g>=COURSES,tallness=o=>isLaid(o)?(o.g||1)/COURSES:1;
-export const strength=o=>kind(o).hp*(isLaid(o)?o.g||1:isLog(o)?1+BETTER*(o.w||0):1)*(1+.25*min(3,o.s||0));
+const isLaid=o=>!!kind(o).laid,isCabin=o=>isLaid(o)&&!!kind(o).wood,whole=o=>isHut(o)?o.g>=HUT.stages:!isLaid(o)||o.g>=COURSES,tallness=o=>isLaid(o)?(o.g||1)/COURSES:1;
+export const strength=o=>kind(o).hp*(isLaid(o)||isHut(o)?o.g||1:isLog(o)?1+BETTER*(o.w||0):1)*(1+.25*min(3,o.s||0));
 // slope: the most a base can level off, from its highest corner to its lowest, in metres. It never cuts into the ground: the highest corner sits on it and posts fill in below the rest
 export const LEVEL=1.5,TREAD=1.25;
 // how well a trunk holds a floor lashed to it: nothing under 18 cm through the radius or 6 m tall, all of it from 30 cm
@@ -96,7 +105,28 @@ export function shapes({rod,paint,fuse,lump}){const W='#7a5a3c',D='#5f4631',L='#
       if(door)for(const x of[-.5,.5])O.push(rod(top*PITCH+.3-(g===COURSES?.25:0),.065,D).translate(x,(top*PITCH-.3-(g===COURSES?.25:0))/2,0));return fuse(O)};
     const cabins=Object.fromEntries(['cabin','cabindoor'].flatMap((k,d)=>[0,1].flatMap(up=>[1,2,3].map(g=>[k+(up?'up':'')+(g>1?g:''),()=>cabin(g,up,d)]))));
     const log={logwall,logdoor,logflap};
-    return{...Object.fromEntries(LOGS.map(([id,k,f])=>[id,()=>log[k](f)])),...cabins,fence:null,
+    /* the hut. The way in is at +z. Bones thick at the foot, bent in over the middle, and a hide between each two, pegged down with more bones */
+    const BONE=['#d3c6a4','#cbbd98','#ddd2b4'],HIDES=['#8d6a48','#7d5c3e','#9a7752','#84603f','#a3835c'],arc=(t,s=0)=>{const y=HUT.h*sin(t),r=HUT.r*max(0,1-max(0,y/HUT.h)**2.6)**(1/2.6)+s;return[r,y]},top=Math.asin(domed(HUT.hole)/HUT.h),
+      tube=(P,R,c)=>{const C=new T.CatmullRomCurve3(P.map(p=>new T.Vector3(...p))),g=new T.TubeGeometry(C,max(4,P.length*2),R,6);return paint(g,c,.1)},knob=(x,y,z,R,c)=>paint(new T.SphereGeometry(R,7,5).translate(x,y,z),c,.1),
+      at=(a,r,y)=>[sin(a)*r,y,cos(a)*r],rib=(a,t0,t1,R,c,s=0)=>{const P=[];for(let i=0;i<=4;i++)P.push(at(a,...arc(t0+(t1-t0)*i/4,s)));return[tube(P,R,c),knob(...P[0],R*1.45,c),knob(...P[4],R*1.4,c)]},
+      ring=(y,R)=>{const r=(()=>{const t=Math.asin(y/HUT.h);return arc(t)[0]})(),O=[];for(let i=1;i<HUT.n;i++){const a=(i*2-1)*HALF,b=(i*2+1)*HALF;O.push(tube([at(a-.05,r+.05,y+j(.04)),at((a+b)/2,r*cos(HALF)+.06,y+j(.04)),at(b+.05,r+.05,y+j(.04))],R,BONE[i%3]))}return O},
+      way=()=>[...[-1,1].flatMap(s=>{const x=s*HUT.r*sin(HALF),z=HUT.r*cos(HALF);return[tube([[x,-.35,z],[x*1.04,.8,z+.05],[x*.96,HUT.way+.05,z]],.06,BONE[s+1]),knob(x*.96,HUT.way+.07,z,.09,BONE[1])]}),tube([[-.8,HUT.way,HUT.r*cos(HALF)],[0,HUT.way+.08,HUT.r*cos(HALF)+.03],[.8,HUT.way,HUT.r*cos(HALF)]],.05,BONE[2])],
+      low=()=>[...way(),...Array.from({length:HUT.n-1},(_,i)=>i+1).flatMap(i=>i<HUT.n-1?rib((i*2+1)*HALF,-.12,.62,.06,BONE[i%3]):[]),...ring(.35,.04)],
+      frame=()=>[...low(),...Array.from({length:HUT.n},(_,i)=>i).flatMap(i=>rib((i*2+1)*HALF,.55,top,.045,BONE[(i+1)%3])),...ring(1.3,.035),paint(new T.TorusGeometry(HUT.hole,.035,5,12).rotateX(PI/2).translate(0,domed(HUT.hole),0),BONE[0],.1)],
+      // a sheet over a grid of points
+      sheet=(f,n,m,c)=>{const P=[];for(let i=0;i<n;i++)for(let k=0;k<m;k++){const q=[f(i/n,k/m),f((i+1)/n,k/m),f((i+1)/n,(k+1)/m),f(i/n,(k+1)/m)];P.push(...q[0],...q[1],...q[2],...q[0],...q[2],...q[3])}const g=new T.BufferGeometry;g.setAttribute('position',new T.BufferAttribute(new Float32Array(P),3));g.computeVertexNormals();return paint(g,c,.09)},
+      skins=()=>{const O=[];for(let i=0;i<HUT.n;i++){const a=(i*2-1)*HALF,from=i?-.09:Math.asin(HUT.way/HUT.h),cut=i?.5+j(.12):.98,on=(t0,t1,s,c)=>O.push(sheet((u,v)=>{const t=t0+(t1-t0)*v,[r,y]=arc(max(0,t),.055+s);return at(a+u*2*HALF,r*(1-.05*sin(PI*u)*cos(t))+(t<0?.12:0),t<0?-.28:y)},5,6,c));
+          if(i)on(from,cut,.012,HIDES[(i*2)%5]);on(i?cut-.06:from,top,0,HIDES[(i*3+1)%5]);
+          // laced where one hide meets the next
+          if(i)for(let k=0;k<7;k++){const[r,y]=arc(.12+k*.17,.085);O.push(paint(new T.BoxGeometry(.13,.016,.016).rotateY(a).rotateZ(0).translate(...at(a,r,y)),ST,.2))}
+          if(i)O.push(tube([at(a+.1,HUT.r+.2,.05),at(a+HALF,HUT.r*cos(HALF)+.24,.07),at(a+2*HALF-.1,HUT.r+.2,.05)],.055,BONE[i%3]))}
+        // over the way in
+        const z1=HUT.r*cos(HALF)+.02,x1=HUT.r*sin(HALF),t1=Math.asin(HUT.way/HUT.h),[r1]=arc(t1,.05);O.push(sheet((u,v)=>{const x=(u*2-1)*(x1+.06),k=r1*cos(HALF);return[x*(1-.18*(1-v)),HUT.way+.02+.1*(1-v)-.04*sin(PI*u)*v,k+(z1+.12-k)*v]},4,3,HIDES[1]));
+        for(const s of[-1,1])O.push(sheet((u,v)=>{const y=-.2+(HUT.way+.24)*v,b=arc(Math.asin(clamp(y/HUT.h)),.05)[0]*cos(HALF);return[s*(x1+.03),y,b+(z1-b)*u]},2,6,HIDES[3]));return O};
+    return{hut:()=>fuse(low()),hut2:()=>fuse(frame()),hut3:()=>fuse([...frame(),...skins()]),
+      hutflap:()=>fuse([sheet((u,v)=>[(u*2-1)*.6,.03+(HUT.way-.02)*v,HUT.r*cos(HALF)+.09+.04*sin(u*9)*(1-v)],8,5,HIDES[4])]),
+      hutopen:()=>fuse([sheet((u,v)=>{const w=.12+.26*abs(v-.45);return[.6-w*u*1.1,.05+(HUT.way-.04)*v,HUT.r*cos(HALF)+.1+.05*sin(u*14)]},8,6,HIDES[4]),tie(.5,.82,HUT.r*cos(HALF)+.1,.09)]),
+      ...Object.fromEntries(LOGS.map(([id,k,f])=>[id,()=>log[k](f)])),...cabins,fence:null,
       base:()=>{const O=deck();for(const z of[-.95,.95])O.push(bar(2.3,.085,0,-.2,z,D));for(const x of[-.9,.9])for(const z of[-.95,.95])O.push(tie(x,-.16,z,.11));return fuse(O)},
       wall:()=>fuse(wall()),
       corner:()=>fuse([...wall().map(g=>g.translate(0,0,1.1)),...wall().map(g=>g.translate(0,0,1.1).rotateY(PI/2)),rod(H+.75,.075,D).translate(1.1,H/2-.12,1.1)]),
@@ -154,10 +184,10 @@ export function build(G){
   function top(x,z,y){let t=-9;for(const o of by(x,z)){const k=kind(o).k;const low=isLaid(o)&&(o.g||1)<2;if(k!=='base'&&k!=='floor'&&k!=='ladder'&&!low)continue;const[a,b]=local(o,x,z),Y=bottom(o);let h=-9;if(low){if(abs(a)<S/2&&abs(b)<.3&&!(isDoor(o)&&abs(a)<.46))h=Y+COURSE*M}else if(k==='ladder'){const g=ht(o.x,o.z),l=(Y-g)*U,f=l*.42;if(abs(a)<.35&&b>-.05&&b<f)h=Y-(b/f)*l*M}else if(abs(a)<S/2+.04&&abs(b)<S/2+.04)h=Y;if(h>t&&h<=y+(k==='ladder'?.55:TREAD)*M)t=h}return t}
   // the underside of whatever is over your head
   function ceil(x,z,y){let t=9;for(const o of by(x,z)){const k=kind(o).k,Y=bottom(o),[a,b]=local(o,x,z);let h=9;
-      if(k==='floor'&&abs(a)<S/2&&abs(b)<S/2)h=Y-.22*M;else if(k==='roof'&&abs(a)<S/2+.05&&abs(b)<S/2+.05)h=Y+(RISE*(b/S+.5)-.05)*M;else if(k==='leanto'&&abs(a)<S/2&&abs(b)<LRUN/2)h=Y+(1.8*(b/LRUN+.5)-.05)*M;else if(k==='lean'&&abs(a)<S/2&&b<0&&b>-1.15)h=Y+(-b/1.1*H-.06)*M;
+      if(k==='floor'&&abs(a)<S/2&&abs(b)<S/2)h=Y-.22*M;else if(k==='roof'&&abs(a)<S/2+.05&&abs(b)<S/2+.05)h=Y+(RISE*(b/S+.5)-.05)*M;else if(k==='leanto'&&abs(a)<S/2&&abs(b)<LRUN/2)h=Y+(1.8*(b/LRUN+.5)-.05)*M;else if(k==='lean'&&abs(a)<S/2&&b<0&&b>-1.15)h=Y+(-b/1.1*H-.06)*M;else if(k==='hut'&&whole(o)){const r=hypot(a,b);if(r<HUT.r)h=Y+((b>0&&abs(a)<.6?max(HUT.way,domed(r)):domed(r))-.05)*M}
       if(h>y+.3*M&&h<t)t=h}return t}
   // the solid stretches of a piece that someone with their feet at y would walk into: [x0,z0,x1,z1]
-  function bars(o,y,tall=1.5){const k=kind(o).k,Y=bottom(o),L=[];if(k==='ladder'||k==='roof'||k==='floor')return L;if(k==='base'||k==='leanto'){if(k==='leanto'&&Y<y+tall*M&&Y+1.8*M>y){L.push([-S/2,-.1*LRUN,S/2,-.1*LRUN,o.a,o.x,o.z])}return L}
+  function bars(o,y,tall=1.5){const k=kind(o).k,Y=bottom(o),L=[];if(k==='ladder'||k==='roof'||k==='floor')return L;if(k==='hut'){const w=HUT.r*sin(HALF);if(whole(o)&&Y<y+tall*M&&Y+HUT.way*M>y+.25*M)sidesOf(o).forEach(([x,z,a],i)=>{if(i||o.d)L.push([-w,0,w,0,a,x,z])});return L}if(k==='base'||k==='leanto'){if(k==='leanto'&&Y<y+tall*M&&Y+1.8*M>y){L.push([-S/2,-.1*LRUN,S/2,-.1*LRUN,o.a,o.x,o.z])}return L}
     const h=k==='fence'?1.6:H*tallness(o);if(Y>y+tall*M||Y+h*M<y+.25*M)return L;for(const[x,z,a]of wallsOf(o)){if(isDoor(o)&&!o.d)L.push([-S/2,0,-.46,0,a,x,z],[.46,0,S/2,0,a,x,z]);else L.push([-S/2,0,S/2,0,a,x,z]);if(k==='lean')L.push([-S/2,-.42,S/2,-.42,a,x,z])}return L}
   const off=(b,x,z)=>{const[x0,z0,x1,,a,X,Z]=b,[u,v]=ALONG(a),[p,q]=OUT(a),dx=(x-X)*U,dz=(z-Z)*U,s=dx*u+dz*v,t=dx*p+dz*q-z0;return[hypot(s-clamp(s,x0,x1),t),s,t]};
   // whether a step from one spot to another runs into something
@@ -166,7 +196,7 @@ export function build(G){
   // over: you can step over the first course of a stone wall
   function blocks(x0,z0,x1,z1,y,r=.27,over=1){for(const o of by(x1,z1))for(const b of upPole(o,y)||over&&isLaid(o)&&(o.g||1)<2?[]:bars(o,y)){const n=off(b,x1,z1),w=off(b,x0,z0);if(n[0]<r&&n[0]<w[0]-1e-7||n[2]*w[2]<0&&n[1]>b[0]&&n[1]<b[2])return o}return null}
   // what animals go round: spots along the foot of everything that stands near the ground
-  const posts=()=>list().flatMap(o=>{const k=kind(o).k,Y=bottom(o),L=[],row=(x,z,a,skip)=>{const[u,v]=ALONG(a);for(const i of[-2,-1,0,1,2])if(!(skip&&!i))L.push([x+u*i*S/5*M,z+v*i*S/5*M,(k==='base'?0:k==='fence'?1.6:k==='leanto'?1:H*tallness(o))*M,Y])};if(k==='floor'||k==='roof'||k==='ladder')return L;
+  const posts=()=>list().flatMap(o=>{const k=kind(o).k,Y=bottom(o),L=[],row=(x,z,a,skip)=>{const[u,v]=ALONG(a);for(const i of[-2,-1,0,1,2])if(!(skip&&!i))L.push([x+u*i*S/5*M,z+v*i*S/5*M,(k==='base'?0:k==='fence'?1.6:k==='leanto'?1:H*tallness(o))*M,Y])};if(k==='floor'||k==='roof'||k==='ladder')return L;if(k==='hut'){sidesOf(o).forEach(([x,z,a],i)=>{if(i||o.d&&whole(o)){const[u,v]=ALONG(a);for(const j of[-.4,0,.4])L.push([x+u*j*M,z+v*j*M,1.6*M,Y])}});return L}
     if(k==='stakes'){row(o.x,o.z,o.a);return L}if(k==='base'){if(Y-low(o.x,o.z,o.a)[0]>.35*M)for(const e of edgesOf(o))row(...e);return L}if(k==='leanto'){const e=edgesOf(o)[2];row(...e);return L}if(Y-ht(o.x,o.z)>1.4*M)return L;for(const e of wallsOf(o))row(...e,isDoor(o)&&!o.d);return L});
 
   // how far a spot is along the row of stakes and out in front of its feet, in metres
@@ -223,6 +253,9 @@ export function build(G){
     return L}
   // whether it could stand there. free: nothing to do with what is already there
   function fits(s){const K=PIECES[s.p],k=K.k,g=ht(s.x,s.z),Y=s.y??g;if(!inside(s.x,s.z,2.95))return false;
+    // nothing else that is built may stand in a hut's ring, whichever was there first
+    for(const o of near(s.x,s.z,2*HUT.r*M+.3*M))if((k==='hut'||isHut(o))&&hypot(o.x-s.x,o.z-s.z)<(HUT.r+(k==='hut'&&isHut(o)?HUT.r:k==='stakes'||kind(o).k==='stakes'?.35:S/2))*M)return false;
+    if(k==='hut'){let l=g,h=g;if(abs(Y-g)>.05*M||G.wet(s.x,s.z)>g-.002)return false;for(const[x,z]of sidesOf(s)){const e=ht(x,z);l=min(l,e);h=max(h,e);if(G.wet(x,z)>e-.002||G.stone(x,z)>e+.3*M)return false}if((h-l)*U>HUT.lie)return false;for(const t of trees)if(hypot(t.x-s.x,t.z-s.z)<(HUT.r+.15)*M+t.r)return false;return!G.bears||G.bears(s)}
     for(const o of near(s.x,s.z,3.4*M)){const q=kind(o),Yo=bottom(o);if(abs(Yo-Y)>1.1*M)continue;const mine=wallsOf({...s,p:s.p}),its=wallsOf(o);
       if(q.sort===K.sort&&k==='stakes'){const[u,v]=local(o,s.x,s.z);if(abs(u)<S*.8&&abs(v)<.5||hypot(u,v)<.5)return false;continue}
       // a row of stakes needs a bit of room in front of a wall, whichever of them is there first
@@ -244,7 +277,7 @@ export function build(G){
       const q=sqrt(max(0,d*d-t*t))*(1+.05*d)+s.q*.6+max(0,d-3.5)*.12;if(q<bs){const f=fits(s);if(f){bs=q;b=s}}}
     if(b){b.snap=1;if(turn){const n=EDGE.has(sort)?2:4,s={...b,a:wrap(b.a+(turn%n)*2*PI/n)};if(PIECES[b.p].k!=='leanto'&&fits(s))b=s;else b.stuck=1}return b}
     // nothing to join on to: on the ground in front of you, facing you, turned an eighth at a time
-    if(k==='floor'||k==='ladder')return null;const d=(k==='wall'||k==='door'||PIECES[p].log||PIECES[p].laid||k==='lean'||k==='stakes'?2.3:2.9)*M,q=k==='roof'?P.leanto:p,s={x:e.x+fx*d,z:e.z+fz*d,p:q,a:wrap(e.yaw+(k==='corner'?PI*.75:k==='lean'||k==='stakes'?PI:0)+turn*PI/4)};s.y=k==='base'?rest(s.x,s.z,s.a):null;s.bad=!fits(s);return s}
+    if(k==='floor'||k==='ladder')return null;const d=(k==='wall'||k==='door'||PIECES[p].log||PIECES[p].laid||k==='lean'||k==='stakes'?2.3:k==='hut'?HUT.r+1.3:2.9)*M,q=k==='roof'?P.leanto:p,s={x:e.x+fx*d,z:e.z+fz*d,p:q,a:wrap(e.yaw+(k==='corner'?PI*.75:k==='lean'||k==='stakes'?PI:0)+turn*PI/4)};s.y=k==='base'?rest(s.x,s.z,s.a):null;s.bad=!fits(s);return s}
 
   /* ---------------- the space inside ---------------- */
   // cover: how much is overhead. shut: how far it is closed in all round, 0 to 1. air: whether a doorway stands open. Worked out once a second for each spot anybody asks about
@@ -257,7 +290,7 @@ export function build(G){
   /* ---------------- drawing ---------------- */
   // one drawing call for each kind of piece, however many there are
   const ims=new Map,m4=new T.Matrix4,q4=new T.Quaternion,e3=new T.Euler,p3=new T.Vector3,s3=new T.Vector3;
-  const form=o=>{const k=kind(o).k;return isCabin(o)?k+(floor((wrap(o.a)+2*PI+.013)/(PI/2))&1?'up':'')+(o.g>1?min(COURSES,o.g):''):isLaid(o)?k+(o.g>1?min(COURSES,o.g)+(k==='stonedoor'&&o.g>=COURSES?o.w>1?'2':'1':''):''):isLog(o)&&o.w?k+min(HEWN,o.w):k};
+  const form=o=>{const k=kind(o).k;return isHut(o)?k+(o.g>1?min(HUT.stages,o.g):''):isCabin(o)?k+(floor((wrap(o.a)+2*PI+.013)/(PI/2))&1?'up':'')+(o.g>1?min(COURSES,o.g):''):isLaid(o)?k+(o.g>1?min(COURSES,o.g)+(k==='stonedoor'&&o.g>=COURSES?o.w>1?'2':'1':''):''):isLog(o)&&o.w?k+min(HEWN,o.w):k};
   function draw(c){const L=list().filter(o=>max(abs(o.x-c.x),abs(o.z-c.z))<1.7),n=new Map,put=(k,neat,x,y,z,a,sy=1,rx=0,rz=0)=>{const id=k+(neat?1:0);let im=ims.get(id),i=n.get(id)||0;if(!im||i>=im.cap){const cap=im?im.cap*2:24,w=new T.InstancedMesh(G.shape(k,neat),G.mat,cap);w.cap=cap;w.castShadow=w.receiveShadow=true;w.frustumCulled=false;for(let j=0;j<i;j++){im.getMatrixAt(j,m4);w.setMatrixAt(j,m4)}if(im){G.wor.remove(im);im.dispose()}G.wor.add(w);ims.set(id,im=w)}
       im.setMatrixAt(i,m4.compose(p3.set(x,y,z),q4.setFromEuler(e3.set(rx,a,rz,'YXZ')),s3.set(1,sy,1)));n.set(id,i+1)};
     for(const o of L){const k=kind(o).k,Y=bottom(o),neat=(o.s||0)>1,st=isLaid(o),lg=isLog(o),w=(1-clamp(o.hp/strength(o)))*(st?.3:lg?.5:1),sh=(st?.3:1)*(o.sh||0)*.03*sin(G.time()*40),t=EDGE.has(kind(o).sort)?w*.22+sh:w*.05+sh;
@@ -265,7 +298,7 @@ export function build(G){
       put(form(o),neat,o.x,Y,o.z,o.a,1,t,w*.03);
       // props from the trunk out to a floor that is lashed to it
       if(k==='floor'&&o.tr!==undefined&&!G.down?.(o.tr)){const q=trees.find(q=>q.id===o.tr);if(q&&Y>ht(o.x,o.z)+1.2*M){const d=hypot(o.x-q.x,o.z-q.z)||1,u=(o.x-q.x)/d,v=(o.z-q.z)/d;for(const i of[-1,1]){const X=q.x+(u*.6-v*i*.8)*q.r,Z=q.z+(v*.6+u*i*.8)*q.r,y0=Y-1.25*M,ex=o.x+(u*.45-v*i*.75)*M,ez=o.z+(v*.45+u*i*.75)*M,h=1.1*M,l=hypot(ex-X,ez-Z);put('leg',neat,X,y0,Z,Math.atan2(ex-X,ez-Z),hypot(l,h)*U,Math.atan2(l,h))}}}
-      if(isDoor(o)&&whole(o)){const[u,v]=ALONG(o.a),[c,d]=OUT(o.a),big=lg||st,id=big?'logflap'+(lg&&o.w||''):'hurdle',q=big?.17:.1,r=lg?.29:st?.2:.16;if(o.d)put(id,neat,o.x+c*q*M,Y,o.z+d*q*M,o.a);else put(id,neat,o.x+(u*.98+c*r)*M,Y,o.z+(v*.98+d*r)*M,o.a)}
+      if(isHut(o)){if(whole(o))put(o.d?'hutflap':'hutopen',neat,o.x,Y,o.z,o.a)}else if(isDoor(o)&&whole(o)){const[u,v]=ALONG(o.a),[c,d]=OUT(o.a),big=lg||st,id=big?'logflap'+(lg&&o.w||''):'hurdle',q=big?.17:.1,r=lg?.29:st?.2:.16;if(o.d)put(id,neat,o.x+c*q*M,Y,o.z+d*q*M,o.a);else put(id,neat,o.x+(u*.98+c*r)*M,Y,o.z+(v*.98+d*r)*M,o.a)}
       // posts down to the ground, however far that is
       if(k==='base')for(const i of[-1,1])for(const j of[-1,1]){const[u,v]=ALONG(o.a),[c,d]=OUT(o.a),X=o.x+(u*i+c*j)*.98*M,Z=o.z+(v*i+d*j)*.98*M,g=ht(X,Z)-.25*M,l=(Y-.1*M-g)*U;if(l>.1)put('leg',neat,X,g,Z,o.a+i+j,l)}
       // the high side of a roof with nothing under it stands on two props
@@ -276,7 +309,7 @@ export function build(G){
   let drawn=-1,dx=9,dz=9;function show(c,shaking){if(drawn===ver&&!shaking&&max(abs(c.x-dx),abs(c.z-dz))<.35)return;if(drawn!==ver)ridge();drawn=ver;dx=c.x;dz=c.z;draw(c)}
   // how many of its ends are notched into another cabin wall that crosses it there, 0 to 2. Each makes both of them harder to push in
   const locked=o=>{if(!isCabin(o))return 0;const[u,v]=ALONG(o.a);let n=0;for(const i of[-1,1]){const x=o.x+u*i*S/2*M,z=o.z+v*i*S/2*M;if(by(x,z).some(q=>{if(q===o||!isCabin(q)||abs(cos(q.a-o.a))>.3||abs(bottom(q)-bottom(o))>.6*M)return false;const[c,d]=ALONG(q.a);return[-1,1].some(j=>same(x,z,q.x+c*j*S/2*M,q.z+d*j*S/2*M,.35))}))n++}return n};
-  return{changed,onIce,form,locked,firm:o=>1+.25*locked(o),whole,before,show,top,ceil,blocks,posts,weigh,falling,spots,fits,aim,room,closed,dry,near,bottom,kind,wallsOf,edgesOf,rest,by,
+  return{sides:o=>isHut(o)?sidesOf(o):[],wide:o=>isHut(o)?HUT.r*M:0,changed,onIce,form,locked,firm:o=>1+.25*locked(o),whole,before,show,top,ceil,blocks,posts,weigh,falling,spots,fits,aim,room,closed,dry,near,bottom,kind,wallsOf,edgesOf,rest,by,
     // the middle of a piece, for sounds, sparks and looking at it
-    mid:o=>[o.x,bottom(o)+(['wall','door','corner','lean','leanto'].includes(kind(o).k)||isLog(o)?1:isLaid(o)?H/2*tallness(o):.2)*M,o.z],
+    mid:o=>[o.x,bottom(o)+(['wall','door','corner','lean','leanto'].includes(kind(o).k)||isLog(o)||isHut(o)?1:isLaid(o)?H/2*tallness(o):.2)*M,o.z],
     redraw:()=>{drawn=-1}}}
