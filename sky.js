@@ -3,8 +3,8 @@
 // ground you have left is dim, with the animals drawn in ochre where you last saw them, and smoke stands up through all of it.
 // The world carries on. Your body can be found and bitten while you are up here, and being hurt drops you back into it.
 import * as T from 'three';
-import {wide,RIM} from './wide.js?v=1870300000';
-import {WORLD} from './land.js?v=1870300000';
+import {wide,RIM} from './wide.js?v=1873300000';
+import {WORLD} from './land.js?v=1873300000';
 const {sin,cos,tan,PI,hypot,min,max,abs}=Math,clamp=(v,a=0,b=1)=>min(b,max(a,v)),lerp=(a,b,t)=>a+(b-a)*t,smooth=t=>{t=clamp(t);return t*t*(3-2*t)},$=i=>document.getElementById(i);
 export const SKY={
   window:2.2,        // how much of the land is laid out at once: a circle reaching 48 m from the middle
