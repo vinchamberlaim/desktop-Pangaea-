@@ -1,8 +1,9 @@
 // Things worth having for their own sake: skulls and claws off the animals, what the sea and the rivers wash out, and a few things to furnish a home with.
 // They do nothing but look good. Every kind is an ordinary thing in THINGS, so bags, stashes, bodies and friends' phones know what to do with them.
 // A skull is drawn from the same outline as the animal it came off (planOf in life.js), so no two kinds look the same.
-import {THINGS,KILOS,STUFF,spotLuck} from './rules.js?v=1867300000';
-import {BIG} from './cast.js?v=1867300000';
+import {THINGS,KILOS,STUFF,spotLuck} from './rules.js?v=1868300000';
+import {BIG} from './cast.js?v=1868300000';
+import {HOME,joinery,living} from './home.js?v=1868300000';
 const {sin,cos,PI,hypot,min,max,abs,floor,round}=Math,M=1/22,lerp=(a,b,t)=>a+(b-a)*t,clamp=(v,a=0,b=1)=>min(b,max(a,v));
 
 /* ---------------- what there is ---------------- */
@@ -21,8 +22,8 @@ export const CURIOS={
   wingcase:{n:'shiny beetle shell',many:'shiny beetle shells',sea:0,bank:0,land:0},
   // out of shellfish he has opened: see dive.js. The dark ones are from fan shells, whose living kin make brown and black pearls
   pearl:{n:'pearl',many:'pearls',sea:0,bank:0,land:0},darkpearl:{n:'dark pearl',many:'dark pearls',sea:0,bank:0,land:0}};
-// To make, and stand in a home. tops: how high its boards are, in metres
-export const FURNITURE={shelf:{n:'shelf',tops:[.5,.98],back:{stick:3,split:1}},seat:{n:'log seat',back:{log:1}},rug:{n:'hide rug',back:{rawhide:1}},bigrug:{n:'thick hide rug',back:{bigrawhide:1}}};
+// To make, and stand in a home: see home.js
+export const FURNITURE=HOME;
 export const ROWS=Object.fromEntries(BIG.filter(r=>HEADS.test(r[1])).map(r=>[r[0],r]));
 // how long a head is for each metre of animal. Only for what it weighs: the shape itself comes from the animal's own outline
 const SHARE={dicyno:.2,amph:.28,phyto:.24,raui:.17,rauiq:.17,cyno:.2,ptero:.22},heft=l=>+(12*l**2.6).toFixed(2);
@@ -90,28 +91,28 @@ export function finery({T,paint,fuse,lump,rod,plan}){
     banded:()=>fuse(['#8c3f2a','#e0c9a6','#b3603a','#efe2cb','#7a3324'].map((c,i)=>{const y=(i-2)*.013;return paint(new T.CylinderGeometry(.056*Math.sqrt(1-((i-1.9)/3)**2),.056*Math.sqrt(1-((i-2.9+.8)/3)**2),.0131,14).translate(0,y+.034,0),c,.08)}).map(g=>g.rotateX(.25)))};
   const plank=(l,w,y,z=0)=>fuse([paint(new T.BoxGeometry(l,.035,w,8,1,2).translate(0,y,z),'#a07d53',.16),paint(new T.BoxGeometry(l,.012,w*.9).translate(0,y-.02,z),'#5f4631',.15)]);
   const hideOn=(l,w,c)=>{const n=20,g=new T.CylinderGeometry(1,1,.014,n,1),p=g.attributes.position;for(let i=0;i<p.count;i++){const r=hypot(p.getX(i),p.getZ(i));if(r<.01)continue;const a=Math.atan2(p.getZ(i),p.getX(i)),q=.78+.22*abs(cos(2*a))**.7+.05*sin(a*5);p.setX(i,cos(a)*l*q);p.setZ(i,sin(a)*w*q)}g.computeVertexNormals();return paint(g.translate(0,.012,0),c,.16)};
-  const HOME={
+  const wood=joinery({T,paint,fuse,lump,rod});const OLD={
     shelf:()=>{const L=[];for(const s of[1,-1])for(const z of[.13,-.13])L.push(rod(1.12,.022).translate(s*.62,.56,z));for(const y of FURNITURE.shelf.tops)L.push(plank(1.36,.34,y-.0175));for(const s of[1,-1])for(const y of FURNITURE.shelf.tops)L.push(paint(new T.TorusGeometry(.034,.01,4,8).rotateY(PI/2).translate(s*.62,y-.05,.13),'#b39a5a',.3));return fuse(L).rotateY(PI/2)},
     seat:()=>fuse([paint(new T.CylinderGeometry(.21,.225,.42,14).translate(0,.21,0),'#5f4631',.22),paint(new T.CylinderGeometry(.19,.19,.012,14).translate(0,.422,0),'#c9a878',.1),paint(new T.TorusGeometry(.1,.006,4,14).rotateX(PI/2).translate(0,.428,0),'#a5814f',.1)]),
     rug:()=>hideOn(.75,.5,'#8d6a48'),bigrug:()=>hideOn(1.15,.8,'#6f5238'),
     // a stick in the ground with something on top of it
     pole:()=>fuse([rod(1.36,.024).translate(0,.62,0),paint(new T.CylinderGeometry(.034,.034,.09,7).translate(0,1.2,0),'#b39a5a',.3)])};
-  const S={...SMALL,...HOME};for(const id in ROWS)for(const q of partsOf(id)){const k=kindOf(q);S[q]=()=>k==='skull'?skull(id):part(k,id)}
+  const S={...SMALL,...OLD,...wood};for(const id in ROWS)for(const q of partsOf(id)){const k=kindOf(q);S[q]=()=>k==='skull'?skull(id):part(k,id)}
   return S}
 export const POLE=1.27;
 
 /* ---------------- setting them out ----------------
    D.finds: {k: what, x, z, y: how high, if it isn't on the bare ground, a: which way it faces, m: 0 stood there, 1 hung on a wall, 2 on a stick in the ground} */
-export function trophies({G,T,D,M:_,wor,mat,shape,show,hide,live,B,lev,over,act,opt,give,use,kit,got,snd,know,touch,save,refind,start,stop,stillFor,knife,solid,shared}){
+export function trophies({flames,lit,G,T,D,M:_,wor,mat,shape,show,hide,live,B,lev,over,act,opt,give,use,kit,got,snd,know,touch,save,refind,start,stop,stillFor,knife,solid,shared}){
   const {ht,hw}=G,size={},big=k=>size[k]??=(()=>{const g=shape(k);g.computeBoundingBox();const b=g.boundingBox;return[(b.max.x-b.min.x)/M,(b.max.y-b.min.y)/M,(b.max.z-b.min.z)/M]})(),nameOf=k=>FURNITURE[k]?.n||THINGS[k].n,the=k=>'the '+nameOf(k);
-  const showFind=o=>{hide(o);if(o.m!==2)return show(o,o.k);const m=show(o,'pole'),c=new T.Mesh(shape(o.k),mat);c.position.y=(POLE-.06*min(1,big(o.k)[1]))*M;c.castShadow=c.receiveShadow=true;m.add(c);return m};
-  const list=()=>D().finds,atHome=e=>[...D().fires,...D().beds,...D().walls,...D().baskets,...list()].some(o=>hypot(o.x-e.x,o.z-e.z)<10*M);
+  const showFind=o=>{hide(o);if(o.m!==2){const m=show(o,o.k);LV.flame(o,m);return m}const m=show(o,'pole'),c=new T.Mesh(shape(o.k),mat);c.position.y=(POLE-.06*min(1,big(o.k)[1]))*M;c.castShadow=c.receiveShadow=true;m.add(c);return m};
+  const list=()=>D().finds,LV=living({G,T,D,list,lev,hide,redraw:o=>showFind(o),flames,wor,opt,act,use,kit,shared,refind,save,snd,stillFor,lit}),atHome=e=>[...D().fires,...D().beds,...D().walls,...D().baskets,...list()].some(o=>hypot(o.x-e.x,o.z-e.z)<10*M);
   // which way a thing faces so that it looks at somebody who looks along yaw
   const facing=yaw=>yaw-PI/2;
-  const spots=s=>FURNITURE.shelf.tops.flatMap(y=>[-.42,0,.42].map(u=>({x:s.x+sin(s.a)*u*M,z:s.z+cos(s.a)*u*M,y:lev(s)+y*M,a:s.a})));
+  const spots=s=>{const F=FURNITURE[s.k];return F.tops.flatMap(y=>F.rows.flatMap(v=>F.places.map(u=>({x:s.x+(sin(s.a)*u+cos(s.a)*v)*M,z:s.z+(cos(s.a)*u-sin(s.a)*v)*M,y:lev(s)+y*M,a:s.a}))))},board=s=>!!FURNITURE[s.k]?.tops;
   /* Where what you're holding would go: a free place on a shelf you look at, else the wall you look at, else the ground where you look */
-  function aim(e,k,pole,turn){const d=G.look(),o=[e.x,e.y+1.6*M,e.z],S=big(k),room=(x,z,y)=>!list().some(q=>hypot(q.x-x,q.z-z)<max(.1,min(.5,(big(q.k)[0]+S[0])*.35))*M&&!(/rug/.test(q.k))&&abs(lev(q)+(q.m===2?POLE*M:0)-y)<.3*M);
-    if(!pole&&!FURNITURE[k]&&max(S[0],S[2])<.5){let b=null,bd=.3;for(const s of list())if(s.k==='shelf'&&hypot(s.x-e.x,s.z-e.z)<3*M)for(const p of spots(s)){const v=[p.x-o[0],p.y+.05*M-o[1],p.z-o[2]],l=hypot(...v)||1,a=Math.acos(clamp((v[0]*d.x+v[1]*d.y+v[2]*d.z)/l,-1,1));if(a<bd&&room(p.x,p.z,p.y)){bd=a;b={...p,a:p.a+turn,m:0}}}if(b)return b}
+  function aim(e,k,pole,turn){const d=G.look(),o=[e.x,e.y+1.6*M,e.z],S=big(k),room=(x,z,y)=>!list().some(q=>hypot(q.x-x,q.z-z)<max(.1,min(.5,(big(q.k)[0]+S[0])*.35))*M&&!FURNITURE[q.k]?.flat&&abs(lev(q)+(q.m===2?POLE*M:0)-y)<.3*M);
+    if(!pole&&(!FURNITURE[k]||k==='lamp')&&max(S[0],S[2])<.5){let b=null,bd=.3;for(const s of list())if(board(s)&&hypot(s.x-e.x,s.z-e.z)<3*M)for(const p of spots(s)){const v=[p.x-o[0],p.y+.05*M-o[1],p.z-o[2]],l=hypot(...v)||1,a=Math.acos(clamp((v[0]*d.x+v[1]*d.y+v[2]*d.z)/l,-1,1));if(a<bd&&room(p.x,p.z,p.y)){bd=a;b={...p,a:p.a+turn,m:0}}}if(b)return b}
     if(!pole&&k.includes('_')&&S[0]<1.5){let b=null,bt=3.4*M;for(const w of B.near(e.x,e.z,4.5*M)){const K=B.kind(w);if(K.door||K.k==='lean'||K.k==='stakes'||!B.whole(w))continue;const Y=B.bottom(w);for(const[x,z,a]of B.wallsOf(w)){const n=[sin(a),cos(a)],q=d.x*n[0]+d.z*n[1];if(abs(q)<.15)continue;const t=((x-o[0])*n[0]+(z-o[2])*n[1])/q;if(t<.3*M||t>bt)continue;
         const X=o[0]+d.x*t,Z=o[2]+d.z*t,y=o[1]+d.y*t,u=(X-x)*cos(a)-(Z-z)*sin(a);if(abs(u)>1*M||y<Y+.3*M||y>Y+(K.k==='fence'?1.4:2)*M)continue;const s=q>0?-1:1,off=(.13+(S[0]/2))*M,p={x:X+n[0]*s*off,z:Z+n[1]*s*off,y:y-S[1]/2*M,a:Math.atan2(-n[1]*s,n[0]*s),m:1};if(!room(p.x,p.z,p.y))continue;bt=t;b=p}}if(b)return b}
     const r=clamp(d.y<-.05?1.6/-d.y*hypot(d.x,d.z):2.4,1.1+S[0]*.4,3),x=e.x-sin(e.yaw)*r*M,z=e.z-cos(e.yaw)*r*M,t=over(x,z,e.y),g=ht(x,z),up=t>g+.05*M,y=up?t:g;
@@ -120,15 +121,15 @@ export function trophies({G,T,D,M:_,wor,mat,shape,show,hide,live,B,lev,over,act,
   function ghost(e,p,m){const k=p.r.on;if(!p.o){p.o=new T.Mesh(shape(k),m());p.o.renderOrder=5;wor.add(p.o)}const s=aim(e,k,p.r.pole,p.r.turn);p.s=s;p.ok=!s.bad;const pole=s.m===2;if(!!p.stick!==pole){if(p.stick)p.o.remove(p.stick);p.stick=null;if(pole){p.stick=new T.Mesh(shape('pole'),p.o.material);p.stick.position.y=-POLE*M;p.o.add(p.stick)}}
     p.o.position.set(s.x,(s.y??ht(s.x,s.z))+(pole?POLE*M:.0005),s.z);p.o.rotation.y=s.a;p.o.material.color.set(p.ok?'#8dff9a':'#ff7a5a')}
   function put(p){if(!p.ok||!p.s)return;const{bad,...s}=p.s,r=p.r,k=r.on,o={k,...s},pole=s.m===2;stop();
-    act(r.make?'Building '+(k==='rug'||k==='bigrug'?'a rug':'a '+nameOf(k)):'',r.make?r.make.t:pole?2:.8,r.make?r.make.how:pole?'hit':'grab',()=>{const K=kit();if(r.make){for(const q in r.make.need)if(!(K[q]>=r.make.need[q]))return;for(const q in r.make.need)use(q,r.make.need[q]);know(k)}else{if(!K[k]||pole&&!K.stick)return;use(k);if(pole)use('stick')}if(list().length>=LIMIT)return;list().push(o);showFind(o);snd('knock',.5);refind();touch();save()})}
+    act(r.make?'Building '+('a '+nameOf(k)):'',r.make?r.make.t:pole?2:.8,r.make?r.make.how:pole?'hit':'grab',()=>{const K=kit();if(r.make){for(const q in r.make.need)if(!(K[q]>=r.make.need[q]))return;for(const q in r.make.need)use(q,r.make.need[q]);know(k)}else{if(!K[k]||pole&&!K.stick)return;use(k);if(pole)use('stick')}if(list().length>=LIMIT)return;list().push(o);showFind(o);snd('knock',.5);refind();touch();save()})}
   const buttons=p=>{const k=p.r.on,L=[{n:p.ok?'Put it here':'It won’t stand here',f:()=>put(p),off:!p.ok}];if(!FURNITURE[k]&&(p.r.pole||kit().stick>0))L.push({n:p.r.pole?'Take it off the stick':'Put it on a stick',f:()=>{p.r.pole=!p.r.pole}});L.push({n:'Turn it',f:()=>{p.r.turn+=PI/4}},{n:'Never mind',f:stop});return L};
   // what he could set out here. Only at home, so that it isn't in the way out in the wild. The bag can do it anywhere
   const mine=()=>{const K=kit();return Object.keys(K).filter(k=>K[k]>0&&isPrize(k))},offers=e=>!atHome(e)||hw(e.x,e.z)<0?[]:mine().map(k=>({n:'Set out '+the(k),...(D().bag[k]>0?{w:stillFor()>1?'*':undefined}:{low:1}),f:()=>begin(k)}));
-  function options(o){const there=()=>list().includes(o),F=FURNITURE[o.k];if(F)return stillFor()>1?[{...opt(/rug/.test(o.k)?'Roll up '+the(o.k):'Take '+the(o.k)+' apart',()=>act('',1.6,'whittle:gather',()=>{if(!there())return;list().splice(list().indexOf(o),1);hide(o);for(const k in F.back)give(k,F.back[k]);refind();save()}),0,'-'),low:1}]:[];
+  function options(o){const there=()=>list().includes(o),F=FURNITURE[o.k];if(F)return stillFor()>1?[{...opt(F.flat?'Roll up '+the(o.k):'Take '+the(o.k)+' apart',()=>act('',1.6,'whittle:gather',()=>{if(!there())return;list().splice(list().indexOf(o),1);hide(o);for(const k in F.back)give(k,F.back[k]);refind();save()}),0,'-'),low:1}]:[];
     return[{...opt('Take '+the(o.k),()=>act('',.6,'grab:'+'pick:'+o.k,()=>{if(!there()||!give(o.k))return;list().splice(list().indexOf(o),1);hide(o);if(o.m===2)give('stick');refind();save()}),0,'-'),low:1}]}
   /* what has nothing left to hang on or stand on comes down */
-  let t=0;function step(dt){if((t+=dt)<1)return;t=0;for(const o of list()){if(o.y===undefined||!G.tends(o.x,o.z))continue;if(o.m===1){if(D().walls.some(w=>B.wallsOf(w).some(([x,z,a])=>{const v=(o.x-x)*sin(a)+(o.z-z)*cos(a),u=(o.x-x)*cos(a)-(o.z-z)*sin(a);return abs(v)<(big(o.k)[0]/2+.4)*M&&abs(u)<1.15*M})&&B.whole(w)))continue;o.m=0}
-      else if(list().some(s=>s.k==='shelf'&&s!==o&&hypot(s.x-o.x,s.z-o.z)<.6*M&&spots(s).some(p=>abs(p.y-o.y)<.05*M)))continue;
+  let t=0;function step(dt){LV.step(dt,live);if((t+=dt)<1)return;t=0;for(const o of list()){if(o.y===undefined||!G.tends(o.x,o.z))continue;if(o.m===1){if(D().walls.some(w=>B.wallsOf(w).some(([x,z,a])=>{const v=(o.x-x)*sin(a)+(o.z-z)*cos(a),u=(o.x-x)*cos(a)-(o.z-z)*sin(a);return abs(v)<(big(o.k)[0]/2+.4)*M&&abs(u)<1.15*M})&&B.whole(w)))continue;o.m=0}
+      else if(list().some(s=>board(s)&&s!==o&&hypot(s.x-o.x,s.z-o.z)<.7*M&&spots(s).some(p=>abs(p.y-o.y)<.05*M)))continue;
       const f=over(o.x,o.z,o.y+.1*M),g=ht(o.x,o.z);if(f>g+.05*M){if(abs(f-o.y)<.05*M)continue;o.y=+f.toFixed(4)}else delete o.y;showFind(o);shared()}}
 
   /* ---------------- taking them ---------------- */
@@ -140,7 +141,7 @@ export function trophies({G,T,D,M:_,wor,mat,shape,show,hide,live,B,lev,over,act,
   const carcass=c=>c.dead&&!c.bn&&ROWS[c.id]&&(c.grow||1)>.6&&knife()?left(c,c.id).filter(room).map(k=>off(k,c,q=>{if(kindOf(q)==='skull')G.behead(c)},1)):[];
   const skeleton=o=>{const id=o.userData.of;return id&&ROWS[id]&&(o.userData.grow||1)>.6?left(o,id).filter(k=>!(kindOf(k)==='skull'&&o.userData.bare)&&room(k)).map(k=>off(k,o,q=>{if(kindOf(q)==='skull')G.bareHead(o)})):[]};
   const yard=(o,free,taken)=>{const id=whose(o.x,o.z,o.k),k='skull_'+id;return free(o.key+'h')&&room(k)?[{...off(k,{},()=>taken(o)),now:1}]:[]};
-  return{first,showFind,ghost,put,buttons,begin,offers,options,step,carcass,skeleton,yard,mine,big,aim,
-    find(go){for(const o of list())go('shown',o,o.x,o.z,2.2,min(.3,big(o.k)[0]*.3)*M,/rug|seat|shelf/.test(o.k)?1.3:.5)},
+  return{first,showFind,ghost,put,buttons,begin,offers,options,step,carcass,skeleton,yard,mine,big,aim,LV,
+    find(go){for(const o of list())go('shown',o,o.x,o.z,2.2,min(.3,big(o.k)[0]*.3)*M,FURNITURE[o.k]?1.3:.5)},
     // word of one from a friend's phone
-    sane(d,of){if(typeof of!=='string'||!(isPrize(of)||Object.hasOwn(FURNITURE,of)))return false;d.k=of;d.m=FURNITURE[of]?0:clamp(floor(d.m||0),0,2);d.a=d.a||0;return true}}}
+    sane(d,of){if(typeof of!=='string'||!(isPrize(of)||Object.hasOwn(FURNITURE,of)))return false;d.k=of;d.m=FURNITURE[of]?0:clamp(floor(d.m||0),0,2);d.a=d.a||0;LV.sane(d);return true}}}

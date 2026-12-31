@@ -13,7 +13,7 @@ const PROTO=2,EVERY=.2,HEAD=42,REC=22,CHUNK=60000,ASLEEP=6,WAIT=4;
 const SEEN=1.25;
 // how far from the middle of its ground a keeper takes animals on. It has a little more than that
 const HELD=2.7;
-const POSES=['','eat','sniff','feed','shake','drink','dig','high','look','nuzzle','groom','spar','display','snap','rub','mired','heave','wallow','sleep','bask','curious','talk','nuzzle2','study','nod','chew','bite','stalk','hunker','lurk','lift','leap','cling'],STANCES=['walk','sneak','loud','crawl','lie','lame','limp','held','dance'];
+const POSES=['','eat','sniff','feed','shake','drink','dig','high','look','nuzzle','groom','spar','display','snap','rub','mired','heave','wallow','sleep','bask','curious','talk','nuzzle2','study','nod','chew','bite','stalk','hunker','lurk','lift','leap','cling'],STANCES=['walk','sneak','loud','crawl','lie','lame','limp','held','dance','sit'];
 // what matters even from somebody far off. The same list as in relay/herd.js
 const WIDE=['camp','wild','web','bolt','day','sky','tune'];
 const CALLS=['roar','bellow','contact','alarm','distress','display','chirp','trumpet','snort','shout','talk','reply'];
@@ -89,7 +89,7 @@ export function net(G){
   function rec(v,o,b,i){const T=b.dom==='tree',air=T&&b.air;v.setUint16(o,i);v.setUint16(o+2,b.ep);if(T){v.setUint32(o+4,b.tr.id);v.setUint32(o+8,air?b.nx.id:round(clamp(b.hh)*60000));v.setFloat32(o+12,air?clamp(b.air/b.dur):0)}else{v.setFloat32(o+4,b.x);v.setFloat32(o+8,b.z);v.setFloat32(o+12,b.y||0)}
     v.setUint16(o+16,ang(T?b.a:b.yaw));v.setUint8(o+18,min(255,round((b.dom==='air'?.2:max(0,b.v))*400)));v.setUint8(o+19,max(0,POSES.indexOf(b.pose)));
     v.setUint8(o+20,(b.dead?1:0)|(b.bad?2:0)|(busy(b)?4:0)|(b.prey_?8:0)|(b.chaser?16:0)|(air?32:0)|(b.stress>.5?64:0)|(b.quiet?128:0));v.setUint8(o+21,b.own)}
-  function head(v){const m=G.me(),o=G.view();v.setUint8(1,PROTO);v.setUint8(2,(m?1:0)|(m?.dead?2:0)|(m&&G.above()?4:0)|(m?1+round(clamp(G.flesh()/2.5)*30):0)<<3);v.setUint8(3,max(0,STANCES.indexOf(m?.lie?m.st==='crawl'||m.st==='limp'?'lame':'lie':m?.st)));v.setFloat32(4,m?m.x:o.x);v.setFloat32(8,m?m.z:o.z);v.setFloat32(12,m?m.y:0);v.setUint16(16,ang(m?m.lie?m.lie.yaw:m.st==='limp'?m.by??m.yaw:m.yaw:0));v.setUint8(18,m?min(255,round(m.v*400)):0);v.setUint8(19,m?G.held():0);
+  function head(v){const m=G.me(),o=G.view();v.setUint8(1,PROTO);v.setUint8(2,(m?1:0)|(m?.dead?2:0)|(m&&G.above()?4:0)|(m?1+round(clamp(G.flesh()/2.5)*30):0)<<3);v.setUint8(3,max(0,STANCES.indexOf(m?.lie?m.lie.sit?'sit':m.st==='crawl'||m.st==='limp'?'lame':'lie':m?.st)));v.setFloat32(4,m?m.x:o.x);v.setFloat32(8,m?m.z:o.z);v.setFloat32(12,m?m.y:0);v.setUint16(16,ang(m?m.lie&&!m.lie.sit?m.lie.yaw:m.st==='limp'?m.by??m.yaw:m.yaw:0));v.setUint8(18,m?min(255,round(m.v*400)):0);v.setUint8(19,m?G.held():0);
     v.setFloat32(20,o.x);v.setFloat32(24,o.z);v.setFloat64(28,G.time());v.setFloat32(36,G.day())}
   function send(to,L,ev=[]){if(ws?.readyState!==1)return;const j=ev.length?E.encode(JSON.stringify(ev)):null,a=new Uint8Array(HEAD+L.length*REC+(j?j.length:0)),v=new DataView(a.buffer);v.setUint8(0,to);head(v);v.setUint16(40,L.length);L.forEach((i,k)=>rec(v,HEAD+k*REC,beasts[i],i));if(j)a.set(j,HEAD+L.length*REC);ws.send(a)}
   const R3=v=>+v.toFixed(4);

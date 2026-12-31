@@ -28,12 +28,14 @@ Object.assign(I,{build:'M4 20V9l8-5 8 5v11M4 20h16M9 20v-7h6v7M4 9h16',walls:I.p
 Object.assign(I,{harpoon:'M4 20L16 8M13 5l7-1-1 7M10 10l-1 4 4-1M4 20c4 2 9 2 11-1s5-1 6 1',castnet:'M12 4C6 6 3 12 3 18M12 4c6 2 9 8 9 14M12 4v15M3 18c5 3 13 3 18 0M6 10c4 2 8 2 12 0M3 18v2M12 20v2M21 18v2',gillnet:'M4 3v18M20 3v18M4 6h16M4 11h16M4 16h16M9 6v10M14.500 6v10',noose:'M3 21L13 11M13 11a4.500 4.500 0 1 1 3 1z',lure:'M3 12c4-6 10-6 14 0-4 6-10 6-14 0zM17 12l4-3v6zM7 11h.01',leister:'M4 20L15 9M12.500 6.500l5 5M12.500 6.500L15 2.500M15 9l5.500-5.500M17.500 11.500l4-2.500',line:'M5 4c6 0 8 3 8 8v3a3.500 3.500 0 0 1-7 0M13 12v3M4.500 16.500L6 14.500l2 1.500',rod:'M3 21L19 4M19 4v10a2.500 2.500 0 0 1-5 0',hook:'M15 3v11a4.500 4.500 0 0 1-9 0v-2l3 2.500M13 3h4',gorge:'M4 18L20 6M9 12l6 0',cord:'M12 5c5 0 8 2 8 4s-3 4-8 4-8-2-8-4 3-4 8-4zM4 9v5c0 2 3 4 8 4s8-2 8-4V9M18 17l3 3',net:'M3 21l8-8M9 9a5.500 5.500 0 1 0 11-1 5.500 5.500 0 1 0-11 1zM10 6l9 6M12.500 13.500L18 4M9.500 10L16 3M13 14l7-5',fishtrap:'M3 12c4-6 10-7 18-6v12c-8 1-14 0-18-6zM9 7.500v9M15 6v12M21 9l-6 3 6 3'});
 // to furnish a home with
 Object.assign(I,{skull:'M4 13c-2-9 18-12 17-1l1 3-6 1-2 3H7l-1-4zM9 9.500a2 2 0 1 0 .1 0M16 10h.1M10 19v-2M13 19v-2',shelf:'M5 3v18M19 3v18M3 9h18M3 16h18M9 9a2 2 0 1 1 4 0',seat:'M6 8c0-4 12-4 12 0s-12 4-12 0zM6 8v10c0 4 12 4 12 0V8M10 8h4',rug:'M3 6l4 2h10l4-2-2 6 2 6-4-2H7l-4 2 2-6z'});I.bigrug=I.rug;
+I.hut=I.p_hut='M2 20C3 9 8 4 12 4s9 5 10 16zM9.500 20v-6h5v6M12 4V2M9 5L7.500 3M15 5l1.500-2M5 12c3 1 11 1 14 0';
+Object.assign(I,{table:'M2 9h20M2 9v2h20V9M5 11v9M19 11v9M5 16h14',bonetable:'M2 9h20M2 9v2h20V9M6 11v7M18 11v7M4.500 19.500a1.500 1.500 0 1 0 3 0 1.500 1.500 0 1 0-3 0M16.500 19.500a1.500 1.500 0 1 0 3 0 1.500 1.500 0 1 0-3 0',stonetable:'M2 9l3-2h15l2 2-2 3H4zM5 20c-1-3 0-6 1-8h3c1 3 1 5 0 8zM15 20c-1-3 0-6 1-8h3c1 3 1 5 0 8z',bench:'M2 11h20v2H2zM5 13l3 7M8 13l-3 7M16 13l3 7M19 13l-3 7',chair:'M7 3v18M7 12h10v9M7 5c3 2 3 5 0 7M7 12c3 3 7 3 10 0',bonechair:'M7 4v17M7 13h10v8M4 5h6M4 8h6M4 11h6M7 13c3 3 7 3 10 0',mat:'M4 5h16v14H4zM4 9h16M4 14h16M8 5v4M14 5v4M11 9v5M17 9v5M8 14v5M14 14v5',lamp:'M3 14c2 6 16 6 18 0zM14 14c-3-3-1-5 0-8 2 3 4 5 1 8',hammock:'M3 21L6 3M21 21L18 3M5.500 7c3 9 10 9 13 0M8 11.500l8 0M6.500 9.500c3 7 8 7 11 0',logbed:'M3 5v15M21 11v9M3 13h18M3 16h18M5 13c1-4 5-4 6 0',bonebed:'M4 6v13M20 11v8M4 14h16M3 5a1.500 1.500 0 1 0 2 0M3 20a1.500 1.500 0 1 0 2 0M19 20a1.500 1.500 0 1 0 2 0M19 10a1.500 1.500 0 1 0 2 0M6 14c2 3 10 3 12 0',bigbone:'M7 7l10 10M7 7a2.500 2.500 0 1 0-3 2 2.500 2.500 0 1 0 5-5 2.500 2.500 0 1 0-2 3M17 17a2.500 2.500 0 1 0 3-2 2.500 2.500 0 1 0-5 5 2.500 2.500 0 1 0 2-3'});
 export const pics=I;
 export const icon=k=>{const s=document.createElementNS(NS,'svg'),p=document.createElementNS(NS,'path');s.setAttribute('viewBox','0 0 24 24');s.setAttribute('aria-hidden','true');p.setAttribute('d',I[k]||I.here);s.append(p);return s};
 // how long a press is a hold, and how far to slide before it points at something, in pixels
 const HOLD=240,FAR=30;
 
-import {within,page,sorted,BUILD} from './rules.js?v=1867300000';
+import {within,page,sorted,BUILD,FURNISH,ROOM} from './rules.js?v=1868300000';
 export function wheel({me,camp,stance,ears}){
   const B=$('held'),R=$('ring'),btn=(k,n,f,sub,c)=>({k,n,f,sub,c});let open=null,on=-1,press=null,skip=0;
   // listening for one sort of creature. The colour is the one its sounds show in
@@ -42,7 +44,7 @@ export function wheel({me,camp,stance,ears}){
   // things to do. One that stands for several opens the list of them
   const deeds=L=>L.map(o=>btn('hand',o.n,()=>camp().pick(o.n),o.of&&(()=>o.n===BUILD?build():inside(o)))),inside=o=>o.of.map(q=>btn('hand',within(q.n),()=>camp().pick(q.n)));
   // eight places, always in the same spot so that your thumb can learn them. null leaves a gap. The first is straight up, then clockwise
-  const build=()=>Object.assign(camp().buildable().map(r=>btn(r.k,r.n,r.f)),{tiles:1});
+  const build=()=>{const L=camp().buildable(),H=[...ROOM.beds,...ROOM.items],R=L.filter(r=>H.includes(r.k)),tile=r=>btn(r.k,r.n,r.f);if(R.length<2)return Object.assign(L.map(tile),{tiles:1});const out=[];for(const r of L)if(!R.includes(r))out.push(tile(r));else if(r===R[0])out.push(btn(r.k,FURNISH,0,()=>Object.assign(R.map(tile),{tiles:1})));return Object.assign(out,{tiles:1})};
   const spots=()=>{const st=me().lie||['limp','held'].includes(me().st)?'crawl':me().st,more=camp().acts;return[
     /* what else there is to do here is behind the dots over the round button */camp().buildable().length?btn('build','Build',0,build):more.length?btn('here','Do here',0,()=>deeds(camp().acts)):null,
     camp().holds().length?btn(camp().data.held||'hand','Hold',0,things):null,
