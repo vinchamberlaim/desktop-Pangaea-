@@ -216,16 +216,29 @@ export const BURNS={
 export const FUELS=Object.keys(BURNS);
 // A fire takes only as much as it needs to keep going, and the rest of the heap waits its turn. So more wood makes it last longer, and not just burn bigger.
 // at: the heat at which nothing more catches. over: how far past what the hardest piece needs it may go, so that a log still catches on a wet day. dries: how much of the damp a good bed of embers takes out of the wood lying by it
-export const HEAP={at:2.1,over:1.2,dries:.6,most:500};
+// grow, from: past the first few pieces, how much hotter each bit of wood on the heap makes it. A big heap gets through its wood faster, so twice the wood lasts longer but never twice as long
+export const HEAP={at:2.1,over:1.2,dries:.6,most:500,grow:.2,from:3};
+const heft=f=>{let w=0;for(const k in f.bed)w+=(f.bed[k][0]+f.bed[k][1])*BURNS[k].hot;return w};
+// A fire covered over with its own ash. No flames: the wood goes slowly to embers, smallest first, and nothing is kept off by it. People come to it by keeping fires for long enough
+// from: the skill level. need: how many embers it takes to do it. slow: how much longer the same wood lasts than in a small fire. coal: the embers it keeps up. rain: how much rain gets through the ash
+export const BANK={from:2,need:60,slow:3,coal:150,rain:2};
+const worth=k=>BURNS[k].secs?BURNS[k].secs*BURNS[k].hot/(HEAP.at-.5):BURNS[k].glow;
+export const bankable=f=>!f.bank&&f.coal>BANK.need&&['stick','log'].some(k=>f.bed[k]&&f.bed[k][0]+f.bed[k][1]>.5);
+export function bank(f){f.bank=1;f.srcT=f.blow=0;for(const k in f.bed)f.bed[k]=[f.bed[k][0]+f.bed[k][1],0]}
+// raked open again, what was smouldering soon flames
+export function unbank(f){if(!f.bank)return;f.bank=0;if(f.coal>8)for(const k in f.bed){const q=f.bed[k],n=BURNS[k].secs?Math.min(q[0],1):0;q[0]-=n;q[1]+=n}}
 // A fire is {bed:{stick:[not yet lit, burning]}, coal: seconds of embers, src, srcT: heat held to it from outside, and for how much longer}
 export const coalHeat=c=>c>0?.5*Math.sqrt(Math.min(1,c/150)):0;
 export const flame=f=>{let h=0;for(const k in f.bed)h+=f.bed[k][1]*BURNS[k].hot;return h};
 export const unlit=f=>Object.values(f.bed).some(q=>q[0]>.02);
 // about how many seconds are left in it, in still, dry air
-export const lasts=f=>{let s=f.coal||0;for(const k in f.bed)s+=(f.bed[k][0]+f.bed[k][1])*BURNS[k].secs*BURNS[k].hot/(HEAP.at-.5);return s};
+export const lasts=f=>{let s=0,g=0;for(const k in f.bed){const n=f.bed[k][0]+f.bed[k][1];if(BURNS[k].secs)s+=n*worth(k);else g+=n*worth(k)}if(f.bank)return(s+g)*BANK.slow+(f.coal||0);
+  const w=heft(f),lo=HEAP.at-.5,x=Math.max(0,w-HEAP.from);return(x?s/w*(HEAP.from+Math.log(1+HEAP.grow*x/lo)*lo/HEAP.grow):s)+Math.min(HEAP.most,g+(f.coal||0))};
 // one moment of a fire. air: {rain, damp, wind} from 0 to 1. There's no luck in it, so every phone that shows the same fire sees it burn the same way
-export function burnStep(f,dt,air){const big=flame(f);f.srcT=Math.max(0,(f.srcT||0)-dt);const h=(big+coalHeat(f.coal)*(f.blow>0?1.7:1)+(f.srcT>0?f.src:0))*(1-.3*air.wind*(big<1?1:0))*(1-.35*air.rain);if(f.blow>0)f.blow-=dt;
-  const damp=air.damp*(1-HEAP.dries*Math.min(1,(f.coal||0)/150)),needs=B=>B.light*(1+1.5*damp*B.damp);let full=HEAP.at;for(const k in f.bed)if(f.bed[k][0]>.02&&BURNS[k].secs)full=Math.max(full,needs(BURNS[k])*HEAP.over);
+export function burnStep(f,dt,air){if(f.bank){if(f.coal>0){let t=dt*(1+BANK.rain*air.rain);for(const k of Object.keys(f.bed).sort((a,b)=>BURNS[a].light-BURNS[b].light)){const q=f.bed[k],n=q[0]+q[1],each=worth(k)*BANK.slow,gone=Math.min(n,t/each);t-=gone*each;if(n-gone<.004)delete f.bed[k];else{f.bed[k]=[n-gone,0];break}}
+      f.coal=Math.max(Object.keys(f.bed).length?Math.min(f.coal,BANK.coal):0,f.coal-dt*(1+BANK.rain*air.rain))}if(!(f.coal>0)||!Object.keys(f.bed).length)f.bank=0;return 0}
+  const big=flame(f);f.srcT=Math.max(0,(f.srcT||0)-dt);const h=(big+coalHeat(f.coal)*(f.blow>0?1.7:1)+(f.srcT>0?f.src:0))*(1-.3*air.wind*(big<1?1:0))*(1-.35*air.rain);if(f.blow>0)f.blow-=dt;
+  const damp=air.damp*(1-HEAP.dries*Math.min(1,(f.coal||0)/150)),needs=B=>B.light*(1+1.5*damp*B.damp);let full=HEAP.at+HEAP.grow*Math.max(0,heft(f)-HEAP.from);for(const k in f.bed)if(f.bed[k][0]>.02&&BURNS[k].secs)full=Math.max(full,needs(BURNS[k])*HEAP.over);
   for(const k in f.bed){const q=f.bed[k],B=BURNS[k],need=needs(B);
     if(q[1]>0){const n=Math.max(1,q[1]),gone=Math.min(q[1],B.secs?dt*n/B.secs*(1+.8*air.wind*B.wind+1.4*air.rain*(big>1.5?.4:1)):q[1]);q[1]-=gone;f.coal=Math.min(HEAP.most,(f.coal||0)+gone*B.glow)}
     // what only smoulders waits until there is room for its embers
