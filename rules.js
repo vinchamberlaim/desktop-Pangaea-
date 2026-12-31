@@ -304,6 +304,10 @@ const clay=(x,z,sea,r)=>r<.35?'grey':sea?'white':h1(Math.floor(x/.42),Math.floor
 export function looseAt(i,j,here){const x=(i+.15+.7*h1(i,j,1))*CELL,z=(j+.15+.7*h1(i,j,2))*CELL,e=here(x,z);if(!e)return null;
   const w={stick:.05+.42*e.wood,stone:.1+.22*e.wet,flint:.035+.09*e.wet,fibre:.1+.12*e.wood+.12*e.wet,seed:.035*e.wood,clay:e.bank>0?.08+.17*e.bank:0,shoot:.025+.05*e.wood+.05*e.wet};let r=h1(i,j,3);
   for(const k in w)if((r-=w[k])<0)return{k:k==='clay'?clay(x,z,e.sea,h1(i,j,6)):k,x,z,a:h1(i,j,4)*6.283,s:.8+.4*h1(i,j,5),key:i+','+j};return null}
+// Stones that running water and waves have washed out, on top of what looseAt finds. tries: how many more there can be in each square. odds: the chance of each right at the water
+export const WASHED={tries:2,odds:.75};
+// edge(x,z) is 1 at the water, falling to 0 where the bank ends
+export function washedAt(i,j,here,edge){const L=[];for(let n=0;n<WASHED.tries;n++){const q=40+n*6,x=(i+.05+.9*h1(i,j,q))*CELL,z=(j+.05+.9*h1(i,j,q+1))*CELL;if(h1(i,j,q+2)<WASHED.odds*edge(x,z)&&here(x,z))L.push({k:'stone',x,z,a:h1(i,j,q+3)*6.283,s:.7+.6*h1(i,j,q+4),key:i+','+j+'w'+n})}return L}
 
 /* ---------------- a spear held in the fire ---------------- */
 // Seconds over the flames until the point is hard, and until it is only a burnt stick. Fire makes wood a little harder but about a third easier to break (Ennos and Chan 2016), so it hits better and now and then it snaps (snap in THINGS)
