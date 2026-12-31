@@ -19,4 +19,6 @@ assert.equal(H.working([]),1);assert.equal(H.working([['table',5]]),1);assert(H.
   assert(!V.options(e).find(o=>o.n==='Put fat in the lamp').auto,'not by day');dark=1;assert(go('Put fat in the lamp').auto);assert.equal(bag.tallow,1);assert(go('Light the lamp').auto&&L[1].b);assert(!V.options(e).some(o=>o.auto),'and then he is done');for(let i=0;i<500;i++)V.step(1,new Map);assert(!L[1].b&&L[1].u===0,'it burns out');
   const d={k:'lamp',u:1e9,b:1};V.sane(d);assert.equal(d.u,H.LAMP.most);const q={k:'seat',u:3,b:1};V.sane(q);assert(!('u'in q))}
 {const H_=read('camp.js').match(/const HEAPS=\{(.*?)\}/)[1];for(const k of R.STUFF)assert(new RegExp('(^|,)'+k+':').test(H_),k+' can be put down in a heap')}
+// the bone hut: each stage can be carried in one go, and everything it takes is a thing there is
+{const src=read('build.js'),H_=new Function('return {'+src.match(/export const HUT=\{(.*)\};/)[1]+'}')(),base=new Function('return '+src.match(/k:'hut'.*?need:(\{.*?\})/)[1])();for(const n of[base,H_.more,...H_.hides.map(h=>({...h,...H_.tie}))])for(const k in n)assert(n[k]<=R.THINGS[k].cap,'the hut takes '+n[k]+' '+k);assert(/hut3:/.test(src)&&/hutflap:/.test(src)&&/hutopen:/.test(src));assert(read('wheel.js').includes('I.p_hut='))}
 console.log('Furniture, seats, lamps and big bones are in order');
