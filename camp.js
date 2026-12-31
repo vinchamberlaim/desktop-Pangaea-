@@ -734,9 +734,9 @@ export function camp(G){
         const q=b.q[0],p=g.food.find(p=>wants(b,p));if(b.dom!=='land'||b.mine||b.met||b.prey_||b.chaser||b.with||b.trek?.on||b.pose==='sleep'||b.hunger<.25||D.t<(snubbed.get(b)||0)||q?.cur||q?.hunt||q?.raid||q?.lie||q?.hot||q?.c)continue;
         if(r*U>reach(p,G.nose(b))*G.carry(g.x,g.z,b.x,b.z)||!b.ok(g.x,g.z)||random()>HOIST.sniff*(1+clamp(b.hunger)))continue;snubbed.set(b,D.t+rnd(100,200));b.lk=0;b.q=[{go:[g.x+rnd(-.02,.02),g.z+rnd(-.02,.02)],txt:'Following a smell of food',run:.85},{pose:'look',t:rnd(6,11),txt:'Looking up at something it can smell',face:[g.x,g.z]}];break}}}
   // a piece of what is in there, gone
-  function nibble(k){const S=storedSeeds(k),i=floor(random()*(k.food.length+S.length));if(i<k.food.length)k.food.splice(i,1);else{const q=S[i-k.food.length];if(--k.bag[q]<=0)delete k.bag[q]}if(k.g)showStore(k);if(k===store&&!$('bag').hidden)panel();findT=0}
+  function eatenInto(k){const S=storedSeeds(k),i=floor(random()*(k.food.length+S.length));if(i<k.food.length)k.food.splice(i,1);else{const q=S[i-k.food.length];if(--k.bag[q]<=0)delete k.bag[q]}if(k.g)showStore(k);if(k===store&&!$('bag').hidden)panel();findT=0}
   let crawlT=0;function weevils(dt){if((crawlT+=dt)<1)return;const d=crawlT;crawlT=0;
-    for(const k of D.baskets){if(!(k.w>=WEEVIL.first)&&k.food.some(p=>p.b))k.w=WEEVIL.first;if(k.w>0){crawl(k,d);dirty=1;if(k.w>0&&edible(k)&&G.tends(k.x,k.z)&&(k.et=(k.et||0)+d*k.w)>WEEVIL.eats){k.et=0;nibble(k)}}
+    for(const k of D.baskets){if(!(k.w>=WEEVIL.first)&&k.food.some(p=>p.b))k.w=WEEVIL.first;if(k.w>0){crawl(k,d);dirty=1;if(k.w>0&&edible(k)&&G.tends(k.x,k.z)&&(k.et=(k.et||0)+d*k.w)>WEEVIL.eats){k.et=0;eatenInto(k)}}
       else if(edible(k)&&G.tends(k.x,k.z)&&random()<finds(k,{close:D.baskets.some(q=>q!==k&&q.w>0&&hypot(q.x-k.x,q.z-k.z)<WEEVIL.near[1]*M)?1:0,damp:D.damp,winter:G.winter()})*d/DAY){k.w=WEEVIL.first;dirty=1}}
     // the ones you see belong to this phone, like all small life
     const e=G.me();let g=null,bd=1;if(e)for(const k of D.baskets){const r=hypot(k.x-e.x,k.z-e.z);if(k.w>0&&r<bd){bd=r;g=k}}G.nest?.('Obrienia',g,g?Math.ceil(g.w*WEEVIL.shown):0)}

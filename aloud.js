@@ -80,7 +80,7 @@ function start(){const $=i=>document.getElementById(i),NS='http://www.w3.org/200
   let was='';watch(card,()=>{dress();if(card.hidden){was='';return}const t=whole();if(t!==was){was=t;tell(t,CARD)}},{attributes:true,attributeFilter:['hidden'],childList:true,subtree:true});
 
   // warnings and small notes
-  const last={};const line=(id,p,quiet)=>{const e=$(id),f=()=>{if(e.hidden||e.querySelector('.sign'))return;const t=e.textContent.trim();if(!t)return;const s=signOf(t)||(/^\+ /.test(t)?thing(t):'');if(s)e.prepend(draw(s));if(quiet?.test(t))return;const n=performance.now();if(last[id]?.t===t&&n-last[id].n<4000)return;last[id]={t,n};tell(t,p)};
+  const last={};const line=(id,p,quiet)=>{const e=$(id),f=()=>{if(e.hidden||e.querySelector('.sign'))return;const t=e.textContent.trim();if(!t)return;const s=signOf(t)||(/^\+ /.test(t)?thing(t):'');if(DRAW[s]||pics[s])e.prepend(draw(s));if(quiet?.test(t))return;const n=performance.now();if(last[id]?.t===t&&n-last[id].n<4000)return;last[id]={t,n};tell(t,p)};
     watch(e,f,{childList:true,attributes:true,attributeFilter:['hidden']})};
   line('msg',NEWS);line('got',SMALL,/^\+ /); // picking things up is a picture only, or it would never stop talking
 
