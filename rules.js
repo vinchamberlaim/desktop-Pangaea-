@@ -2,8 +2,8 @@
 // Nothing in here draws anything, so it can be run and changed on its own. Distances are in the game's units (1 unit = 22 m), times in seconds.
 // A day in this world is about 288 seconds.
 
-import {SEEDS,isNut,kernelOf} from './grove.js?v=1870300000';
-import {SMOKE} from './winter.js?v=1870300000';
+import {SEEDS,isNut,kernelOf} from './grove.js?v=1872300000';
+import {SMOKE} from './winter.js?v=1872300000';
 /* ---------------- things ---------------- */
 // cap: 1 is a tool or something to wear, and one is all he makes. How much you can carry goes by weight alone (room_). reach in metres. power: hit points a good hit takes off (a person has 100). point: the toughest hide it gets through (see toughness.js)
 export const THINGS={
@@ -44,11 +44,11 @@ export const THINGS={
   drum:{n:'drum',many:'drums',cap:1,verb:'Hit'},
   rope:{n:'rope',many:'ropes',cap:1},
   paddle:{n:'paddle',many:'paddles',cap:1},
-  bowl:{n:'bark bowl',many:'bark bowls',cap:1,verb:'Drink'},waterskin:{n:'water skin',many:'water skins',cap:1},hidepack:{n:'hide pack',many:'hide packs',cap:1},sling:{n:'sling',many:'slings',cap:1},
+  bowl:{n:'bark bowl',many:'bark bowls',cap:1,verb:'Drink'},waterskin:{n:'water skin',many:'water skins',cap:1},hidepack:{n:'hide pack',many:'hide packs',cap:1},sling:{n:'sling',many:'slings',cap:1},whistle:{n:'bone whistle',many:'bone whistles',cap:1,verb:'Blow'},flute:{n:'bone flute',many:'bone flutes',cap:1,verb:'Play'},
   made:{n:'torch',many:'torches',cap:3},
   torch:{n:'something burning',many:'burning things',cap:1,verb:'Wave'},
   embers:{n:'bundle of embers',many:'bundles of embers',cap:1,verb:'Blow'}};
-export const HOLD=['bigspear','harpoon','leister','rod','line','lure','net','castnet','gillnet','noose','fishtrap','tuskspear','bonespear','hardspear','spear','torch','embers','axe','knife','stick','stone','made','firesticks','tinder','kindling','fibre','twigs','bark','log','split','punk','crust','knob','jelly','resin','gum','tallow','grease','oil',...Object.keys(SEEDS),'soakseed','blood','bowl','hide','bighide','rawhide','bigrawhide','cape','cloak','coat','cup','badcup','mask','bone','bigbone','drum','cord','gorge','hook','sinew','shirt','plated','leggings','shoes','hood','toothband','skullhat','clawneck','beadneck','waterskin','hidepack','sling'];
+export const HOLD=['bigspear','harpoon','leister','rod','line','lure','net','castnet','gillnet','noose','fishtrap','tuskspear','bonespear','hardspear','spear','torch','embers','axe','knife','stick','stone','made','firesticks','tinder','kindling','fibre','twigs','bark','log','split','punk','crust','knob','jelly','resin','gum','tallow','grease','oil',...Object.keys(SEEDS),'soakseed','blood','bowl','hide','bighide','rawhide','bigrawhide','cape','cloak','coat','cup','badcup','mask','bone','bigbone','drum','cord','gorge','hook','sinew','shirt','plated','leggings','shoes','hood','toothband','skullhat','clawneck','beadneck','waterskin','hidepack','sling','whistle','flute'];
 export const some=(k,n)=>n===1?(THINGS[k].pl?'':/^[aeiou]/i.test(THINGS[k].n)?'an ':'a ')+THINGS[k].n:n+' '+THINGS[k].many;
 
 /* ---------------- making things ---------------- */
@@ -88,6 +88,8 @@ export const MAKE=[
   {k:'rope',n:'Rope',need:{fibre:8},have:{},t:12,how:'whittle',say:'Plant fibre, twisted and doubled back on itself until it holds your weight.'},
   {k:'bowl',n:'Bark bowl',need:{bark:2,fibre:1},have:{},t:9,how:'whittle',say:'Bark, folded up at the corners and tied. It holds water.'},
   {k:'hidepack',n:'Hide pack',need:{rawhide:2,fibre:4},have:{knife:1},t:12,how:'whittle',say:'Hides laced into a bag with straps for both shoulders. You can carry more, and it drags on you less.'},
+  {k:'whistle',n:'Bone whistle',need:{bone:1},have:{knife:1},t:8,how:'whittle',say:'A hollow bone with a notch cut in it. Your friends hear it a long way off, and so does everything else.'},
+  {k:'flute',n:'Bone flute',need:{bone:1},have:{knife:1},t:16,how:'whittle',say:'A long hollow bone with five holes, to play by the fire.'},
   {k:'sling',n:'Sling',need:{rawhide:1,fibre:2},have:{knife:1},t:7,how:'whittle',say:'A hide cup on two cords. A stone let go from it flies much faster than one from your hand.'},
   {k:'waterskin',n:'Water skin',need:{rawhide:1,fibre:3},have:{knife:1},t:9,how:'whittle',say:'A hide sewn up into a bag, with a neck to tie. It holds three bowls of water and doesn’t spill.'},
   {k:'mask',n:'Bark mask',need:{bark:2,bone:1,fibre:3},have:{knife:1},t:14,how:'whittle',say:'A face of bark, with teeth of splintered bone and a crest of fern.'},
@@ -189,6 +191,12 @@ export const PAINTS={
 // how much painting is in one lump, counted in thousandths of a painting's width, finger-wide, and how fast each tool goes through it
 export const LUMP=6000,DAB={finger:1,palm:2.2,stick:.5,point:.25,hand:500,print:250,thumb:0};
 
+// Paint on your own skin. For show only, and your friends see it. use: how much of a lump it takes. lasts: seconds in the dry. wash, rain: how much faster it goes in the water, as a share a second, and in heavy rain. marks: how many patterns there are, and he goes on to the next one each time
+export const DYED={use:1500,lasts:1500,wash:.04,rain:5,marks:3};
+export const dye=s=>{const m=typeof s==='string'&&/^([a-z_]+)([0-9])$/.exec(s);return m&&Object.hasOwn(PAINTS,m[1])&&+m[2]<DYED.marks?{c:m[1],p:+m[2]}:null};
+// A whistle carries further than a shout. Small animals run from it, less each time they've heard it. far: how far off they still mind, in metres. shy: how long the biggest of them is. ear: how far off the rest look up, in 22 metres
+export const WHISTLE={far:38,shy:2.2,k:.8,times:4,ear:4,slow:.9};
+
 /* ---------------- skills ---------------- */
 // Skills grow by doing the thing, on the curve from Tibia, as Vin asked: the first level takes A of practice and each one after a tenth more. None has a top, so you never stop getting better, only slower at it.
 // learn: what you notice at that level. Those levels are also where new ideas come, so a recipe that asks for fish:2 asks for the second of them. Add others here as they come
@@ -282,11 +290,9 @@ export const SLING={fast:1.6,hard:1.8,slow:1.6,wide:1.6};
 export const BROTH={hot:.6,food:.14,want:.75};
 export const MARROW={food:.16,want:.6,secs:3};
 export const bigBones=(plan,long)=>{const f=BIGBONE.from[plan];return!f||!(long>=f)?0:Math.min(BIGBONE.most,2+Math.floor((long-f)*BIGBONE.each))};
-export const KILOS={hidepack:1.5,sling:.15,waterskin:.5,stick:.6,paddle:1.2,stone:1.1,flint:.4,fibre:.1,knife:.3,axe:1.4,spear:1.2,hardspear:1.2,bonespear:1.3,tuskspear:1.6,bigspear:4.2,hide:3.5,bighide:8,rawhide:1.3,bigrawhide:3.6,cape:1.6,cloak:3.2,coat:13,sinew:.05,needle:.02,shirt:4,plated:19,leggings:2.6,shoes:.9,hood:1,toothband:.4,skullhat:1.6,clawneck:.3,beadneck:.2,bone:.8,bigbone:3.5,tusk:1.5,log:9,slab:24,split:3,rope:1.5,made:.9,torch:.7,red:.7,yellow:.7,grey:.7,white:.7,kindling:.4,twigs:.3,firesticks:.6,nut:.1,bowl:.2,cord:.1,gorge:.02,hook:.02,line:.15,rod:.8,net:.7,harpoon:2.4,castnet:2.6,gillnet:1.8,noose:.6,lure:.05,fishtrap:1.6,leister:1.3,mask:.5,drum:3.4,cup:.02,badcup:.02,beetle:.01,seed:.03,shoot:.03,redseed:.05,yellowseed:.04,soakseed:.04,charcoal:.1,blood:.2,green:.05,orange:.2,bone_black:.1,crimson:.05,plum:.05,tinder:.1,bark:.2,punk:.15,crust:.05,knob:.1,jelly:.1,resin:.15,gum:.15,tallow:.4,grease:.4,oil:.4,embers:.5};
+export const KILOS={whistle:.03,flute:.08,hidepack:1.5,sling:.15,waterskin:.5,stick:.6,paddle:1.2,stone:1.1,flint:.4,fibre:.1,knife:.3,axe:1.4,spear:1.2,hardspear:1.2,bonespear:1.3,tuskspear:1.6,bigspear:4.2,hide:3.5,bighide:8,rawhide:1.3,bigrawhide:3.6,cape:1.6,cloak:3.2,coat:13,sinew:.05,needle:.02,shirt:4,plated:19,leggings:2.6,shoes:.9,hood:1,toothband:.4,skullhat:1.6,clawneck:.3,beadneck:.2,bone:.8,bigbone:3.5,tusk:1.5,log:9,slab:24,split:3,rope:1.5,made:.9,torch:.7,red:.7,yellow:.7,grey:.7,white:.7,kindling:.4,twigs:.3,firesticks:.6,nut:.1,bowl:.2,cord:.1,gorge:.02,hook:.02,line:.15,rod:.8,net:.7,harpoon:2.4,castnet:2.6,gillnet:1.8,noose:.6,lure:.05,fishtrap:1.6,leister:1.3,mask:.5,drum:3.4,cup:.02,badcup:.02,beetle:.01,seed:.03,shoot:.03,redseed:.05,yellowseed:.04,soakseed:.04,charcoal:.1,blood:.2,green:.05,orange:.2,bone_black:.1,crimson:.05,plum:.05,tinder:.1,bark:.2,punk:.15,crust:.05,knob:.1,jelly:.1,resin:.15,gum:.15,tallow:.4,grease:.4,oil:.4,embers:.5};
 // a piece of food by what it is: a bug, a seed, something in a shell, or meat, which loses water as it cooks and most of it as it dries
 export const foodKg=p=>p.from===undefined?KILOS[p.k]??.15:isBug(p)?.03:isNut(p)?.1:p.diet==='bug'?.15:p.s===2?.3:p.c?.65:.8;
-// food: the pieces, or how many
-export const laden=(bag,food)=>{let k=typeof food==='number'?food*.8:food.reduce((s,p)=>s+foodKg(p),0);for(const q in bag)k+=(bag[q]||0)*(KILOS[q]??.15);return k};
 /* What is in a tree comes from its own size, h being its height in the game's units, and everything cut from it is taken off that. thick: radius at the foot for its height. taper: how much of that is gone at the top. wet, dry: kilos in a cubic metre
    of a live one and a dead one. notch: how much wood the axe turns to chips, as a share of the radius. boughs: what the branches weigh beside the trunk. goes: how many it takes to strip them all. log: seconds for each log. bark: how far in the bark goes. snap: how often a branch comes down while he chops. hull: metres a trunk must be across for a boat */
 export const TREE={thick:.03,taper:.72,wet:730,dry:480,notch:.8,boughs:.2,goes:16,log:4.5,bark:.2,snap:.12,hull:.28};
@@ -312,6 +318,8 @@ export function sized(o,most){const s=span(o);if(s.kg<=most)return takeTip(o,s.l
 export const limbing=(o,b=o.b)=>{const kg=Math.min(b,Math.max(.9,boughKg(o.h,o.k)/TREE.goes+.05));return{kg,secs:1.2+kg/8,stick:Math.max(1,Math.round(kg*.7/KILOS.stick)),twigs:Math.round(kg*.3/KILOS.twigs)}};
 // trees felled before their size counted held six logs at most: the same share of them is left
 export const resize=o=>{if(o.dn&&o.b===undefined){o.n=o.n>0?Math.max(1,Math.min(logsIn(o.h,o.k),Math.round(o.n/Math.max(1,Math.min(6,Math.round(o.h*22*.55)))*logsIn(o.h,o.k)))):0;o.b=0}return o};
+// food: the pieces, or how many
+export const laden=(bag,food)=>{let k=typeof food==='number'?food*.8:food.reduce((s,p)=>s+foodKg(p),0);for(const q in bag)k+=(bag[q]||0)*(KILOS[q]??.15);return k};
 // Strength and fitness have no top level. strain is the one sum behind it all: your weight and your load against your strength, 1 for an ordinary beginner with empty hands. Twice the weight at the same strength is twice the strain
 // bones: how much harder all of that comes down on your legs in a fall
 export const PERSON=60,total=(w,load)=>.7+.3*w+load/PERSON,strain=(w,load,strong)=>total(w,load)/(1+strong/50),bones=(w,load)=>Math.max(1,total(w,load));
@@ -539,7 +547,7 @@ export const GREENS=[...Object.keys(SEEDS),'soakseed','shoot','fibre','cup','bad
 // toHand: what stays on you when you put everything in
 export const STASH={holds:[0,400,1500],food:[0,60,150],dig:{stone:10,stick:2},secs:24,toHand:['knife','axe','spear','hardspear','bonespear','tuskspear','bigspear','leister','harpoon','rod','line','lure','net','castnet','gillnet','noose','torch','embers','bowl','rope','firesticks','made','mask','drum','needle','cape','cloak','coat','shirt','plated','leggings','shoes','hood','toothband','skullhat','clawneck','beadneck']};
 // Tools and clothes: you make one of each, but can pick up spares, off a body for one (the numbers are for a kit, and no limit). In the stash the spares go in and one stays on you
-export const SPARE={hidepack:2,sling:2,waterskin:2,knife:3,axe:3,spear:5,hardspear:5,bonespear:3,tuskspear:3,bigspear:2,leister:3,harpoon:2,castnet:2,gillnet:3,noose:2,lure:3,rod:2,line:3,net:2,firesticks:2,rope:3,bowl:2,mask:2,drum:2,cape:2,cloak:2,coat:2,shirt:2,plated:2,leggings:2,shoes:2,hood:2,toothband:2,skullhat:2,clawneck:2,beadneck:2};
+export const SPARE={whistle:2,flute:2,hidepack:2,sling:2,waterskin:2,knife:3,axe:3,spear:5,hardspear:5,bonespear:3,tuskspear:3,bigspear:2,leister:3,harpoon:2,castnet:2,gillnet:3,noose:2,lure:3,rod:2,line:3,net:2,firesticks:2,rope:3,bowl:2,mask:2,drum:2,cape:2,cloak:2,coat:2,shirt:2,plated:2,leggings:2,shoes:2,hood:2,toothband:2,skullhat:2,clawneck:2,beadneck:2};
 // the things there can only be one of, as they burn while he has them
 export const ONLY=['torch','embers'];
 // Spears are the one thing he carries spares of (Vin: at least five), so that a throw that misses doesn't leave him without. of: the ones that are thrown, best first: plain wood. Those with a point of bone or tusk lashed on, the heavy one and the pronged one stay in his hands (Vin: some are for throwing and some aren't, and the bone one isn't), and he has one of each
@@ -673,9 +681,9 @@ export const drawnBy=(t,hunger,d,fuel,alive)=>!t||d>=1||hunger<DRAWN.hunger?0:DR
 export const FURNISH='Furniture',ROOM={beds:['bed','logbed','bonebed','hammock'],items:['seat','bench','chair','bonechair','table','bonetable','stonetable','lamp','mat','rug','bigrug','shelf','rattle']};
 export const BUILD='Build or make',BUILDS={order:['plan','walls','tent','hut','fire','heap',...ROOM.beds,'basket','sled','raft','coracle','float','stash',...ROOM.items,'stonepile','logpile','strips','rack0','rack1','snare','deadfall0','deadfall1','pit','trench'],last:['split','twigs','kindling','tinder','cord','gorge'],names:{plan:'Mark out a hut',walls:'Walls and floors',heap:'Small fire',rack0:'Dry a hide',rack1:'Dry a thick hide',strips:'Dry meat',coat:'Thick hides',plated:'Hides with plates',spear:'Sharp spear'}};
 export const builds=L=>{const at=k=>{const i=BUILDS.order.indexOf(k),j=BUILDS.last.indexOf(k);return i>=0?i:j>=0?200+j:100};return[...L].sort((a,b)=>at(a.k)-at(b.k)).map(r=>({...r,n:BUILDS.names[r.k]||r.n}))};
-export const FOLDS=[[BUILD,o=>o.idea||o.mk],['Add to the fire',o=>/^(Put|Add) .* (on the (fire|embers)|to the cold pile)$/.test(o.n)],['Take some fire',o=>/^(Light (a stick|the (bark|fibre))$|Lay the .* in the embers|Wrap some embers|Char a )/.test(o.n)],['Put something on show',o=>/^Set out /.test(o.n)],['Dance or make music',o=>/^(Dance|Sing$|Knock out)/.test(o.n)]];
+export const FOLDS=[[BUILD,o=>o.idea||o.mk],['Add to the fire',o=>/^(Put|Add) .* (on the (fire|embers)|to the cold pile)$/.test(o.n)],['Take some fire',o=>/^(Light (a stick|the (bark|fibre))$|Lay the .* in the embers|Wrap some embers|Char a )/.test(o.n)],['Put something on show',o=>/^Set out /.test(o.n)],['Dance or make music',o=>/^(Dance|Sing$|Knock out|Play the flute$)/.test(o.n)],['Paint yourself',o=>/^Paint yourself /.test(o.n)]];
 // what is said of one of them inside the list, where the heading has said the rest
-export const within=n=>{const t=n.replace(/^(?:Put|Add) (.*) (?:on the (?:fire|embers)|to the cold pile)$/,'$1').replace(/^(Make|Set out the) /,'');return t[0].toUpperCase()+t.slice(1)};
+export const within=n=>{const t=n.replace(/^(?:Put|Add) (.*) (?:on the (?:fire|embers)|to the cold pile)$/,'$1').replace(/^(Make|Set out the|Paint yourself with) /,'');return t[0].toUpperCase()+t.slice(1)};
 const LOGS=/ (stick|split log|log|handful of twigs) /;
 export function fold(L,held){const out=[],G=new Map;for(const o of L){const i=o.first||o.top||o.auto||held&&o.w===held?-1:FOLDS.findIndex(f=>f[1](o));if(i<0){out.push(o);continue}if(!G.has(i)){const g={n:FOLDS[i][0],of:[]};G.set(i,g);out.push(g)}G.get(i).of.push(o)}
   return out.map(g=>!g.of?g:g.of.length<2?g.of[0]:{...g,of:[...g.of].sort((a,b)=>LOGS.test(b.n)-LOGS.test(a.n))}).sort((a,b)=>best(a,held)-best(b,held))}
@@ -687,7 +695,7 @@ export function front(L,n){const i=L.findIndex(o=>o.auto),top=[],rest=[];L.forEa
 // Longer lists come a page at a time
 export const PAGE=6,page=(L,more,n=PAGE)=>L.length<=n?L:[...L.slice(0,n-1),more(L.slice(n-1))];
 // What you could hold, by sort. Anything not named is for making things with
-export const SORTED=[['Tools and weapons',['bigspear','harpoon','leister','rod','line','lure','net','castnet','gillnet','noose','fishtrap','tuskspear','bonespear','hardspear','spear','axe','knife','bowl','waterskin','hidepack','sling','drum','mask']],['For the fire',['torch','embers','made','firesticks','tinder','kindling','stick','twigs','bark','log','split','punk','crust','knob','jelly','resin','gum','tallow','grease','oil']],['Food and seeds',['food',...Object.keys(SEEDS),'soakseed','cup','badcup']],['Hides and clothes',['hide','bighide','rawhide','bigrawhide','cape','cloak','coat','shirt','plated','leggings','shoes','hood','toothband','skullhat','clawneck','beadneck']]],REST='Things to make with';
+export const SORTED=[['Tools and weapons',['bigspear','harpoon','leister','rod','line','lure','net','castnet','gillnet','noose','fishtrap','tuskspear','bonespear','hardspear','spear','axe','knife','bowl','waterskin','hidepack','sling','whistle','flute','drum','mask']],['For the fire',['torch','embers','made','firesticks','tinder','kindling','stick','twigs','bark','log','split','punk','crust','knob','jelly','resin','gum','tallow','grease','oil']],['Food and seeds',['food',...Object.keys(SEEDS),'soakseed','cup','badcup']],['Hides and clothes',['hide','bighide','rawhide','bigrawhide','cape','cloak','coat','shirt','plated','leggings','shoes','hood','toothband','skullhat','clawneck','beadneck']]],REST='Things to make with';
 export function sorted(L){const G=[...SORTED.map(q=>[q[0],[]]),[REST,[]]];for(const h of L){const i=SORTED.findIndex(q=>q[1].includes(h.k));G[i<0?G.length-1:i][1].push(h)}return G.filter(q=>q[1].length)}
 // What his kit is short of that the stash has, as [thing, how many]. One spear for stabbing is enough, and the best there is. Those for throwing are made up to five (ARMS). own: how many of each he keeps
 export function kitWants(bag,box,own=CHORES.carry){const L=[];for(const k of kitTools)if(!bag[k]&&box[k]>0)L.push([k,1]);if(!SPEARS.some(k=>bag[k]&&!ARMS.of.includes(k))){const k=SPEARS.slice(0,-1).reverse().find(k=>box[k]>0&&!ARMS.of.includes(k));if(k)L.push([k,1])}let left=ARMS.most-arms(bag);for(const k of ARMS.of){const n=Math.min(left,box[k]||0);if(n>0){L.push([k,n]);left-=n}}for(const k in own){const n=Math.min(own[k]-(bag[k]||0),box[k]||0);if(n>0)L.push([k,n])}return L}

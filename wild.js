@@ -4,7 +4,7 @@
 // lived and grew over the wound (Byers and others 2014 and 2020). So here the ferns burn and most trees are left standing, blackened.
 // Guesses: how often fires came, what set them off (lightning, as today), how fast they moved, and how soon the ferns came back.
 import * as T from 'three';
-import {HALF,PERIOD,TILES} from './land.js?v=1870300000';
+import {HALF,PERIOD,TILES} from './land.js?v=1872300000';
 const {sin,cos,PI,hypot,min,max,abs,random,floor,exp,ceil}=Math,clamp=(v,a=0,b=1)=>min(b,max(a,v)),smooth=t=>{t=clamp(t);return t*t*(3-2*t)},rnd=(a,b)=>a+random()*(b-a);
 export const FIRE={
   cell:PERIOD/120,         // one patch of ground, about a metre across

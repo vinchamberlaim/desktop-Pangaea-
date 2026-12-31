@@ -2,7 +2,7 @@
 // The two pictures are made ahead of time from the shape of the land itself by tools/make-world.mjs, so this costs a phone next to nothing.
 // It shows only the lie of the land: no animals, no camps and no people.
 import * as T from 'three';
-import {WORLD} from './land.js?v=1870300000';
+import {WORLD} from './land.js?v=1872300000';
 const AROUND=160,OUT=72,FROM=.05,TO=900,TOP=10; // TOP as in make-world.mjs
 // how far out of the detailed ground a place is: under 1 is inside. The same sum is done by everything drawn in detail (see veil in sky.js), so one stops where the other starts
 export const RIM=`float fwIn(vec2 p,vec4 o,vec4 g,float r){return max(length(p-g.zw)/min(r,2.95),length(p-o.xy)/min(r,o.z));}`;
@@ -27,7 +27,7 @@ export function wide({GR,land,VEIL}){
   const o=new T.Mesh(g,m);o.frustumCulled=false;o.visible=false;o.renderOrder=-1;
   // where you are
   const ring=new T.Mesh(new T.RingGeometry(.8,1,48).rotateX(-Math.PI/2),new T.MeshBasicMaterial({color:'#f3ecdc',transparent:true,opacity:.85,depthWrite:false,depthTest:false,fog:false}));ring.renderOrder=9;ring.frustumCulled=false;o.add(ring);
-  const load=()=>pics??=Promise.all(['world.webp','world.png'].map(f=>new T.TextureLoader().loadAsync(new URL('./'+f+'?v=1870300000',import.meta.url).href))).then(([a,b])=>{a.colorSpace=T.SRGBColorSpace;a.anisotropy=4;b.generateMipmaps=false;b.minFilter=T.LinearFilter;for(const t of[a,b])t.flipY=false;U.pic.value=a;U.low.value=b;return a.image}).catch(e=>{pics=null;console.warn('No picture of the world',e)});
+  const load=()=>pics??=Promise.all(['world.webp','world.png'].map(f=>new T.TextureLoader().loadAsync(new URL('./'+f+'?v=1872300000',import.meta.url).href))).then(([a,b])=>{a.colorSpace=T.SRGBColorSpace;a.anisotropy=4;b.generateMipmaps=false;b.minFilter=T.LinearFilter;for(const t of[a,b])t.flipY=false;U.pic.value=a;U.low.value=b;return a.image}).catch(e=>{pics=null;console.warn('No picture of the world',e)});
   return{mesh:o,ring,load,get image(){return U.pic.value?.image},get ready(){return!!U.pic.value},
     // l is how bright the day is, d how far off the view is
     step(x,z,d,l,night,cloud){U.uO.value.set(x,z);U.gr.value.set(GR.x,GR.z);U.far.value=d;U.cloud.value.copy(cloud);const n=1-night;U.sun.value.set(.3+.75*n*l,.36+.67*n*l,.5+.48*n*l)}}}
