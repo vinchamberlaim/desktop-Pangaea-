@@ -9,7 +9,7 @@ const {sin,cos,PI,hypot,min,max,abs,floor,round}=Math,M=1/22,lerp=(a,b,t)=>a+(b-
 // Which plans of animal have a skull to take. What lives in the water isn't in it, as nothing dead in the water can be reached
 const HEADS=/^(thero|raui|rauiq|popo|sauro|saurq|cursor|phyto|aeto|dicyno|cyno|amph|lizard|drep|glider|turtle|ptero)$/;
 // The other part worth taking, by plan: what it is called, and how long it is for each metre of animal. from: the smallest animal it is offered on
-export const PARTS={claw:{n:'claw',many:'claws',of:/^(thero|raui|rauiq|sauro|saurq|drep)$/,long:.017,from:1.8},plate:{n:'armour plate',many:'armour plates',of:/^(aeto|phyto)$/,long:.05,from:1.5},shell:{n:'shell',many:'shells',of:/^turtle$/,long:.55,from:.2}};
+export const PARTS={claw:{n:'claw',many:'claws',of:/^(thero|raui|rauiq|sauro|saurq|drep)$/,long:.017,from:1.8},plate:{n:'bony plate',many:'bony plates',of:/^(aeto|phyto)$/,long:.05,from:1.5},shell:{n:'shell',many:'shells',of:/^turtle$/,long:.55,from:.2}};
 // Found lying about, the same for everybody. sea: how likely on a beach, bank: by fresh water, land: anywhere else. All are of the time, or were already old:
 // trilobites and sea lilies had been stone for longer than the dinosaurs have been gone. rare finds are far apart on purpose
 export const CURIOS={
@@ -28,8 +28,10 @@ export const ROWS=Object.fromEntries(BIG.filter(r=>HEADS.test(r[1])).map(r=>[r[0
 const SHARE={dicyno:.2,amph:.28,phyto:.24,raui:.17,rauiq:.17,cyno:.2,ptero:.22},heft=l=>+(12*l**2.6).toFixed(2);
 const PRIZES=new Set;
 {const add=(k,n,many,kg,cap=2,o={})=>{THINGS[k]={n,many,cap,...o};KILOS[k]=max(.02,kg);PRIZES.add(k)};
-  for(const id in ROWS){const r=ROWS[id];add('skull_'+id,id+' skull',id+' skulls',heft(r[2]*(SHARE[r[1]]||.12)));for(const k in PARTS){const q=PARTS[k];if(q.of.test(r[1])&&r[2]>=q.from)add(k+'_'+id,id+' '+q.n,id+' '+q.many,k==='claw'?.05:heft(r[2]*q.long*(k==='shell'?.8:1)))}}
+  for(const id in ROWS){const r=ROWS[id];add('skull_'+id,id+' skull',id+' skulls',heft(r[2]*(SHARE[r[1]]||.12)));for(const k in PARTS){const q=PARTS[k];if(q.of.test(r[1])&&r[2]>=q.from)add(k+'_'+id,id+' '+q.n,id+' '+q.many,k==='claw'?.03:heft(r[2]*q.long*(k==='shell'?.8:1)),k==='claw'?6:k==='plate'?8:2)}}
   for(const k in CURIOS)add(k,CURIOS[k].n,CURIOS[k].many,k==='backbone'?2:/wingcase|pearl/.test(k)?.02:.2,/pearl/.test(k)?12:4,{back:2880})}
+// how many come off one animal
+export const OFF={claw:3,plate:4};
 export const isPrize=k=>PRIZES.has(k),kindOf=k=>k.split('_')[0],
   // what can be taken off an animal of this kind: [the skull, and perhaps something else]
   partsOf=id=>['skull',...Object.keys(PARTS)].map(k=>k+'_'+id).filter(isPrize);
@@ -135,7 +137,7 @@ export function trophies({G,T,D,M:_,wor,mat,shape,show,hide,live,B,lev,over,act,
   // taken: what has been had from each animal or skeleton, by the thing itself. Off a fresh animal it takes a knife, off old bones nothing
   const had=new WeakMap,left=(o,id)=>partsOf(id).filter(k=>!had.get(o)?.[k]),note=(o,k)=>had.set(o,{...had.get(o),[k]:1});
   let told=0;const first=()=>{if(D().told.prize||told)return;D().told.prize=told=1;G.tell('That’s one to keep. Back home, you can set it on the floor, hang it on a wall or put it up on a stick.',7000)};
-  const off=(k,o,done,cut)=>({...opt('Take the '+(kindOf(k)==='skull'?nameOf(k):THINGS[k].n),()=>act('Working it loose',cut?3.4:1.4,cut?'cut:cut:knife':'grab:tug:'+k,()=>{if(had.get(o)?.[k]||!give(k))return;note(o,k);done(k);snd('dig');first();refind()}),0,cut?'knife':undefined),now:1,soon:1,top:kindOf(k)==='skull'?1:0});
+  const off=(k,o,done,cut)=>({...opt('Take the '+(kindOf(k)==='skull'?nameOf(k):THINGS[k].n),()=>act('Working it loose',cut?3.4:1.4,cut?'cut:cut:knife':'grab:tug:'+k,()=>{if(had.get(o)?.[k]||!give(k,OFF[kindOf(k)]||1))return;note(o,k);done(k);snd('dig');first();refind()}),0,cut?'knife':undefined),now:1,soon:1,top:kindOf(k)==='skull'?1:0,/* claws he sees to himself, until he has a few */auto:kindOf(k)==='claw'&&!!cut&&Object.keys(D().bag).filter(q=>q.startsWith('claw_')).reduce((n,q)=>n+D().bag[q],0)<4});
   const room=k=>(D().bag[k]||0)<THINGS[k].cap;
   const carcass=c=>c.dead&&!c.bn&&ROWS[c.id]&&(c.grow||1)>.6&&knife()?left(c,c.id).filter(room).map(k=>off(k,c,q=>{if(kindOf(q)==='skull')G.behead(c)},1)):[];
   const skeleton=o=>{const id=o.userData.of;return id&&ROWS[id]&&(o.userData.grow||1)>.6?left(o,id).filter(k=>!(kindOf(k)==='skull'&&o.userData.bare)&&room(k)).map(k=>off(k,o,q=>{if(kindOf(q)==='skull')G.bareHead(o)})):[]};
