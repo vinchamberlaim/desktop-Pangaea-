@@ -160,7 +160,7 @@ const food={};for(const k in OWN)for(const m of k.split(' '))food[m]=OWN[k];
 /* ---------------- bugs ---------------- */
 // share of [plants and rotting leaves, insects, waterlife], young per 100 days, how sure, and why. "most" is how many times the usual number they can reach
 const G=(p,i,w,young,why,sure='living')=>({p,i,w,young,why,sure});
-const CRAWL={beetle:G(1,0,0,55,'Rotting wood, fungus and dung.'),weevil:G(1,0,0,55,'Seeds and stems.'),fly:G(1,0,0,95,'Its grubs live in muck and rot.'),lace:G(.2,.8,0,50,'Hunts smaller insects.'),moth:G(.5,0,.5,55,'Its young grow up in streams.'),wasp:G(1,0,0,50,'A sawfly. Its grubs chew leaves.'),dragon:G(0,1,0,30,'Catches flies on the wing.'),hopper:G(1,0,0,50,'Leaves and stems.'),roach:G(1,0,0,70,'Leaf litter, and anything left lying about.'),leafbug:G(1,0,0,95,'Sucks sap.'),spider:G(0,1,0,45,'Ambushes insects.'),cray:G(.4,0,.6,16,'Clears up the bottom of ponds.'),shell:G(1,0,0,14,'Filters food from the water.'),horse:G(.4,0,.6,25,'Ploughs through mud for worms and scraps.'),ammo:G(.2,0,.8,20,'Small swimming things, by its size.','guess'),squid:G(0,0,1,30,'Hunted small fish and shrimps with hooked arms.')};
+const CRAWL={beetle:G(1,0,0,55,'Rotting wood, fungus and dung.'),fly:G(1,0,0,95,'Its grubs live in muck and rot.'),lace:G(.2,.8,0,50,'Hunts smaller insects.'),moth:G(.5,0,.5,55,'Its young grow up in streams.'),wasp:G(1,0,0,50,'A sawfly. Its grubs chew leaves.'),dragon:G(0,1,0,30,'Catches flies on the wing.'),hopper:G(1,0,0,50,'Leaves and stems.'),roach:G(1,0,0,70,'Leaf litter, and anything left lying about.'),leafbug:G(1,0,0,95,'Sucks sap.'),spider:G(0,1,0,45,'Ambushes insects.'),cray:G(.4,0,.6,16,'Clears up the bottom of ponds.'),shell:G(1,0,0,14,'Filters food from the water.'),horse:G(.4,0,.6,25,'Ploughs through mud for worms and scraps.'),ammo:G(.2,0,.8,20,'Small swimming things, by its size.','guess'),squid:G(0,0,1,30,'Hunted small fish and shrimps with hooked arms.')};
 const CRAWLOWN={Holcoptera:G(.5,0,.5,50,'A water beetle.','guess'),Triassothrips:G(1,0,0,110,'Pierces plant cells. Living thrips breed very fast.'),Triasacarus:G(1,0,0,100,'Lives inside leaves and makes galls.','fossil'),Triassonepa:G(0,.1,.9,30,'Ambushes small prey under water.'),Euestheria:G(1,0,0,110,'Hatches in thousands when ponds fill, and is gone in weeks.'),Triops:G(.5,0,.5,80,'Eats whatever is on the bottom, and lives fast.'),Mesochorista:G(.6,.4,0,50,'Scavenged and picked at plants.','guess')};
 
 /* ---------------- life, by body plan ---------------- */
@@ -240,7 +240,6 @@ sea:C([0,0,0,0,0,0,.1,0,0,1],'living','Lives in the sea.'),
 lake:C([.3,0,0,0,0,0,0,.7,1,0],'living','Lives in fresh water.')};
 const BUGLANDS={
 beetle:C([.7,.8,1,.4,.5,.2,.2,0,0,0],'living','Beetles live nearly everywhere, most of all where wood rots.'),
-weevil:C([.4,.8,1,.4,.5,.2,.1,0,0,0],'living','Wherever its food plants grow.'),
 fly:C([1,.6,.7,.15,.4,.3,.4,.6,.9,0],'living','Its young grow up in wet places.'),
 lace:C([.6,.8,1,.3,.6,.2,.1,.1,.1,0],'living','Hunts among leaves.'),
 moth:C([.8,.4,.7,.05,.7,.4,0,1,.6,0],'living','Its young grow up in clean streams.'),

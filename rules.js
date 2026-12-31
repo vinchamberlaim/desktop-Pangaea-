@@ -289,7 +289,7 @@ export const MUD=240,masked=m=>1-.83*Math.sqrt(m);
 export const HUNGER=2400,STARVE=.0005,FOODCAP=12,BASKETCAP=24,COOK=26,BURN=62;
 const LASTS=[600,1500,3000];
 /* ---------------- keeping food ----------------
-   Three ways round what gets at it: hung in a tree, dried, or in a hole with the weevils burnt out. None of them beats rot, bugs, thieves and wet all at once, and the game never says so.
+   Three ways round what gets at it: hung in a tree, dried, or in a hole with the beetles burnt out. None of them beats rot, bugs, thieves and wet all at once, and the game never says so.
    All the numbers are guesses. That dried meat keeps for months is well known; here it is some two weeks of the game, as everything in it goes faster */
 // HOIST. from: the lowest tree with a branch that will do, in metres. high: how far up the food ends up. keeps: how much slower it spoils up in the wind. sniff, swoop: how often, each time it is asked, something on the ground comes to look up at it, and something that flies takes a piece
 export const HOIST={from:5,high:[2.6,4],keeps:1.2,holds:12,sniff:.05,swoop:.07};
@@ -298,25 +298,27 @@ export const STRIPS={secs:130,night:.15,fire:2.2,damp:.6,wet:1.6,raw:.5,rained:1
 // one moment of a frame of meat. o.d: how dry, 0 to 1. sun, rain, damp and fire: 0 to 1
 export function airing(o,dt,{sun=1,rain=0,damp=0,fire=0}){const wet=rain>.1&&!fire;o.d=Math.min(1,Math.max(0,(o.d||0)+dt/STRIPS.secs*(wet?-rain*STRIPS.wet:(STRIPS.night+(1-STRIPS.night)*sun)*(1-STRIPS.damp*damp)*(1+(STRIPS.fire-1)*fire)*(o.c?STRIPS.thin:1))));for(const p of o.food)age(p,dt,o.d>=1?1/STRIPS.keeps:wet?STRIPS.rained:STRIPS.raw)}
 export const thinned=p=>!p.c&&!p.s&&p.f>0&&!isBug(p)&&!isNut(p);
-// WEEVILS, or whatever it is that gets into stores. w on a basket or stash is how bad it is, 0 to 1. Nothing says it is there: you see them on the ground round it, and there is less than you left.
+// PEST: beetles whose grubs live in stored food. True weevils came later, in the Jurassic, so these are Ademosyne, a beetle of the right age. That it ate stores is a guess: nobody knows what it ate. w on a basket or stash is how bad it is, 0 to 1. Nothing says it is there: you see them on the ground round it, and there is less than you left.
 // start: the chance in a day that they find a store with food in it. old: how much more they like it once it is going off. near: how much sooner if another store within so many metres has them. first: how many come. fills: days until it is as bad as it gets. eats: seconds for each piece at the worst. dies: days without any food until the last of them is gone
 // Whatever comes out of such a store has some in it (b on the piece), and takes them wherever it goes next. Cooking, smoking and drying kills those
-export const WEEVIL={start:.16,old:2,near:[12,6],first:.08,fills:3,eats:110,dies:4,least:.05,each:.05,shown:12,fuel:['twigs','fibre','bark','kindling','tinder'],burn:2,secs:9};
+export const PEST={kind:'Ademosyne',start:.16,old:2,near:[12,6],first:.08,fills:3,eats:110,dies:4,least:.05,each:.05,shown:12,fuel:['twigs','fibre','bark','kindling','tinder'],burn:2,secs:9};
 const SEEDY=[...Object.keys(SEEDS),'soakseed'];
 export const storedSeeds=q=>q.bag?SEEDY.filter(k=>q.bag[k]>0):[];
 export const edible=q=>q.food.length>0||storedSeeds(q).length>0;
 // one moment of it. True once there is nothing left alive in there
-export function crawl(q,dt){if(!(q.w>0))return false;q.w=edible(q)?Math.min(1,q.w+dt/(WEEVIL.fills*DAY)):q.w-dt/(WEEVIL.dies*DAY);if(q.w>0)return false;q.w=0;return true}
+export function crawl(q,dt){if(!(q.w>0))return false;q.w=edible(q)?Math.min(1,q.w+dt/(PEST.fills*DAY)):q.w-dt/(PEST.dies*DAY);if(q.w>0)return false;q.w=0;return true}
 // the chance in a day that they turn up. close: whether a store that has them stands near. damp: 0 to 1, winter: 0 to 1
-export function found(q,{close=0,damp=0,winter=0}={}){if(q.w>0||!edible(q))return 0;const n=q.food.length,old=n?q.food.reduce((s,p)=>s+1-p.f,0)/n:0;return WEEVIL.start*(1+WEEVIL.old*old)*(close?WEEVIL.near[0]:1)*(.7+.8*damp)*(1-.85*winter)}
+export function found(q,{close=0,damp=0,winter=0}={}){if(q.w>0||!edible(q))return 0;const n=q.food.length,old=n?q.food.reduce((s,p)=>s+1-p.f,0)/n:0;return PEST.start*(1+PEST.old*old)*(close?PEST.near[0]:1)*(.7+.8*damp)*(1-.85*winter)}
 export const isGrub=p=>p.from==='grub';
 // Small things you can catch with your bare hands. n: what you call it. fill: how much of a stomach it is, where a handful of grubs is .16. bad: the chance that eating it raw makes you ill. quick: how often you get it once it's running
 // All guesses, from their living relatives. Crayfish carry lung flukes and cockroaches live in muck, so those are the risky ones raw. Anything under four millimetres isn't here: you couldn't pick it up. Flying ones, and shells, aren't either
 const cr=(n,fill,bad,quick)=>({n,fill,bad,quick});
-export const CRITTERS={Notocupes:cr('beetle',.05,.02,.85),Ademosyne:cr('beetle',.03,.02,.85),Obrienia:cr('weevil',.02,.02,.85),Holcoptera:cr('water beetle',.03,.03,.5),Triassonepa:cr('water bug',.06,.03,.5),Triassoblatta:cr('cockroach',.08,.08,.35),
+export const CRITTERS={Notocupes:cr('beetle',.05,.02,.85),Ademosyne:cr('beetle',.03,.02,.85),Holcoptera:cr('water beetle',.03,.03,.5),Triassonepa:cr('water bug',.06,.03,.5),Triassoblatta:cr('cockroach',.08,.08,.35),
   Protogryllus:cr('cricket',.07,.02,.3),Cascadelcana:cr('cricket',.06,.02,.3),Hylicella:cr('leaf bug',.03,.02,.4),Triassaraneus:cr('spider',.02,.02,.5),Argyrarachne:cr('spider',.02,.02,.5),Friularachne:cr('spider',.04,.02,.5),Enoploclytia:cr('crayfish',.18,.2,.4),Triops:cr('tadpole shrimp',.07,.1,.6)};
 // CATCH: reach and slip are how far off you can go for one, and how far it may get while your hand is on its way, in metres. most: the longest animal, in metres, you could hold on to with your hands. The rest are the chances: still for one that hasn't run, quick for a small animal that has, asleep, and what sneaking and each level of Stalker add
 export const CATCH={reach:1.5,slip:1.9,secs:.35,most:.25,still:.92,quick:.25,awake:.45,asleep:.95,sneak:.2,skill:.015,back:70};
+// food kept from before a small animal was taken out of the game turns into the nearest thing to it
+export const OUT={Obrienia:'Ademosyne'},brought=p=>{if(p&&Object.hasOwn(OUT,p.from||''))p.from=OUT[p.from];return p};
 export const critter=p=>Object.hasOwn(CRITTERS,p.from||'')?CRITTERS[p.from]:null,isBug=p=>isGrub(p)||!!critter(p);
 export const catchOdds=(base,sneaking,skill)=>Math.min(.97,base+(sneaking?CATCH.sneak:0)+CATCH.skill*skill);
 export function age(p,dt,k=1){p.f=Math.max(0,p.f-dt*k/(isBug(p)&&!p.c?500:isNut(p)?6000:LASTS[p.c]*(p.s===2?STRIPS.keeps:p.s?SMOKE.keeps:1)))}

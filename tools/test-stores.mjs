@@ -1,8 +1,8 @@
 // Run with: node tools/test-stores.mjs
-// Dries meat and lets weevils loose by the game's own rules, to see that rain spoils a rack, that weevils stay until they are starved or burnt out, and that no way of keeping food takes a silly time.
+// Dries meat and lets beetles loose by the game's own rules, to see that rain spoils a rack, that beetles stay until they are starved or burnt out, and that no way of keeping food takes a silly time.
 import {readFileSync,writeFileSync,mkdtempSync} from 'node:fs';import {tmpdir} from 'node:os';import {join} from 'node:path';import {pathToFileURL,fileURLToPath} from 'node:url';import assert from 'node:assert/strict';
 const t=mkdtempSync(join(tmpdir(),'stores-'));writeFileSync(join(t,'package.json'),'{"type":"module"}');for(const f of['rules.js','grove.js','winter.js','aloud.js','wheel.js'])writeFileSync(join(t,f),readFileSync(fileURLToPath(new URL('../'+f,import.meta.url))));
-const R=await import(pathToFileURL(join(t,'rules.js')).href),A=await import(pathToFileURL(join(t,'aloud.js')).href),{DAY,STRIPS,WEEVIL}=R,meat=(o={})=>({from:'Coelophysis',diet:'meat',f:1,c:0,...o}),rack=(o={})=>({d:0,c:0,food:[meat(),meat()],...o});
+const R=await import(pathToFileURL(join(t,'rules.js')).href),A=await import(pathToFileURL(join(t,'aloud.js')).href),{DAY,STRIPS,PEST}=R,meat=(o={})=>({from:'Coelophysis',diet:'meat',f:1,c:0,...o}),rack=(o={})=>({d:0,c:0,food:[meat(),meat()],...o});
 const dry=(air,o,most=5*DAY)=>{const g=rack(o);let s=0;for(;s<most&&g.d<1;s++)R.airing(g,1,air(s));return[g.d>=1?s:0,g]};
 // day and night, half and half
 const days=s=>({sun:s%DAY<DAY/2?1:0});
@@ -14,8 +14,8 @@ const[wet,w]=dry(()=>({rain:.6}));assert.equal(wet,0);assert(w.food[0].f<=0,'and
 const life=o=>{const p=meat(o);let s=0;for(;p.f>0;s++)R.age(p,1);return s/DAY};assert(life({s:2})>life()*5&&life({s:2})<life({c:1,s:1}));console.log('Meat lasts, in days: raw '+life().toFixed(1)+', dried '+life({s:2}).toFixed(1)+', smoked '+life({c:1,s:1}).toFixed(1));
 assert(R.risk(meat({s:2}))<R.risk(meat()));assert.equal(R.foodName(meat({s:2})),'Dried Coelophysis meat');assert.equal(R.foodName(meat({s:1,c:1})),'Smoked Coelophysis meat');
 assert(R.thinned(meat())&&!R.thinned(meat({c:1}))&&!R.thinned(meat({s:2}))&&!R.thinned(meat({f:0}))&&!R.thinned({from:'grub',diet:'bug',f:1,c:0}));
-// weevils: they stay as long as there is anything to eat, and starve slowly
-{const k={food:[meat()],w:WEEVIL.first};let s=0;for(;s<20*DAY;s++)assert(!R.crawl(k,1));assert.equal(k.w,1);k.food=[];for(s=0;!R.crawl(k,1);s++);console.log('Left empty, they are gone after '+(s/DAY).toFixed(1)+' days');assert(s>3*DAY&&s<5*DAY);assert.equal(k.w,0);assert(!R.crawl(k,1))}
+// beetles: they stay as long as there is anything to eat, and starve slowly
+{const k={food:[meat()],w:PEST.first};let s=0;for(;s<20*DAY;s++)assert(!R.crawl(k,1));assert.equal(k.w,1);k.food=[];for(s=0;!R.crawl(k,1);s++);console.log('Left empty, they are gone after '+(s/DAY).toFixed(1)+' days');assert(s>3*DAY&&s<5*DAY);assert.equal(k.w,0);assert(!R.crawl(k,1))}
 assert(R.edible({food:[],bag:{seed:2}})&&!R.edible({food:[],bag:{stick:6}})&&!R.edible({food:[]}));
 const F=(o,a)=>R.found({food:[meat(o)]},a);assert(F({f:.1})>F());assert(F({},{close:1})>1);assert(F({},{winter:1})<F()*.3);assert.equal(R.found({food:[]}),0);assert.equal(R.found({food:[meat()],w:.5}),0);
 for(const n of['Pull the food up into the tree','Pull this up with it','Let the food down','Take the rope down','Cut the meat thin and lay it out','Cut some more thin and lay it out','Take the dried meat','Take the meat back','Take the frame apart','Burn the hole out','Set fire to it'])assert(A.deedOf(n).length,n+' has no picture');
