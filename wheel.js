@@ -22,6 +22,8 @@ I.ear='M7 10a5.500 5.500 0 0 1 11 0c0 4-3.500 4.500-4 8a3 3 0 0 1-5.500 1M10 10a
 I.dance='M12 2.500a2 2 0 1 0 .1 0M12 7l1 7M12 8.500L7 8 5 3M12 8.500l5-1 2-5M13 14l-4 3 1 4M13 14l4 2 3-1';
 I.drum='M5 7c0-4 14-4 14 0s-14 4-14 0zM5 7l1.500 12c2 2.500 9 2.500 11 0L19 7M8 10l2.500 10.500M12 10.300l-2 10M16 10l-2.500 10.500';
 I.slab='M2 13l4-4h15l1 3-4 4H3zM2 13l16 0 4-1';I.split='M4 8h11l4 3v6H4zM4 8l4 3h11M8 11v6';I.gum=I.resin;I.grease=I.oil=I.tallow;
+// to put up at a camp
+Object.assign(I,{build:'M4 20V9l8-5 8 5v11M4 20h16M9 20v-7h6v7M4 9h16',walls:I.p_wall,fire:'M4 20l16-4M4 16l16 4M12 15c-4 0-5-4-3-6.500 0 1 1 1.500 1.500 1C10 7 11 5 12.500 3c0 3 4 4.500 3.500 8-.3 2.500-2 4-4 4z',rope:'M7 5c0-3 10-3 10 0v14c0 3-10 3-10 0zM7 9l10-4M7 13l10-4M7 17l10-4',basket:'M4 10h16l-2 10H6zM7 10c0-8 10-8 10 0M4.500 14h15M9 10l1 10M15 10l-1 10',stash:'M3 9l9-4 9 4v9l-9 3-9-3zM3 9l9 3 9-3M12 12v9',bed:'M3 19v-5h18v5M3 16h18M5 14c0-5 4-3 6 0 1-4 6-5 8 0',strips:'M4 21V5M20 21V5M3 7h18M8 7v8M12 7v10M16 7v7',rack0:'M4 21L6 3M20 21L18 3M3 5h18M3 18h18M8 7h8l1 9H7z',snare:'M5 21V8M5 9c4-7 9-4 9-1M14 8v2M14 10a5 5 0 1 0 .1 0',deadfall0:'M3 9L20 4l1 4L4 13zM12 10v5l3 5M3 20h18',deadfall1:'M3 13L18 4l3 4L6 17zM15 12l1 8M3 20h18',pit:'M2 8h5l2 11h6l2-11h5M10 5l2 3 2-3M12 8V2'});I.heap=I.fire;I.rack1=I.rack0;
 // for fishing
 Object.assign(I,{leister:'M4 20L15 9M12.500 6.500l5 5M12.500 6.500L15 2.500M15 9l5.500-5.500M17.500 11.500l4-2.500',line:'M5 4c6 0 8 3 8 8v3a3.500 3.500 0 0 1-7 0M13 12v3M4.500 16.500L6 14.500l2 1.500',rod:'M3 21L19 4M19 4v10a2.500 2.500 0 0 1-5 0',hook:'M15 3v11a4.500 4.500 0 0 1-9 0v-2l3 2.500M13 3h4',gorge:'M4 18L20 6M9 12l6 0',cord:'M12 5c5 0 8 2 8 4s-3 4-8 4-8-2-8-4 3-4 8-4zM4 9v5c0 2 3 4 8 4s8-2 8-4V9M18 17l3 3',net:'M3 21l8-8M9 9a5.500 5.500 0 1 0 11-1 5.500 5.500 0 1 0-11 1zM10 6l9 6M12.500 13.500L18 4M9.500 10L16 3M13 14l7-5',fishtrap:'M3 12c4-6 10-7 18-6v12c-8 1-14 0-18-6zM9 7.500v9M15 6v12M21 9l-6 3 6 3'});
 export const pics=I;
@@ -29,14 +31,18 @@ export const icon=k=>{const s=document.createElementNS(NS,'svg'),p=document.crea
 // how long a press is a hold, and how far to slide before it points at something, in pixels
 const HOLD=240,FAR=30;
 
+import {within,page,sorted,BUILD} from './rules.js?v=1854300000';
 export function wheel({me,camp,stance,ears}){
   const B=$('held'),R=$('ring'),btn=(k,n,f,sub,c)=>({k,n,f,sub,c});let open=null,on=-1,press=null,skip=0;
   // listening for one sort of creature. The colour is the one its sounds show in
   const listening=()=>[...(ears.want?[btn('ear','Stop listening',()=>ears.stop())]:[]),btn('ear','Listen to everything',()=>ears.start('all')),...Object.entries(ears.sorts).map(([k,o])=>btn('ear',o.n,()=>ears.start(k),0,o.c)),btn('loud',me().st==='loud'?'Calm down':'Be loud',()=>stance(me().st==='loud'?'walk':'loud'))];
-  const things=()=>[btn('hand','Empty hands',()=>camp().takeUp('')),...camp().holds().map(h=>btn(h.k,h.n,()=>camp().takeUp(h.k)))];
+  const hold=h=>btn(h.k,h.n,()=>camp().takeUp(h.k)),things=()=>{const L=camp().holds();return[btn('hand','Empty hands',()=>camp().takeUp('')),...(L.length<6?L.map(hold):sorted(L).map(([n,q])=>q.length<2?hold(q[0]):btn(q[0].k,n,0,()=>q.map(hold))))]};
+  // things to do. One that stands for several opens the list of them
+  const deeds=L=>L.map(o=>btn('hand',o.n,()=>camp().pick(o.n),o.of&&(()=>o.n===BUILD?build():inside(o)))),inside=o=>o.of.map(q=>btn('hand',within(q.n),()=>camp().pick(q.n)));
   // eight places, always in the same spot so that your thumb can learn them. null leaves a gap. The first is straight up, then clockwise
+  const build=()=>Object.assign(camp().buildable().map(r=>btn(r.k,r.n,r.f)),{tiles:1});
   const spots=()=>{const st=me().lie||['limp','held'].includes(me().st)?'crawl':me().st,more=camp().acts;return[
-    more.length?btn('here','Do here',0,()=>camp().acts.map((o,i)=>btn('hand',o.n,()=>camp().pick(o.n)))):null,
+    /* what else there is to do here is behind the dots over the round button */camp().buildable().length?btn('build','Build',0,build):more.length?btn('here','Do here',0,()=>deeds(camp().acts)):null,
     camp().holds().length?btn(camp().data.held||'hand','Hold',0,things):null,
     btn('bag','Bag',()=>$('pack').click()),
     st==='crawl'?null:btn('ear','Listen, or be loud',0,listening),
@@ -45,13 +51,13 @@ export function wheel({me,camp,stance,ears}){
     $('sky')&&!$('sky').hidden?btn('sky','Look from above',()=>$('sky').click()):null,
     st==='crawl'?null:btn('sneak',st==='sneak'?'Stand up':'Sneak',()=>stance(st==='sneak'?'walk':'sneak'))]};
   function point(i){if(i===on)return;on=i;[...R.children].forEach(b=>b.classList.toggle('on',+b.dataset.i===i));if(i>=0)try{navigator.vibrate?.(8)}catch{}}
-  function draw(L,list){open=L;on=-1;R.className=list?'list':'';
+  function draw(L,list){const tiles=list&&L.tiles;if(list)L=page(L,q=>btn(L.every(o=>o.k==='hand')?'hand':'here','More',0,()=>Object.assign(q,{tiles})),tiles?8:undefined);open=L;on=-1;R.className=tiles?'list tiles':list?'list':'';
     R.replaceChildren(...L.map((o,i)=>{if(!o)return'';const b=document.createElement('button'),s=document.createElement('span');b.dataset.i=i;s.textContent=o.n;if(!list||o.k!=='hand'||L.some(q=>q&&q.k!=='hand')){const q=icon(o.k);if(o.c)q.style.color=o.c;b.append(q)}b.append(s);if(!list){const a=i/L.length*2*PI;b.style.left=50+42*sin(a)+'%';b.style.top=50-42*cos(a)+'%'}b.onclick=()=>choose(i);return b}).filter(Boolean));
     R.hidden=$('ringback').hidden=false;document.body.classList.add('ring');B.setAttribute('aria-expanded','true')}
   function shut(){if(!open)return;open=null;on=-1;R.hidden=$('ringback').hidden=true;document.body.classList.remove('ring');B.setAttribute('aria-expanded','false')}
   function choose(i){const o=open?.[i];if(!o)return shut();if(o.sub){const L=o.sub();if(!L.length)return shut();return draw(L,true)}shut();o.f()}
   const show=()=>{if(!me()||me().dead||document.body.classList.contains('sky')||camp().busy())return false;draw(spots());try{navigator.vibrate?.(14)}catch{}return true};
-  const more=()=>{if(me()&&!me().dead)draw(camp().acts.map((o,i)=>btn('hand',o.n,()=>camp().pick(o.n))),true)};
+  const more=()=>{if(me()&&!me().dead)draw(deeds(camp().rest),true)},choices=o=>{if(me()&&!me().dead)draw(o.n===BUILD?build():inside(o),true)};
 
   B.setAttribute('aria-haspopup','true');B.setAttribute('aria-expanded','false');
   B.addEventListener('contextmenu',e=>{e.preventDefault();if(!press&&!open)show()});
@@ -67,4 +73,4 @@ export function wheel({me,camp,stance,ears}){
   $('mood').onclick=()=>stance('walk');$('more').onclick=more;
   $('ringback').addEventListener('pointerdown',shut);
   addEventListener('keydown',e=>{if(!me()||e.repeat||e.ctrlKey||e.metaKey||e.altKey||document.querySelector('.dlg:not([hidden])')||camp().easel.isOpen)return;if(e.key.toLowerCase()==='r'){if(open)shut();else if(show())R.querySelector('button')?.focus()}else if(e.key==='Escape'&&open){e.stopImmediatePropagation();shut()}},true);
-  return{shut,show,more,get open(){return open}}}
+  return{shut,show,more,choices,get open(){return open}}}

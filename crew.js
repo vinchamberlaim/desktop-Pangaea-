@@ -1,11 +1,11 @@
 // Playing with friends, as the page shows it: inviting with a QR code, joining from one, the list of who is here, and the compass strip.
 // Friends, the team and who is online are in friends.js, and take up the other page of the same panel.
 // Who runs which animal is in net.js, and what friends look like in the world is in life.js.
-import {RELAY} from './relay.js?v=1853300000';
-import {drawQR} from './qr.js?v=1853300000';
-import {cleanName,keeper} from './net.js?v=1853300000';
-import {friends,madeUp} from './friends.js?v=1853300000';
-import {draw as mark,name as called,TRACK} from './track.js?v=1853300000';
+import {RELAY} from './relay.js?v=1854300000';
+import {drawQR} from './qr.js?v=1854300000';
+import {cleanName,keeper} from './net.js?v=1854300000';
+import {friends,madeUp} from './friends.js?v=1854300000';
+import {draw as mark,name as called,TRACK} from './track.js?v=1854300000';
 // one colour each, for the name over a friend's head, the dot on the map and the mark on the compass
 export const COLOURS=['#ffb079','#8fd3ff','#c8e87a','#ffd76a','#e3a8ff','#7fe6c4','#ff9db0','#cfd6e6'],colour=n=>COLOURS[(n-1)%8];
 const {PI,atan2,abs,hypot,round,min,max}=Math;
@@ -30,6 +30,8 @@ export function crew({$,on:here,tell,metres,me,menu}){
   function list(){const u=el('ul');u.id='crewL';const add=(t,c,s,p)=>{const l=el('li'),d=el('i');d.style.background=c;l.append(d,el('b',t),el('small',s));if(p?.line)l.append(folk.asker('Add friend','friend',p.line,p.line));u.append(l)};add(name+' (you)',colour(max(1,NET.n)),me()?'On foot':'Looking down from above');const m=me();for(const p of players())if(p.ok)add(p.name,colour(p.n),!p.awake?'Away':!knows(p)?'':p.walk?m?metres(hypot(p.x-m.x,p.z-m.z))+' m from you':'On foot':'Looking down from above',knows(p)?null:p);return u}
   // where somebody is shows only to their friends and team: on the map, the compass, the sky view and the list of places
   const knows=p=>!!folk?.knows(p.n);
+  // a friend or teammate who can't get up: you're told by itself, once, wherever they are. Two seconds first, as small hunters can pull somebody over for a moment, and a minute up before it is news again
+  function lies(p){const t=performance.now(),d=p.walk&&['crawl','limp','lame'].includes(p.st);if(!d){p.downAt=0;if(p.toldDown&&t-p.lastDown>60e3)p.toldDown=0;return}p.downAt||=t;p.lastDown=t;if(p.toldDown||t-p.downAt<2000||!knows(p))return;p.toldDown=1;const m=me();tell(p.name+' is hurt and can’t get up'+(m&&!m.dead?', '+metres(hypot(p.x-m.x,p.z-m.z))+' m away. The compass shows the way.':'.'),7000)}
   function draw(){if(!on)return;const T=$('crewT'),B=[],st=NET?.state||'off',live=NET&&st!=='off';shown=key();
     if(guest&&!live){T.textContent='Join your friend';B.push(el('p','You’ll be in the same world, with the same animals, and can do everything they can. Your own camp stays as you left it.'),naming(),btn('Join them',()=>{enter(asked);draw()}),btn('Play on my own',()=>{location.href=location.pathname+(test?'?relay='+encodeURIComponent(test):'')},'wide plain'))}
     else if(page==='friends'){T.textContent='Friends';B.push(folk.view(),naming(),btn('Invite with a code or link',()=>{page='invite';draw()},'wide plain'))}
@@ -63,7 +65,7 @@ export function crew({$,on:here,tell,metres,me,menu}){
     for(const{p,d,a}of P){const off=abs(a)>SPAN*.93,s=Math.sign(a)||1,x=off?w/2+s*(w/2-8):X(a),t=p.name+' '+metres(d)+' m',tw=g.measureText(t).width;g.fillStyle=colour(p.n);g.beginPath();if(off){g.moveTo(x+s*5,34);g.lineTo(x-s*3,28);g.lineTo(x-s*3,40)}else{g.moveTo(x,23);g.lineTo(x-5,30);g.lineTo(x+5,30)}g.fill();const l=off?(s>0?x-7-tw:x+7):min(w-tw-4,max(4,x-tw/2));if(used.some(([a,b])=>l<b+6&&l+tw>a-6))continue;used.push([l,l+tw]);g.textAlign='left';g.fillText(t,l,off?34:38)}
     if(performance.now()>nextSay){nextSay=performance.now()+3000;const f=LONG[((round(face/(PI/4))%8)+8)%8];C.setAttribute('aria-label','Facing '+f+'. '+[...F.slice(0,4).map(q=>({...q,p:{name:called(q.p)+(q.p.k==='body'?'':q.p.lit?', burning,':q.p.k==='wild'?', probably out,':', cold,')}})),...P].map(({p,d,a})=>p.name+' is '+metres(d)+' metres away, '+(abs(a)<.4?'ahead':abs(a)>2.6?'behind you':a>0?'to your right':'to your left')+'.').join(' '))}}
 
-  return{guest,knows,get line(){return line},left(p){folk?.left(p.n)},came(p){setTimeout(()=>{if(NET.peers.get(p.n)===p&&p.awake&&p.line&&!knows(p))tell('Add '+p.name+' as a friend to see each other on the map',6000)},7000)},get folk(){return folk},get name(){return name},world:guest?'-'+asked:'',strip,on,
+  return{guest,knows,lies,get line(){return line},left(p){folk?.left(p.n)},came(p){setTimeout(()=>{if(NET.peers.get(p.n)===p&&p.awake&&p.line&&!knows(p))tell('Add '+p.name+' as a friend to see each other on the map',6000)},7000)},get folk(){return folk},get name(){return name},world:guest?'-'+asked:'',strip,on,
     start(n){NET=n;if(!on||!asked)return;let back=!guest;try{back||=sessionStorage.getItem('pangaea-in')===asked}catch{}if(back)enter(asked);else open('invite')},
     changed(s){folk?.me();if(!box.hidden&&page!=='friends')draw();else folk?.show();if(s==='lost'&&said!=='lost')tell(STATE.lost,6000);if(s==='on'&&said==='lost')tell('Connected again',3000);if(s==='full'||s==='elsewhere')tell(STATE[s],8000);said=s},
     differs(p){tell('Your friend has a different version of the game. Both of you need to reload the page.',12000)}}}
