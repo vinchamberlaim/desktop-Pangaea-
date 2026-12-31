@@ -46,7 +46,7 @@ for(const k of['spear','leister']){const w=rig({x:2.5*M});w.lv=3;w.give(k);const
 // stakes send more into a basket near by
 {const n=steer=>{let s=0;for(let i=0;i<400;i++){const w=rig({x:2*M});if(steer)w.D.traps.push({x:3.5*M,z:2*M,a:0,k:5,food:[]});const o={x:3*M,z:0,a:0,k:0,n:0,food:[]};w.D.traps.push(o);w.run(300,1);s+=o.food.length}return s},a=n(0),b=n(1);assert(b>a*1.15,a+' and '+b)}
 // the tide: over the wall or the pool, then out again, and it leaves some behind
-for(const[name,k,x]of[['Pile the stones in a curve',2,1.2],['Dig a pool into the bank',4,0]]){const w=rig({x:x*M,salt:1});w.give(k===2?'stone':'stick',14);w.pick(name);const o=w.D.traps[0];assert.equal(o.k,k);w.run(30,1);assert(!o.food.length);let n=0;for(let i=0;i<12;i++){w.tide=.05;w.run(5,1);assert(o.h);w.tide=-.01;w.run(3,1);n+=o.food.length;o.food.length=0}assert(n>3,name+' '+n)}
+for(const[name,k,x]of[['Pile the stones in a curve',2,1.2],['Dig a pool into the bank',4,0]]){const w=rig({x:x*M,salt:1});w.give(k===2?'stone':'stick',14);w.pick(name);const o=w.D.traps[0];assert.equal(o.k,k);w.run(30,1);assert(!o.food.length);let n=0;for(let i=0;i<60;i++){w.tide=.05;w.run(5,1);assert(o.h);w.tide=-.01;w.run(3,1);n+=o.food.length;o.food.length=0}assert(n>20,name+' '+n)}
 // nothing under the ice, by hand or thrown
 {const w=rig({x:2.5*M});w.ice=true;w.give('spear');w.fish(5);assert(!w.F.use('spear',w.e));w.D.held='';assert(!w.names().includes('Grab the fish'))}
 // something hungry helps itself, and not while you stand there

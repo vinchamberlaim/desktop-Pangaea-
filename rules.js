@@ -82,10 +82,10 @@ export const MAKE=[
   // fishing. You have to have caught a few by hand or with a spear before any of it comes to mind
   {k:'cord',n:'Cord',do:'Twist the fibre into cord',need:{fibre:3},have:{},t:5,how:'whittle',say:'Thin, and stronger than it looks.'},
   {k:'gorge',n:'Bone splinters',do:'Split the bone into splinters',skill:{fish:1},makes:3,need:{bone:1},have:{stone:1},t:4,how:'knap',say:'Sharp at both ends.'},
-  {k:'line',n:'Fishing line',do:'Tie the splinter to the cord',skill:{fish:1},without:'rod',need:{cord:1,gorge:1},have:{},t:4,how:'whittle',say:'A splinter tied by its middle, to turn sideways when it is swallowed.'},
+  {k:'line',n:'Fishing line',do:'Tie the splinter to the cord',skill:{fish:1},need:{cord:1,gorge:1},have:{},t:4,how:'whittle',say:'A splinter tied by its middle, to turn sideways when it is swallowed.'},
   {k:'leister',n:'Pronged spear',do:'Tie the splinters round the end of a stick',skill:{fish:1},need:{stick:1,gorge:3,cord:1},have:{},t:7,how:'whittle',say:'Three points instead of one.'},
   {k:'fishtrap',n:'Fish trap',do:'Weave a basket with a narrow way in',skill:{fish:1},need:{stick:3,fibre:6},have:{},t:9,how:'whittle',say:'Easy to swim into, and hard to find the way out of.'},
-  {k:'hook',n:'Bone hook',do:'Carve the bone into a curve',skill:{fish:2},without:'rod',need:{bone:1},have:{knife:1},t:8,how:'whittle',say:'With a barb, so that it stays in.'},
+  {k:'hook',n:'Bone hook',do:'Carve the bone into a curve',skill:{fish:2},need:{bone:1},have:{knife:1},t:8,how:'whittle',say:'With a barb, so that it stays in.'},
   {k:'rod',n:'Fishing rod',do:'Tie the line to a long stick',skill:{fish:2},need:{stick:1,cord:1,hook:1},have:{},t:6,how:'whittle',say:'Reaches out to deeper water.'},
   {k:'net',n:'Hand net',do:'Knot the cord into a net',skill:{fish:2},need:{cord:4,stick:1},have:{},t:16,how:'whittle',say:'Hung on a bent stick.'},
   // paints. art: how good an artist you must be. fire: only beside a lit fire
@@ -439,3 +439,12 @@ export const GRAB={
   dark:[2.6,3.05],end:3.5, // when it goes dark, and when you rise into the sky view
   calm:{dark:[1.1,2],end:2.5}}; // the same with motion turned down on the phone, or in AR: a slow lift and no shaking
 export const heave=(kg,jaw,head,you)=>kg>=you*GRAB.kg&&jaw>=GRAB.jaw&&head>=GRAB.head;
+// Which of the things you could do comes first, lowest first. first: a fire that wants wood. top: can't wait. now: what this place is for, such as cooking at a fire. low: there to do at any time, so it never crowds out anything rarer. idea: something you could make. w: what it's done with, '*' for whatever suits the moment
+export const rank=(o,held)=>o.first?-2:o.top?-1:o.now?-.5:o.low?4:o.idea?3:o.w==='*'||o.w&&o.w===held?0:o.w?2:1;
+// Things there is no call to make when you have, or have beside you, one of these: the same or better at the same job
+const SPEARS=['spear','hardspear','bonespear','tuskspear','bigspear'];
+export const OUTDOES={...Object.fromEntries(SPEARS.map((k,i)=>[k,SPEARS.slice(i)])),mask:['mask'],line:['line','rod'],hook:['hook','rod'],rod:['rod'],leister:['leister'],net:['net']};
+// Camp jobs he does without being told. camp, near: how close a live fire has to be, and how far off he'll see to things, in metres. wait: seconds you've stood still with your hands off before he starts. soon: the same at a carcass. next: between one job and the next. eat, starving: how empty he is when he eats, and when eating comes before all else. cooks: pieces he has done, or on the fire, before he dries the rest, if there is a frame to dry it on. keeps: how many he holds on to when he puts food by. low: how long a fire has left, in seconds, when he'll burn the last of the wood on it. swift: he stops loading himself up when it would cut his pace to this much
+export const CHORES={camp:6,near:4,wait:2.5,soon:1.2,next:.7,eat:.5,starving:.25,cooks:3,keeps:3,low:120,swift:.88};
+// the tools he makes for himself at camp when he has what they take, best first
+export const TOOLS=['knife','axe','tuskspear','bonespear','spear','rod','line'];

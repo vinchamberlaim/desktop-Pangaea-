@@ -33,7 +33,7 @@ if(iOS&&!inApp&&!framed)can(true);
 
 /* ---------------- bringing a camp from the browser to the icon on an iPhone ----------------
    Only the game's own things go: nothing from the other page on this site, and not the codes that let friends in */
-const MARK='desktop-pangaea-camp:',OURS=/^(camp1|paint1|foodweb|seen|book|tame|left|stood)(pangaea)?$|^(mydesk|lasted|onfoot|gyro|sound|aloud|skytold|ideaName|pangaea-name)$/;
+const MARK='desktop-pangaea-camp:',OURS=/^(camp1|paint1|foodweb|seen|book|tame|left|stood)(pangaea)?$|^(mydesk|lasted|onfoot|gyro|byhimself|sound|aloud|skytold|ideaName|pangaea-name)$/;
 function kept(){const o={};try{if(localStorage.getItem('camp1'))for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(OURS.test(k))o[k]=localStorage.getItem(k)}}catch{}return o}
 const take=t=>{if(!t.startsWith(MARK))return null;try{const o=JSON.parse(t.slice(MARK.length)),L=Object.entries(o).filter(([k,v])=>OURS.test(k)&&typeof v==='string');return L.some(([k])=>k==='camp1')?L:null}catch{return null}};
 // left here by the last page, which could not put it in place itself: the running game saves over it on the way out

@@ -119,7 +119,7 @@ export function fishing(G){
       if(o.k===2||o.k===4&&sea){if(h<-.012){o.h=1;/* what you leave behind the stones may be gone with the next tide */if(o.food.length&&random()<s/90){o.food.shift();show(o);G.touch()}}else if(o.h&&h>(o.k===4?-.002:-.007)){o.h=0;let n=0;while(o.food.length<X.holds&&random()<min(.9,X.odds*(o.n>0?1.5:1))*stockAt(o.x,o.z)){o.food.push(whole(1,X.size));o.n=max(0,(o.n||0)-1);n++}if(n){show(o);G.touch()}}}
       else if((o.k===4?hw(...mouth(o))<-.004:h<-.006)&&!G.iced(...(o.k===4?mouth(o):[o.x,o.z]))&&o.food.length<X.holds){const every=X.every[o.k<4?o.n>0?0:1:o.k===4&&o.n>0?1:0]/steered(o);if(every&&random()<1-exp(-s/every*stockAt(o.x,o.z))){o.food.push(whole(sea,X.size));o.n=max(0,(o.n||0)-1);fished(o.x,o.z);show(o);G.touch()}}
       // Things that live on fish find them. They keep off while you stand there
-      if(look&&o.food.length&&!(e&&!e.dead&&hypot(e.x-o.x,e.z-o.z)<4*M))for(const b of G.beasts){if(!b.near||b.dead||b.bad||!G.mine(b)||b.dom!=='amph'&&b.dom!=='land'||b.mine||b.met||b.prey_||b.chaser||b.with||b.pose==='sleep'||b.hunger<.35||b.q[0]?.cur||b.q[0]?.hunt||b.q[0]?.raid||!/fish|meat|anything/.test(G.eatsOf(b))||hypot(b.x-o.x,b.z-o.z)>.9||!b.ok(o.x,o.z)||random()>F.rob*(1+b.hunger))continue;
+      if(look&&o.food.length&&!(e&&!e.dead&&hypot(e.x-o.x,e.z-o.z)<4*M))for(const b of G.beasts){if(!b.near||b.dead||b.bad||!G.mine(b)||b.dom!=='amph'&&b.dom!=='land'||b.mine||b.met||b.prey_||b.chaser||b.with||b.pose==='sleep'||b.hunger<.35||b.q[0]?.cur||b.q[0]?.hunt||b.q[0]?.raid||b.q.some(q=>q.robs)||!/fish|meat|anything/.test(G.eatsOf(b))||hypot(b.x-o.x,b.z-o.z)>.9||!b.ok(o.x,o.z)||random()>F.rob*(1+b.hunger))continue;
         b.lk=0;b.q=[{go:[o.x+rnd(-.01,.01),o.z+rnd(-.01,.01)],txt:'Nosing after trapped fish',run:.9},{pose:'feed',t:rnd(5,10),txt:'Helping itself to your fish',robs:o,face:[o.x,o.z]}];break}}}
   const whole=(sea,size)=>{const id=unseen(sea,size);return{from:id,diet:G.diet(id),f:1,c:0}};
 
@@ -128,7 +128,7 @@ export function fishing(G){
   // what stands in front of you in the water
   function at(o){const there=()=>TR().includes(o),L=[],B=D().bag;if(o.k===3)return L;
     if(o.k===1){L.push(act('Pull the line in','*',1.6,'grab',()=>{if(!there()||o.food.length&&!empty(o))return;const got=G.give('line');if(got&&!o.food.length)lift(o)}));return L}
-    if(o.food.length)L.push(act('Take the fish out','*',1.2,'grab',()=>{if(there())empty(o)}));
+    if(o.food.length)L.push(act('Take the fish out','*',1.2,'grab',()=>{if(there())empty(o)},{now:1,auto:G.foodRoom()>0}));
     if((!o.k||o.k===4)&&!(o.n>0)&&baitOf())L.push(act('Put some bait in','food',1,'grab',()=>{if(there()&&!(o.n>0)){o.n=bait();G.touch()}}));
     if(!o.food.length&&G.still()>1)L.push(o.k===4?act('Fill the pool in','-',5,'mud',()=>{if(there()&&!o.food.length)lift(o)},{low:1}):o.k===5?act('Pull the stakes out','-',4,'mud',()=>{if(!there()||o.food.length)return;lift(o);G.give('stick',F.weir.sticks)},{low:1}):o.k?act('Take the stones back','-',4,'mud',()=>{if(!there()||o.food.length)return;lift(o);G.give('stone',F.wall.stones)},{low:1}):act('Lift the trap out','-',1.2,'grab',()=>{if(there()&&!o.food.length&&G.give('fishtrap'))lift(o)}));return L}
   function options(e){if(e.up||e.face||e.lie||e.held)return[];if(cast)return[{n:cast.bite>0?'Something’s pulling. Pull it in':'Pull the line in',w:'*',first:1,now:1,f:pull}];
