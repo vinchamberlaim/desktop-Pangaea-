@@ -119,7 +119,7 @@ export function wildfire(G){
   function step(dt){if((T0+=dt)>=.5){const d=T0;T0=0;sparks(d);if(burning.size||embers.size)creep(d);regrow();if(dirty){dirty=false;tex.needsUpdate=true}}
     if((firstT-=dt)<0){firstT=2;firstFire()}pts.visible=burning.size>0||stay.size>0;smell(dt);if(burning.size&&(scareT-=dt)<0){scareT=.4;scare()}
     const e=G.me(),x=e?e.x:G.OFF.x,z=e?e.z:G.OFF.z,f=burning.size?nearest(x,z,1.5):null;if(f){const s=G.scale(),w=G.TIME.value;lamp.position.set(f.x,ht(f.x,f.z)+.06,f.z);lamp.distance=1.2*s;lamp.intensity=(.01+.09*G.night())*(.8+.14*sin(w*9)+.1*sin(w*15.7))*s*s;if(random()<dt*(f.d<.5?4:1))G.sound('crackle',7,1.1,[f.x,ht(f.x,f.z)+.02,f.z])}else lamp.intensity=0;
-    for(const w of G.walls())if(w.hp>0&&!w.g&&(hot(w.x,w.z)||f&&hypot(f.x-w.x,f.z-w.z)<C))w.hp-=dt*.18;
+    for(const w of G.walls())if(w.hp>0&&(hot(w.x,w.z)||f&&hypot(f.x-w.x,f.z-w.z)<C))w.hp-=dt*.18;
     if(e&&!e.dead&&f&&f.d<.045){e.hp-=dt*(f.d<.028?.3:.09)/G.tough();e.red=max(e.red||0,.55);if(e.hp<=0)G.die('Burnt','The fire caught you.')}}
   // spots near you that are still alight or glowing, nearest first, for camp.js to take fire from
   const sources=()=>{const e=G.me();if(!e||!burning.size&&!embers.size)return[];const L=[];for(const s of[burning,embers])for(const k of s){const x=cx(k),z=cz(k),d=hypot(x-e.x,z-e.z);if(d<.14)L.push({x,z,d})}return L.sort((a,b)=>a.d-b.d).slice(0,12)};
