@@ -2,8 +2,8 @@
 // Nothing in here draws anything, so it can be run and changed on its own. Distances are in the game's units (1 unit = 22 m), times in seconds.
 // A day in this world is about 288 seconds.
 
-import {SEEDS,isNut,kernelOf} from './grove.js?v=1837300000';
-import {SMOKE} from './winter.js?v=1837300000';
+import {SEEDS,isNut,kernelOf} from './grove.js?v=1838300000';
+import {SMOKE} from './winter.js?v=1838300000';
 /* ---------------- things ---------------- */
 // cap: the most you can carry. reach in metres. power: hit points a good hit takes off (a person has 100). point: the toughest hide it gets through (see toughness.js)
 export const THINGS={
@@ -313,8 +313,9 @@ export const GREENS=[...Object.keys(SEEDS),'soakseed','shoot','fibre','cup','bad
 export const STASH={holds:[0,150,600],dig:{stone:10,stick:2},secs:24,toHand:['knife','axe','spear','hardspear','bonespear','tuskspear','bigspear','torch','embers','bowl','rope','firesticks','made','mask','cape','cloak','coat']};
 export const roomIn=q=>STASH.holds[q.g]-Object.values(q.bag).reduce((a,n)=>a+n,0);
 // what you can put down besides that. Nobody eats it, and it lies there until somebody picks it up
-// STOKE: when you come back to a fire that is still alive, you build it up from the wood lying by it until it should last this many seconds, or there are this many pieces on it
-export const STOKE={secs:1200,most:14};
+// STOKE: when you come back to a fire that is still alive, you build it up from the wood lying by it until it should last this many seconds, or there are this many pieces on it.
+// keep: sticks and long logs left on the pile for building. They are only burnt if the fire wouldn't last low seconds without them
+export const STOKE={secs:1200,most:14,keep:{stick:6,log:4},low:300};
 export const STUFF=['stick','log','split','stone','flint','bone','tusk','twigs','bark'];
 const seedy=k=>k in SEEDS||k==='soakseed';
 const fungal=k=>k==='cup'||k==='badcup';
