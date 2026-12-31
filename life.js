@@ -1,38 +1,38 @@
 import * as T from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
-import {BUGGROUP,RARITY} from './cast.js?v=1861300000';
-import {SCENES} from './scenes.js?v=1861300000';
-import * as LAND from './land.js?v=1861300000';
-import {den,CAVES} from './caves.js?v=1861300000';
-import {caveView,CUTGL,cutUniforms,cutPits} from './cave-view.js?v=1861300000';
-import {ground as makeGround} from './ground.js?v=1861300000';
-import {far as makeFar} from './far.js?v=1861300000';
-import {HUMANS,humanLine} from './humans.js?v=1861300000';
-import {windSeed,wind as W1,TOP,blow,windWord,shed,drift,clearScent,cloud,whiff,scentAt,track,carry} from './scent.js?v=1861300000';
-import {rate,senseLine} from './senses.js?v=1861300000';
-import {camp} from './camp.js?v=1861300000';import {wheel} from './wheel.js?v=1861300000';
-import {hark as makeHark,EAR} from './hark.js?v=1861300000';
-import {tracks as makeTracks,heading} from './tracks.js?v=1861300000';
-import {sheets,TRAITS} from './traits.js?v=1861300000';
-import {foodweb} from './foodweb.js?v=1861300000';
-import {nearest,HEARD} from './water.js?v=1861300000';
-import {winterOf,turning,snowOf,SNOWGL,SNOW,stormy,sleeps,asleep} from './winter.js?v=1861300000';
-import {herds} from './herds.js?v=1861300000';
-import {wildfire,FIRE} from './wild.js?v=1861300000';
-import {stalk,WADE,STANCE} from './stalk.js?v=1861300000';
-import {mob} from './mob.js?v=1861300000';
-import {SPRAIN,spring,knack,slips,catches,rockNeed,trunkNeed,HANDHOLD,LIMBS,BREATH,RESPITE,daring,pull,hang,LIVES,GRAB} from './rules.js?v=1861300000';
-import {sight as makeSight} from './sight.js?v=1861300000';
-import {seen as makeSeen} from './seen.js?v=1861300000';
-import {grab as makeGrab} from './grab.js?v=1861300000';
-import {read as readDeed,at as atDeed,pose as deedPose} from './deeds.js?v=1861300000';
-import {JAWS,told} from './maim.js?v=1861300000';
-import {sky as makeSky,veil} from './sky.js?v=1861300000';
-import {net} from './net.js?v=1861300000';
-import {crew,colour} from './crew.js?v=1861300000';
-import {track as tracking} from './track.js?v=1861300000';
-import {faces,head as faceOf,told as faceTold,MOOD} from './face.js?v=1861300000';
-import {keepSound,soundOn,listen,cry,mood,foley as foley_,hasBank,callReach,smallReach,least} from './sound.js?v=1861300000';
+import {BUGGROUP,RARITY} from './cast.js?v=1862300000';
+import {SCENES} from './scenes.js?v=1862300000';
+import * as LAND from './land.js?v=1862300000';
+import {den,CAVES} from './caves.js?v=1862300000';
+import {caveView,CUTGL,cutUniforms,cutPits} from './cave-view.js?v=1862300000';
+import {ground as makeGround} from './ground.js?v=1862300000';
+import {far as makeFar} from './far.js?v=1862300000';
+import {HUMANS,humanLine} from './humans.js?v=1862300000';
+import {windSeed,wind as W1,TOP,blow,windWord,shed,drift,clearScent,cloud,whiff,scentAt,track,carry} from './scent.js?v=1862300000';
+import {rate,senseLine} from './senses.js?v=1862300000';
+import {camp} from './camp.js?v=1862300000';import {wheel} from './wheel.js?v=1862300000';
+import {hark as makeHark,EAR} from './hark.js?v=1862300000';
+import {tracks as makeTracks,heading} from './tracks.js?v=1862300000';
+import {sheets,TRAITS} from './traits.js?v=1862300000';
+import {foodweb} from './foodweb.js?v=1862300000';
+import {nearest,HEARD} from './water.js?v=1862300000';
+import {winterOf,turning,snowOf,SNOWGL,SNOW,stormy,sleeps,asleep} from './winter.js?v=1862300000';
+import {herds} from './herds.js?v=1862300000';
+import {wildfire,FIRE} from './wild.js?v=1862300000';
+import {stalk,WADE,STANCE} from './stalk.js?v=1862300000';
+import {mob} from './mob.js?v=1862300000';
+import {SPRAIN,spring,knack,slips,catches,rockNeed,trunkNeed,HANDHOLD,LIMBS,BREATH,RESPITE,daring,pull,hang,LIVES,GRAB} from './rules.js?v=1862300000';
+import {sight as makeSight} from './sight.js?v=1862300000';
+import {seen as makeSeen} from './seen.js?v=1862300000';
+import {grab as makeGrab} from './grab.js?v=1862300000';
+import {read as readDeed,at as atDeed,pose as deedPose} from './deeds.js?v=1862300000';
+import {JAWS,told} from './maim.js?v=1862300000';
+import {sky as makeSky,veil} from './sky.js?v=1862300000';
+import {net} from './net.js?v=1862300000';
+import {crew,colour} from './crew.js?v=1862300000';
+import {track as tracking} from './track.js?v=1862300000';
+import {faces,head as faceOf,told as faceTold,MOOD} from './face.js?v=1862300000';
+import {keepSound,soundOn,listen,cry,mood,foley as foley_,hasBank,callReach,smallReach,least} from './sound.js?v=1862300000';
 // which moment to show: the part after # in the address
 const SC=SCENES.find(s=>s.key===decodeURIComponent(location.hash.slice(1)))||SCENES[0],{BIG,BUGS,LOOK}=SC,SENSES=rate([...BIG,...BUGS].filter(r=>HUMANS[r[0]]));
 const $=i=>document.getElementById(i),{sin,cos,PI,hypot,min,max,abs,random,sqrt,floor}=Math;
@@ -1458,7 +1458,7 @@ function afoot(dt){const m=ME;let hx=0,hz=0;if(m.seek){skyNow(cam.getWorldDirect
     // a real step is a real step: this place is life size. A sudden jump is the phone losing its place, so that is ignored
     const ax=PP.x-m.pl.x,az=PP.z-m.pl.z;m.pl.copy(PP);if(hypot(ax,az)<.4&&!VIEW?.on){const c=cos(m.wy),q=sin(m.wy);hx=(ax*c-az*q)/U;hz=(ax*q+az*c)/U}}
   else if(TLT.ok){if(!m.tq){m.tq=TLT.q.clone();m.ty=m.yaw-yawOf(TLT.q);m.tp=0}m.tq.slerp(TLT.q,min(1,dt*22));m.yaw=yawOf(m.tq)+m.ty}
-  m.t+=m.dead?0:dt;let mx=m.mx+(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0),my=m.my+(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0),n=hypot(mx,my);if(n>1){mx/=n;my/=n;n=1}if(m.held)inJaws(m,dt);if(m.loom)looked(m);if(m.dead||m.held)mx=my=n=0;if(m.lie&&abed(m,dt,n)){mx=my=n=0;hx=hz=0}
+  m.t+=m.dead?0:dt;let mx=m.mx+(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0),my=m.my+(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0),n=hypot(mx,my);if(n>1){mx/=n;my/=n;n=1}if(m.held)inJaws(m,dt);if(m.loom)looked(m);if(m.dead||m.held)mx=my=n=0;if(m.lie&&abed(m,dt,n)){mx=my=n=0;hx=hz=0}m.go=n>.05;
   {const flat=!!CAMP?.MA.paralysed();if(m.held)m.st='held';else if(flat||crawling()&&!m.vr){m.face=m.up=null;const s=flat?'limp':'crawl';if(m.st!==s)m.st=s}else if(['crawl','limp','held'].includes(m.st))stance('walk');
     // flat on your back you can only turn your head
     if(m.st==='limp'){hx=hz=0;if(!m.lie){m.by??=m.yaw;const o=wrap(m.yaw-m.by),d=clamp(o,-1.2,1.2)-o;if(d&&!m.vr){m.yaw+=d;if(m.tq)m.ty+=d}}}else m.by=undefined;if(m.held)hx=hz=0;else if(!m.dead&&m.fall>0)m.fall=max(0,m.fall-dt*.7)}

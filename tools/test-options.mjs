@@ -35,3 +35,6 @@ console.log('The options come in order');
 {for(let t=0;t<12;t+=.1)assert([1,2,5].filter(n=>R.myTurn(t,n,[1,2,5])).length<2);assert(R.myTurn(3,4,[]));for(const n of[1,2])assert([0,1,2,3].some(t=>R.myTurn(t,n,[1,2])));
 const S={stick:3,stone:3,fibre:9},a={stick:2,stone:2,fibre:7},b={stick:1,stone:3,fibre:9,log:1};assert.deepEqual(R.both_(S,b,a),{stone:2,fibre:7,log:1});assert(R.sameBag(R.both_(S,b,a),R.both_(S,a,b))&&R.sameBag(R.both_(S,b,S),b)&&!R.sameBag(a,b));
 const f=(from,c=0)=>({from,c}),F=[f('x'),f('x'),f('y',1)],k=F.map(R.foodKey);assert.deepEqual(R.bothFood(k,[f('x'),f('y',1)],[f('x'),f('x')]).map(R.foodKey),['x.0']);assert.deepEqual(R.bothFood(k,[...F,f('z')],[f('x')]).map(R.foodKey),['x.0','z.0'])}
+// the list is out of the way while he walks, but not for a step or two, and a short pause doesn't bring it back
+{const run=L=>{let off=false,t=0,n=0,at=0;for(const[w,secs]of L)for(let i=0;i<secs*20;i++){at+=.05;t=w===t>0?t+(w?.05:-.05):w?.05:-.05;const o=R.away(off,t);if(o!==off){off=o;n++}}return[off,n]};
+assert.deepEqual(run([[0,1],[1,.2],[0,1],[1,.2],[0,1]].map(q=>[!!q[0],q[1]])),[false,0]);assert.deepEqual(run([[true,2]]),[true,1]);assert.deepEqual(run([[true,2],[false,.15],[true,1],[false,.15],[true,1]]),[true,1]);assert.deepEqual(run([[true,2],[false,.5]]),[false,2])}
