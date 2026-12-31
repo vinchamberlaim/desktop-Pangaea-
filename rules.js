@@ -2,8 +2,8 @@
 // Nothing in here draws anything, so it can be run and changed on its own. Distances are in the game's units (1 unit = 22 m), times in seconds.
 // A day in this world is about 288 seconds.
 
-import {SEEDS,isNut,kernelOf} from './grove.js?v=1865300000';
-import {SMOKE} from './winter.js?v=1865300000';
+import {SEEDS,isNut,kernelOf} from './grove.js?v=1866300000';
+import {SMOKE} from './winter.js?v=1866300000';
 /* ---------------- things ---------------- */
 // cap: the most you can carry. reach in metres. power: hit points a good hit takes off (a person has 100). point: the toughest hide it gets through (see toughness.js)
 export const THINGS={
@@ -22,7 +22,7 @@ export const THINGS={
   // fresh and dried hide, thin and thick, and what you can wear. How they come about is in clothes.js. on: where it is worn
   hide:{n:'fresh hide',many:'fresh hides',cap:5},bighide:{n:'fresh thick hide',many:'fresh thick hides',cap:3},rawhide:{n:'dried hide',many:'dried hides',cap:6},bigrawhide:{n:'dried thick hide',many:'dried thick hides',cap:4},
   cape:{n:'fibre cape',many:'fibre capes',cap:1,on:'body'},cloak:{n:'hide cloak',many:'hide cloaks',cap:1,on:'body'},coat:{n:'set of thick hides',many:'sets of thick hides',cap:1,on:'body'},
-  bone:{n:'bone',many:'bones',cap:8},tusk:{n:'tusk',many:'tusks',cap:4},
+  bone:{n:'bone',many:'bones',cap:8},bigbone:{n:'big bone',many:'big bones',cap:6},tusk:{n:'tusk',many:'tusks',cap:4},
   beetle:{n:'dark beetle',many:'dark beetles',cap:9},seed:{n:'fleshy seed',many:'fleshy seeds',cap:9,back:860,verb:'Eat'},shoot:{n:'young fern shoot',many:'young fern shoots',cap:9,back:860},
   // what each of these is, and what has to be done to it before it's safe, is for people to find out
   redseed:{n:'big red seed',many:'big red seeds',cap:9,verb:'Eat'},yellowseed:{n:'smelly yellow seed',many:'smelly yellow seeds',cap:9,verb:'Eat'},nut:{n:'long brown seed',many:'long brown seeds',cap:12,verb:'Eat'},soakseed:{n:'pale soaked seed',many:'pale soaked seeds',cap:9,verb:'Eat'},
@@ -43,7 +43,7 @@ export const THINGS={
   made:{n:'torch',many:'torches',cap:3},
   torch:{n:'something burning',many:'burning things',cap:1,verb:'Wave'},
   embers:{n:'bundle of embers',many:'bundles of embers',cap:1,verb:'Blow'}};
-export const HOLD=['bigspear','leister','rod','line','net','fishtrap','tuskspear','bonespear','hardspear','spear','torch','embers','axe','knife','stick','stone','made','firesticks','tinder','kindling','fibre','twigs','bark','log','split','punk','crust','knob','jelly','resin','gum','tallow','grease','oil',...Object.keys(SEEDS),'soakseed','blood','bowl','hide','bighide','rawhide','bigrawhide','cape','cloak','coat','cup','badcup','mask','bone','drum','cord','gorge','hook'];
+export const HOLD=['bigspear','leister','rod','line','net','fishtrap','tuskspear','bonespear','hardspear','spear','torch','embers','axe','knife','stick','stone','made','firesticks','tinder','kindling','fibre','twigs','bark','log','split','punk','crust','knob','jelly','resin','gum','tallow','grease','oil',...Object.keys(SEEDS),'soakseed','blood','bowl','hide','bighide','rawhide','bigrawhide','cape','cloak','coat','cup','badcup','mask','bone','bigbone','drum','cord','gorge','hook'];
 export const some=(k,n)=>n===1?(/^[aeiou]/i.test(THINGS[k].n)?'an ':'a ')+THINGS[k].n:n+' '+THINGS[k].many;
 
 /* ---------------- making things ---------------- */
@@ -80,12 +80,24 @@ export const MAKE=[
   {k:'logpile',n:'Log pile',do:'Set out a place for logs',need:{stick:4},have:{},t:4,how:'knap',put:1,say:'Poles to keep logs off the wet ground. Your logs go here whenever you come by with some.'},
   // meat: how many pieces of raw meat go on it, at the least
   {k:'strips',n:'Dry some meat',do:'Cut the meat thin and lay it out',skill:{keep:1},w:'food',meat:1,dry:1,need:{stick:3},have:{knife:1},t:7,how:'cut',put:1,say:'Thin strips over sticks, where the sun and the wind get at them.'},
-  // things for a home, which only look good: see trophies.js
-  {k:'shelf',n:'Shelf',need:{split:2,stick:4,fibre:2},have:{axe:1},t:9,how:'hit',put:1,say:'Two rough boards on four sticks.'},
+  // things for a home: see home.js
   {k:'seat',n:'Log seat',need:{log:1},have:{axe:1},t:5,how:'hit',put:1,say:'A short length of trunk, cut level.'},
+  {k:'bench',n:'Bench',need:{split:2,stick:4,fibre:2},have:{axe:1},t:9,how:'hit',put:1,say:'Two rough boards on crossed legs, with room for two.'},
+  {k:'chair',n:'Hide chair',need:{stick:6,rawhide:1,fibre:3},have:{},t:11,how:'whittle',put:1,say:'A frame of sticks with a hide slung in it.'},
+  {k:'bonechair',n:'Bone chair',need:{bigbone:4,rawhide:1,fibre:3},have:{},t:11,how:'whittle',put:1,say:'Leg bones and ribs, with a hide slung between them.'},
+  {k:'mat',n:'Woven mat',need:{fibre:8},have:{},t:9,how:'whittle',put:1,say:'Drier than the ground, and softer.'},
   {k:'rug',n:'Hide rug',need:{rawhide:1},have:{},t:2,how:'whittle',put:1,say:'A dried hide, spread on the floor.'},
   {k:'bigrug',n:'Thick hide rug',need:{bigrawhide:1},have:{},t:2,how:'whittle',put:1,say:'A dried hide from something big, spread on the floor.'},
-  {k:'bed',n:'Fern bed',need:{fibre:6},have:{},t:6,how:'whittle',put:1,say:'Fern and soft leaves, heaped up as long as you are.'},
+  {k:'table',n:'Table',need:{split:3,stick:4,fibre:2},have:{axe:1},t:12,how:'hit',put:1,say:'Three rough boards on four legs. Work goes quicker beside it.'},
+  {k:'bonetable',n:'Bone table',need:{bigbone:6,fibre:4},have:{},t:12,how:'whittle',put:1,say:'Flat bones laced together, on legs of long ones. Work goes quicker beside it.'},
+  {k:'stonetable',n:'Stone table',need:{slab:1,stone:4},have:{},t:6,how:'knap',put:1,say:'A long flat stone on two piles of others. Work goes quicker beside it.'},
+  {k:'lamp',n:'Fat lamp',need:{stone:1,fibre:1},have:{flint:1},t:10,how:'knap',put:1,say:'A stone hollowed out to hold fat, with a twist of fibre in it to burn.'},
+  {k:'shelf',n:'Shelf',need:{split:2,stick:4,fibre:2},have:{axe:1},t:9,how:'hit',put:1,say:'Two rough boards on four sticks.'},
+  // to sleep in. BEDS in home.js says which is which
+  {k:'bed',n:'Fern bed',need:{fibre:5},have:{},t:6,how:'whittle',put:1,say:'Fern and soft leaves, heaped up as long as you are.'},
+  {k:'hammock',n:'Hammock',need:{cord:4,log:2},have:{},t:14,how:'whittle',put:1,say:'A net of cord, slung between crossed poles. High and dry, but the cold gets under it.'},
+  {k:'logbed',n:'Log bed',need:{log:2,split:4,fibre:5},have:{axe:1},t:16,how:'hit',put:1,say:'Boards on two logs, off the ground, with fern on top.'},
+  {k:'bonebed',n:'Bone bed',need:{bigbone:6,rawhide:2,fibre:4},have:{},t:16,how:'whittle',put:1,say:'Two hides laced into a frame of big bones.'},
   // fishing. You have to have caught a few by hand or with a spear before any of it comes to mind
   {k:'cord',n:'Cord',do:'Twist some cord',need:{fibre:3},have:{},t:5,how:'whittle',say:'Thin, and stronger than it looks.'},
   {k:'gorge',n:'Bone splinters',do:'Split the bone',skill:{fish:1},makes:3,need:{bone:1},have:{stone:1},t:4,how:'knap',say:'Sharp at both ends.'},
@@ -175,7 +187,10 @@ export const tough=w=>1+.25*over(w)-.2*thin(w),wane=w=>(1+.8*thin(w))/(1+1.5*ove
 // padded: how much longer you take to get cold. stifled: how much faster work wears you out in the heat, heat being 0 to 1. Fat keeps warmth in, which is good at night and bad at noon
 export const padded=w=>1+.5*over(w)-.3*thin(w),stifled=(w,heat)=>1+.4*over(w)*heat;
 // What you carry, in kilos each. Anything not named here is .15, a piece of food .8
-export const KILOS={stick:.6,stone:1.1,flint:.4,fibre:.1,knife:.3,axe:1.4,spear:1.2,hardspear:1.2,bonespear:1.3,tuskspear:1.6,bigspear:4.2,hide:3.5,bighide:8,rawhide:1.3,bigrawhide:3.6,cape:1.6,cloak:3.2,coat:13,bone:.8,tusk:1.5,log:9,slab:24,split:3,rope:1.5,made:.9,torch:.7,red:.7,yellow:.7,grey:.7,white:.7,kindling:.4,twigs:.3,firesticks:.6,nut:.1,bowl:.2,cord:.1,gorge:.02,hook:.02,line:.15,rod:.8,net:.7,fishtrap:1.6,leister:1.3,mask:.5,drum:3.4,cup:.02,badcup:.02};
+// Bones big enough to build with come off animals built heavily enough. from: how long each kind of animal has to be, in metres, before a leg bone is about as long as your arm. Two then, and each: how many more for every metre beyond that. Guesses
+export const BIGBONE={from:{sauro:3.5,saurq:4,rauiq:4,raui:4.2,thero:4.5,dicyno:2.4,phyto:5,aeto:3.5},each:1.2,most:10};
+export const bigBones=(plan,long)=>{const f=BIGBONE.from[plan];return!f||!(long>=f)?0:Math.min(BIGBONE.most,2+Math.floor((long-f)*BIGBONE.each))};
+export const KILOS={stick:.6,stone:1.1,flint:.4,fibre:.1,knife:.3,axe:1.4,spear:1.2,hardspear:1.2,bonespear:1.3,tuskspear:1.6,bigspear:4.2,hide:3.5,bighide:8,rawhide:1.3,bigrawhide:3.6,cape:1.6,cloak:3.2,coat:13,bone:.8,bigbone:3.5,tusk:1.5,log:9,slab:24,split:3,rope:1.5,made:.9,torch:.7,red:.7,yellow:.7,grey:.7,white:.7,kindling:.4,twigs:.3,firesticks:.6,nut:.1,bowl:.2,cord:.1,gorge:.02,hook:.02,line:.15,rod:.8,net:.7,fishtrap:1.6,leister:1.3,mask:.5,drum:3.4,cup:.02,badcup:.02};
 export const laden=(bag,food)=>{let k=food*.8;for(const q in bag)k+=(bag[q]||0)*(KILOS[q]??.15);return k};
 // Strength and fitness have no top level. strain is the one sum behind it all: your weight and your load against your strength, 1 for an ordinary beginner with empty hands. Twice the weight at the same strength is twice the strain
 // bones: how much harder all of that comes down on your legs in a fall
@@ -222,7 +237,8 @@ export const DAY=288,LIGHTNING={first:[1,6],smoulder:5*DAY,again:14*DAY,retry:[1
 // Lying in one mends you faster than standing or sitting about. good: how much faster at best, added to 1. top: how high you lie, in metres. warm: how much of the cold it keeps off
 // The rest is where the bed is and what state you're in: bare is what a bed in the open is worth, and a roof, walls and a fire make it up to 1. settle: seconds until it does its full work
 // mending burns food and dries you out: food and water are how much more, against an ordinary hour of standing about. All guesses
-export const BED={good:[0,1.2,2.2,2.7],top:[0,.16,.36,.39],warm:[0,.15,.3,.5],hides:[{rawhide:2},{bigrawhide:1}],bare:.45,roof:.25,walls:.1,fire:.2,settle:6,food:.7,water:.5,poles:{stick:5,fibre:6},wounds:.35,venom:.2};
+// In order: fern, fern over poles, hides over that, a hammock, a log bed, hides over that, a bone bed
+export const BED={good:[0,1.2,2.2,2.7,2,2.4,3,2.9],top:[0,.16,.36,.39,.56,.56,.6,.42],warm:[0,.15,.3,.5,.05,.35,.55,.5],hides:[{rawhide:2},{bigrawhide:1}],bare:.45,roof:.25,walls:.1,fire:.2,settle:6,food:.7,water:.5,poles:{stick:5,fibre:5},wounds:.35,venom:.2};
 // how many times faster than ordinary rest. g: which bed. Everything else goes from 0 to 1. Never below 1
 export const restful=({g,roof=0,walls=0,fire=0,cold=0,wet=0,fed=1,watered=1})=>1+BED.good[g]*(BED.bare+BED.roof*roof+BED.walls*walls+BED.fire*fire)*(1-.6*Math.min(1,cold))*(1-.4*wet)*(.25+.75*Math.min(fed,watered));
 
@@ -409,7 +425,7 @@ export const roomIn=q=>STASH.holds[q.g]-Object.values(q.bag).reduce((a,n)=>a+n,0
 export const STOKE={secs:1200,most:14,keep:{stick:6,log:4},low:300};
 // Places for stones and logs that you put where you want them (Vin). of: what each is for. most: how many it holds. near: how close you come, in metres, before what you carry goes on it. keep: how many stay on you, as in his kit. The numbers are guesses
 export const HOARD={of:{stonepile:'stone',logpile:'log'},most:300,near:3,keep:{stone:3,log:0}};
-export const STUFF=['stick','log','split','stone','slab','flint','bone','tusk','twigs','bark'];
+export const STUFF=['stick','log','split','stone','slab','flint','bone','bigbone','tusk','twigs','bark'];
 const seedy=k=>k in SEEDS||k==='soakseed';
 const fungal=k=>k==='cup'||k==='badcup';
 export const eats=(food='',p)=>fungal(p.k)||STUFF.includes(p.k)?false:isNut(p)?/seed|anything/.test(food):p.k?seedy(p.k)?/seed|anything/.test(food):/plant|anything/.test(food):isBug(p)?/grub|insect|bug|anything/.test(food):/meat|scrap|anything|carr/.test(food);
@@ -519,7 +535,9 @@ export const drawnBy=(t,hunger,d,fuel,alive)=>!t||d>=1||hunger<DRAWN.hunger?0:DR
    Vin: the menus were too long, and three at a time is good. Things of one sort are folded into one entry, which opens a short list of them. What goes with the thing in your hand stays out of the fold, and so does anything he is about to do himself. Nothing is lost by it: it is all one press further in.
    FOLDS: what the entry says, and what goes in it */
 // The build menu (Vin): everything you could make or put up this minute, as pictures, always in the same place in the round menu. What belongs at a camp comes first, then gear, then odds and ends. names: a word or two under each picture
-export const BUILD='Build or make',BUILDS={order:['walls','fire','heap','bed','basket','stash','shelf','seat','rug','bigrug','stonepile','logpile','strips','rack0','rack1','snare','deadfall0','deadfall1','pit','trench'],last:['split','twigs','kindling','tinder','cord','gorge'],names:{walls:'Walls and floors',heap:'Small fire',rack0:'Dry a hide',rack1:'Dry a thick hide',strips:'Dry meat',coat:'Thick hides',spear:'Sharp spear'}};
+// What furnishes a home has a page of its own in the build menu, or it would crowd out the rest
+export const FURNISH='Furniture',ROOM={beds:['bed','logbed','bonebed','hammock'],items:['seat','bench','chair','bonechair','table','bonetable','stonetable','lamp','mat','rug','bigrug','shelf']};
+export const BUILD='Build or make',BUILDS={order:['walls','fire','heap',...ROOM.beds,'basket','stash',...ROOM.items,'stonepile','logpile','strips','rack0','rack1','snare','deadfall0','deadfall1','pit','trench'],last:['split','twigs','kindling','tinder','cord','gorge'],names:{walls:'Walls and floors',heap:'Small fire',rack0:'Dry a hide',rack1:'Dry a thick hide',strips:'Dry meat',coat:'Thick hides',spear:'Sharp spear'}};
 export const builds=L=>{const at=k=>{const i=BUILDS.order.indexOf(k),j=BUILDS.last.indexOf(k);return i>=0?i:j>=0?200+j:100};return[...L].sort((a,b)=>at(a.k)-at(b.k)).map(r=>({...r,n:BUILDS.names[r.k]||r.n}))};
 export const FOLDS=[[BUILD,o=>o.idea||o.mk],['Add to the fire',o=>/^(Put|Add) .* (on the (fire|embers)|to the cold pile)$/.test(o.n)],['Take some fire',o=>/^(Light (a stick|the (bark|fibre))$|Lay the .* in the embers|Wrap some embers|Char a )/.test(o.n)],['Put something on show',o=>/^Set out /.test(o.n)],['Dance or make music',o=>/^(Dance|Sing$|Knock out)/.test(o.n)]];
 // what is said of one of them inside the list, where the heading has said the rest

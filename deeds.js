@@ -11,7 +11,7 @@ const span=(s,a,b)=>smooth((s-a)/(b-a)),there=s=>(1-cos(2*PI*s))/2,turn=s=>sin(2
 const blow=s=>s<.38?smooth(s/.38):s<.5?1-((s-.38)/.12)**2:0;
 // what is lifted and put down with both hands is held between them
 const BOTH=[[-.09,0,-.02],[0,0,0]],ACROSS=[[.04,.11,-.02],[0,0,PI/2]],DOWN=[[0,-.42,0],[.5,0,0]],SMALL=[[0,.05,-.03],[0,.4,.3]];
-const LONG=['log','stick','split','bigspear','spear','slab'];
+const LONG=['log','bigbone','stick','split','bigspear','spear','slab'];
 
 /* beat: seconds for one go, and it is fitted so that a whole number of them fills the time. Without one it happens once.
    from, till: the part of each go in which the thing in the right hand is there. low, bow: how far somebody crouches and leans over it, which only shows on a friend. rope: a line runs through the hands. fly: what comes flying off as it lands: the sort of bits, where, and when if not at .5. noise: a sound with that. bench: what lies before him to be worked on. hot: what is in his hand glows. say: what they're doing, in words */
@@ -107,7 +107,7 @@ const PAINTY='grind:stone:';
 export const MAKING={knife:'knap:stone:flint',spear:'whittle:knife:stick',bonespear:'whittle:knife:bone>tie:fibre:stick',tuskspear:'whittle:knife:stick>tie:fibre:stick',bigspear:'hew:axe>whittle:knife:stick>tie:fibre:stick',
   rack0:'lay:stick>tie:fibre:stick',rack1:'lay:stick>tie:fibre:stick',cape:'tie:fibre:cape',cloak:'cut:knife:rawhide>tie:fibre:cloak',coat:'cut:knife:bigrawhide>tie:fibre:coat',axe:'knap:stone:stone>tie:fibre:stick',
   fire:'lay:stone>lay:stick',heap:'lay:stick',split:'hew:axe',twigs:'break:stick:stick',firesticks:'whittle:stone:stick',tinder:'twist:fibre:tinder',rope:'twist:fibre:cord',bowl:'break:bark:bark>tie:fibre:bowl',mask:'cut:knife:bark>tie:fibre:mask',
-  drum:'pound:axe:log>tie:fibre:drum',kindling:'whittle:knife:stick',basket:'weave:fibre:basket',stash:'lay:stick',stonepile:'lay:stone',shelf:'lay:stick>tie:fibre:stick',seat:'lay:log',rug:'lay:rawhide',bigrug:'lay:bigrawhide',logpile:'lay:stick',strips:'cut:knife:food0>lay:food0',bed:'lay:fibre',cord:'twist:fibre:cord',gorge:'pound:stone:bone',line:'tie:gorge:cord',
+  drum:'pound:axe:log>tie:fibre:drum',kindling:'whittle:knife:stick',basket:'weave:fibre:basket',stash:'lay:stick',stonepile:'lay:stone',shelf:'lay:stick>tie:fibre:stick',seat:'lay:log',bench:'hew:axe>tie:fibre:stick',chair:'tie:fibre:stick>lay:rawhide',bonechair:'tie:fibre:bigbone>lay:rawhide',mat:'weave:fibre:fibre',table:'hew:axe>lay:split>tie:fibre:stick',bonetable:'lay:bigbone>tie:fibre:bigbone',stonetable:'lay:stone>lay:slab',lamp:'pound:stone:stone',hammock:'weave:cord:cord>tie:cord:log',logbed:'hew:axe>lay:split>lay:fibre',bonebed:'lay:bigbone>tie:fibre:rawhide',rug:'lay:rawhide',bigrug:'lay:bigrawhide',logpile:'lay:stick',strips:'cut:knife:food0>lay:food0',bed:'lay:fibre',cord:'twist:fibre:cord',gorge:'pound:stone:bone',line:'tie:gorge:cord',
   leister:'whittle:knife:gorge>tie:cord:stick',fishtrap:'weave:fibre:fishtrap',rod:'whittle:knife:stick>tie:cord:stick',net:'weave:cord:net',snare:'tie:cord:stick',deadfall0:'whittle:knife:stick>prop:log',deadfall1:'whittle:knife:stick>prop:slab',pit:'dig:stick',trench:'dig:stick',
   green:PAINTY+'fibre',orange:'hold:yellow',bone_black:PAINTY+'bone',crimson:PAINTY+'beetle',plum:PAINTY+'seed'};
 // r: a line of MAKE in rules.js

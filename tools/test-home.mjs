@@ -1,0 +1,21 @@
+// Run with: node tools/test-home.mjs
+// Checks the furniture: that all of it can be made and taken apart again for no more than it cost, that sitting and tables do what they should, that a lamp burns down, and which animals have bones big enough to build with.
+import {readFileSync,writeFileSync,mkdtempSync} from 'node:fs';import {tmpdir} from 'node:os';import {join} from 'node:path';import {pathToFileURL,fileURLToPath} from 'node:url';import assert from 'node:assert/strict';
+const read=f=>readFileSync(fileURLToPath(new URL('../'+f,import.meta.url)),'utf8'),t=mkdtempSync(join(tmpdir(),'home-'));writeFileSync(join(t,'package.json'),'{"type":"module"}');for(const f of['trophies.js','home.js','cast.js','rules.js','grove.js','winter.js'])writeFileSync(join(t,f),read(f));
+const v='?v='+read('trophies.js').match(/\?v=(\d+)/)[1],load=f=>import(pathToFileURL(join(t,f)).href+v),H=await load('home.js'),R=await load('rules.js'),{BIG}=await load('cast.js'),M=1/22;
+const recipe=k=>R.MAKE.find(r=>r.k===k);
+for(const k in H.HOME){const r=recipe(k),F=H.HOME[k];assert(r?.put,k+' can be made');for(const q in F.back)assert(F.back[q]<=(r.need[q]||0),k+' gives back more '+q+' than it took');assert(R.ROOM.items.includes(k),k+' is under Furniture');for(const q in r.need)assert(r.need[q]<=R.THINGS[q].cap,k+' needs more '+q+' than he can carry')}
+for(const k of H.beds){const r=recipe(k),g=H.BEDS[k];assert(r?.put&&g,k);for(const a of['good','top','warm'])assert(R.BED[a][g]>0,k+' '+a);assert(H.BEDSHAPE[g]);for(const q in r.need)assert(r.need[q]<=R.THINGS[q].cap,k+' '+q)}
+assert(recipe('bed').need.fibre<=R.CHORES.carry.fibre,'a fern bed can be made from what he keeps on him');
+// what comes in wood comes in bone
+for(const[w,b]of[['table','bonetable'],['chair','bonechair'],['logbed','bonebed']])assert(recipe(w)&&recipe(b).need.bigbone);
+assert.equal(H.working([]),1);assert.equal(H.working([['table',5]]),1);assert(H.working([['stonetable',1],['table',2]])===.6);assert(H.seated('chair',1)>H.seated('seat',1)&&H.seated('seat',0)>1);assert(H.seated('chair',1)<R.BED.good[1]+1);
+{const big=id=>{const r=BIG.find(r=>r[0]===id);return R.bigBones(r[1],r[2])};assert.equal(big('Coelophysis'),0);assert.equal(big('Morganucodon'),0);assert(big('Plateosaurus')>=6&&big('Placerias')>=2&&big('Camelotia')>big('Plateosaurus'));for(const r of BIG)assert(R.bigBones(r[1],r[2])<=R.BIGBONE.most)}
+// a place with a bench, and a lamp
+{const P=()=>({x:0,y:0,z:0,set(){},setScalar(){}}),e={x:0,y:0,z:.5*M,yaw:0},L=[{k:'bench',x:0,z:0,a:0},{k:'lamp',x:M,z:0,a:0}],bag={tallow:2};let sat=null,crew=[],dark=0,still=1,D={fires:[]};
+  const V=H.living({G:{me:()=>e,crew:()=>crew,sit:(...a)=>sat=a,dark:()=>dark,TIME:{value:0},W:{scale:{x:1}},OFF:{x:0,z:0}},T:{PointLight:class{constructor(){this.position=P()}}},D:()=>D,list:()=>L,lev:()=>0,hide(){},redraw(){},flames(){},wor:{add(){}},opt:(n,f)=>({n,f}),act:(a,b,c,f)=>f(),use:k=>bag[k]--,kit:()=>bag,shared(){},refind(){},save(){},snd(){},stillFor:()=>still,lit:()=>true});
+  const go=n=>{const o=V.options(e).find(o=>o.n===n);assert(o,n+' in '+V.options(e).map(o=>o.n));o.f();return o};
+  go('Sit down');assert(Math.abs(sat[1].z-.38*M)<1e-9,'the near end of the bench');crew=[{st:'sit',x:sat[1].x,z:sat[1].z}];go('Sit down');assert(sat[1].z<0,'a friend has the near end');crew.push({st:'sit',x:sat[1].x,z:sat[1].z});assert(!V.options(e).some(o=>o.n==='Sit down'),'no room');crew=[];e.lie={};assert(!V.options(e).some(o=>o.n==='Sit down'));e.lie=null;
+  assert(!V.options(e).find(o=>o.n==='Put fat in the lamp').auto,'not by day');dark=1;assert(go('Put fat in the lamp').auto);assert.equal(bag.tallow,1);assert(go('Light the lamp').auto&&L[1].b);assert(!V.options(e).some(o=>o.auto),'and then he is done');for(let i=0;i<500;i++)V.step(1,new Map);assert(!L[1].b&&L[1].u===0,'it burns out');
+  const d={k:'lamp',u:1e9,b:1};V.sane(d);assert.equal(d.u,H.LAMP.most);const q={k:'seat',u:3,b:1};V.sane(q);assert(!('u'in q))}
+console.log('Furniture, seats, lamps and big bones are in order');
