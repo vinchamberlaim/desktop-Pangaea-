@@ -1,0 +1,92 @@
+// What makes a home worth living in: things to sit on, tables to work at, beds that are more than a heap of fern, and a lamp that burns fat.
+// Vin: "I don't think I can sit down", "we've got no table", and "everything that's made out of wood you can make out of bone". So most of it comes in wood and in bone, and all of it does something.
+// Furniture is kept in D.finds with the skulls (trophies.js), and beds in D.beds (camp.js).
+const {sin,cos,PI,hypot,min,max,floor}=Math,M=1/22,clamp=(v,a=0,b=1)=>min(b,max(a,v));
+
+/* back: what you get for taking it apart. tops: heights in metres where things can be stood, rows: how far out from the middle each row is, places: where along it.
+   sit: how high you sit, rest: how much faster you mend while you do, added to 1, seats: where along it people sit, faces: 1 if it has a back, so you can only sit one way
+   work: how long making something takes beside it, 1 being no help. big: how much floor it needs, in metres. All the numbers are guesses */
+export const HOME={
+  seat:{n:'log seat',back:{log:1},sit:.42,rest:.25,seats:[0]},
+  bench:{n:'bench',back:{split:2,stick:2},sit:.44,rest:.25,seats:[-.38,.38]},
+  chair:{n:'hide chair',back:{stick:4,rawhide:1},sit:.36,rest:.4,seats:[0],faces:1},
+  bonechair:{n:'bone chair',back:{bigbone:4,rawhide:1},sit:.36,rest:.4,seats:[0],faces:1},
+  mat:{n:'woven mat',back:{fibre:5},sit:.04,rest:.15,seats:[0],flat:1},
+  rug:{n:'hide rug',back:{rawhide:1},sit:.03,rest:.18,seats:[0],flat:1},bigrug:{n:'thick hide rug',back:{bigrawhide:1},sit:.04,rest:.2,seats:[0],flat:1},
+  table:{n:'table',back:{split:3,stick:2},tops:[.72],rows:[-.2,.2],places:[-.5,0,.5],work:.6},
+  bonetable:{n:'bone table',back:{bigbone:6},tops:[.72],rows:[-.17,.17],places:[-.42,0,.42],work:.6},
+  stonetable:{n:'stone table',back:{slab:1,stone:4},tops:[.45],rows:[0],places:[-.4,0,.4],work:.7},
+  shelf:{n:'shelf',back:{stick:3,split:1},tops:[.5,.98],rows:[0],places:[-.42,0,.42]},
+  lamp:{n:'fat lamp',back:{stone:1}}};
+// how close you have to be to a table for it to help, and to a seat to sit down, in metres
+export const REACH={work:2.2,sit:1.9};
+// the best help there is with making things, from [what, how far off in metres]
+export const working=L=>L.reduce((a,[k,d])=>HOME[k]?.work&&d<=REACH.work?min(a,HOME[k].work):a,1);
+// what sitting does for you: how many times faster than standing about you mend. fire: whether you are warm
+export const seated=(k,fire)=>1+(HOME[k]?.rest||0)*(fire?1.2:1);
+/* A hollowed stone with fat in it and a bit of fibre for a wick, as people have really used. fat: seconds a lump of each burns. most: the most it holds. dusk, dawn: how dark it is when he lights it by himself and when he puts it out */
+export const LAMP={fat:{tallow:480,grease:420,oil:360},most:960,dusk:.45,dawn:.15};
+export const beds=['bed','hammock','logbed','bonebed'];
+// the place in BED (rules.js) that each starts at, and the shape for each place
+export const BEDS={bed:1,hammock:4,logbed:5,bonebed:7},BEDSHAPE=['','bed','bed2','bed3','hammock','logbed','logbed2','bonebed'];
+export const bedName=g=>g===4?'hammock':'bed';
+
+/* ---------------- shapes, in metres. Everything faces along x and stands on y 0. Beds lie along z ---------------- */
+export function joinery({T,paint,fuse,lump,rod}){
+  const W='#7a5a3c',D='#5f4631',L='#a07d53',ST='#b39a5a',BONE='#d3c6a4',HIDE='#8d6a48';
+  const cyl=(r,h,c,n=12)=>paint(new T.CylinderGeometry(r,r,h,n),c,.15);
+  // a long bone: a shaft, and two knobs at each end
+  const bone=(l,r)=>fuse([paint(new T.CylinderGeometry(r*.8,r*.8,l*.92,8),BONE,.1),...[1,-1].flatMap(s=>[1,-1].map(q=>paint(new T.SphereGeometry(r*1.25,8,6).scale(1,.9,1).translate(q*r*.8,s*l*.46,0),BONE,.1)))]);
+  const tie=(x,y,z,r=.036)=>paint(new T.TorusGeometry(r,.011,4,8).rotateX(PI/2).translate(x,y,z),ST,.3);
+  const plank=(l,w,y,x=0)=>paint(new T.BoxGeometry(w,.035,l,2,1,8).translate(x,y,0),L,.16);
+  // stretched hide, sagging in the middle by dip. a: tilted about z
+  const skin=(w,l,dip,c=HIDE)=>{const g=new T.BoxGeometry(w,.014,l,8,1,8),p=g.attributes.position;for(let i=0;i<p.count;i++){const u=p.getX(i)/w*2,v=p.getZ(i)/l*2;p.setY(i,p.getY(i)-dip*(1-u*u)*(1-v*v))}g.computeVertexNormals();return paint(g,c,.14)};
+  const legs=(R,h,x,z,r)=>[1,-1].flatMap(s=>[1,-1].flatMap(q=>[R(h,r).translate(s*x,h/2,q*z),tie(s*x,h-.07,q*z,r*1.5)]));
+  const seat_=R=>{const O=[...[1,-1].flatMap(s=>[R(.4,.028).translate(.24,.2,s*.24),R(.95,.028).rotateZ(.17).translate(-.27,.46,s*.24),tie(.24,.37,s*.24),tie(-.2,.37,s*.24)]),...[.24,-.21].map(x=>R(.56,.022).rotateX(PI/2).translate(x,.38,0)),...[1,-1].map(s=>R(.5,.02).rotateZ(PI/2).translate(0,.36,s*.24)),R(.56,.022).rotateX(PI/2).translate(-.345,.88,0),skin(.44,.46,.06).translate(.02,.39,0)];return O};
+  const top=.0175;
+  return{
+    bench:()=>fuse([plank(1.5,.17,.44-top,.09),plank(1.5,.17,.44-top,-.09),...[1,-1].flatMap(s=>[rod(.5,.03,W).rotateZ(.25).translate(-.12,.21,s*.55),rod(.5,.03,W).rotateZ(-.25).translate(.12,.21,s*.55),rod(.4,.026,D).rotateZ(PI/2).translate(0,.39,s*.55),tie(0,.39,s*.55)])]),
+    chair:()=>fuse([...seat_((l,r)=>rod(l,r,W)),skin(.5,.46,.03).rotateZ(PI/2+.17).translate(-.31,.66,0)]),
+    // the back is a row of ribs
+    bonechair:()=>fuse([...seat_(bone),...[-.14,-.07,0,.07,.14].map(z=>bone(.5,.014).rotateZ(.17).translate(-.3,.64,z))]),
+    mat:()=>fuse(Array.from({length:11},(_,i)=>paint(new T.BoxGeometry(.075,.016,1.1,1,1,14).translate(-.4+i*.08,.008+.004*(i%2),0),i%2?'#94803f':ST,.25)).concat([-.56,.56].map(z=>paint(new T.BoxGeometry(.9,.018,.03).translate(0,.01,z),'#7a6a35',.2)))),
+    table:()=>fuse([...[-.25,0,.25].map(x=>plank(1.5,.235,.72-top,x)),...legs((l,r)=>rod(l,r,W),.7,.27,.6,.034),...[1,-1].flatMap(s=>[rod(.68,.026,D).rotateZ(PI/2).translate(0,.66,s*.6),rod(.68,.022,D).rotateZ(PI/2).translate(0,.24,s*.6)]),rod(1.2,.022,D).rotateX(PI/2).translate(0,.24,0)]),
+    // the top is flat bones, such as shoulder blades, laced edge to edge
+    bonetable:()=>fuse([...legs(bone,.68,.23,.5,.038),...[1,-1].map(s=>bone(.6,.026).rotateZ(PI/2).translate(0,.66,s*.5)),...[1,-1].map(s=>bone(1.15,.026).rotateX(PI/2).translate(s*.2,.67,0)),...[-.45,-.15,.15,.45].flatMap((z,i)=>[paint(new T.CylinderGeometry(.33,.3,.022,9).scale(1,1,.5).rotateY(i%2?.12:-.1).translate(0,.709,z),i%2?'#cbbd98':BONE,.1),...[.18,-.18].map(x=>paint(new T.BoxGeometry(.02,.012,.12).translate(x,.722,z+.15),ST,.2))].slice(0,i<3?3:1))]),
+    stonetable:()=>fuse([paint(lump(1,'#857d70',1).scale(.3,.05,.66).translate(0,.4,0),'#857d70',.2),...[1,-1].flatMap(s=>[lump(.17,'#77726a',.75,s+2).translate(.02*s,.1,s*.36),lump(.15,'#8a8378',.75,s+5).translate(-.02*s,.28,s*.36)])]),
+    lamp:()=>fuse([lump(.1,'#6f6a62',.5).translate(0,.035,0),cyl(.062,.012,'#2a2420').translate(0,.079,0),cyl(.052,.008,'#d9c68c').translate(0,.083,0),cyl(.005,.045,'#3b3126',5).rotateZ(-.5).translate(.035,.1,0)]),
+    // two pairs of crossed poles, and a net of cord slung between them
+    hammock:()=>{const O=[];for(const s of[1,-1])for(const q of[1,-1])O.push(rod(1.5,.04,D).rotateX(s*.22).rotateZ(q*.42).translate(-q*.02,.62,s*1.02));O.push(rod(2.2,.032,W).rotateX(PI/2).translate(0,1.2,0));
+      for(let i=0;i<9;i++){const x=(i-4)*.085,n=12;for(let j=0;j<n;j++){const f=j=>{const v=j/n*2-1;return[x*(1-.75*v**4),.5+.62*v*v+x*x*.9*(1-v*v),v*.98]},a=f(j),b=f(j+1),d=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],l=hypot(...d),q=new T.Quaternion().setFromUnitVectors(new T.Vector3(0,1,0),new T.Vector3(...d).divideScalar(l));O.push(paint(new T.CylinderGeometry(.011,.011,l,4).applyMatrix4(new T.Matrix4().makeRotationFromQuaternion(q)).translate((a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2),ST,.25))}}
+      for(let j=1;j<10;j++){const v=j/5-1,w=.34*(1-.75*v**4);O.push(paint(new T.CylinderGeometry(.009,.009,w*2,4).rotateZ(PI/2).translate(0,.52+.62*v*v,v*.98),ST,.25))}return fuse(O)},
+    logbed:()=>{const O=[];for(const s of[1,-1]){O.push(rod(2.05,.085,D).rotateX(PI/2).translate(s*.45,.36,0));for(const q of[1,-1])O.push(rod(q>0?.62:.8,.06,W).translate(s*.45,q>0?.31:.4,-q*.92))}for(let i=0;i<9;i++)O.push(paint(new T.BoxGeometry(.92,.03,.17).translate(0,.43,-.82+i*.205),i%2?L:'#93714a',.16));O.push(rod(.95,.045,W).rotateZ(PI/2).translate(0,.7,.92));return O},
+    bonebed:()=>{const O=[];for(const s of[1,-1]){O.push(bone(1.95,.05).rotateX(PI/2).translate(s*.42,.4,0));for(const q of[1,-1])O.push(bone(q>0?.5:.85,.045).translate(s*.42,q>0?.25:.42,-q*.85),tie(s*.42,.4,-q*.85,.07))}for(const z of[-.85,.85])O.push(bone(.9,.035).rotateZ(PI/2).translate(0,.4,z));for(let i=0;i<5;i++)O.push(bone(.6,.018).rotateZ((i-2)*-.16).translate((i-2)*.15,.72,.86));
+      O.push(skin(.84,1.8,.09,'#7d5c3e').translate(0,.43,0),paint(new T.SphereGeometry(1,14,8,0,2*PI,0,PI/2).scale(.32,.1,.18).translate(0,.4,.62),'#a3835c',.12));return fuse(O)},
+    bigbone:()=>bone(.72,.045)}}
+
+/* ---------------- sitting, and lamps ---------------- */
+// list(): what stands about. Gives the options that are there whichever way you happen to look, as long as you're beside the thing
+export function living({G,T,D,list,lev,hide,redraw,flames,wor,opt,act,use,kit,shared,refind,save,snd,stillFor,lit}){
+  const near=(e,r,ok)=>list().filter(o=>ok(HOME[o.k]||{},o)&&hypot(o.x-e.x,o.z-e.z)<r*M&&Math.abs(lev(o)-e.y)<.8*M).sort((a,b)=>hypot(a.x-e.x,a.z-e.z)-hypot(b.x-e.x,b.z-e.z));
+  // the places to sit on it that nobody is in, nearest first
+  const free=(o,e)=>HOME[o.k].seats.map(u=>({x:o.x+sin(o.a)*u*M,z:o.z+cos(o.a)*u*M})).filter(p=>!G.crew().some(q=>q.st==='sit'&&hypot(q.x-p.x,q.z-p.z)<.3*M)).sort((a,b)=>hypot(a.x-e.x,a.z-e.z)-hypot(b.x-e.x,b.z-e.z));
+  function sit(o){const e=G.me(),p=e&&list().includes(o)&&free(o,e)[0];if(!p)return;const F=HOME[o.k],f=D().fires.filter(f=>hypot(f.x-o.x,f.z-o.z)<4*M).sort((a,b)=>hypot(a.x-o.x,a.z-o.z)-hypot(b.x-o.x,b.z-o.z))[0];
+    // on something with a back you face away from the back, and otherwise the fire if there is one
+    G.sit(o,p,F.sit,F.faces||!f?F.faces?o.a-PI/2:e.yaw:Math.atan2(-(f.x-p.x),-(f.z-p.z)))}
+  const burning=()=>lit()||list().some(o=>{const e=G.me();return o.k==='lamp'&&o.b&&hypot(o.x-e.x,o.z-e.z)<3*M});
+  function lamps(e){const L=[];for(const o of near(e,3,(F,o)=>o.k==='lamp')){const dark=G.dark(),there=()=>list().includes(o),done=()=>{redraw(o);shared();refind();save()},fat=Object.keys(LAMP.fat).find(k=>kit()[k]>0);
+      if(!(o.u>60)&&fat)L.push({...opt('Put fat in the lamp',()=>act('',1.4,'grab:put:'+fat,()=>{if(!there()||!kit()[fat])return;use(fat);o.u=min(LAMP.most,(o.u||0)+LAMP.fat[fat]);done()})),now:dark>LAMP.dusk?1:undefined,auto:dark>LAMP.dusk?1:undefined,low:dark>LAMP.dusk?undefined:1});
+      if(!o.b&&o.u>0&&burning())L.push({...opt('Light the lamp',()=>act('',1.2,'touch:hold:twigs',()=>{if(!there()||!(o.u>0))return;o.b=1;snd('whoosh',.2);done()})),...(dark>LAMP.dusk?{now:1,auto:1}:{low:1})});
+      if(o.b)L.push({...opt('Put the lamp out',()=>act('',.6,'grab:put',()=>{if(!there())return;o.b=0;done()})),low:1,auto:dark<LAMP.dawn?1:undefined})}return L}
+  const lamp=new T.PointLight('#ffb35c',0,1,2);wor.add(lamp);let syncT=0;
+  return{near,sit,seats:e=>near(e,REACH.sit,(F,o)=>F.seats).find(o=>free(o,e).length),
+    options(e){const L=lamps(e);if(!e.lie&&stillFor()>.4){const o=near(e,REACH.sit,F=>F.seats&&!F.flat).concat(near(e,1.2,F=>F.flat)).find(o=>free(o,e).length);if(o)L.push({n:'Sit down',w:'*',f:()=>sit(o)})}return L},
+    // how much quicker making things goes where you are
+    help:e=>working(list().map(o=>[o.k,hypot(o.x-e.x,o.z-e.z)/M])),
+    // how high the seat is that somebody sits on, for drawing them
+    high:(x,z)=>{let b=.42,bd=.8*M;for(const o of list()){const F=HOME[o.k];if(!F?.seats)continue;const d=hypot(o.x-x,o.z-z);if(d<bd){bd=d;b=F.sit}}return b},
+    flame(o,m){if(o.k!=='lamp'||!o.b)return;const f=flames();f.scale.setScalar(.16);f.position.set(.045*M,.1*M,0);m.add(f);m.wick=f},
+    step(dt,live){const e=G.me(),x=e?e.x:G.OFF.x,z=e?e.z:G.OFF.z;let b=null,bd=1;for(const o of list()){if(o.k!=='lamp'||!o.b)continue;o.u=(o.u||0)-dt;if(o.u<=0){o.u=0;o.b=0;redraw(o);shared();continue}const w=live.get(o)?.wick;if(w){w.material.uniforms.on.value=.55;w.material.uniforms.gl.value=.12+.35*G.dark()}const d=hypot(o.x-x,o.z-z);if(d<bd){bd=d;b=o}}
+      if((syncT+=dt)>30){syncT=0;if(b)shared()}
+      if(b){const s=G.W.scale.x;lamp.position.set(b.x,lev(b)+.012,b.z);lamp.distance=.75*s;lamp.intensity=(.0012+.018*G.dark())*(.9+.06*sin(G.TIME.value*7)+.04*sin(G.TIME.value*12.7))*s*s}else lamp.intensity=0},
+    sane(d){if(d.k!=='lamp'){delete d.u;delete d.b;return}d.u=clamp(+d.u||0,0,LAMP.most);d.b=d.b&&d.u>0?1:0}}}
