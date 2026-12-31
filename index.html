@@ -25,7 +25,7 @@ h1{font:700 27px/1.02 Rokkitt,Georgia,serif;margin:0;text-shadow:0 1px 10px #000
 #down,#up,#reset{width:auto;border-radius:23px;display:flex;align-items:center;gap:5px;padding:0 13px 0 10px;font-size:14px;font-weight:700}
 #walk{position:fixed;inset:0;touch-action:none}#stick{position:fixed;width:112px;height:112px;margin:-56px;border-radius:50%;border:2px solid rgba(243,236,220,.35);background:rgba(24,27,22,.18)}#stick b{position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px;border-radius:50%;background:rgba(243,236,220,.45)}
 #vision{position:fixed;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%)}
-#trance{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;opacity:0;transition:opacity 1s}.seek #trance,.sky #trance{display:none}
+#trance,#hark{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;opacity:0;transition:opacity 1s}#hark{transition:opacity .2s;z-index:1}.seek #trance,.sky #trance,.sky #hark{display:none}
 #smoke{position:fixed;inset:0;pointer-events:none;opacity:0;background:radial-gradient(90% 70% at 50% 15%,rgba(122,116,108,.95),rgba(122,116,108,.72))}
 #pieces{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px;max-width:216px;margin-left:auto}#ui .piece{position:relative;width:48px;height:48px;min-height:0;padding:0;border-radius:13px;background:rgba(24,27,22,.62);display:grid;place-items:center}#ui .piece svg{width:30px;height:30px;stroke-width:1.700}#ui .piece[aria-pressed=true]{background:var(--ink);color:#22261f}.piece kbd{position:absolute;right:3px;bottom:2px;font-size:11px;padding:0;background:none;color:inherit;opacity:.7}.building #kit,.building #more{display:none!important}
 #hurt{position:fixed;inset:0;pointer-events:none;opacity:0;background:radial-gradient(70% 70% at 50% 50%,transparent 30%,rgba(120,8,4,.9))}#puff{align-self:center;width:64px;height:5px;border-radius:3px;background:rgba(24,27,22,.55);overflow:hidden}#puff b{display:block;height:100%;background:var(--ink);transform-origin:left}
@@ -116,7 +116,7 @@ body:not(.walk):not(.desk) #top.gone:is(.offer,:has(#bring:not([hidden]))){opaci
 </head><body>
 <div id="load"><span>Laying down the Triassic…</span><i><b></b></i></div>
 <div id="pad" hidden></div>
-<div id="fog"></div><svg id="scr" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"></svg><div id="walk" hidden><i id="stick" hidden><b></b></i></div><div id="skypad" hidden></div><div id="marks" aria-hidden="true" hidden></div><div id="smoke"></div><div id="hurt"></div><canvas id="trance" aria-hidden="true"></canvas><p id="vision" role="status"></p><div id="fever"></div><div id="ui"><div id="top"><h1>Desktop Pangaea</h1><p id="sub">Late Triassic, 215 million years ago</p><button id="invite" hidden>Invite a friend</button><button id="install" hidden>Install</button><button id="bring" hidden>Bring my camp</button></div>
+<div id="fog"></div><svg id="scr" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"></svg><div id="walk" hidden><i id="stick" hidden><b></b></i></div><div id="skypad" hidden></div><div id="marks" aria-hidden="true" hidden></div><div id="smoke"></div><div id="hurt"></div><canvas id="trance" aria-hidden="true"></canvas><canvas id="hark" aria-hidden="true"></canvas><p id="vision" role="status"></p><div id="fever"></div><div id="ui"><div id="top"><h1>Desktop Pangaea</h1><p id="sub">Late Triassic, 215 million years ago</p><button id="invite" hidden>Invite a friend</button><button id="install" hidden>Install</button><button id="bring" hidden>Bring my camp</button></div>
  <canvas id="compass" role="img" aria-label="Compass" hidden></canvas>
  <div id="ringback" hidden></div><button id="fill" aria-label="Fill the whole screen" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 15v5h-5M4 4l6 6M20 20l-6-6"/></svg><span>Full screen</span></button>
  <canvas id="map" width="208" height="208" role="img" aria-label="Map of the whole land. Tap to slide the table there."></canvas>
@@ -140,8 +140,8 @@ body:not(.walk):not(.desk) #top.gone:is(.offer,:has(#bring:not([hidden]))){opaci
 <div id="ask" role="status" hidden></div><div id="crew" class="dlg" role="dialog" aria-modal="true" aria-labelledby="crewT" hidden><h2 id="crewT">Invite a friend</h2><button id="crewX" class="ok">Close</button><div id="crewB" class="panel"></div></div>
 <div id="app" class="dlg" role="dialog" aria-modal="true" aria-labelledby="appT" hidden><h2 id="appT"></h2><button id="appX" class="ok">Close</button><div id="appB" class="panel"></div></div>
 <div id="say" class="dlg" role="dialog" aria-modal="true" hidden><h2></h2><p></p><button class="ok">OK</button><button class="ok alt" id="say2" hidden></button></div>
-<script type="module" src="idea.js?v=1845300000"></script>
-<script type="module" src="app.js?v=1845300000"></script>
-<script type="module" src="aloud.js?v=1845300000"></script>
-<script type="module" src="life.js?v=1845300000"></script>
+<script type="module" src="idea.js?v=1846300000"></script>
+<script type="module" src="app.js?v=1846300000"></script>
+<script type="module" src="aloud.js?v=1846300000"></script>
+<script type="module" src="life.js?v=1846300000"></script>
 </body></html>
