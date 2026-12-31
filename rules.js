@@ -473,7 +473,10 @@ export const drawnBy=(t,hunger,d,fuel,alive)=>!t||d>=1||hunger<DRAWN.hunger?0:DR
 /* ---------------- short lists ----------------
    Vin: the menus were too long, and three at a time is good. Things of one sort are folded into one entry, which opens a short list of them. What goes with the thing in your hand stays out of the fold, and so does anything he is about to do himself. Nothing is lost by it: it is all one press further in.
    FOLDS: what the entry says, and what goes in it */
-export const FOLDS=[['Make something',o=>o.idea||o.mk],['Add to the fire',o=>/^(Put|Add) .* (on the (fire|embers)|to the cold pile)$/.test(o.n)],['Take some fire',o=>/^(Light (a stick|the (bark|fibre))$|Lay the .* in the embers|Wrap some embers|Burn the end of|Char a )/.test(o.n)],['Dance or make music',o=>/^(Dance|Sing$|Knock out)/.test(o.n)]];
+// The build menu (Vin): everything you could make or put up this minute, as pictures, always in the same place in the round menu. What belongs at a camp comes first, then gear, then odds and ends. names: a word or two under each picture
+export const BUILD='Build or make',BUILDS={order:['walls','fire','heap','bed','basket','stash','strips','rack0','rack1','snare','deadfall0','deadfall1','pit'],last:['split','twigs','kindling','tinder','cord','gorge'],names:{walls:'Walls and floors',heap:'Small fire',rack0:'Dry a hide',rack1:'Dry a thick hide',strips:'Dry meat',coat:'Thick hides',spear:'Sharp spear'}};
+export const builds=L=>{const at=k=>{const i=BUILDS.order.indexOf(k),j=BUILDS.last.indexOf(k);return i>=0?i:j>=0?200+j:100};return[...L].sort((a,b)=>at(a.k)-at(b.k)).map(r=>({...r,n:BUILDS.names[r.k]||r.n}))};
+export const FOLDS=[[BUILD,o=>o.idea||o.mk],['Add to the fire',o=>/^(Put|Add) .* (on the (fire|embers)|to the cold pile)$/.test(o.n)],['Take some fire',o=>/^(Light (a stick|the (bark|fibre))$|Lay the .* in the embers|Wrap some embers|Burn the end of|Char a )/.test(o.n)],['Dance or make music',o=>/^(Dance|Sing$|Knock out)/.test(o.n)]];
 // what is said of one of them inside the list, where the heading has said the rest
 export const within=n=>{const t=n.replace(/^(?:Put|Add) (.*) (?:on the (?:fire|embers)|to the cold pile)$/,'$1').replace(/^Make /,'');return t[0].toUpperCase()+t.slice(1)};
 const LOGS=/ (stick|split log|log|handful of twigs) /;
@@ -483,7 +486,7 @@ const best=(o,held)=>o.of?Math.min(...o.of.map(q=>rank(q,held))):rank(o,held);
 // The first few go on the screen. He does one job at a time, so only the next one has a place there, and it always has one. Seeing to a broken leg (first: 2) never gives up its place
 export function front(L,n){const i=L.findIndex(o=>o.auto),top=[],rest=[];L.forEach((o,j)=>(top.length<n-(i>j?1:0)&&(!o.auto||j===i||o.first>1)?top:rest).push(o));return[top,rest]}
 // Longer lists come a page at a time
-export const PAGE=6,page=(L,more)=>L.length<=PAGE?L:[...L.slice(0,PAGE-1),more(L.slice(PAGE-1))];
+export const PAGE=6,page=(L,more,n=PAGE)=>L.length<=n?L:[...L.slice(0,n-1),more(L.slice(n-1))];
 // What you could hold, by sort. Anything not named is for making things with
 export const SORTED=[['Tools and weapons',['bigspear','leister','rod','line','net','fishtrap','tuskspear','bonespear','hardspear','spear','axe','knife','bowl','drum','mask']],['For the fire',['torch','embers','made','firesticks','tinder','kindling','stick','twigs','bark','log','split','punk','crust','knob','jelly','resin','gum','tallow','grease','oil']],['Food and seeds',['food',...Object.keys(SEEDS),'soakseed','cup','badcup']],['Hides and clothes',['hide','bighide','rawhide','bigrawhide','cape','cloak','coat']]],REST='Things to make with';
 export function sorted(L){const G=[...SORTED.map(q=>[q[0],[]]),[REST,[]]];for(const h of L){const i=SORTED.findIndex(q=>q[1].includes(h.k));G[i<0?G.length-1:i][1].push(h)}return G.filter(q=>q[1].length)}

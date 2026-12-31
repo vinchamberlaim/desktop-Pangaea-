@@ -22,4 +22,5 @@ const[top,rest]=R.front(F,3);assert.equal(top.length,3);assert.equal(top.filter(
 assert(R.fold(L,'stick').some(o=>o.n==='Light a stick'),'what goes with the thing in your hand stays out');assert(/log|stick|twigs/.test(F.find(o=>o.n==='Add to the fire').of[0].n));
 let seen=0,l=Array.from({length:23},(_,i)=>i),p=0;while(l){const q=R.page(l,r=>({r}));assert(q.length<=R.PAGE);seen+=q.filter(x=>typeof x==='number').length;l=q.at(-1).r;assert(p++<9)}assert.equal(seen,23);
 const H=R.HOLD.map(k=>({k}));assert(R.sorted(H).length<=5);assert.equal(R.sorted(H).flatMap(q=>q[1]).length,H.length)}
+{const L=R.builds([...R.MAKE.filter(r=>!r.up&&!r.art),{k:'walls',n:''}]);assert.equal(L[0].k,'walls');assert(L.every(r=>r.n&&r.n.length<20),L.filter(r=>!r.n||r.n.length>=20).map(r=>r.n).join());assert(L.findIndex(r=>r.k==='fire')<L.findIndex(r=>r.k==='axe'));const W=read('wheel.js');for(const r of L)if(r.k!=='spear')assert(new RegExp('\\b'+r.k+'\\b').test(W),r.k+' has no picture')}
 console.log('The options come in order');
