@@ -102,14 +102,14 @@ export function maims(G){
   function scoop(){const o=water();if(!o)return null;o.w=max(0,o.w-.4);return o}
   function own(){const d=D(),L=[],e=G.me();if(!e)return L;
     if(paralysed()||lost()>1||!hands()){if(sure)L.push({n:'Yes, start again',nh:1,w:'*',f:()=>G.die('Their story ends here','')},{n:'Not yet',nh:1,w:'*',f:()=>{sure=0}});else L.push({n:'Start again as somebody new',nh:1,w:'-',f:()=>{sure=12}})}
-    if((grounded()||G.crawling())&&callT<=0)L.push({n:'Call out',nh:1,f:()=>{callT=2.5;G.shout()}});
+    if((grounded()||G.crawling())&&callT<=0&&G.crew().length)L.push({n:'Call out to your friends',nh:1,f:()=>{callT=2.5;G.shout()}});
     if(!hands())return L;
     for(const k of open_()){const o=d.limb[k];if(o.b>.1&&F())L.push({n:'Press on it and bind it',w:'*',f:()=>G.act('Holding it shut',4,'whittle',()=>{if(!F())return;G.use('fibre');o.b=0;G.practise('mend',2);G.touch()})});
       if(o.fresh<.5&&F()>=STUMP.fibre&&water())L.push({n:'Clean it and bind it afresh',w:'*',f:()=>G.act('Cleaning it',slow()*1.3,'mud',()=>{if(F()<STUMP.fibre)return;const q=scoop();if(!q)return;G.use('fibre',STUMP.fibre);dress(o,dressing(lv(),1,G.clean(q)),G.clean(q));G.practise('mend',4);G.touch()})});
       if(o.q>.05&&d.bag.knife&&lv()>=SURGERY.at)L.push({n:'Cut away what’s gone bad',w:'knife',f:()=>G.act('Cutting it back',slow(),'cut',()=>{debride(o,lv()*.6);e.hp-=hurts(.1);e.red=1;G.practise('mend',5);if(e.hp<=0)G.die('Died under the knife','');G.touch()})});}
     for(const k of LIMB)if(st(k)===1&&!part(k)&&hands()){const c=d.cuts.find(c=>c.l===k);if(by(3).length&&hold!==k)L.push({n:'Hold out your '+WORD[k]+' to be taken off',w:c?.q>0?'*':'-',f:()=>{hold=k;holdT=60}});
       if(c?.q>0&&d.bag.knife&&F()>=SURGERY.fibre&&lv()>=SURGERY.at)L.push({n:'Take your '+WORD[k]+' off',w:'knife',f:()=>G.act('Cutting',SURGERY.secs*1.4,'cut',()=>{if(F()<SURGERY.fibre||st(k)!==1)return;G.use('fibre',SURGERY.fibre);taken(k,lv(),1);G.practise('mend',12)})})}
-    if(lost()===1&&d.crutch!==1&&(d.bag.stick||0)>=2&&F()>=2)L.push({n:'Tie yourself a crutch',w:'stick',f:()=>G.act('Tying a crutch',8,'whittle',()=>{if((d.bag.stick||0)<2||F()<2)return;G.use('stick',2);G.use('fibre',2);D().crutch=1;G.touch()})});
+    const two=()=>{const K=G.kit?.()||D().bag;return K.stick>=2&&K.fibre>=2};if(lost()===1&&d.crutch!==1&&two())L.push({n:'Tie yourself a crutch',w:'*',first:2,auto:1,down:1,f:()=>G.act('Tying a crutch',8,'whittle',()=>{if(!two())return;G.use('stick',2);G.use('fibre',2);D().crutch=1;G.touch()})});
     if(!lost()&&!d.crutch&&pegs()+weak().length&&d.bag.stick)L.push({n:'Cut a stick to lean on',w:'stick',f:()=>G.act('Trimming a stick',5,'whittle',()=>{if(!D().bag.stick||D().crutch)return;G.use('stick');D().crutch=2;G.touch()})});
     for(const k of['legL','legR'])if(st(k)===3&&!d.limb[k].peg&&d.bag.log&&d.bag.knife&&F()>=3){L.push({n:'Carve a wooden leg',w:'log',f:()=>G.act('Carving a leg',22,'whittle',()=>{if(!D().bag.log||F()<3)return;G.use('log');G.use('fibre',3);D().limb[k].peg=1;G.touch();G.save()})});break}
     return L}
@@ -138,4 +138,4 @@ export function maims(G){
     G.touch()}
   // pulled along by a friend: where to, keeping a body's length behind them
   function pulled(dt,m){if(!towed)return null;const p=towed.p;if((towed.t-=dt)<0||!p.walk||hypot(p.x-m.x,p.z-m.z)>4*M||!(grounded()||G.crawling())){towed=null;return null}const dx=m.x-p.x,dz=m.z-p.z,l=hypot(dx,dz)||1,k=1.3*M/l;return{x:l>1.3*M?p.x+dx*k:m.x,z:l>1.3*M?p.z+dz*k:m.z,yaw:Math.atan2(-dx,-dz)}}
-  return{good,bite,seize,release,closed,step,own,others,aided,pulled,hands,fumble,paralysed,grounded,lame,stride,lose,mangle,bad,stumps:()=>open_().map(k=>D().limb[k]),again(){sent=-1},reset(){tow=towed=null;hold='';sure=0},droop:()=>D().neck===1?.42:0,get towing(){return tow?.n||0},get hold(){return hold}}}
+  return{lost,good,bite,seize,release,closed,step,own,others,aided,pulled,hands,fumble,paralysed,grounded,lame,stride,lose,mangle,bad,stumps:()=>open_().map(k=>D().limb[k]),again(){sent=-1},reset(){tow=towed=null;hold='';sure=0},droop:()=>D().neck===1?.42:0,get towing(){return tow?.n||0},get hold(){return hold}}}
