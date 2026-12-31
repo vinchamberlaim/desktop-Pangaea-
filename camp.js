@@ -1,28 +1,28 @@
 // Living off the land on foot: gathering, making, fire, food, walls and weapons. The numbers are in rules.js; this puts them in the world.
 // life.js calls camp() once with what it needs to know about the world, and then the functions at the bottom.
 import * as T from 'three';
-import {swelter,felt,exposure,soaking,numbing,bitter,NUMB,burning,missing,SMOKE,SNOW,WINTER} from './winter.js?v=1856300000';
-import {skilled,knack,shin,LIMBS,ROPE_AT,TREETOP,BREAK,SPRAIN,THINGS,HOLD,some,MAKE,lacking,HUNGER,STARVE,FOODCAP,BASKETCAP,COOK,BURN,isGrub,critter,isBug,CATCH,CRITTERS,catchOdds,age,fill,risk,stateOf,foodName,pieces,wound,CELL,looseAt,EMBERS,BURNS,FUELS,burnStep,lasts,BANK,bankable,bank,unbank,flame,coalHeat,unlit,HAND,OILS,WICKS,torchOf,fatOf,HARDEN,MUD,daunt,masked,boneYards,YARDR,BONEBACK,PAINTS,LUMP,SKILLS,DAB,level,RUB,rubbing,SOAK,DRY,TEND,LIGHTNING,DAY,CHILL,GREENS,STUFF,HOARD,STOKE,STASH,SPARE,most,foodRoom,roomIn,eats,reach,emberSecs,fungusAt,spotLuck,spotId,GRATE,FLESH,fleshStep,tough as hardy,wane,bones,KILOS,laden,strain,winded,tank,swift,padded,stifled,FELL,fellSecs,BED,restful,LIVES,SOFT,remains} from './rules.js?v=1856300000';
-import {grove,SEEDS,SOAKED,SOAKING,SINK,FEED as RICHER,DIG,GROW,AGAIN,bears,isNut} from './grove.js?v=1856300000';
-import {build,shapes,trunkHold,hearthShape,PIECES,P as PC,strength,COURSES,LAY,HANG,STAKES,HEWN,HEW,LINTEL} from './build.js?v=1856300000';
-import {easel,redraw,swatches,cost,PW,PH} from './paint.js?v=1856300000';
-import {icon,pics} from './wheel.js?v=1856300000';
-import {trance,cupAt,ROUND as RING,round_} from './trance.js?v=1856300000';
-import {music,MUSIC,PLAIN} from './music.js?v=1856300000';
-import {fishing,shapes as tackle,isSpear} from './fishing.js?v=1856300000';
-import {CAVES} from './caves.js?v=1856300000';
-import {THIRST,settling,drying,slowed,germs,ROT,reaches,BOIL,heated,cool as settle,DIRT,WOUND,newWound,HARMS,harmOf,BLEED,bleeding,wash as treat,fester,cleanEnough,worst,VENOM,strength as sting,sicken} from './water.js?v=1856300000';
-import {maims,sound,ways} from './maim.js?v=1856300000';
-import {ails,FELT} from './ails.js?v=1856300000';
-import {remedies,pictureOf,CURES} from './remedy.js?v=1856300000';
-import {HIDE,hideOf,RACK,drying as hang_,stage,WEAR,CLOTHES,BARE,turned,PATCH,SOG,sogging,sheds,wardrobe} from './clothes.js?v=1856300000';
-import {trophies,finery,isPrize,CURIOS,FURNITURE,curioAt,LIMIT,whose} from './trophies.js?v=1856300000';
-import {traps,trapShapes} from './traps.js?v=1856300000';
-import {MOVES,making,raising,read,usual,at,pose} from './deeds.js?v=1856300000';
-import {WADE} from './stalk.js?v=1856300000';
-import {toughness} from './toughness.js?v=1856300000';
-import {rank,OUTDOES,CHORES,TOOLS,DRAWN,temptation,drawnBy,fold,front,SORTED,builds,kitWants,myTurn,both_,sameBag,foodKey,bothFood} from './rules.js?v=1856300000';
-import {HOIST,STRIPS,airing,thinned,PEST,storedSeeds,edible,crawl,found as finds,brought,washedAt} from './rules.js?v=1856300000';
+import {swelter,felt,exposure,soaking,numbing,bitter,NUMB,burning,missing,SMOKE,SNOW,WINTER} from './winter.js?v=1857300000';
+import {skilled,knack,shin,LIMBS,ROPE_AT,TREETOP,BREAK,SPRAIN,THINGS,HOLD,some,MAKE,lacking,HUNGER,STARVE,FOODCAP,BASKETCAP,COOK,BURN,isGrub,critter,isBug,CATCH,CRITTERS,catchOdds,age,fill,risk,stateOf,foodName,pieces,wound,CELL,looseAt,EMBERS,BURNS,FUELS,burnStep,lasts,BANK,bankable,bank,unbank,flame,coalHeat,unlit,HAND,OILS,WICKS,torchOf,fatOf,HARDEN,MUD,daunt,masked,boneYards,YARDR,BONEBACK,PAINTS,LUMP,SKILLS,DAB,level,RUB,rubbing,SOAK,DRY,TEND,LIGHTNING,DAY,CHILL,GREENS,STUFF,HOARD,STOKE,STASH,SPARE,most,foodRoom,roomIn,eats,reach,emberSecs,fungusAt,spotLuck,spotId,GRATE,FLESH,fleshStep,tough as hardy,wane,bones,KILOS,laden,strain,winded,tank,swift,padded,stifled,FELL,fellSecs,BED,restful,LIVES,SOFT,remains} from './rules.js?v=1857300000';
+import {grove,SEEDS,SOAKED,SOAKING,SINK,FEED as RICHER,DIG,GROW,AGAIN,bears,isNut} from './grove.js?v=1857300000';
+import {build,shapes,trunkHold,hearthShape,PIECES,P as PC,strength,COURSES,LAY,HANG,STAKES,HEWN,HEW,LINTEL} from './build.js?v=1857300000';
+import {easel,redraw,swatches,cost,PW,PH} from './paint.js?v=1857300000';
+import {icon,pics} from './wheel.js?v=1857300000';
+import {trance,cupAt,ROUND as RING,round_} from './trance.js?v=1857300000';
+import {music,MUSIC,PLAIN} from './music.js?v=1857300000';
+import {fishing,shapes as tackle,isSpear} from './fishing.js?v=1857300000';
+import {CAVES} from './caves.js?v=1857300000';
+import {THIRST,settling,drying,slowed,germs,ROT,reaches,BOIL,heated,cool as settle,DIRT,WOUND,newWound,HARMS,harmOf,BLEED,bleeding,wash as treat,fester,cleanEnough,worst,VENOM,strength as sting,sicken} from './water.js?v=1857300000';
+import {maims,sound,ways} from './maim.js?v=1857300000';
+import {ails,FELT} from './ails.js?v=1857300000';
+import {remedies,pictureOf,CURES} from './remedy.js?v=1857300000';
+import {HIDE,hideOf,RACK,drying as hang_,stage,WEAR,CLOTHES,BARE,turned,PATCH,SOG,sogging,sheds,wardrobe} from './clothes.js?v=1857300000';
+import {trophies,finery,isPrize,CURIOS,FURNITURE,curioAt,LIMIT,whose} from './trophies.js?v=1857300000';
+import {traps,trapShapes} from './traps.js?v=1857300000';
+import {MOVES,making,raising,read,usual,at,pose} from './deeds.js?v=1857300000';
+import {WADE} from './stalk.js?v=1857300000';
+import {toughness} from './toughness.js?v=1857300000';
+import {rank,OUTDOES,CHORES,TOOLS,DRAWN,temptation,drawnBy,fold,front,SORTED,builds,kitWants,myTurn,both_,sameBag,foodKey,bothFood} from './rules.js?v=1857300000';
+import {HOIST,STRIPS,airing,thinned,PEST,storedSeeds,edible,crawl,found as finds,brought,washedAt} from './rules.js?v=1857300000';
 const {sin,cos,PI,sqrt,hypot,min,max,abs,random,floor,exp}=Math,U=22,M=1/U,clamp=(v,a=0,b=1)=>min(b,max(a,v)),rnd=(a,b)=>a+random()*(b-a),lerp=(a,b,t)=>a+(b-a)*t,$=i=>document.getElementById(i);
 const wrap=a=>Math.atan2(sin(a),cos(a)),el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e};
 // animals keep this far from a fire that is burning well: 7 metres
@@ -1091,7 +1091,9 @@ export function camp(G){
   let aim=0,gait='',gaitT=0,pathT=0,src_='',mix_=1,lastR=[.23,-.6,-.45,-.3,.12,0],lastL=[-.23,-.6,-.45,-.3,-.12,0],fromR=lastR,fromL=lastL,was_=null;const AWAY=[.21,-.62,-.42,-.35,.12,0],AWAY2=[-.21,-.62,-.42,-.35,-.12,0];
   // how big a thing looks in his hand. What nobody could hold up in front of their face is drawn smaller
   const HELD={food:.5,stone:.75,drum:.72,fibre:.4,log:.5,slab:.5,fishtrap:.55,basket:.55,net:.6,cape:.62,tinder:.8,made:.8,kindling:.8,skull:.6},LOOSE=[[0,.05,-.03],[0,.4,.3]],SEAT={fish:[[.02,.03,-.04],[.15,-1.35,1.25]],bark:[[0,.04,-.03],[.2,0,1.2]],cord:[[0,.02,-.02],[.3,0,0]],rope:[[0,.02,-.02],[.3,0,0]]};
-  function fit_(o,k,g){const q=k==='bone'&&g?.[0][1]<-.3?[[-.13,0,0],[.5,0,PI/2]]/* a bone is short, and lies the other way */:g||GRIP[k]||SEAT[k]||LOOSE;o.rotation.set(...q[1]);o.position.set(...q[0]).applyEuler(o.rotation).multiplyScalar(M);o.scale.setScalar(HELD[k]||(/hide$/.test(k)||THINGS[k]?.on?.62:1));return o}
+  function fit_(o,k,g){const q=k==='bone'&&g?.[0][1]<-.3?[[-.13,0,0],[.5,0,PI/2]]/* a bone is short, and lies the other way */:g||GRIP[k]||SEAT[k]||LOOSE;o.rotation.set(...q[1]);o.position.set(...q[0]).applyEuler(o.rotation).multiplyScalar(M);o.scale.setScalar(HELD[k]||(/hide$/.test(k)||THINGS[k]?.on?.62:isPrize(k)?inHand(k):1));if(!g&&k.startsWith('skull_'))o.translateY(-.45*o.scale.y*shape(k).boundingBox.max.y);return o}
+  // a big skull at its own size would fill the screen, so nothing of that sort is longer than this in the hand, in metres
+  const inHand=k=>{const g=shape(k);if(!g.boundingBox)g.computeBoundingBox();const b=g.boundingBox;return min(1,.3*M/max(b.max.x-b.min.x,b.max.y-b.min.y,b.max.z-b.min.z))};
   // what he uses for it if he hasn't the proper thing
   const stand=k=>(k==='axe'||k==='knife')&&!D.bag[k]?'stone':k&&!Object.hasOwn(SHAPE,k)?'':k;
   // what his arms do by themselves as he goes along. own: his own arms already show it, further down, and this is only for friends
