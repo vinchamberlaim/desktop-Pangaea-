@@ -19,9 +19,9 @@ export const FISHING={
   line:{cast:3.2,mean:34,window:4.5,land:.78,size:[.15,.9]},rod:{cast:6.5,mean:22,window:3.8,land:.88,size:[.15,1.4]},
   bait:{bug:1,meat:4},
   // left in the water. every: seconds for each fish, with bait and without. holds: how many
-  trap:{every:[130,420],holds:4,size:[.05,.5]},setline:{every:[110,0],holds:1,size:[.2,1]},wall:{stones:12,odds:.45,holds:3,size:[.05,.7]},
+  trap:{every:[130,420],holds:4,size:[.05,.5]},setline:{every:[110,0],holds:1,size:[.2,1]},wall:{stones:12,odds:.6,holds:3,size:[.05,.7],up:.24}, // up: how high on the beach it can be, as a part of the year's highest tide, for the sea to go over it on most days
   // a pool dug into the bank with a narrow way in, and stakes across the water. Stakes also steer more fish into a basket or a pool close by. steer: how many times as many, near: metres
-  pool:{every:[300,150],odds:.5,holds:4,size:[.05,.8]},weir:{sticks:10,every:[260,0],holds:3,size:[.1,.8],steer:2.2,near:5},
+  pool:{every:[300,150],odds:.5,holds:4,size:[.05,.8],up:.36},weir:{sticks:10,every:[260,0],holds:3,size:[.1,.8],steer:2.2,near:5},
   rob:.035,wreck:.3, // how often something hungry comes for what is in one, each time it's asked, and how often something big breaks it
   empty:500,least:.25, // seconds for a stretch of water to fill up again after you've taken a fish, and how slow it is just after
   most:60};
@@ -105,7 +105,7 @@ export function fishing(G){
      D.traps: k 0 a basket, 1 a line tied to a stone, 2 a curve of stones on the beach, 3 a spear you threw. n: bait left. h: 1 once the tide has been over the stones. food: the fish in it, whole.
      A fish in a basket or behind a wall is alive, so it doesn't go off */
   const TR=()=>D().traps,sort=o=>[F.trap,F.setline,F.wall,F.trap,F.pool,F.weir][o.k],steered=o=>o.k!==5&&TR().some(q=>q.k===5&&hypot(q.x-o.x,q.z-o.z)<F.weir.near*M)?F.weir.steer:1,mouth=o=>[o.x+sin(o.a)*1.4*M,o.z+cos(o.a)*1.4*M];
-  function show(o){G.hide(o);const m=G.show(o,o.k===3?SPEARS[o.s]||'spear':['fishtrap','setline','fishwall','','fishpool','weir'][o.k]);if(o.k===3){m.position.y=ht(o.x,o.z)+.6*M;m.rotation.set(.35,o.a||0,.2);if(o.food.length){const f=new T.Mesh(G.shape('food0'),mat);f.position.y=-.1*M;m.add(f)}}else if(o.food.length&&o.k!==1)for(let i=0;i<min(3,o.food.length);i++){const f=new T.Mesh(G.shape('fish'),mat);f.position.set((i-1)*.16*M,(o.k===2?.06:o.k===4?.13:.16)*M,(o.k===2?.1*i:0)*M);f.rotation.y=i;m.add(f)}return m}
+  function show(o){G.hide(o);const m=G.show(o,o.k===3?SPEARS[o.s]||'spear':['fishtrap','setline','fishwall','','fishpool','weir'][o.k]);if(o.k===3){m.position.y=ht(o.x,o.z)+.6*M;m.rotation.set(.35,o.a||0,.2);if(o.food.length){const f=new T.Mesh(G.shape('fish'),mat);f.position.y=-.1*M;m.add(f)}}else if(o.food.length&&o.k!==1)for(let i=0;i<min(3,o.food.length);i++){const f=new T.Mesh(G.shape('fish'),mat);f.position.set((i-1)*.16*M,(o.k===2?.06:o.k===4?.13:.16)*M,(o.k===2?.1*i:0)*M);f.rotation.y=i;m.add(f)}return m}
   const put=o=>{o.x=+o.x.toFixed(4);o.z=+o.z.toFixed(4);o.food??=[];TR().push(o);show(o);if(TR().length>F.most){const i=TR().findIndex(q=>q!==o&&q.k!==3&&!q.food.length);lift(TR()[max(0,i)])}G.touch();G.save()},lift=o=>{const i=TR().indexOf(o);if(i>=0)TR().splice(i,1);G.hide(o);G.touch()};
   const clear=(x,z,k=0)=>TR().length<F.most&&!TR().some(o=>o.k!==3&&hypot(o.x-x,o.z-z)<((o.k===5)!==(k===5)?1.5:3)*M);
   // the fish out of one: from a trap each is whole, from a spear it's in pieces already
@@ -116,7 +116,7 @@ export function fishing(G){
     for(const o of[...TR()]){if(!G.tends(o.x,o.z))continue;const h=hw(o.x,o.z),sea=salt(o.x,o.z),X=sort(o);
       if(o.k===3){for(const p of o.food)G.age(p,s);continue}
       if(o.k===1)for(const p of o.food)G.age(p,s*.5);else if(o.k!==4&&h>(o.k===2?.004:-.004))for(const p of o.food)G.age(p,s);
-      if(o.k===2||o.k===4&&sea){if(h<-.012){o.h=1;/* what you leave behind the stones may be gone with the next tide */if(o.food.length&&random()<s/90){o.food.shift();show(o);G.touch()}}else if(o.h&&h>(o.k===4?-.002:-.007)){o.h=0;let n=0;while(o.food.length<X.holds&&random()<min(.9,X.odds*(o.n>0?1.5:1))*stockAt(o.x,o.z)){o.food.push(whole(1,X.size));o.n=max(0,(o.n||0)-1);n++}if(n){show(o);G.touch()}}}
+      if(o.k===2||o.k===4&&sea){if(h<(o.k===4?-.006:-.012)){o.h=1;/* what you leave behind the stones may be gone with the next tide */if(o.food.length&&random()<s/90){o.food.shift();show(o);G.touch()}}else if(o.h&&h>(o.k===4?-.002:-.007)){o.h=0;let n=0;while(o.food.length<X.holds&&random()<min(.9,X.odds*(o.n>0?1.5:1))*stockAt(o.x,o.z)){o.food.push(whole(1,X.size));o.n=max(0,(o.n||0)-1);n++}if(n){show(o);G.touch()}}}
       else if((o.k===4?hw(...mouth(o))<-.004:h<-.006)&&!G.iced(...(o.k===4?mouth(o):[o.x,o.z]))&&o.food.length<X.holds){const every=X.every[o.k<4?o.n>0?0:1:o.k===4&&o.n>0?1:0]/steered(o);if(every&&random()<1-exp(-s/every*stockAt(o.x,o.z))){o.food.push(whole(sea,X.size));o.n=max(0,(o.n||0)-1);fished(o.x,o.z);show(o);G.touch()}}
       // Things that live on fish find them. They keep off while you stand there
       if(look&&o.food.length&&!(e&&!e.dead&&hypot(e.x-o.x,e.z-o.z)<4*M))for(const b of G.beasts){if(!b.near||b.dead||b.bad||!G.mine(b)||b.dom!=='amph'&&b.dom!=='land'||b.mine||b.met||b.prey_||b.chaser||b.with||b.pose==='sleep'||b.hunger<.35||b.q[0]?.cur||b.q[0]?.hunt||b.q[0]?.raid||b.q.some(q=>q.robs)||!/fish|meat|anything/.test(G.eatsOf(b))||hypot(b.x-o.x,b.z-o.z)>.9||!b.ok(o.x,o.z)||random()>F.rob*(1+b.hunger))continue;
@@ -139,12 +139,12 @@ export function fishing(G){
     if(wet){const b=ahead(e,F.hand.reach,1.2,F.hand.longest);if(b&&!isSpear(k)&&k!=='net')L.push(act('Grab the fish',k==='torch'?'-':undefined,.4,'grab',()=>snatch(b)));if(k==='stone'&&hw(e.x,e.z)>-.03)L.push(act('Slam the stone down',k,.8,'grab',slam));
       if(!salt(e.x,e.z)&&bankBy(e)&&since(spot('u',e.x,e.z,1.5))>F.under.back)L.push(act('Feel under the bank',undefined,2.2,'grab',feel))}
     if(shelly(e)&&G.still()>.6&&since(spot('s',e.x,e.z,2.5))>F.shells.back)L.push(act('Feel about for shells',undefined,2,'grab',shells));
-    if(k==='stone'&&lv()>0&&salt(e.x,e.z)&&(K.stone||0)>=F.wall.stones&&G.still()>.6){const[x,z]=fwd(e,1.5),h=hw(x,z);if(abs(h)<.03&&G.slope(x,z)<.35&&salt(x,z)&&G.floods(x,z)&&clear(x,z))L.push(act('Pile the stones in a curve',k,10,'mud',()=>{if((G.kit().stone||0)<F.wall.stones||!clear(x,z))return;G.use('stone',F.wall.stones);put({x,z,a:e.yaw,k:2,h:0});G.practise(3)},{txt:'Piling stones'}))}
+    if(k==='stone'&&lv()>0&&salt(e.x,e.z)&&(K.stone||0)>=F.wall.stones&&G.still()>.6){const[x,z]=fwd(e,1.5),h=hw(x,z);if(abs(h)<.03&&G.slope(x,z)<.35&&salt(x,z)&&G.floods(x,z,F.wall.up)&&clear(x,z))L.push(act('Pile the stones in a curve',k,10,'mud',()=>{if((G.kit().stone||0)<F.wall.stones||!clear(x,z))return;G.use('stone',F.wall.stones);put({x,z,a:e.yaw,k:2,h:0});G.practise(3)},{txt:'Piling stones'}))}
     if(k==='stick'&&lv()>0&&G.still()>.6){const p=bank(e);if(p&&clear(...p,4))L.push(act('Dig a pool into the bank',k,14,'mud',()=>{const q=bank(me());if(!q||!clear(...q,4))return;put({x:q[0],z:q[1],a:q[2],k:4,n:0,h:0});G.practise(3)},{txt:'Digging a pool'}));
       if(wet&&!salt(e.x,e.z)&&(K.stick||0)>=F.weir.sticks){const[x,z]=fwd(e,1.4),h=hw(x,z);if(h<-.006&&h>-.05&&!salt(x,z)&&!G.iced(x,z)&&clear(x,z,5))L.push(act('Push stakes in across the water',k,10,'mud',()=>{if((G.kit().stick||0)<F.weir.sticks||!clear(x,z,5))return;G.use('stick',F.weir.sticks);put({x,z,a:e.yaw,k:5});G.practise(3)},{txt:'Pushing stakes in'}))}}
     return L}
   // low, dry ground right beside water, and which way the water is. Looks where you're facing first
-  function bank(e){for(const d of[1.1,.4,1.8]){const[x,z]=fwd(e,d),h=hw(x,z);if(h<.001||h>.035||G.slope(x,z)>.45||!G.inside(x,z))continue;for(let i=0;i<12;i++){const a=e.yaw+PI+(i%2?1:-1)*ceil(i/2)*PI/6;if(hw(x+sin(a)*1.4*M,z+cos(a)*1.4*M)<-.004)return[x,z,+a.toFixed(3)]}}return null}
+  function bank(e){for(const d of[1.1,.4,1.8]){const[x,z]=fwd(e,d),h=hw(x,z);if(h<.001||h>.035||G.slope(x,z)>.45||!G.inside(x,z)||salt(x,z)&&!G.floods(x,z,F.pool.up))continue;for(let i=0;i<12;i++){const a=e.yaw+PI+(i%2?1:-1)*ceil(i/2)*PI/6;if(hw(x+sin(a)*1.4*M,z+cos(a)*1.4*M)<-.004)return[x,z,+a.toFixed(3)]}}return null}
   // the round button, with something to fish with in your hand. True if that was what it did
   function use(k,e){if(cast){pull();return true}if(k==='line'||k==='rod'){throwIn(k);return true}if(k==='net'){scoop(e);return true}return isSpear(k)&&hurl(e,k)}
   function step(dt,e){fish(dt,e);for(const o of[...TR()])if(o.k===3&&hypot(o.x-e.x,o.z-e.z)<1.1*M&&!e.up&&!e.face&&!e.lie){const k=SPEARS[o.s]||'spear';if(o.food.length)empty(o);if(!o.food.length&&G.room(k)){const h=D().held;lift(o);G.give(k);if(!h||h==='food'||isSpear(h))D().held=k;G.touch()}}}
@@ -166,6 +166,6 @@ export const shapes=({T,paint,fuse,rod,lump,wrapOf,GREY,PALE})=>{const CORD='#b3
     // a ring of dug-out earth round still water, with the way in towards z
     fishpool:()=>{const L=[paint(new T.CylinderGeometry(.82,.82,.02,20).translate(0,.1,0),'#2f4a4c',.05),paint(new T.BoxGeometry(.34,.02,.9).translate(0,.09,1.1),'#2f4a4c',.05)];for(let i=0;i<18;i++){const a=.32+i/17*(2*PI-.64);L.push(lump(.24,i%3?'#5d4a35':'#6b563d',.8).rotateY(i*2.1).translate(sin(a)*.95,.06,cos(a)*.95))}for(const s of[-1,1])for(let j=0;j<2;j++)L.push(lump(.15,'#5d4a35',.8).translate(s*.32,.04,1.2+.3*j));return fuse(L)},
     // two arms of stakes that close in on a small pen
-    weir:()=>{const L=[],S=(x,z,i)=>L.push(paint(new T.CylinderGeometry(.018,.026,1.15,5).rotateZ(.09*sin(i*5.1)).rotateX(.09*sin(i*3.3)).translate(x,.45+.05*sin(i*7),z),i%3?'#7a5a3c':'#8a6a48',.2));let n=0;for(const s of[-1,1])for(let i=0;i<9;i++)S(s*(.16+i*.17),.1+i*.1,n++);for(let i=0;i<9;i++){const a=PI*(.62+i/8*.76*1);S(sin(a*2-PI)*.42,-.3+cos(a*2-PI)*-.36,n++)}return fuse(L)},
+    weir:()=>{const L=[],S=(x,z,i)=>L.push(paint(new T.CylinderGeometry(.018,.028,1.7,5).rotateZ(.09*sin(i*5.1)).rotateX(.09*sin(i*3.3)).translate(x,.72+.06*sin(i*7),z),i%3?'#7a5a3c':'#8a6a48',.2));let n=0;for(const s of[-1,1])for(let i=0;i<9;i++)S(s*(.16+i*.17),.1+i*.1,n++);for(let i=0;i<9;i++){const a=PI*(.62+i/8*.76*1);S(sin(a*2-PI)*.42,-.3+cos(a*2-PI)*-.36,n++)}return fuse(L)},
     fish:()=>fuse([paint(new T.SphereGeometry(.12,10,7).scale(1,.42,.25),'#8c979c',.1),paint(new T.ConeGeometry(.05,.09,4).scale(1,1,.25).rotateZ(-PI/2).translate(-.14,0,0),'#6f7b80',.1)]),
     float:()=>paint(new T.CapsuleGeometry(.016,.09,3,7).rotateZ(.35),'#e0cfa0',.1)}};
