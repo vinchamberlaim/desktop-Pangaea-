@@ -18,6 +18,7 @@ Object.assign(I,{p_base:'M3 11l9-4 9 4-9 4zM3 11v5M21 11v5M12 15v5M3 13.500l9 4 
 I.bowl='M3 10h18c0 5-3.500 9-9 9s-9-4-9-9zM7 6.500c1.500-1.500 3 1.500 4.500 0s3 1.500 4.500 0';
 I.cup=I.badcup='M4 9c0-2 16-2 16 0 0 5-3 7-6 8v4h-4v-4c-3-1-6-3-6-8zM4 9c0 2 16 2 16 0';
 I.mask='M5 4c4-2 10-2 14 0 1 8-2 15-7 17-5-2-8-9-7-17zM8 9.500l3 1M16 9.500l-3 1M12 10v4M9 16.500h6M9 3L8 0M12 2.500V0M15 3l1-3';
+I.ear='M7 10a5.500 5.500 0 0 1 11 0c0 4-3.500 4.500-4 8a3 3 0 0 1-5.500 1M10 10a2.500 2.500 0 0 1 5 0c0 1.800-2 2-2 4';
 I.dance='M12 2.500a2 2 0 1 0 .1 0M12 7l1 7M12 8.500L7 8 5 3M12 8.500l5-1 2-5M13 14l-4 3 1 4M13 14l4 2 3-1';
 I.split='M4 8h11l4 3v6H4zM4 8l4 3h11M8 11v6';I.gum=I.resin;I.grease=I.oil=I.tallow;
 export const pics=I;
@@ -25,22 +26,24 @@ export const icon=k=>{const s=document.createElementNS(NS,'svg'),p=document.crea
 // how long a press is a hold, and how far to slide before it points at something, in pixels
 const HOLD=240,FAR=30;
 
-export function wheel({me,camp,stance}){
-  const B=$('held'),R=$('ring'),btn=(k,n,f,sub)=>({k,n,f,sub});let open=null,on=-1,press=null,skip=0;
+export function wheel({me,camp,stance,ears}){
+  const B=$('held'),R=$('ring'),btn=(k,n,f,sub,c)=>({k,n,f,sub,c});let open=null,on=-1,press=null,skip=0;
+  // listening for one sort of creature. The colour is the one its sounds show in
+  const listening=()=>[...(ears.want?[btn('ear','Stop listening',()=>ears.stop())]:[]),btn('ear','Listen to everything',()=>ears.start('all')),...Object.entries(ears.sorts).map(([k,o])=>btn('ear',o.n,()=>ears.start(k),0,o.c)),btn('loud',me().st==='loud'?'Calm down':'Be loud',()=>stance(me().st==='loud'?'walk':'loud'))];
   const things=()=>[btn('hand','Empty hands',()=>camp().takeUp('')),...camp().holds().map(h=>btn(h.k,h.n,()=>camp().takeUp(h.k)))];
   // eight places, always in the same spot so that your thumb can learn them. null leaves a gap. The first is straight up, then clockwise
   const spots=()=>{const st=me().lie||['limp','held'].includes(me().st)?'crawl':me().st,more=camp().acts;return[
     more.length?btn('here','Do here',0,()=>camp().acts.map((o,i)=>btn('hand',o.n,()=>camp().pick(o.n)))):null,
     camp().holds().length?btn(camp().data.held||'hand','Hold',0,things):null,
     btn('bag','Bag',()=>$('pack').click()),
-    st==='crawl'?null:btn('loud',st==='loud'?'Calm down':'Be loud',()=>stance(st==='loud'?'walk':'loud')),
+    st==='crawl'?null:btn('ear','Listen, or be loud',0,listening),
     btn('menu','Menu',()=>$('menu').click()),
     btn('exit','Exit',()=>$('up').click()),
     $('sky')&&!$('sky').hidden?btn('sky','Look from above',()=>$('sky').click()):null,
     st==='crawl'?null:btn('sneak',st==='sneak'?'Stand up':'Sneak',()=>stance(st==='sneak'?'walk':'sneak'))]};
   function point(i){if(i===on)return;on=i;[...R.children].forEach(b=>b.classList.toggle('on',+b.dataset.i===i));if(i>=0)try{navigator.vibrate?.(8)}catch{}}
   function draw(L,list){open=L;on=-1;R.className=list?'list':'';
-    R.replaceChildren(...L.map((o,i)=>{if(!o)return'';const b=document.createElement('button'),s=document.createElement('span');b.dataset.i=i;s.textContent=o.n;if(!list||o.k!=='hand'||L.some(q=>q&&q.k!=='hand'))b.append(icon(o.k));b.append(s);if(!list){const a=i/L.length*2*PI;b.style.left=50+42*sin(a)+'%';b.style.top=50-42*cos(a)+'%'}b.onclick=()=>choose(i);return b}).filter(Boolean));
+    R.replaceChildren(...L.map((o,i)=>{if(!o)return'';const b=document.createElement('button'),s=document.createElement('span');b.dataset.i=i;s.textContent=o.n;if(!list||o.k!=='hand'||L.some(q=>q&&q.k!=='hand')){const q=icon(o.k);if(o.c)q.style.color=o.c;b.append(q)}b.append(s);if(!list){const a=i/L.length*2*PI;b.style.left=50+42*sin(a)+'%';b.style.top=50-42*cos(a)+'%'}b.onclick=()=>choose(i);return b}).filter(Boolean));
     R.hidden=$('ringback').hidden=false;document.body.classList.add('ring');B.setAttribute('aria-expanded','true')}
   function shut(){if(!open)return;open=null;on=-1;R.hidden=$('ringback').hidden=true;document.body.classList.remove('ring');B.setAttribute('aria-expanded','false')}
   function choose(i){const o=open?.[i];if(!o)return shut();if(o.sub){const L=o.sub();if(!L.length)return shut();return draw(L,true)}shut();o.f()}
