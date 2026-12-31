@@ -2,8 +2,8 @@
 // Nothing in here draws anything, so it can be run and changed on its own. Distances are in the game's units (1 unit = 22 m), times in seconds.
 // A day in this world is about 288 seconds.
 
-import {SEEDS,isNut,kernelOf} from './grove.js?v=1866300000';
-import {SMOKE} from './winter.js?v=1866300000';
+import {SEEDS,isNut,kernelOf} from './grove.js?v=1867300000';
+import {SMOKE} from './winter.js?v=1867300000';
 /* ---------------- things ---------------- */
 // cap: the most you can carry. reach in metres. power: hit points a good hit takes off (a person has 100). point: the toughest hide it gets through (see toughness.js)
 export const THINGS={
@@ -40,13 +40,14 @@ export const THINGS={
   cord:{n:'length of cord',many:'lengths of cord',cap:6},gorge:{n:'bone splinter',many:'bone splinters',cap:6},hook:{n:'bone hook',many:'bone hooks',cap:2},
   line:{n:'fishing line',many:'fishing lines',cap:1,verb:'Throw in'},rod:{n:'fishing rod',many:'fishing rods',cap:1,verb:'Throw in'},net:{n:'hand net',many:'hand nets',cap:1,verb:'Scoop'},fishtrap:{n:'fish trap',many:'fish traps',cap:2},
   leister:{n:'pronged spear',many:'pronged spears',cap:1,reach:2.6,power:23,point:2,verb:'Stab'},
+  harpoon:{n:'harpoon',many:'harpoons',cap:1,reach:2.5,power:46,point:3,slow:1,verb:'Throw'},castnet:{n:'throwing net',many:'throwing nets',cap:1,verb:'Throw'},gillnet:{n:'standing net',many:'standing nets',cap:1},noose:{n:'loop on a stick',many:'loops on sticks',cap:1,verb:'Slip over'},lure:{n:'carved lure',many:'carved lures',cap:1,verb:'Throw in'},
   drum:{n:'drum',many:'drums',cap:1,verb:'Hit'},
   rope:{n:'rope',many:'ropes',cap:1},
   bowl:{n:'bark bowl',many:'bark bowls',cap:1,verb:'Drink'},
   made:{n:'torch',many:'torches',cap:3},
   torch:{n:'something burning',many:'burning things',cap:1,verb:'Wave'},
   embers:{n:'bundle of embers',many:'bundles of embers',cap:1,verb:'Blow'}};
-export const HOLD=['bigspear','leister','rod','line','net','fishtrap','tuskspear','bonespear','hardspear','spear','torch','embers','axe','knife','stick','stone','made','firesticks','tinder','kindling','fibre','twigs','bark','log','split','punk','crust','knob','jelly','resin','gum','tallow','grease','oil',...Object.keys(SEEDS),'soakseed','blood','bowl','hide','bighide','rawhide','bigrawhide','cape','cloak','coat','cup','badcup','mask','bone','drum','cord','gorge','hook','sinew','shirt','plated','leggings','shoes','hood','toothband','skullhat','clawneck','beadneck'];
+export const HOLD=['bigspear','harpoon','leister','rod','line','lure','net','castnet','gillnet','noose','fishtrap','tuskspear','bonespear','hardspear','spear','torch','embers','axe','knife','stick','stone','made','firesticks','tinder','kindling','fibre','twigs','bark','log','split','punk','crust','knob','jelly','resin','gum','tallow','grease','oil',...Object.keys(SEEDS),'soakseed','blood','bowl','hide','bighide','rawhide','bigrawhide','cape','cloak','coat','cup','badcup','mask','bone','drum','cord','gorge','hook','sinew','shirt','plated','leggings','shoes','hood','toothband','skullhat','clawneck','beadneck'];
 export const some=(k,n)=>n===1?(THINGS[k].pl?'':/^[aeiou]/i.test(THINGS[k].n)?'an ':'a ')+THINGS[k].n:n+' '+THINGS[k].many;
 
 /* ---------------- making things ---------------- */
@@ -109,13 +110,18 @@ export const MAKE=[
   {k:'fishtrap',n:'Fish trap',do:'Weave a fish trap',skill:{fish:1},need:{stick:3,fibre:6},have:{},t:9,how:'whittle',say:'Easy to swim into, and hard to find the way out of.'},
   {k:'rod',n:'Fishing rod',do:'Make a fishing rod',skill:{fish:2},need:{stick:1,line:1},have:{},t:6,how:'whittle',say:'Reaches out to deeper water.'},
   {k:'net',n:'Hand net',do:'Knot a hand net',skill:{fish:2},need:{cord:4,stick:1},have:{},t:16,how:'whittle',say:'Hung on a bent stick.'},
+  {k:'noose',n:'Loop on a stick',do:'Tie a loop to a stick',skill:{fish:1},need:{stick:1,cord:1},have:{},t:5,how:'whittle',say:'For something big that is lying still.'},
+  {k:'lure',n:'Carved lure',do:'Carve a lure',skill:{fish:2},need:{bone:1,gorge:1},have:{knife:1},t:8,how:'whittle',say:'From a little way off it could be a small fish.'},
+  {k:'gillnet',n:'Standing net',do:'Knot a standing net',skill:{fish:2},need:{cord:5},have:{},t:18,how:'whittle',say:'Long, thin, and hard to see under the water.'},
+  {k:'castnet',n:'Throwing net',do:'Knot a throwing net',skill:{fish:2},need:{cord:6,stone:5},have:{},t:20,how:'whittle',say:'Round, with stones tied about the edge.'},
+  {k:'harpoon',n:'Harpoon',do:'Make a harpoon',skill:{fish:3},need:{stick:1,tusk:2,cord:4},have:{knife:1},t:18,how:'whittle',say:'A barbed tusk on a long line. For the big ones.'},
   // Better gear, a part at a time. up: which part, to: which step it gets to, for: what you need to have one of. fits() in fishing.js says which is next, and he sees to these himself at camp. Hooks come first, best first
   ...[['hook',3,'Carve a tusk hook',3,{tusk:1},{knife:1},9],['hook',2,'Carve a barbed hook',2,{bone:2},{knife:1},8],['hook',1,'Tie the bone hook on',1,{hook:1},{},3],['hook',1,'Carve a bone hook',2,{bone:1},{knife:1},8],['hook',0,'Tie a new splinter on',1,{gorge:1},{},3],
     ['float',1,'Tie on a bark float',1,{bark:1,fibre:1},{},4],['weight',1,'Tie on a weight',1,{stone:1,fibre:1},{},4],['cord',1,'Plait the line double',2,{cord:2},{},8],['rod',1,'Bind the rod with cord',2,{cord:1},{},6],
     ['prong',1,'Cut barbed prongs',2,{gorge:1},{knife:1},6],['trap',1,'Weave a tighter trap',2,{stick:1,fibre:4},{},8],['net',1,'Knot a finer net',2,{cord:2},{},10],
     ['float',2,'Carve a better float',2,{stick:1,resin:1},{knife:1},7],['weight',2,'Bake a clay weight',2,{grey:1},{},9],['cord',2,'Wax the line',3,{tallow:1,resin:1},{},7],['rod',2,'Fit a springier rod',3,{stick:2,cord:1},{knife:1},9],
-    ['prong',2,'Tie on more prongs',3,{gorge:2,cord:1},{},7],['trap',2,'Bind the trap tighter',3,{stick:2,cord:2},{},8],['net',2,'Widen the net',3,{stick:1,cord:3},{},12]]
-    .map(([up,to,n,fish,need,have,t])=>({k:up+to,n,do:n,txt:'Mending your gear',up,to,for:{hook:['line','rod'],float:['line','rod'],weight:['line','rod'],cord:['line','rod'],rod:['rod'],net:['net'],trap:['fishtrap'],prong:['leister']}[up],skill:{fish},need,have,t,how:'whittle',...(need.grey?{fire:1}:{})})),
+    ['prong',2,'Tie on more prongs',3,{gorge:2,cord:1},{},7],['trap',2,'Bind the trap tighter',3,{stick:2,cord:2},{},8],['net',2,'Widen the net',3,{stick:1,cord:3},{},12],['buoy',1,'Tie bark floats to the line',3,{bark:3,cord:1},{},8],['buoy',2,'Blow up a hide for a float',3,{rawhide:1,cord:1,resin:1},{},12]]
+    .map(([up,to,n,fish,need,have,t])=>({k:up+to,n,do:n,txt:'Mending your gear',up,to,for:{hook:['line','rod'],float:['line','rod'],weight:['line','rod'],cord:['line','rod'],rod:['rod'],net:['net'],trap:['fishtrap'],prong:['leister'],buoy:['harpoon']}[up],skill:{fish},need,have,t,how:'whittle',...(need.grey?{fire:1}:{})})),
   // skill is empty as it can come from fishing or from hunting: fit() in fishing.js says when
   {k:'barb1',n:'Cut a barbed point',do:'Cut a barbed point',txt:'Mending your gear',up:'barb',to:1,for:['bonespear','tuskspear'],skill:{},need:{fibre:1},have:{knife:1},t:7,how:'whittle'},
   // traps: see traps.js
@@ -197,7 +203,7 @@ export const tough=w=>1+.25*over(w)-.2*thin(w),wane=w=>(1+.8*thin(w))/(1+1.5*ove
 // padded: how much longer you take to get cold. stifled: how much faster work wears you out in the heat, heat being 0 to 1. Fat keeps warmth in, which is good at night and bad at noon
 export const padded=w=>1+.5*over(w)-.3*thin(w),stifled=(w,heat)=>1+.4*over(w)*heat;
 // What you carry, in kilos each. Anything not named here is .15, a piece of food .8
-export const KILOS={stick:.6,stone:1.1,flint:.4,fibre:.1,knife:.3,axe:1.4,spear:1.2,hardspear:1.2,bonespear:1.3,tuskspear:1.6,bigspear:4.2,hide:3.5,bighide:8,rawhide:1.3,bigrawhide:3.6,cape:1.6,cloak:3.2,coat:13,sinew:.05,needle:.02,shirt:4,plated:19,leggings:2.6,shoes:.9,hood:1,toothband:.4,skullhat:1.6,clawneck:.3,beadneck:.2,bone:.8,tusk:1.5,log:9,slab:24,split:3,rope:1.5,made:.9,torch:.7,red:.7,yellow:.7,grey:.7,white:.7,kindling:.4,twigs:.3,firesticks:.6,nut:.1,bowl:.2,cord:.1,gorge:.02,hook:.02,line:.15,rod:.8,net:.7,fishtrap:1.6,leister:1.3,mask:.5,drum:3.4,cup:.02,badcup:.02};
+export const KILOS={stick:.6,stone:1.1,flint:.4,fibre:.1,knife:.3,axe:1.4,spear:1.2,hardspear:1.2,bonespear:1.3,tuskspear:1.6,bigspear:4.2,hide:3.5,bighide:8,rawhide:1.3,bigrawhide:3.6,cape:1.6,cloak:3.2,coat:13,sinew:.05,needle:.02,shirt:4,plated:19,leggings:2.6,shoes:.9,hood:1,toothband:.4,skullhat:1.6,clawneck:.3,beadneck:.2,bone:.8,tusk:1.5,log:9,slab:24,split:3,rope:1.5,made:.9,torch:.7,red:.7,yellow:.7,grey:.7,white:.7,kindling:.4,twigs:.3,firesticks:.6,nut:.1,bowl:.2,cord:.1,gorge:.02,hook:.02,line:.15,rod:.8,net:.7,harpoon:2.4,castnet:2.6,gillnet:1.8,noose:.6,lure:.05,fishtrap:1.6,leister:1.3,mask:.5,drum:3.4,cup:.02,badcup:.02};
 export const laden=(bag,food)=>{let k=food*.8;for(const q in bag)k+=(bag[q]||0)*(KILOS[q]??.15);return k};
 // Strength and fitness have no top level. strain is the one sum behind it all: your weight and your load against your strength, 1 for an ordinary beginner with empty hands. Twice the weight at the same strength is twice the strain
 // bones: how much harder all of that comes down on your legs in a fall
@@ -412,9 +418,9 @@ export const foodName=p=>isNut(p)?'Roasted '+THINGS[p.from].n:isGrub(p)?['Grubs'
 export const GREENS=[...Object.keys(SEEDS),'soakseed','shoot','fibre','cup','badcup'];
 // a stash. It is a basket with a g: 1 is a frame of sticks, 2 a hole in the ground under a big stone. holds: how many things, and food: how many pieces of food besides. dig: what it takes to make the one into the other, out of your bag or the stash itself. The numbers are guesses
 // toHand: what stays on you when you put everything in
-export const STASH={holds:[0,400,1500],food:[0,60,150],dig:{stone:10,stick:2},secs:24,toHand:['knife','axe','spear','hardspear','bonespear','tuskspear','bigspear','leister','rod','line','net','torch','embers','bowl','rope','firesticks','made','mask','drum','needle','cape','cloak','coat','shirt','plated','leggings','shoes','hood','toothband','skullhat','clawneck','beadneck']};
+export const STASH={holds:[0,400,1500],food:[0,60,150],dig:{stone:10,stick:2},secs:24,toHand:['knife','axe','spear','hardspear','bonespear','tuskspear','bigspear','leister','harpoon','rod','line','lure','net','castnet','gillnet','noose','torch','embers','bowl','rope','firesticks','made','mask','drum','needle','cape','cloak','coat','shirt','plated','leggings','shoes','hood','toothband','skullhat','clawneck','beadneck']};
 // Tools and clothes: you make one of each, but can pick up spares, off a body for one. In the stash the spares go in and one stays on you
-export const SPARE={knife:3,axe:3,spear:5,hardspear:5,bonespear:3,tuskspear:3,bigspear:2,leister:3,rod:2,line:3,net:2,firesticks:2,rope:3,bowl:2,mask:2,drum:2,cape:2,cloak:2,coat:2,shirt:2,plated:2,leggings:2,shoes:2,hood:2,toothband:2,skullhat:2,clawneck:2,beadneck:2};
+export const SPARE={knife:3,axe:3,spear:5,hardspear:5,bonespear:3,tuskspear:3,bigspear:2,leister:3,harpoon:2,castnet:2,gillnet:3,noose:2,lure:3,rod:2,line:3,net:2,firesticks:2,rope:3,bowl:2,mask:2,drum:2,cape:2,cloak:2,coat:2,shirt:2,plated:2,leggings:2,shoes:2,hood:2,toothband:2,skullhat:2,clawneck:2,beadneck:2};
 export const most=k=>SPARE[k]||THINGS[k].cap;
 // Spears are the one thing he carries spares of (Vin: at least five), so that a throw that misses doesn't leave him without. of: the ones that are thrown, best first: plain wood. Those with a point of bone or tusk lashed on, the heavy one and the pronged one stay in his hands (Vin: some are for throwing and some aren't, and the bone one isn't), and he has one of each
 export const ARMS={most:5,of:['hardspear','spear']};
@@ -510,7 +516,7 @@ export const heave=(kg,jaw,head,you)=>kg>=you*GRAB.kg&&jaw>=GRAB.jaw&&head>=GRAB
 export const rank=(o,held)=>o.first?-1-o.first:o.top?-1:o.now?-.5:o.low?4:o.idea?3:o.w==='*'||o.w&&o.w===held?0:o.w?2:1;
 // Things there is no call to make when you have, or have beside you, one of these: the same or better at the same job
 const SPEARS=['spear','hardspear','bonespear','tuskspear','bigspear'];
-export const OUTDOES={...Object.fromEntries(SPEARS.map((k,i)=>[k,SPEARS.slice(i)])),mask:['mask'],line:['line'],rod:['rod'],leister:['leister'],net:['net']};
+export const OUTDOES={...Object.fromEntries(SPEARS.map((k,i)=>[k,SPEARS.slice(i)])),mask:['mask'],line:['line'],rod:['rod'],leister:['leister'],net:['net'],harpoon:['harpoon'],castnet:['castnet'],noose:['noose'],lure:['lure']};
 // Camp jobs he does without being told. camp, near: how close a live fire has to be, and how far off he'll see to things, in metres. tidy: the same for clearing up meat. laid: seconds he leaves be what was only just put down. wait: seconds you've stood still with your hands off before he starts. soon: the same at a carcass. next: between one job and the next. eat, starving: how empty he is when he eats, and when eating comes before all else. cooks: pieces he has done, or on the fire, before he dries the rest, if there is a frame to dry it on. keeps: how many he holds on to when he puts food by. low: how long a fire has left, in seconds, when he'll burn the last of the wood on it. swift: he stops loading himself up when it would cut his pace to this much
 // splits: how many split logs he keeps ready. carry: his kit, besides one of each tool (kitTools), which stays on him and is topped up from the stash: enough for a splint, a bandage and a fire. again: seconds before he looks to his kit again. scoop: how many of each he picks up by himself as he walks by, so that he always has some and is never weighed down. arm: how far he reaches for them, in metres
 // Vin's rule: he does more or less everything himself, unless it uses up a lot or it is part of the game to do it: finding things out, going places, hunting, painting, what to build and where, and anything that can't be undone. So a new option gets self() in camp.js unless it is one of those.
@@ -559,7 +565,7 @@ export function front(L,n){const i=L.findIndex(o=>o.auto),top=[],rest=[];L.forEa
 // Longer lists come a page at a time
 export const PAGE=6,page=(L,more,n=PAGE)=>L.length<=n?L:[...L.slice(0,n-1),more(L.slice(n-1))];
 // What you could hold, by sort. Anything not named is for making things with
-export const SORTED=[['Tools and weapons',['bigspear','leister','rod','line','net','fishtrap','tuskspear','bonespear','hardspear','spear','axe','knife','bowl','drum','mask']],['For the fire',['torch','embers','made','firesticks','tinder','kindling','stick','twigs','bark','log','split','punk','crust','knob','jelly','resin','gum','tallow','grease','oil']],['Food and seeds',['food',...Object.keys(SEEDS),'soakseed','cup','badcup']],['Hides and clothes',['hide','bighide','rawhide','bigrawhide','cape','cloak','coat','shirt','plated','leggings','shoes','hood','toothband','skullhat','clawneck','beadneck']]],REST='Things to make with';
+export const SORTED=[['Tools and weapons',['bigspear','harpoon','leister','rod','line','lure','net','castnet','gillnet','noose','fishtrap','tuskspear','bonespear','hardspear','spear','axe','knife','bowl','drum','mask']],['For the fire',['torch','embers','made','firesticks','tinder','kindling','stick','twigs','bark','log','split','punk','crust','knob','jelly','resin','gum','tallow','grease','oil']],['Food and seeds',['food',...Object.keys(SEEDS),'soakseed','cup','badcup']],['Hides and clothes',['hide','bighide','rawhide','bigrawhide','cape','cloak','coat','shirt','plated','leggings','shoes','hood','toothband','skullhat','clawneck','beadneck']]],REST='Things to make with';
 export function sorted(L){const G=[...SORTED.map(q=>[q[0],[]]),[REST,[]]];for(const h of L){const i=SORTED.findIndex(q=>q[1].includes(h.k));G[i<0?G.length-1:i][1].push(h)}return G.filter(q=>q[1].length)}
 // What his kit is short of that the stash has, as [thing, how many]. One spear for stabbing is enough, and the best there is. Those for throwing are made up to five (ARMS). own: how many of each he keeps
 export function kitWants(bag,box,own=CHORES.carry){const L=[];for(const k of kitTools)if(!bag[k]&&box[k]>0)L.push([k,1]);if(!SPEARS.some(k=>bag[k]&&!ARMS.of.includes(k))){const k=SPEARS.slice(0,-1).reverse().find(k=>box[k]>0&&!ARMS.of.includes(k));if(k)L.push([k,1])}let left=ARMS.most-arms(bag);for(const k of ARMS.of){const n=Math.min(left,box[k]||0);if(n>0){L.push([k,n]);left-=n}}for(const k in own){const n=Math.min(own[k]-(bag[k]||0),box[k]||0);if(n>0)L.push([k,n])}return L}
