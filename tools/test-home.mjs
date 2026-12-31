@@ -18,4 +18,5 @@ assert.equal(H.working([]),1);assert.equal(H.working([['table',5]]),1);assert(H.
   go('Sit down');assert(Math.abs(sat[1].z-.38*M)<1e-9,'the near end of the bench');crew=[{st:'sit',x:sat[1].x,z:sat[1].z}];go('Sit down');assert(sat[1].z<0,'a friend has the near end');crew.push({st:'sit',x:sat[1].x,z:sat[1].z});assert(!V.options(e).some(o=>o.n==='Sit down'),'no room');crew=[];e.lie={};assert(!V.options(e).some(o=>o.n==='Sit down'));e.lie=null;
   assert(!V.options(e).find(o=>o.n==='Put fat in the lamp').auto,'not by day');dark=1;assert(go('Put fat in the lamp').auto);assert.equal(bag.tallow,1);assert(go('Light the lamp').auto&&L[1].b);assert(!V.options(e).some(o=>o.auto),'and then he is done');for(let i=0;i<500;i++)V.step(1,new Map);assert(!L[1].b&&L[1].u===0,'it burns out');
   const d={k:'lamp',u:1e9,b:1};V.sane(d);assert.equal(d.u,H.LAMP.most);const q={k:'seat',u:3,b:1};V.sane(q);assert(!('u'in q))}
+{const H_=read('camp.js').match(/const HEAPS=\{(.*?)\}/)[1];for(const k of R.STUFF)assert(new RegExp('(^|,)'+k+':').test(H_),k+' can be put down in a heap')}
 console.log('Furniture, seats, lamps and big bones are in order');
