@@ -2,7 +2,7 @@
 // camp.js calls boating() once with what it needs to know about the world. life.js hands over the walking while ME.boat is set: sail() moves the boat and you with it.
 // What rests on something real: hide over a woven frame (coracles, bull boats) is light enough to carry on your back, spins at every stroke and has to be greased or it lets water in. Bundles of stems float because of the air in them, and soak it up, so they sit lower by the hour.
 // Dugouts were burnt and scraped hollow, and are fast and straight but roll. A raft can't be tipped over, and is slow and heavy. The oldest boat ever found is a dugout. All the numbers are guesses. Nobody was there in the Triassic to build any of them.
-import {knack,DRAG,tugOf,laden} from './rules.js?v=1872300000';
+import {knack,DRAG,tugOf,laden,takeOff,TREE} from './rules.js?v=1872300000';
 const {sin,cos,PI,hypot,min,max,abs,random,atan2,floor,round}=Math,U=22,M=1/U,clamp=(v,a=0,b=1)=>min(b,max(a,v)),lerp=(a,b,t)=>a+(b-a)*t,wrap=a=>atan2(sin(a),cos(a));
 // long, wide, floor: metres, floor being how high you sit or stand above its lowest point. draft: how deep it lies. speed: metres a second with a paddle, for a beginner. hands: how much of that without one. turn: radians a second. quick: how soon it answers
 // spin: how much each stroke swings it round. sway: how much waves, a sharp turn and a sudden movement tip it. At 1 it goes over. wind: how far the wind carries it. seats. pace: how fast you walk with it. back: you carry it on your back
@@ -24,7 +24,7 @@ export const WATERS={
   bail:[24,11],waves:150,// to empty one with your hands and with a bowl, and for rough water to fill one with low sides
   sink:.14,sog:.2,       // how much deeper it lies when full, or soaked through, in metres
   hollow:170,burnt:3,    // of work with an axe to hollow out a trunk, and how much faster fire does it
-  chip:8,trunk:4,        // seconds at a go, and how many logs have to be left in a trunk
+  chip:8,                // seconds at a go
   reach:1.7,shore:14,    // metres: how near you have to be to one, and how near water has to be for him to think of building one
   over:.35};             // seconds past the point of no return
 const SEALS={resin:1,gum:1,tallow:.8,grease:.6,oil:.5};
@@ -144,8 +144,9 @@ export function boating(G){
   const shore=e=>{for(const d of[3,7,WATERS.shore])for(let i=0;i<10;i++){const a=i*PI/5,x=e.x+sin(a)*d*M,z=e.z+cos(a)*d*M;if(G.inside(x,z)&&deep(x,z)>.35)return true}return false};
   const place=(k,q,bag={})=>{const o={x:q.x,z:q.z,a:q.a,k:max(0,HULLS.indexOf(k)),g:1,s:0,w:0,t:0,u:0,m:1,r:0,c:0};if(kind(o).land)o.bag=bag;if(kind(o).own)o.food=[];L_().push(o);show(o);if(kind(o).bare);else if(kind(o).land)G.practiseBuild(2);else G.practise('boat',4);G.touch();return o};
   // a felled trunk still in one piece becomes the start of a dugout
-  const trunk=f=>f.dn&&f.n>=WATERS.trunk&&!f.k&&L_().length<80;
-  function begin(f,x,z,a){f.n=0;const o=place('dugout',{x,z,a});o.g=.02;show(o);carve(o,0)}
+  const hull=BOATS.find(b=>b.k==='dugout').long,trunk=f=>f.dn&&f.n>0&&!f.k&&!(f.b>0)&&L_().length<80&&!!takeOff(f,hull,TREE.hull);
+  // it takes the thick end. The rest of the trunk stays there, to be cut into logs
+  function begin(f,x,z,a){const r=takeOff(f,hull,TREE.hull);f.n=r.n;f.u=r.u;const o=place('dugout',{x,z,a});o.g=.02;show(o);carve(o,0)}
 
   /* ---------------- every frame ---------------- */
   // what lies in walking distance blocks the way, unless you are in it or have hold of it
@@ -169,7 +170,7 @@ export function boating(G){
   const sleds=()=>L_().filter(o=>{if(!kind(o).own||o.g<1||!o.bag||o.r&&o.r!==G.myN()&&rider(o))return false;o.food??=[];return true});
   // how the view tips, over and forward
   const lean=calm=>{const e=G.me(),o=e?.boat;if(!o||hop)return null;const[,p,r]=bob(o),k=calm?.25:1;return[(r*.8+(e.pass?0:roll()*.8))*k,p*.5*k]};
-  return{keeps,sig,sane,clash,yours:mine,lean,options,step,world,sail,stop,show,stops,shore,place,trunk,begin,shock,board,out,capsize,rider,take,floats,gap,rough,seat,
+  return{keeps,sig,sane,clash,yours:mine,lean,options,step,world,sail,stop,show,stops,shore,place,trunk,hull,begin,shock,board,out,capsize,rider,take,floats,gap,rough,seat,
     of:n=>L_().find(o=>o.r===n&&!o.c&&rider(o)?.n===n)||null,get arms(){return hop?'':busy_},get beat(){return ph},get roll(){return G.me()?.boat?roll():0},get on(){return!!G.me()?.boat},get haul(){return haul},get tug(){return haul?tug:0},drag,spare,sleds,get tip(){return tip},get speed(){return v},pace:()=>!haul?1:kind(haul).land?kind(haul).pace:kind(haul).pace*(1+.5*knack(G.strong())),get towing(){return haul?kind(haul).land?'draw':kind(haul).back?'shoulder':'heave':''}}}
 const WADE_=.055;
 

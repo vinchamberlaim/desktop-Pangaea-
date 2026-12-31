@@ -293,6 +293,23 @@ export const bigBones=(plan,long)=>{const f=BIGBONE.from[plan];return!f||!(long>
 export const KILOS={whistle:.03,flute:.08,hidepack:1.5,sling:.15,waterskin:.5,stick:.6,paddle:1.2,stone:1.1,flint:.4,fibre:.1,knife:.3,axe:1.4,spear:1.2,hardspear:1.2,bonespear:1.3,tuskspear:1.6,bigspear:4.2,hide:3.5,bighide:8,rawhide:1.3,bigrawhide:3.6,cape:1.6,cloak:3.2,coat:13,sinew:.05,needle:.02,shirt:4,plated:19,leggings:2.6,shoes:.9,hood:1,toothband:.4,skullhat:1.6,clawneck:.3,beadneck:.2,bone:.8,bigbone:3.5,tusk:1.5,log:9,slab:24,split:3,rope:1.5,made:.9,torch:.7,red:.7,yellow:.7,grey:.7,white:.7,kindling:.4,twigs:.3,firesticks:.6,nut:.1,bowl:.2,cord:.1,gorge:.02,hook:.02,line:.15,rod:.8,net:.7,harpoon:2.4,castnet:2.6,gillnet:1.8,noose:.6,lure:.05,fishtrap:1.6,leister:1.3,mask:.5,drum:3.4,cup:.02,badcup:.02,beetle:.01,seed:.03,shoot:.03,redseed:.05,yellowseed:.04,soakseed:.04,charcoal:.1,blood:.2,green:.05,orange:.2,bone_black:.1,crimson:.05,plum:.05,tinder:.1,bark:.2,punk:.15,crust:.05,knob:.1,jelly:.1,resin:.15,gum:.15,tallow:.4,grease:.4,oil:.4,embers:.5};
 // a piece of food by what it is: a bug, a seed, something in a shell, or meat, which loses water as it cooks and most of it as it dries
 export const foodKg=p=>p.from===undefined?KILOS[p.k]??.15:isBug(p)?.03:isNut(p)?.1:p.diet==='bug'?.15:p.s===2?.3:p.c?.65:.8;
+/* What is in a tree comes from its own size, h being its height in the game's units, and everything cut from it is taken off that. thick: radius at the foot for its height. taper: how much of that is gone at the top. wet, dry: kilos in a cubic metre
+   of a live one and a dead one. notch: how much wood the axe turns to chips, as a share of the radius. boughs: what the branches weigh beside the trunk. goes: how many it takes to strip them all. log: seconds for each log. bark: how far in the bark goes. snap: how often a branch comes down while he chops. hull: metres a trunk must be across for a boat */
+export const TREE={thick:.03,taper:.72,wet:730,dry:480,notch:.8,boughs:.2,goes:16,log:4.5,bark:.2,snap:.12,hull:.28};
+const girth=h=>h*22*TREE.thick,upTo=(h,x)=>{const t=TREE.taper,H=h*22;return Math.PI*girth(h)**2*H/(3*t)*(1-(1-t*Math.min(x,H)/H)**3)},heavy=k=>k?TREE.dry:TREE.wet;
+export const trunkKg=(h,k)=>heavy(k)*upTo(h,h*22),boughKg=(h,k)=>+(trunkKg(h,k)*TREE.boughs*(k?.4:1)).toFixed(1);
+export const logsIn=(h,k)=>Math.max(1,Math.floor((trunkKg(h,k)-heavy(k)*Math.PI*girth(h)**3*TREE.notch)/KILOS.log));
+/* The trunk of a felled tree is one piece, as long and as thick as the tree was. o.u: metres used already from the thick end. o.n: logs left in it, which come off the thin end. span() is what lies there now, in metres and kilos.
+   takeOff() is what is left of it, as {n,u}, once a piece so long is cut from the thick end, or null if it is too short, or too thin half way along that piece */
+// what one log takes out of the trunk, with its share of what is lost in the cutting
+const perLog=o=>trunkKg(o.h,o.k)/logsIn(o.h,o.k);
+const thickAt=(o,x)=>2*girth(o.h)*(1-TREE.taper*x/(o.h*22));
+export function span(o){const t=TREE.taper,H=o.h*22,from=o.u||0,left=(1-t*from/H)**3-3*t*o.n*perLog(o)/heavy(o.k)/(Math.PI*girth(o.h)**2*H),to=Math.max(from,H/t*(1-Math.cbrt(Math.max((1-t)**3,left))));return{from,to,long:to-from,thick:thickAt(o,from),thin:thickAt(o,to),kg:o.n*perLog(o)}}
+export function takeOff(o,long,least=0){const s=span(o),u=s.from+long;if(long>s.long||thickAt(o,s.from+long/2)<least)return null;return{n:Math.floor(heavy(o.k)*(upTo(o.h,s.to)-upTo(o.h,u))/perLog(o)+1e-6),u,kg:heavy(o.k)*(upTo(o.h,u)-upTo(o.h,s.from))}}
+// one go at stripping the branches: the kilos that come off, and what they are
+export const limbing=(o,b=o.b)=>{const kg=Math.min(b,Math.max(.9,boughKg(o.h,o.k)/TREE.goes+.05));return{kg,secs:1.2+kg/8,stick:Math.max(1,Math.round(kg*.7/KILOS.stick)),twigs:Math.round(kg*.3/KILOS.twigs)}};
+// trees felled before their size counted held six logs at most: the same share of them is left
+export const resize=o=>{if(o.dn&&o.b===undefined){o.n=o.n>0?Math.max(1,Math.min(logsIn(o.h,o.k),Math.round(o.n/Math.max(1,Math.min(6,Math.round(o.h*22*.55)))*logsIn(o.h,o.k)))):0;o.b=0}return o};
 // food: the pieces, or how many
 export const laden=(bag,food)=>{let k=typeof food==='number'?food*.8:food.reduce((s,p)=>s+foodKg(p),0);for(const q in bag)k+=(bag[q]||0)*(KILOS[q]??.15);return k};
 // Strength and fitness have no top level. strain is the one sum behind it all: your weight and your load against your strength, 1 for an ordinary beginner with empty hands. Twice the weight at the same strength is twice the strain
@@ -540,7 +557,7 @@ export const roomIn=q=>STASH.holds[q.g]-Object.values(q.bag).reduce((a,n)=>a+n,0
 export const STOKE={secs:1200,most:14,keep:{stick:6,log:4},low:300};
 // Places for stones and logs that you put where you want them (Vin). of: what each is for. most: how many it holds. near: how close you come, in metres, before what you carry goes on it. keep: how many stay on you, as in his kit. The numbers are guesses
 export const HOARD={of:{stonepile:'stone',logpile:'log'},most:300,near:3,keep:{stone:3,log:0}};
-export const STUFF=['stick','log','split','stone','slab','flint','bone','bigbone','tusk','twigs','bark'];
+export const STUFF=['stick','log','split','stone','slab','flint','bone','bigbone','tusk','twigs','bark','kindling'];
 const seedy=k=>k in SEEDS||k==='soakseed';
 const fungal=k=>k==='cup'||k==='badcup';
 export const eats=(food='',p)=>fungal(p.k)||STUFF.includes(p.k)?false:isNut(p)?/seed|anything/.test(food):p.k?seedy(p.k)?/seed|anything/.test(food):/plant|anything/.test(food):isBug(p)?/grub|insect|bug|anything/.test(food):/meat|scrap|anything|carr/.test(food);
