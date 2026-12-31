@@ -1,7 +1,7 @@
 // Fishing: node tools/test-fishing.mjs
 // Runs fishing.js in a pretend world: water 1.5 m off in front of you, land behind, and fish where each check puts them.
 import {mkdtempSync,writeFileSync,readFileSync} from 'node:fs';import {tmpdir} from 'node:os';import {join} from 'node:path';import {fileURLToPath,pathToFileURL} from 'node:url';import assert from 'node:assert/strict';
-const home=fileURLToPath(new URL('..',import.meta.url)),d=mkdtempSync(join(tmpdir(),'fishing-'));writeFileSync(join(d,'package.json'),'{"type":"module"}');for(const f of['fishing.js','cast.js','rules.js','grove.js','winter.js'])writeFileSync(join(d,f),readFileSync(join(home,f)));
+const home=fileURLToPath(new URL('..',import.meta.url)),d=mkdtempSync(join(tmpdir(),'fishing-'));writeFileSync(join(d,'package.json'),'{"type":"module"}');for(const f of['fishing.js','barbs.js','cast.js','rules.js','grove.js','winter.js'])writeFileSync(join(d,f),readFileSync(join(home,f)));
 // the dice, so that a check can say how they fall. fishing.js picks Math.random up as it loads
 const real=Math.random;let dice=[];Math.random=()=>dice.length?dice.shift():real();
 const V=readFileSync(join(home,'fishing.js'),'utf8').match(/\?v=(\d+)/)[1],{FISHING:F,SPEARS,cuts,unseen,stocked,landing,meanBite,rig:tackle,wear,fits,fishing}=await import(pathToFileURL(join(d,'fishing.js')).href),{most,THINGS,MAKE,KILOS,HOLD,FOODCAP,CRITTERS,SKILLS}=await import(pathToFileURL(join(d,'rules.js')).href+'?v='+V),{BIG}=await import(pathToFileURL(join(d,'cast.js')).href+'?v='+V);
@@ -55,6 +55,8 @@ for(const k of['spear','hardspear']){const w=rig({x:2.5*M});w.lv=3;w.give(k);con
 // some spears are for throwing and some aren't. With one of those in his hand he throws a wooden one, if he has it, and keeps hold
 for(const k of['bonespear','tuskspear','bigspear','leister']){const w=rig({x:2.5*M});w.give(k);w.fish(5);assert.equal(w.F.use(k,w.e),false,k);w.D.bag.spear=2;w.D.bag.hardspear=1;assert(w.F.use(k,w.e));assert(w.D.bag[k]===1&&w.D.held===k&&w.D.bag.spear===1&&w.D.bag.hardspear===1);w.run(2,.05);const o=w.D.traps[0];w.e.x=o.x;w.e.z=o.z;w.run(.5);assert(w.D.bag.spear===2&&w.D.held===k)}
 {const w=rig({x:2.5*M});w.give('hardspear');w.D.bag.spear=2;w.fish(5);w.F.use('hardspear',w.e);assert.equal(w.D.held,'spear','the next one comes to hand')}
+// barbs come to him from fishing, or from hunting on land, and only on the spears that stay in his hands
+{const r=MAKE.find(r=>r.up==='barb'),w=rig();w.lv=0;w.give('bonespear');assert(!w.F.fit(r));w.lv=1;assert(w.F.fit(r));w.lv=0;w.D.killed={Coelophysis:3};assert(w.F.fit(r));w.D.killed={Ceratodus:9};assert(!w.F.fit(r));assert(!w.F.barbed('bonespear'));w.F.fitted(r);assert(w.F.barbed('bonespear')&&!w.F.barbed('spear')&&!w.F.barbed('leister')&&w.F.about('bonespear')==='barbed')}
 // a line wants bait, bites, and gives up a fish only while something pulls. Walking off ends it
 {const w=rig({x:1.2*M});w.give('line');w.F.use('line',w.e);assert(!w.F.out);bait(w);w.F.use('line',w.e);assert(w.F.out&&!w.D.food.length);assert.deepEqual(w.names(),['Pull the line in']);w.F.use('line',w.e);assert(!w.F.out&&w.D.baited>0,'the bait is still on it');
   w.F.use('line',w.e);let t=0;while(!(w.F.cast.bite>0)&&t++<4000)w.run(.25);assert(w.buzz);dice=[.5,0];w.pick('Pull! It’s biting');dice=[];assert(w.D.food.length>=1);bait(w);w.F.use('line',w.e);w.e.x-=20*M;w.run(.5);assert(!w.F.out)}

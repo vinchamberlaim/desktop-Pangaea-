@@ -109,7 +109,7 @@ export const MAKING={knife:'knap:stone:flint',spear:'whittle:knife:stick',bonesp
   leister:'whittle:knife:gorge>tie:cord:stick',fishtrap:'weave:fibre:fishtrap',rod:'whittle:knife:stick>tie:cord:stick',net:'weave:cord:net',snare:'tie:cord:stick',deadfall0:'whittle:knife:stick>prop:log',deadfall1:'whittle:knife:stick>prop:slab',pit:'dig:stick',trench:'dig:stick',
   green:PAINTY+'fibre',orange:'hold:yellow',bone_black:PAINTY+'bone',crimson:PAINTY+'beetle',plum:PAINTY+'seed'};
 // r: a line of MAKE in rules.js
-export const making=r=>r.k==='spear'&&r.without?'grind:stick:stone':r.up?'tie:cord:'+({trap:'fishtrap',net:'net',prong:'leister'}[r.up]||'line'):MAKING[r.k]||'';
+export const making=r=>r.k==='spear'&&r.without?'grind:stick:stone':r.up?'tie:cord:'+({trap:'fishtrap',net:'net',prong:'leister',barb:'spear'}[r.up]||'line'):MAKING[r.k]||'';
 // a piece of a building, by what it takes. need: its line in PIECES in build.js
 export const raising=K=>K.need.stone?'lay:stone':K.need.log?'lay:log>hew:axe':K.sort==='roof'||K.sort==='floor'||K.k==='ladder'?'lay:stick>tie:fibre:stick':'stake:stick>tie:fibre:stick';
 // what somebody is seen to do when nobody said: by the sort of work alone
