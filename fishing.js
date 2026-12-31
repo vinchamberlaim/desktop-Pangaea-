@@ -98,7 +98,7 @@ export function fishing(G){
     for(const b of[...G.nearL()])if(live(b)&&len(b)<S.longest&&hypot(b.x-x,b.z-z)*U<S.reach&&random()<S.odds&&grab(b))n++;
     if(!n&&hidden(key)){spend(key);if(random()<F.under.stone)n=haul(unseen(salt(x,z),[.05,.4]))?1:0}G.disturb(x,z,.8,1,1);G.practise(.5);if(!n)G.got('Nothing floats up')}
   const shelly=e=>{const h=hw(e.x,e.z),s=salt(e.x,e.z);return h>-.022&&h<(s?.008:-.002)&&!G.iced(e.x,e.z)&&G.slope(e.x,e.z)<.35};
-  function shells(){const e=me(),key=spot('s',e.x,e.z,2.5),s=salt(e.x,e.z),had=since(key)>F.shells.back&&G.luck(...mid(key),51.3)<F.shells.some;spend(key);if(!had)return G.got('Only mud');if(G.takeFood({from:s?'Rhaetavicula':'Antediplodon',diet:'bug',f:1,c:0})){G.got(s?'+ clams':'+ mussels');G.practise(1)}}
+  function shells(){const e=me(),key=spot('s',e.x,e.z,2.5),s=salt(e.x,e.z),had=since(key)>F.shells.back&&G.luck(...mid(key),51.3)<F.shells.some;spend(key);if(!had)return G.got('Only mud');if(G.takeFood({from:s?'Rhaetavicula':'Antediplodon',diet:'bug',f:1,c:0})){G.got(s?'+ clams':'+ mussels');G.practise(1);G.opened?.(s?'Rhaetavicula':'Antediplodon')}}
   function scoop(e){const v=G.look(),a=atan2(v.x,v.z),N={reach:step_('net','reach'),longest:step_('net','longest'),odds:step_('net','odds'),most:step_('net','most'),skill:F.net.skill};let n=0,any=0;for(const b of[...G.nearL()]){if(!live(b)||len(b)>N.longest||n>=N.most)continue;const dx=b.x-e.x,dz=b.z-e.z,d=hypot(dx,dz)*U;if(d>N.reach||d>.5&&abs(wrap(atan2(dx,dz)-a))>.8)continue;any=1;if(random()<(N.odds+N.skill*lv())*(b.sc?.85:1)&&grab(b))n++}
     const[x,z]=fwd(e,1);if(hw(x,z)<0){G.wash(x,z,.5);G.disturb(x,z,.3,.8,1)}if(any&&!n)G.got('They slipped round it')}
 
@@ -113,7 +113,7 @@ export function fishing(G){
   function mark(e,k){const J=F.jab,b=ahead(e,G.reachOf(k),J.cone);if(!b||G.iced(b.x,b.z))return null;const[x,z]=off_(lead(b,J.lands),J.stray/(1+.6*lv()));return{x,z,y:b.y}}
   const struck=(q,k)=>under(q.x,q.z,spread(k,F.jab.wide));
   const air=[];
-  function hurl(e,held){const k=ARMS.of.includes(held)?held:nextSpear(D().bag);if(!k||G.hunted()||G.iced(e.x,e.z))return false;const S=F.throw,near=G.reachOf(held),far=S.far;if(ahead(e,near,F.jab.cone))return false;const b=ahead(e,far,S.cone,9,near,1);if(!b||G.iced(b.x,b.z))return false;
+  function hurl(e,held){const k=ARMS.of.includes(held)?held:nextSpear(D().bag);if(!k||G.under?.()||G.hunted()||G.iced(e.x,e.z))return false;const S=F.throw,near=G.reachOf(held),far=S.far;if(ahead(e,near,F.jab.cone))return false;const b=ahead(e,far,S.cone,9,near,1);if(!b||G.iced(b.x,b.z))return false;
     const d=hypot(b.x-e.x,b.z-e.z)*U,T_=.15+d/S.speed,q=off_(lead(b,T_),d*S.stray/(1+.6*lv())),o=G.mesh(k,e.x,e.z);G.use(k);G.threw(k===held?D().bag[k]?k:nextSpear(D().bag):held);G.practise(.6);
     air.push({o,k,t:0,T:T_,p:[e.x,e.y+1.6*M,e.z],q,y:max(ht(...q)+.03*M,min(b.y,wl(...q)-.05*M))});return true}
   const dir_=new T.Vector3,UP_=new T.Vector3(0,1,0),SHAFT=.95*M; // from the middle of a spear to its point

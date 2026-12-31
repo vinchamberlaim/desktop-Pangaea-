@@ -18,7 +18,9 @@ export const CURIOS={
   curvedtooth:{n:'curved tooth',many:'curved teeth',sea:0,bank:.018,land:.005},trilobite:{n:'stone with a creature in it',many:'stones with a creature in them',sea:.005,bank:.009,land:.003},starstone:{n:'stone full of stars',many:'stones full of stars',sea:.006,bank:.011,land:.003},
   crystal:{n:'clear crystal',many:'clear crystals',sea:0,bank:.009,land:.0045},banded:{n:'banded stone',many:'banded stones',sea:.008,bank:.013,land:.004},
   // off a beetle he has caught, never lying about
-  wingcase:{n:'shiny beetle shell',many:'shiny beetle shells',sea:0,bank:0,land:0}};
+  wingcase:{n:'shiny beetle shell',many:'shiny beetle shells',sea:0,bank:0,land:0},
+  // out of shellfish he has opened: see dive.js. The dark ones are from fan shells, whose living kin make brown and black pearls
+  pearl:{n:'pearl',many:'pearls',sea:0,bank:0,land:0},darkpearl:{n:'dark pearl',many:'dark pearls',sea:0,bank:0,land:0}};
 // To make, and stand in a home. tops: how high its boards are, in metres
 export const FURNITURE={shelf:{n:'shelf',tops:[.5,.98],back:{stick:3,split:1}},seat:{n:'log seat',back:{log:1}},rug:{n:'hide rug',back:{rawhide:1}},bigrug:{n:'thick hide rug',back:{bigrawhide:1}}};
 export const ROWS=Object.fromEntries(BIG.filter(r=>HEADS.test(r[1])).map(r=>[r[0],r]));
@@ -27,7 +29,7 @@ const SHARE={dicyno:.2,amph:.28,phyto:.24,raui:.17,rauiq:.17,cyno:.2,ptero:.22},
 const PRIZES=new Set;
 {const add=(k,n,many,kg,cap=2,o={})=>{THINGS[k]={n,many,cap,...o};KILOS[k]=max(.02,kg);PRIZES.add(k)};
   for(const id in ROWS){const r=ROWS[id];add('skull_'+id,id+' skull',id+' skulls',heft(r[2]*(SHARE[r[1]]||.12)));for(const k in PARTS){const q=PARTS[k];if(q.of.test(r[1])&&r[2]>=q.from)add(k+'_'+id,id+' '+q.n,id+' '+q.many,k==='claw'?.05:heft(r[2]*q.long*(k==='shell'?.8:1)))}}
-  for(const k in CURIOS)add(k,CURIOS[k].n,CURIOS[k].many,k==='backbone'?2:k==='wingcase'?.02:.2,4,{back:2880})}
+  for(const k in CURIOS)add(k,CURIOS[k].n,CURIOS[k].many,k==='backbone'?2:/wingcase|pearl/.test(k)?.02:.2,/pearl/.test(k)?12:4,{back:2880})}
 export const isPrize=k=>PRIZES.has(k),kindOf=k=>k.split('_')[0],
   // what can be taken off an animal of this kind: [the skull, and perhaps something else]
   partsOf=id=>['skull',...Object.keys(PARTS)].map(k=>k+'_'+id).filter(isPrize);
@@ -71,8 +73,11 @@ export function finery({T,paint,fuse,lump,rod,plan}){
   const part=(k,id)=>{const row=ROWS[id],l=row[2]*PARTS[k].long;return k==='claw'?hook(max(.06,l),max(.06,l)*.26,'#3d332a'):k==='shell'?fuse([paint(new T.SphereGeometry(l*.5,16,8,0,2*PI,0,PI/2).scale(1,.62,.8),'#8d7a52',.25),paint(new T.CylinderGeometry(l*.5,l*.46,l*.05,16).scale(1,1,.8),'#b7a27a',.12)]):
     fuse([paint(new T.BoxGeometry(l*.7,l*.12,l*1.15,4,1,6).translate(0,l*.08,0),'#a3936f',.28),...(/Desmatosuchus|Longosuchus|Lucasuchus|Rioarribasuchus|Paratypothorax/.test(id)?[spike([0,l*.1,l*.3],[l*.15,l*.6,l*.35],l*.16,'#b5a680')]:[lump(l*.12,'#b5a680',.8).translate(0,l*.16,0)])])};
   const coil=(R,turns,r,flat,c,tall=0)=>{const n=round(turns*13);return Array.from({length:n},(_,i)=>{const t=i/n,q=R*(1-t)**1.35,a=t*turns*2*PI;return paint(new T.SphereGeometry(1,8,6).scale(q*r*1.25,q*r*flat,q*r).rotateY(-a).translate(cos(a)*q,q*r*flat*(tall?1:.95)+tall*t,sin(a)*q),c[i%c.length],.08)})};
+  // a pearl is far too small to see across a room, so it is set out in half the shell it came from
+  const inShell=(c,rim)=>fuse([paint(new T.SphereGeometry(1,16,8,0,2*PI,PI/2,PI/2).scale(.055,.022,.046).translate(0,.022,0),rim,.12),paint(new T.SphereGeometry(1,16,6,0,2*PI,PI/2,PI/2).scale(.05,.012,.041).translate(0,.0235,0),'#e6dccb',.05),paint(new T.SphereGeometry(.0105,14,10).translate(.006,.022,0),c,.02)]);
   const SMALL={
     // a pair of wing cases, still joined, green and copper
+    pearl:()=>inShell('#f3ece0','#b9ae97'),darkpearl:()=>inShell('#4a3540','#7d5a3c'),
     wingcase:()=>fuse([1,-1].flatMap(s=>[paint(new T.SphereGeometry(1,14,9,0,2*PI,0,PI/2).scale(.036,.017,.0145).rotateY(s*.09).translate(0,.002,s*.0135),'#1f8a5b',.05),paint(new T.SphereGeometry(1,12,6,0,2*PI,0,PI/2).scale(.027,.0045,.006).rotateY(s*.09).translate(-.002,.0165,s*.0125),'#d08a35',.05),paint(new T.SphereGeometry(1,8,5).scale(.009,.005,.007).translate(.029,.0065,s*.0125),'#2f5fb0',.05)])),
     snailshell:()=>fuse(coil(.03,4,.42,1.1,['#d8bfa0','#c79d78'],.085)),coilshell:()=>fuse(coil(.09,3,.36,.8,['#cdb48f','#b98f68','#d9c6a4'])),
     clamshell:()=>fuse(Array.from({length:13},(_,i)=>{const a=(i-6)*.2;return paint(new T.CapsuleGeometry(.0075,.07,3,6).rotateZ(PI/2).translate(.036,.012,0).rotateZ(.14).rotateY(a),i%2?'#dccbb0':'#c4a988',.08)})),
