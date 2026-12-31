@@ -2,8 +2,8 @@
 // Nothing in here draws anything, so it can be run and changed on its own. Distances are in the game's units (1 unit = 22 m), times in seconds.
 // A day in this world is about 288 seconds.
 
-import {SEEDS,isNut,kernelOf} from './grove.js?v=1858300000';
-import {SMOKE} from './winter.js?v=1858300000';
+import {SEEDS,isNut,kernelOf} from './grove.js?v=1859300000';
+import {SMOKE} from './winter.js?v=1859300000';
 /* ---------------- things ---------------- */
 // cap: the most you can carry. reach in metres. power: hit points a good hit takes off (a person has 100). point: the toughest hide it gets through (see toughness.js)
 export const THINGS={
@@ -106,6 +106,7 @@ export const MAKE=[
   {k:'deadfall0',n:'Log deadfall',do:'Prop the log up on sticks',w:'log',skill:{trap:1},need:{log:1,stick:3},have:{knife:1},t:9,how:'whittle',put:1,say:'A log held up by three notched sticks.'},
   {k:'deadfall1',n:'Stone deadfall',do:'Prop the flat stone up on sticks',w:'slab',skill:{trap:1},need:{slab:1,stick:3},have:{knife:1},t:9,how:'whittle',put:1,say:'A flat stone held up by three notched sticks.'},
   {k:'pit',n:'Pit',do:'Dig a hole',w:'stick',need:{},have:{stick:1},t:1,how:'dig',put:1,say:'A stick, a lot of earth, and a long time.'},
+  {k:'trench',n:'Trench',do:'Dig a trench',w:'stick',need:{},have:{stick:1},t:1,how:'dig',put:1,say:'Narrow, and as long as you care to make it.'},
   // paints. art: how good an artist you must be. fire: only beside a lit fire
   {k:'green',n:'Leaf green',art:1,need:{fibre:3},have:{stone:1},t:4,how:'knap',say:'Leaves, pounded to a wet mush.'},
   {k:'orange',n:'Burnt orange',art:2,fire:1,need:{yellow:1},have:{},t:6,how:'whittle',say:'Yellow clay turns red as it bakes. Take it out halfway.'},
@@ -494,7 +495,7 @@ export const drawnBy=(t,hunger,d,fuel,alive)=>!t||d>=1||hunger<DRAWN.hunger?0:DR
    Vin: the menus were too long, and three at a time is good. Things of one sort are folded into one entry, which opens a short list of them. What goes with the thing in your hand stays out of the fold, and so does anything he is about to do himself. Nothing is lost by it: it is all one press further in.
    FOLDS: what the entry says, and what goes in it */
 // The build menu (Vin): everything you could make or put up this minute, as pictures, always in the same place in the round menu. What belongs at a camp comes first, then gear, then odds and ends. names: a word or two under each picture
-export const BUILD='Build or make',BUILDS={order:['walls','fire','heap','bed','basket','stash','shelf','seat','rug','bigrug','stonepile','logpile','strips','rack0','rack1','snare','deadfall0','deadfall1','pit'],last:['split','twigs','kindling','tinder','cord','gorge'],names:{walls:'Walls and floors',heap:'Small fire',rack0:'Dry a hide',rack1:'Dry a thick hide',strips:'Dry meat',coat:'Thick hides',spear:'Sharp spear'}};
+export const BUILD='Build or make',BUILDS={order:['walls','fire','heap','bed','basket','stash','shelf','seat','rug','bigrug','stonepile','logpile','strips','rack0','rack1','snare','deadfall0','deadfall1','pit','trench'],last:['split','twigs','kindling','tinder','cord','gorge'],names:{walls:'Walls and floors',heap:'Small fire',rack0:'Dry a hide',rack1:'Dry a thick hide',strips:'Dry meat',coat:'Thick hides',spear:'Sharp spear'}};
 export const builds=L=>{const at=k=>{const i=BUILDS.order.indexOf(k),j=BUILDS.last.indexOf(k);return i>=0?i:j>=0?200+j:100};return[...L].sort((a,b)=>at(a.k)-at(b.k)).map(r=>({...r,n:BUILDS.names[r.k]||r.n}))};
 export const FOLDS=[[BUILD,o=>o.idea||o.mk],['Add to the fire',o=>/^(Put|Add) .* (on the (fire|embers)|to the cold pile)$/.test(o.n)],['Take some fire',o=>/^(Light (a stick|the (bark|fibre))$|Lay the .* in the embers|Wrap some embers|Char a )/.test(o.n)],['Put something on show',o=>/^Set out /.test(o.n)],['Dance or make music',o=>/^(Dance|Sing$|Knock out)/.test(o.n)]];
 // what is said of one of them inside the list, where the heading has said the rest
