@@ -32,7 +32,7 @@ function voice(dst,o){const t=ac.currentTime+(o.at||0)+.01,D=o.dur,g=ac.createGa
 const hiss=(dst,o)=>{const t=ac.currentTime+(o.at||0)+.01,s=nz(t,o.dur+.05),f=ac.createBiquadFilter(),g=ac.createGain();f.type='bandpass';f.frequency.setValueAtTime(o.f[0],t);f.frequency.linearRampToValueAtTime(o.f[1],t+o.dur);f.Q.value=o.q||1;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(o.vol,t+o.dur*.15);g.gain.exponentialRampToValueAtTime(.0008,t+o.dur);s.connect(f).connect(g).connect(dst);return(o.at||0)+o.dur};
 // real animals underneath the big voices: cattle, pigs, crows, dogs and snoring, slowed to the size of the caller and layered
 let bank=null,loading=false;const CUT={"moo":[[0.1,1.74],[1.96,1.16],[3.24,2.03],[5.39,1.95],[7.46,1.34],[8.92,1.22]],"growl":[[10.26,2.08],[12.46,0.78],[13.36,1.27],[14.75,1.27]],"grunt":[[16.14,0.32],[16.58,0.3],[17.0,0.3],[17.42,0.3]],"squeal":[[17.84,1.06],[19.02,1.73],[20.87,1.4],[22.39,0.52]],"rattle":[[23.03,1.6],[24.75,1.14],[26.01,1.45]],"croak":[[27.58,0.63],[28.33,0.83],[29.28,0.42],[29.82,0.47]],"bark":[[30.41,0.27],[30.8,0.35]]},used={};
-async function loadBank(){loading=true;try{const r=await fetch('voices.mp3?v=1833300000');if(r.ok)bank=await ac.decodeAudioData(await r.arrayBuffer())}catch{}loading=false}
+async function loadBank(){loading=true;try{const r=await fetch('voices.mp3?v=1834300000');if(r.ok)bank=await ac.decodeAudioData(await r.arrayBuffer())}catch{}loading=false}
 function smp(dst,kind,rate,vol,at=0,bend=[1,1,.9],cut=9000){const L=CUT[kind];let i=Math.random()*L.length|0;if(i===used[kind])i=(i+1)%L.length;used[kind]=i;const[o,d]=L[i],D=d/rate/((bend[0]+bend[1]+bend[2])/3),t=ac.currentTime+at+.01,q=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();q.buffer=bank;const R=q.playbackRate;R.setValueAtTime(rate*bend[0],t);R.linearRampToValueAtTime(rate*bend[1],t+D*.35);R.linearRampToValueAtTime(rate*bend[2],t+D);
   f.type='lowpass';f.frequency.value=cut;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol*2.6,t+.02);g.gain.setValueAtTime(vol*2.6,t+D*.8);g.gain.linearRampToValueAtTime(0,t+D);q.connect(f).connect(g).connect(dst);q.start(t,o,d);q.stop(t+D+.05);return at+D}
 function beast(dst,type,m,s){const r=Math.min(1.5,Math.max(.4,Math.pow(2.4/m,.42)))*s,R=(a,b)=>a+Math.random()*(b-a),sub=(D,v)=>voice(dst,{dur:D,pitch:[62*r,74*r,58*r],rough:.3,rate:13,throat:[[110,.8,1]],sub:1.2,vol:v,up:.3});let e=0;
@@ -68,7 +68,7 @@ function sing(dst,type,m,s,raw){if(bank&&!raw&&type!=='shout'&&type!=='chirp'&&(
 const L={x:0,y:0,z:0,k:1,foot:false};
 // how many metres off a sound is still at full strength, on foot. m is the animal's length, loud 0 to 1
 export const callReach=(m,loud)=>(.6+1.1*Math.min(m,8))*(.5+loud);
-const REACH={thunder:[60,0],splash:[1.2,3],thud:[.6,3.6],step:[.9,0],snow:[.8,4],crackle:[.7,3.5],rustle:[2.5,0],ripple:[1.2,0],blow:[3,0],twig:[4,0],knock:[4,0],cricket:[2,0],pant:[1.2,3]};
+const REACH={thunder:[60,0],splash:[1.2,3],thud:[.6,3.6],step:[.9,0],snow:[.8,4],crackle:[.7,3.5],rustle:[2.5,0],ripple:[1.2,0],brook:[3.5,0],blow:[3,0],twig:[4,0],knock:[4,0],cricket:[2,0],pant:[1.2,3]};
 export const smallReach=(type,m)=>{const[a,b]=REACH[type]||[.8,2.5];return a+b*Math.min(1,m/7)};
 const FAINT=.025,off=w=>Math.hypot(w.x-L.x,w.y-L.y,w.z-L.z)/L.k;
 export function listen(m,k,foot=false){if(!on||!ac)return;L.foot=foot;const e=m.elements,l=ac.listener,t=ac.currentTime;L.x=e[12];L.y=e[13];L.z=e[14];L.k=k;const S=(p,v)=>p.setTargetAtTime(v,t,.04);
@@ -106,7 +106,7 @@ let small=0;export function foley(type,m,vol,get){if(!on||!ac||ac.state!=='runni
   case'knap':hiss(g,{dur:.035,f:[5200,3600],q:5,vol:1.5});hiss(g,{at:.012,dur:.05,f:[2900,1900],q:3,vol:.8});break;
   case'whittle':e=hiss(g,{dur:.2,f:[2400,3800],q:2.2,vol:.7});break;
   case'rustle':e=rnd(.7,1.5);hiss(g,{dur:e,f:[rnd(500,800),rnd(1100,1900)],q:.5,vol:.35});hiss(g,{at:e*.2,dur:e*.6,f:[rnd(2200,3200),1700],q:.8,vol:.14});break;
-  case'ripple':for(let i=0,n=1+(Math.random()*3|0);i<n;i++)e=hiss(g,{at:i*rnd(.09,.17),dur:rnd(.07,.16),f:[rnd(420,700),rnd(850,1500)],q:4,vol:rnd(.5,1)});break;
+  case'brook':case'ripple':for(let i=0,n=1+(Math.random()*3|0);i<n;i++)e=hiss(g,{at:i*rnd(.09,.17),dur:rnd(.07,.16),f:[rnd(420,700),rnd(850,1500)],q:4,vol:rnd(.5,1)});break;
   case'blow':e=hiss(g,{dur:rnd(1.2,2.2),f:[rnd(180,260),rnd(340,480)],q:.6,vol:.5});break;
   case'whoosh':e=hiss(g,{dur:.18,f:[500,1500],q:1.2,vol:.6});break;
   case'thunder':e=3.6;hiss(g,{dur:.12,f:[2600,500],q:.6,vol:1});for(let i=0;i<7;i++)hiss(g,{at:.05+i*.38+rnd(0,.2),dur:rnd(.5,1.1),f:[rnd(120,260),60],q:.7,vol:1.5*(1-i/8)});break;

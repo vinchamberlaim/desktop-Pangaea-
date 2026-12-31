@@ -1,35 +1,36 @@
 import * as T from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
-import {BUGGROUP,RARITY} from './cast.js?v=1833300000';
-import {SCENES} from './scenes.js?v=1833300000';
-import * as LAND from './land.js?v=1833300000';
-import {den,CAVES} from './caves.js?v=1833300000';
-import {caveView,CUTGL,cutUniforms} from './cave-view.js?v=1833300000';
-import {ground as makeGround} from './ground.js?v=1833300000';
-import {far as makeFar} from './far.js?v=1833300000';
-import {HUMANS,humanLine} from './humans.js?v=1833300000';
-import {windSeed,wind as W1,TOP,blow,windWord,shed,drift,clearScent,cloud,whiff,scentAt,track,carry} from './scent.js?v=1833300000';
-import {rate,senseLine} from './senses.js?v=1833300000';
-import {camp} from './camp.js?v=1833300000';import {wheel} from './wheel.js?v=1833300000';
-import {tracks as makeTracks,heading} from './tracks.js?v=1833300000';
-import {sheets,TRAITS} from './traits.js?v=1833300000';
-import {foodweb} from './foodweb.js?v=1833300000';
-import {winterOf,turning,snowOf,SNOWGL,SNOW,stormy,sleeps,asleep} from './winter.js?v=1833300000';
-import {herds} from './herds.js?v=1833300000';
-import {wildfire,FIRE} from './wild.js?v=1833300000';
-import {stalk,WADE,STANCE} from './stalk.js?v=1833300000';
-import {mob} from './mob.js?v=1833300000';
-import {SPRAIN,spring,knack,slips,catches,rockNeed,trunkNeed,HANDHOLD,LIMBS,BREATH,RESPITE,daring,pull,hang,LIVES,GRAB} from './rules.js?v=1833300000';
-import {sight as makeSight} from './sight.js?v=1833300000';
-import {seen as makeSeen} from './seen.js?v=1833300000';
-import {grab as makeGrab} from './grab.js?v=1833300000';
-import {JAWS,told} from './maim.js?v=1833300000';
-import {sky as makeSky,veil} from './sky.js?v=1833300000';
-import {net} from './net.js?v=1833300000';
-import {crew,colour} from './crew.js?v=1833300000';
-import {track as tracking} from './track.js?v=1833300000';
-import {faces,head as faceOf,told as faceTold,MOOD} from './face.js?v=1833300000';
-import {keepSound,soundOn,listen,cry,mood,foley as foley_,hasBank} from './sound.js?v=1833300000';
+import {BUGGROUP,RARITY} from './cast.js?v=1834300000';
+import {SCENES} from './scenes.js?v=1834300000';
+import * as LAND from './land.js?v=1834300000';
+import {den,CAVES} from './caves.js?v=1834300000';
+import {caveView,CUTGL,cutUniforms} from './cave-view.js?v=1834300000';
+import {ground as makeGround} from './ground.js?v=1834300000';
+import {far as makeFar} from './far.js?v=1834300000';
+import {HUMANS,humanLine} from './humans.js?v=1834300000';
+import {windSeed,wind as W1,TOP,blow,windWord,shed,drift,clearScent,cloud,whiff,scentAt,track,carry} from './scent.js?v=1834300000';
+import {rate,senseLine} from './senses.js?v=1834300000';
+import {camp} from './camp.js?v=1834300000';import {wheel} from './wheel.js?v=1834300000';
+import {tracks as makeTracks,heading} from './tracks.js?v=1834300000';
+import {sheets,TRAITS} from './traits.js?v=1834300000';
+import {foodweb} from './foodweb.js?v=1834300000';
+import {nearest,HEARD} from './water.js?v=1834300000';
+import {winterOf,turning,snowOf,SNOWGL,SNOW,stormy,sleeps,asleep} from './winter.js?v=1834300000';
+import {herds} from './herds.js?v=1834300000';
+import {wildfire,FIRE} from './wild.js?v=1834300000';
+import {stalk,WADE,STANCE} from './stalk.js?v=1834300000';
+import {mob} from './mob.js?v=1834300000';
+import {SPRAIN,spring,knack,slips,catches,rockNeed,trunkNeed,HANDHOLD,LIMBS,BREATH,RESPITE,daring,pull,hang,LIVES,GRAB} from './rules.js?v=1834300000';
+import {sight as makeSight} from './sight.js?v=1834300000';
+import {seen as makeSeen} from './seen.js?v=1834300000';
+import {grab as makeGrab} from './grab.js?v=1834300000';
+import {JAWS,told} from './maim.js?v=1834300000';
+import {sky as makeSky,veil} from './sky.js?v=1834300000';
+import {net} from './net.js?v=1834300000';
+import {crew,colour} from './crew.js?v=1834300000';
+import {track as tracking} from './track.js?v=1834300000';
+import {faces,head as faceOf,told as faceTold,MOOD} from './face.js?v=1834300000';
+import {keepSound,soundOn,listen,cry,mood,foley as foley_,hasBank} from './sound.js?v=1834300000';
 // which moment to show: the part after # in the address
 const SC=SCENES.find(s=>s.key===decodeURIComponent(location.hash.slice(1)))||SCENES[0],{BIG,BUGS,LOOK}=SC,SENSES=rate([...BIG,...BUGS].filter(r=>HUMANS[r[0]]));
 const $=i=>document.getElementById(i),{sin,cos,PI,hypot,min,max,abs,random,sqrt,floor}=Math;
@@ -1033,7 +1034,10 @@ const earAt=v3=>{const x=ME?ME.x:focus?focus.x:OFF.x,z=ME?ME.z:focus?focus.z:OFF
 let leafT=0,wetT=0,blowT=0;function around(x,z,hush){if(hush<.05)return;const m=ME?1:uS.value.x*.9,g=gustAt(x,z);
   if(time>leafT){leafT=time+.5;const L=[];if(g>.2)for(const t of trees){const d=earAt([t.x,0,t.z]);if(d<m&&onT([t.x,0,t.z]))L.push([d,t])}if(L.length){L.sort((a,b)=>a[0]-b[0]);const t=pick(L.slice(0,6))[1],k=min(1.1,gustAt(t.x,t.z));if(k>.2){leafT=time+rnd(.7,1.8)/(.4+k);foley('rustle',1,k*hush,()=>toW([t.x,ht(t.x,t.z)+.12,t.z]))}}}
   if(time>wetT){wetT=time+rnd(1.5,3.2);let b=null,bs=1e9;for(let i=0;i<60;i++){const a=rnd(0,2*PI),r=random()**2*m,px=x+cos(a)*r,pz=z+sin(a)*r,h=hw(px,pz);if(r<bs&&h<.001&&h>-.03&&onT([px,0,pz])){bs=r;b=[px,wl(px,pz),pz]}}
-    if(b&&!(WIN.value&&iceOn(b[0],b[2])>0)){if(LAND.stream(b[0],b[2]).r>=0)wetT=time+rnd(.35,.8);foley('ripple',1,.8*hush,()=>toW(b))}}
+    const runs=(x,z)=>LAND.stream(x,z).r>=0;let far=0;
+    // a river carries well past the ground that is laid out round you, and that is one way to find a drink
+    if(ME&&!(b&&runs(b[0],b[2]))){const p=nearest(x,z,HEARD,LAND.fresh,(x,z)=>runs(x,z)&&coast(x,z)>.1&&LAND.height(x,z)<-.003);if(p&&(!b||hypot(p[0]-x,p[1]-z)>1||bs>.3)&&!(snowOf(WIN.value,p[1],0)>.1)){b=[p[0],0,p[1]];far=1}}
+    if(b&&(far||!(WIN.value&&iceOn(b[0],b[2])>0))){const r=far||runs(b[0],b[2]);if(r)wetT=time+rnd(.35,.8);foley(r&&ME?'brook':'ripple',1,.8*hush,()=>toW(b))}}
   if(time>blowT){blowT=time+1;const k=g*clamp((ht(x,z)-.2)*1.6+(SC.snowfall?.45:0));if(k>.15){blowT=time+rnd(2,4);const p=[x-W1.x*.15,ht(x,z)+.1,z-W1.z*.15];foley('blow',1,min(1,k)*hush,()=>toW(p))}}}
 const bw=new T.Vector3,toW=p=>bw.set(p[0]-OFF.x,p[1],p[2]-OFF.z).applyMatrix4(W.matrixWorld);
 // small sounds that belong to one animal doing one thing. The nearest to the listener win
