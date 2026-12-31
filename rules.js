@@ -450,7 +450,8 @@ export const rank=(o,held)=>o.first?-2:o.top?-1:o.now?-.5:o.low?4:o.idea?3:o.w==
 const SPEARS=['spear','hardspear','bonespear','tuskspear','bigspear'];
 export const OUTDOES={...Object.fromEntries(SPEARS.map((k,i)=>[k,SPEARS.slice(i)])),mask:['mask'],line:['line','rod'],hook:['hook','rod'],rod:['rod'],leister:['leister'],net:['net']};
 // Camp jobs he does without being told. camp, near: how close a live fire has to be, and how far off he'll see to things, in metres. tidy: the same for clearing up meat. laid: seconds he leaves be what was only just put down. wait: seconds you've stood still with your hands off before he starts. soon: the same at a carcass. next: between one job and the next. eat, starving: how empty he is when he eats, and when eating comes before all else. cooks: pieces he has done, or on the fire, before he dries the rest, if there is a frame to dry it on. keeps: how many he holds on to when he puts food by. low: how long a fire has left, in seconds, when he'll burn the last of the wood on it. swift: he stops loading himself up when it would cut his pace to this much
-export const CHORES={camp:6,near:4,tidy:6,laid:20,wait:2.5,soon:1.2,next:.7,eat:.5,starving:.25,cooks:3,keeps:3,low:120,swift:.88};
+// splits: how many split logs he keeps ready. carry: what stays on him, of the things he puts in the stash
+export const CHORES={splits:6,carry:{stick:3,stone:3,fibre:4,flint:1,tinder:1,kindling:1},camp:6,near:4,tidy:6,laid:20,wait:2.5,soon:1.2,next:.7,eat:.5,starving:.25,cooks:3,keeps:3,low:120,swift:.88};
 // the tools he makes for himself at camp when he has what they take, best first
 export const TOOLS=['knife','axe','tuskspear','bonespear','spear','rod','line'];
 /* ---------------- meat at the fire ----------------
@@ -462,3 +463,21 @@ export const DRAWN={every:4,odds:.4,cook:.35,warm:2.5,most:2,hunger:.35,dare:.6,
 export const temptation=(what,on)=>{const n=what+on*DRAWN.cook;return n?{far:DRAWN.warm*Math.min(DRAWN.most,Math.sqrt(Math.max(1,what+on))),pull:Math.min(1,n)}:null};
 // the chance that one smells it and comes. d: how far off it is, as a share of how far it carries. fuel: seconds the fire has left
 export const drawnBy=(t,hunger,d,fuel,alive)=>!t||d>=1||hunger<DRAWN.hunger?0:DRAWN.odds*t.pull*Math.min(1,hunger)*(1.1-d)*(1-DRAWN.dare*Math.min(1,fuel/45))*daring(alive);
+
+/* ---------------- short lists ----------------
+   Vin: the menus were too long, and three at a time is good. Things of one sort are folded into one entry, which opens a short list of them. What goes with the thing in your hand stays out of the fold, and so does anything he is about to do himself. Nothing is lost by it: it is all one press further in.
+   FOLDS: what the entry says, and what goes in it */
+export const FOLDS=[['Make something',o=>o.idea||o.mk],['Add to the fire',o=>/^(Put|Add) .* (on the (fire|embers)|to the cold pile)$/.test(o.n)],['Take some fire',o=>/^(Light (a stick|the (bark|fibre))$|Lay the .* in the embers|Wrap some embers|Burn the end of|Char a )/.test(o.n)],['Dance or make music',o=>/^(Dance|Sing$|Knock out)/.test(o.n)]];
+// what is said of one of them inside the list, where the heading has said the rest
+export const within=n=>{const t=n.replace(/^(?:Put|Add) (.*) (?:on the (?:fire|embers)|to the cold pile)$/,'$1').replace(/^Make /,'');return t[0].toUpperCase()+t.slice(1)};
+const LOGS=/ (stick|split log|log|handful of twigs) /;
+export function fold(L,held){const out=[],G=new Map;for(const o of L){const i=o.first||o.top||o.auto||held&&o.w===held?-1:FOLDS.findIndex(f=>f[1](o));if(i<0){out.push(o);continue}if(!G.has(i)){const g={n:FOLDS[i][0],of:[]};G.set(i,g);out.push(g)}G.get(i).of.push(o)}
+  return out.map(g=>!g.of?g:g.of.length<2?g.of[0]:{...g,of:[...g.of].sort((a,b)=>LOGS.test(b.n)-LOGS.test(a.n))}).sort((a,b)=>best(a,held)-best(b,held))}
+const best=(o,held)=>o.of?Math.min(...o.of.map(q=>rank(q,held))):rank(o,held);
+// The first few go on the screen. He does one job at a time, so only the next one has a place there, and it always has one. Seeing to a broken leg (first: 2) never gives up its place
+export function front(L,n){const i=L.findIndex(o=>o.auto),top=[],rest=[];L.forEach((o,j)=>(top.length<n-(i>j?1:0)&&(!o.auto||j===i||o.first>1)?top:rest).push(o));return[top,rest]}
+// Longer lists come a page at a time
+export const PAGE=6,page=(L,more)=>L.length<=PAGE?L:[...L.slice(0,PAGE-1),more(L.slice(PAGE-1))];
+// What you could hold, by sort. Anything not named is for making things with
+export const SORTED=[['Tools and weapons',['bigspear','leister','rod','line','net','fishtrap','tuskspear','bonespear','hardspear','spear','axe','knife','bowl','drum','mask']],['For the fire',['torch','embers','made','firesticks','tinder','kindling','stick','twigs','bark','log','split','punk','crust','knob','jelly','resin','gum','tallow','grease','oil']],['Food and seeds',['food',...Object.keys(SEEDS),'soakseed','cup','badcup']],['Hides and clothes',['hide','bighide','rawhide','bigrawhide','cape','cloak','coat']]],REST='Things to make with';
+export function sorted(L){const G=[...SORTED.map(q=>[q[0],[]]),[REST,[]]];for(const h of L){const i=SORTED.findIndex(q=>q[1].includes(h.k));G[i<0?G.length-1:i][1].push(h)}return G.filter(q=>q[1].length)}

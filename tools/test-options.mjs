@@ -8,11 +8,18 @@ assert.equal(sorted('bowl',{n:'drink',w:'bowl',low:1},{n:'make',idea:1},{n:'gath
 assert.equal(sorted('bowl',{n:'gather'},{n:'drink',w:'bowl',low:1,top:1},{n:'cook',now:1}),'drink,cook,gather','unless you are parched');
 assert.equal(sorted('axe',{n:'chop',w:'axe'},{n:'cook',now:1},{n:'wood',first:1}),'wood,cook,chop');
 assert(R.OUTDOES.spear.includes('bonespear')&&!R.OUTDOES.bigspear.includes('spear')&&R.OUTDOES.spear.includes('spear'));for(const k in R.OUTDOES)for(const q of R.OUTDOES[k])assert(R.THINGS[q],q);
-for(const n of['Eat the cooked meat','Take the cooked meat off the fire','Cook the meat','Put the spare food by','Pick up the raw coelophysis meat','Put the cooked coelophysis meat by','Burn the rotten meat'])assert(A.deedOf(n).length,n+' has no picture');
+for(const n of['Eat the cooked meat','Take the cooked meat off','Cook the meat','Store the spare food','Clear up the meat','Store the meat','Put things away','Heat some stones','Light a stick','Split a log for the fire',...R.FOLDS.map(f=>f[0]),'Burn the rotten meat'])assert(A.deedOf(n).length,n+' has no picture');
 for(const k of R.TOOLS){const q=R.MAKE.find(q=>q.k===k);assert(q&&!q.put&&R.THINGS[k].cap===1,'one of each, and nothing that has to be placed: '+k)}assert(!R.TOOLS.includes('bigspear'));
 // meat by the fire
 const T=R.temptation,by=R.drawnBy,OLD=1e6;assert.equal(T(0,0),null,'a fire with no meat draws nobody');assert(T(4,0).far>T(1,0).far&&T(99,0).far<=R.DRAWN.warm*R.DRAWN.most);
 assert(by(T(1,0),1,.2,45,OLD)>2*by(T(0,1),1,.2,45,OLD),'cooking tempts far less than meat lying about');assert(by(T(1,0),1,.2,0,OLD)>by(T(1,0),1,.2,45,OLD),'a good fire keeps more of them off');
 assert.equal(by(T(3,0),1,.2,45,30),0,'nothing comes for somebody new');assert(by(T(3,0),1,.2,45,R.RESPITE.strange.none+60)<by(T(3,0),1,.2,45,OLD));assert.equal(by(T(3,0),.1,.2,45,OLD),0,'nor when it has eaten');assert.equal(by(T(3,0),1,1,45,OLD),0);
 assert(A.signOf('Something has smelt the meat lying by your fire, and it’s coming.'),'the warning has a picture');
+// short lists: everything that can be done is still there, once
+{const L=[{n:'Put a stick on the fire',first:1,auto:1,w:'stick'},{n:'Cook the meat',now:1,auto:1},...['a log','a split log','a lump of pale resin','a handful of twigs','a stick'].map(q=>({n:'Put '+q+' on the fire ',low:1})).map(o=>({...o,n:o.n.trim()})),...R.MAKE.slice(0,9).map(r=>({n:'Make '+r.k,idea:1})),{n:'Light a stick',w:'stick'},{n:'Light the bark',w:'bark'},{n:'Dance',low:1},{n:'Sing',low:1},{n:'Eat the cooked meat',low:1},{n:'Heat some stones',w:'bowl'}];
+const F=R.fold(L,''),flat=L=>L.flatMap(o=>o.of||[o]);assert.deepEqual(flat(F).map(o=>o.n).sort(),L.map(o=>o.n).sort());assert(F.length<=8,F.map(o=>o.n).join());assert.equal(F.at(0).n,'Put a stick on the fire');
+const[top,rest]=R.front(F,3);assert.equal(top.length,3);assert.equal(top.filter(o=>o.auto).length,1,'one job of his at a time');assert.equal(top.length+rest.length,F.length);assert(R.front([{n:'a'},{n:'b'},{n:'c'},{n:'d',auto:1}],3)[0].some(o=>o.auto),'the job he is about to do is always in sight');
+assert(R.fold(L,'stick').some(o=>o.n==='Light a stick'),'what goes with the thing in your hand stays out');assert(/log|stick|twigs/.test(F.find(o=>o.n==='Add to the fire').of[0].n));
+let seen=0,l=Array.from({length:23},(_,i)=>i),p=0;while(l){const q=R.page(l,r=>({r}));assert(q.length<=R.PAGE);seen+=q.filter(x=>typeof x==='number').length;l=q.at(-1).r;assert(p++<9)}assert.equal(seen,23);
+const H=R.HOLD.map(k=>({k}));assert(R.sorted(H).length<=5);assert.equal(R.sorted(H).flatMap(q=>q[1]).length,H.length)}
 console.log('The options come in order');

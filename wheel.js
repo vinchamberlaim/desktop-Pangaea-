@@ -29,14 +29,17 @@ export const icon=k=>{const s=document.createElementNS(NS,'svg'),p=document.crea
 // how long a press is a hold, and how far to slide before it points at something, in pixels
 const HOLD=240,FAR=30;
 
+import {within,page,sorted} from './rules.js?v=1852300000';
 export function wheel({me,camp,stance,ears}){
   const B=$('held'),R=$('ring'),btn=(k,n,f,sub,c)=>({k,n,f,sub,c});let open=null,on=-1,press=null,skip=0;
   // listening for one sort of creature. The colour is the one its sounds show in
   const listening=()=>[...(ears.want?[btn('ear','Stop listening',()=>ears.stop())]:[]),btn('ear','Listen to everything',()=>ears.start('all')),...Object.entries(ears.sorts).map(([k,o])=>btn('ear',o.n,()=>ears.start(k),0,o.c)),btn('loud',me().st==='loud'?'Calm down':'Be loud',()=>stance(me().st==='loud'?'walk':'loud'))];
-  const things=()=>[btn('hand','Empty hands',()=>camp().takeUp('')),...camp().holds().map(h=>btn(h.k,h.n,()=>camp().takeUp(h.k)))];
+  const hold=h=>btn(h.k,h.n,()=>camp().takeUp(h.k)),things=()=>{const L=camp().holds();return[btn('hand','Empty hands',()=>camp().takeUp('')),...(L.length<6?L.map(hold):sorted(L).map(([n,q])=>q.length<2?hold(q[0]):btn(q[0].k,n,0,()=>q.map(hold))))]};
+  // things to do. One that stands for several opens the list of them
+  const deeds=L=>L.map(o=>btn('hand',o.n,()=>camp().pick(o.n),o.of&&(()=>inside(o)))),inside=o=>o.of.map(q=>btn('hand',within(q.n),()=>camp().pick(q.n)));
   // eight places, always in the same spot so that your thumb can learn them. null leaves a gap. The first is straight up, then clockwise
   const spots=()=>{const st=me().lie||['limp','held'].includes(me().st)?'crawl':me().st,more=camp().acts;return[
-    more.length?btn('here','Do here',0,()=>camp().acts.map((o,i)=>btn('hand',o.n,()=>camp().pick(o.n)))):null,
+    more.length?btn('here','Do here',0,()=>deeds(camp().acts)):null,
     camp().holds().length?btn(camp().data.held||'hand','Hold',0,things):null,
     btn('bag','Bag',()=>$('pack').click()),
     st==='crawl'?null:btn('ear','Listen, or be loud',0,listening),
@@ -45,13 +48,13 @@ export function wheel({me,camp,stance,ears}){
     $('sky')&&!$('sky').hidden?btn('sky','Look from above',()=>$('sky').click()):null,
     st==='crawl'?null:btn('sneak',st==='sneak'?'Stand up':'Sneak',()=>stance(st==='sneak'?'walk':'sneak'))]};
   function point(i){if(i===on)return;on=i;[...R.children].forEach(b=>b.classList.toggle('on',+b.dataset.i===i));if(i>=0)try{navigator.vibrate?.(8)}catch{}}
-  function draw(L,list){open=L;on=-1;R.className=list?'list':'';
+  function draw(L,list){if(list)L=page(L,q=>btn(L.every(o=>o.k==='hand')?'hand':'here','More',0,()=>q));open=L;on=-1;R.className=list?'list':'';
     R.replaceChildren(...L.map((o,i)=>{if(!o)return'';const b=document.createElement('button'),s=document.createElement('span');b.dataset.i=i;s.textContent=o.n;if(!list||o.k!=='hand'||L.some(q=>q&&q.k!=='hand')){const q=icon(o.k);if(o.c)q.style.color=o.c;b.append(q)}b.append(s);if(!list){const a=i/L.length*2*PI;b.style.left=50+42*sin(a)+'%';b.style.top=50-42*cos(a)+'%'}b.onclick=()=>choose(i);return b}).filter(Boolean));
     R.hidden=$('ringback').hidden=false;document.body.classList.add('ring');B.setAttribute('aria-expanded','true')}
   function shut(){if(!open)return;open=null;on=-1;R.hidden=$('ringback').hidden=true;document.body.classList.remove('ring');B.setAttribute('aria-expanded','false')}
   function choose(i){const o=open?.[i];if(!o)return shut();if(o.sub){const L=o.sub();if(!L.length)return shut();return draw(L,true)}shut();o.f()}
   const show=()=>{if(!me()||me().dead||document.body.classList.contains('sky')||camp().busy())return false;draw(spots());try{navigator.vibrate?.(14)}catch{}return true};
-  const more=()=>{if(me()&&!me().dead)draw(camp().acts.map((o,i)=>btn('hand',o.n,()=>camp().pick(o.n))),true)};
+  const more=()=>{if(me()&&!me().dead)draw(deeds(camp().rest),true)},choices=o=>{if(me()&&!me().dead)draw(inside(o),true)};
 
   B.setAttribute('aria-haspopup','true');B.setAttribute('aria-expanded','false');
   B.addEventListener('contextmenu',e=>{e.preventDefault();if(!press&&!open)show()});
@@ -67,4 +70,4 @@ export function wheel({me,camp,stance,ears}){
   $('mood').onclick=()=>stance('walk');$('more').onclick=more;
   $('ringback').addEventListener('pointerdown',shut);
   addEventListener('keydown',e=>{if(!me()||e.repeat||e.ctrlKey||e.metaKey||e.altKey||document.querySelector('.dlg:not([hidden])')||camp().easel.isOpen)return;if(e.key.toLowerCase()==='r'){if(open)shut();else if(show())R.querySelector('button')?.focus()}else if(e.key==='Escape'&&open){e.stopImmediatePropagation();shut()}},true);
-  return{shut,show,more,get open(){return open}}}
+  return{shut,show,more,choices,get open(){return open}}}
