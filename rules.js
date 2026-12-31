@@ -422,6 +422,8 @@ export const SPIT={holds:4,sticks:3,secs:.75,hook:1},threads=p=>isGrub(p)||!!cri
 // what hangs on each stick over a fire. Meat has one to itself
 export function spits(food){const L=[];let s=null;for(const p of food){if(!threads(p)){L.push([p]);continue}if(!s||s.length>=SPIT.holds)L.push(s=[]);s.push(p)}return L}
 // which of these there is still room for
+// how likely a piece is to be burnt by somebody still learning to mind a fire: one in eight at first, and never once he has cooked a good deal. done: practice at Fire keeper
+export const scorch=(done=0)=>.12*Math.max(0,1-done/60);
 export const fits=(food,raw)=>{const on=[];for(const p of raw)if(spits([...food,...on,p]).length<=SPIT.sticks)on.push(p);return on};
 // Some beetles have wing cases that shine, and he keeps one now and then. Real ones shine in the same way from layers in the shell, and still do as fossils, though the oldest known are later than this. Which of ours shone is a guess
 export const SHINY={of:['Notocupes','Holcoptera'],odds:.35};
@@ -554,7 +556,7 @@ export const sameBag=(a,b)=>[...new Set([...Object.keys(a),...Object.keys(b)])].
 export const foodKey=p=>typeof p==='string'?p:(p.from||p.k)+'.'+(p.c||0)+(p.s||'');
 export function bothFood(was,now,mine){const left=[...was],add=[],out=[...mine];for(const p of now){const i=left.indexOf(foodKey(p));i<0?add.push(p):left.splice(i,1)}for(const k of left){const i=out.findIndex(p=>foodKey(p)===k);if(i>=0)out.splice(i,1)}return[...out,...add]}
 export const kitTools=['knife','axe','firesticks','bowl','needle'];
-export const CHORES={turn:2,gather:{stick:3,stone:4,flint:2,fibre:6,bone:1,tusk:1},aside:{stick:3,fibre:5},bait:3,chilly:.25,ember:.35,scoop:{stick:6,stone:4,flint:2,fibre:6},arm:1,again:90,splits:6,carry:{stick:3,stone:3,fibre:5,flint:1,tinder:1,kindling:1},camp:6,near:4,tidy:6,laid:20,wait:2.5,soon:1.2,next:.7,eat:.5,starving:.25,cooks:3,gets:6,keeps:3,low:120,swift:.88,hides:2,sinew:6,racks:3};
+export const CHORES={turn:2,gather:{stick:3,stone:4,flint:2,fibre:6,bone:1,tusk:1},aside:{stick:3,fibre:5},bait:3,chilly:.25,ember:.35,scoop:{stick:6,stone:4,flint:2,fibre:6},arm:1,again:90,splits:6,carry:{stick:3,stone:3,fibre:5,flint:1,tinder:1,kindling:1},camp:6,near:4,tidy:6,laid:20,wait:2.5,soon:1.2,next:.7,eat:.5,starving:.25,cooks:3,gets:6,passing:2,late:44,putby:20,reach:12,keeps:3,low:120,swift:.88,hides:2,sinew:6,racks:3};
 // the tools he makes for himself at camp when he has what they take, best first
 export const TOOLS=['knife','axe','bowl','tuskspear','bonespear','spear','needle','rod','line'];
 // The clothes he sews for himself, one for each part of him that has nothing on it. What slows you down, takes a lot of hide or is only to look at is up to you, and comes up at your fire once you have what it takes
