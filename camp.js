@@ -1,19 +1,19 @@
 // Living off the land on foot: gathering, making, fire, food, walls and weapons. The numbers are in rules.js; this puts them in the world.
 // life.js calls camp() once with what it needs to know about the world, and then the functions at the bottom.
 import * as T from 'three';
-import {swelter,felt,exposure,soaking,burning,missing,SMOKE,SNOW,WINTER} from './winter.js?v=1833300000';
-import {skilled,knack,shin,LIMBS,ROPE_AT,TREETOP,BREAK,SPRAIN,THINGS,HOLD,some,MAKE,lacking,HUNGER,STARVE,FOODCAP,BASKETCAP,COOK,BURN,isGrub,critter,isBug,CATCH,CRITTERS,catchOdds,age,fill,risk,stateOf,foodName,pieces,wound,CELL,looseAt,EMBERS,BURNS,FUELS,burnStep,lasts,flame,coalHeat,unlit,HAND,OILS,WICKS,torchOf,fatOf,HARDEN,MUD,daunt,masked,boneYards,YARDR,BONEBACK,PAINTS,LUMP,SKILLS,DAB,level,RUB,rubbing,SOAK,DRY,TEND,LIGHTNING,DAY,CHILL,GREENS,eats,reach,emberSecs,fungusAt,spotLuck,spotId,GRATE,FLESH,fleshStep,tough as hardy,wane,bones,laden,strain,winded,tank,swift,padded,stifled,FELL,fellSecs,BED,restful,LIVES,SOFT,remains} from './rules.js?v=1833300000';
-import {grove,SEEDS,SOAKED,SOAKING,SINK,FEED as RICHER,DIG,GROW,AGAIN,bears,isNut} from './grove.js?v=1833300000';
-import {build,shapes,trunkHold,hearthShape,PIECES,P as PC,strength,COURSES,LAY,STAKES} from './build.js?v=1833300000';
-import {easel,redraw,swatches,cost,PW,PH} from './paint.js?v=1833300000';
-import {icon,pics} from './wheel.js?v=1833300000';
-import {trance,cupAt} from './trance.js?v=1833300000';
-import {CAVES} from './caves.js?v=1833300000';
-import {THIRST,settling,drying,slowed,germs,ROT,reaches,BOIL,heated,cool as settle,DIRT,WOUND,newWound,HARMS,harmOf,BLEED,bleeding,wash as treat,fester,cleanEnough,worst,VENOM,strength as sting,sicken} from './water.js?v=1833300000';
-import {maims,sound,ways} from './maim.js?v=1833300000';
-import {remedies,pictureOf,CURES} from './remedy.js?v=1833300000';
-import {HIDE,hideOf,RACK,drying as hang_,stage,WEAR,CLOTHES,BARE,turned,PATCH,wardrobe} from './clothes.js?v=1833300000';
-import {toughness} from './toughness.js?v=1833300000';
+import {swelter,felt,exposure,soaking,burning,missing,SMOKE,SNOW,WINTER} from './winter.js?v=1834300000';
+import {skilled,knack,shin,LIMBS,ROPE_AT,TREETOP,BREAK,SPRAIN,THINGS,HOLD,some,MAKE,lacking,HUNGER,STARVE,FOODCAP,BASKETCAP,COOK,BURN,isGrub,critter,isBug,CATCH,CRITTERS,catchOdds,age,fill,risk,stateOf,foodName,pieces,wound,CELL,looseAt,EMBERS,BURNS,FUELS,burnStep,lasts,flame,coalHeat,unlit,HAND,OILS,WICKS,torchOf,fatOf,HARDEN,MUD,daunt,masked,boneYards,YARDR,BONEBACK,PAINTS,LUMP,SKILLS,DAB,level,RUB,rubbing,SOAK,DRY,TEND,LIGHTNING,DAY,CHILL,GREENS,eats,reach,emberSecs,fungusAt,spotLuck,spotId,GRATE,FLESH,fleshStep,tough as hardy,wane,bones,laden,strain,winded,tank,swift,padded,stifled,FELL,fellSecs,BED,restful,LIVES,SOFT,remains} from './rules.js?v=1834300000';
+import {grove,SEEDS,SOAKED,SOAKING,SINK,FEED as RICHER,DIG,GROW,AGAIN,bears,isNut} from './grove.js?v=1834300000';
+import {build,shapes,trunkHold,hearthShape,PIECES,P as PC,strength,COURSES,LAY,STAKES} from './build.js?v=1834300000';
+import {easel,redraw,swatches,cost,PW,PH} from './paint.js?v=1834300000';
+import {icon,pics} from './wheel.js?v=1834300000';
+import {trance,cupAt} from './trance.js?v=1834300000';
+import {CAVES} from './caves.js?v=1834300000';
+import {THIRST,settling,drying,slowed,germs,ROT,reaches,BOIL,heated,cool as settle,DIRT,WOUND,newWound,HARMS,harmOf,BLEED,bleeding,wash as treat,fester,cleanEnough,worst,VENOM,strength as sting,sicken} from './water.js?v=1834300000';
+import {maims,sound,ways} from './maim.js?v=1834300000';
+import {remedies,pictureOf,CURES} from './remedy.js?v=1834300000';
+import {HIDE,hideOf,RACK,drying as hang_,stage,WEAR,CLOTHES,BARE,turned,PATCH,wardrobe} from './clothes.js?v=1834300000';
+import {toughness} from './toughness.js?v=1834300000';
 const {sin,cos,PI,sqrt,hypot,min,max,abs,random,floor,exp}=Math,U=22,M=1/U,clamp=(v,a=0,b=1)=>min(b,max(a,v)),rnd=(a,b)=>a+random()*(b-a),lerp=(a,b,t)=>a+(b-a)*t,$=i=>document.getElementById(i);
 const wrap=a=>Math.atan2(sin(a),cos(a)),el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e};
 // animals keep this far from a fire that is burning well: 7 metres
@@ -584,8 +584,8 @@ export function camp(G){
     foodOk:p=>foodOk(p)&&!p.k&&(p.diet===undefined||str(p.diet,12)),swallow:p=>{feed(fill(p));if(random()<risk(p)&&!illIn)illIn=rnd(14,30)}});
   // what people put on wounds, and how they learn of it: remedy.js
   const RE=remedies({data:()=>D,me:()=>G.me(),crew:()=>G.crew(),send:(...a)=>G.send(...a),tell:(...a)=>G.tell(...a),act:(...a)=>act(...a),use,practise,touch:()=>touch(),stumps:()=>MA.stumps(),hands:()=>MA.hands(),down:()=>crawling(),art:()=>art,dark:(x,z)=>G.DEN.dark(x,z)*(D.hand?.t>0||byFire()?.5:1)});
-  // water within reach of your hands, as [x, z]
-  function shore(e){for(const s of[0,.6,1.2]){const x=e.x-sin(e.yaw)*s*M,z=e.z-cos(e.yaw)*s*M;if(hw(x,z)<-.0008&&!G.iced(x,z))return[x,z]}return null}
+  // water you can get your hands in from where you stand, as [x, z]: whichever way you face, and what you can drink before the sea
+  function shore(e){let sea=null;if(hw(e.x,e.z)>.07)return sea;for(const s of[0,.6,1.2,1.7,THIRST.reach])for(const a of s?[0,.5,-.5,1,-1,1.6,-1.6,2.3,-2.3,PI]:[0]){const x=e.x-sin(e.yaw+a)*s*M,z=e.z-cos(e.yaw+a)*s*M;if(hw(x,z)<-.0008&&!G.iced(x,z)){if(!G.salt(x,z))return[x,z];sea??=[x,z]}}return sea}
   const open_=()=>D.cuts.some(c=>D.t-c.w>WOUND.again),bathe=q=>{for(const c of D.cuts)if(D.t-c.w>WOUND.again)treat(c,q,D.t);snd('splash',.5);touch()};
   // one mouthful of the sea is enough to know it by: after that it isn't offered
   function gulp(q,n){D.water=clamp(q.salt?D.water-THIRST.sea:D.water+n);if(q.salt){D.brine=1;got('Salt')}else{if(random()<q.g*(.5+n)&&!illIn&&!(ill>0))illIn=rnd(20,45);if(D.water>.97)got('That’s enough')}touch()}
