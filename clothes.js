@@ -25,11 +25,24 @@ export const stage=r=>r.d>=1?2:r.c?1:0;
 export const WEAR={
   cape:{warm:.14,shed:.55,hot:.05,guard:0,most:0,pace:1,puff:1.02,din:1.1},
   cloak:{warm:.36,shed:.4,hot:.3,guard:.14,most:.025,pace:.98,puff:1.05,din:1},
-  coat:{warm:.42,shed:.45,hot:.75,guard:.5,most:.09,pace:.87,puff:1.1,din:1.35}};
+  coat:{warm:.42,shed:.45,hot:.75,guard:.5,most:.09,pace:.87,puff:1.1,din:1.35},
+  // sewn. A shirt is closed all round, so it is warmer than a cloak, and lets more rain in at the neck
+  shirt:{warm:.46,shed:.3,hot:.4,guard:.18,most:.03,pace:1,puff:1.04,din:1},plated:{warm:.42,shed:.5,hot:.85,guard:.62,most:.12,pace:.83,puff:1.14,din:1.5},
+  leggings:{warm:.13,shed:.05,hot:.15,guard:.2,most:.025,pace:1,puff:1.02,din:1.05},shoes:{warm:.09,shed:0,hot:.05,guard:0,most:0,pace:1,puff:.95,din:.85},hood:{warm:.12,shed:.12,hot:.15,guard:0,most:0,pace:1,puff:1,din:1},
+  // for show. Claws and shells knock together, and a skull is a skull
+  toothband:{warm:.02,shed:0,hot:.03,guard:0,most:0,pace:1,puff:1,din:1.03},skullhat:{warm:.08,shed:.1,hot:.12,guard:0,most:0,pace:1,puff:1.02,din:1.05},clawneck:{warm:0,shed:0,hot:0,guard:0,most:0,pace:1,puff:1,din:1.1},beadneck:{warm:0,shed:0,hot:0,guard:0,most:0,pace:1,puff:1,din:1.08}};
+// where things are worn, one on each, in the order friends are told of them. The bark mask goes on the head as well
+export const SLOTS=['body','head','legs','feet','neck'];
+// all that you have on, taken together
+export function outfit(L){const o={...BARE};for(const k of L){const w=WEAR[k];if(!w)continue;for(const q of['warm','shed','guard'])o[q]=1-(1-o[q])*(1-w[q]);for(const q of['hot','most'])o[q]+=w[q];for(const q of['pace','puff','din'])o[q]*=w[q]}return o}
+// Sinew: how many times you can pull some out of a carcass of so many kilos, and how much comes each time. Real: the long tendons of the back and legs, dried and split, are some of the oldest thread there is, and bone needles with eyes are about 50,000 years old. secs: how long that takes
+export const SINEW={from:8,secs:2.8,each:2,fresh:480},sinewsOf=kg=>kg<SINEW.from?0:clamp(round(sqrt(kg/40)),1,4);
+// how much of a pair of shoes ten metres on foot wears away
+export const TREAD=.0012;
 // Hides are no good in the rain (Vin). A plain dried hide keeps the first of it off, then drinks it up: it hangs heavy, stops keeping you warm, keeps you damp under it, and takes a long time to dry. Fat rubbed in keeps most of the water out until it wears off.
 // Real: dried hide does soak and go limp, and people have long worked fat, oil and smoke into skins against the wet. Plant fibre sheds it, so the cape isn't in here. Guesses: every number
 // wet: seconds of heavy rain that soak one through. greased: how much slower that is with fat in it. shed: what a greased one keeps off you. dry: seconds in the open, and by a fire. heavy: how much more it weighs. limp: how much of its warmth goes. clammy: how wet it keeps you. lasts: seconds of heavy rain the fat stands up to
-export const SOG={of:['cloak','coat'],wet:{cloak:70,coat:110},greased:.2,shed:.8,dry:260,fire:75,heavy:.8,limp:.8,clammy:.45,lasts:700,fats:['tallow','grease','oil'],need:{cloak:1,coat:2},again:.6};
+export const SOG={of:['cloak','coat','shirt','plated'],wet:{cloak:70,coat:110,shirt:80,plated:120},greased:.2,shed:.8,dry:260,fire:75,heavy:.8,limp:.8,clammy:.45,lasts:700,fats:['tallow','grease','oil'],need:{cloak:1,coat:2,shirt:1,plated:2},again:.6};
 // one moment of a hide: how wet it is, 0 to 1, and how much fat is in it. in_: how far up you the water comes, or 0 if it is in your bag and you're not swimming
 export function sogging(wet,fat,k,dt,{rain=0,in_=0,fire=false,cold=0}){const keep=1-(1-SOG.greased)*fat;if(in_>.3)return[min(1,wet+dt*.15*in_*keep),max(0,fat-dt/SOG.lasts)];
   if(rain>.1&&!fire)return[min(1,wet+dt*rain/SOG.wet[k]*keep),max(0,fat-dt*rain/SOG.lasts)];return[max(0,wet-dt/(fire?SOG.fire:SOG.dry)*(fire?1:1-.65*cold)),fat]}
@@ -40,7 +53,7 @@ const TURNS={bite:1,claw:1.15,spike:.55,tusk:.5,knock:.35};
 // what is left of a hit of k, and what it does to the clothes. fit: what state they are in, 1 new to 0 in rags
 export function turned(w,fit,k,how){const off=min(k*w.guard*(TURNS[how]??1),w.most)*(.35+.65*fit);return{k:k-off,fit:max(0,fit-(w.guard?.5*min(k,.2)+.004:.7*k))}}
 // what one more hide sewn over the holes puts right
-export const PATCH={need:{cape:{fibre:4},cloak:{rawhide:1,fibre:1},coat:{bigrawhide:1,fibre:1}},by:.6,below:.8};
+export const PATCH={need:{cape:{fibre:4},cloak:{rawhide:1,fibre:1},coat:{bigrawhide:1,fibre:1},shirt:{rawhide:1,sinew:1},plated:{bigrawhide:1,sinew:1},leggings:{sinew:1},shoes:{sinew:1}},by:.6,below:.8,small:.5};
 
 /* ---------------- shapes, in metres ----------------
    What friends see you in stands on the feet, facing along x, like the bodies in life.js: shoulders at about 1.45, waist at 1 */
@@ -72,4 +85,32 @@ export function wardrobe({T,paint,fuse,rnd}){const {cos,sin,PI}=Math;
     // {rack}{thick}{how far on}
     rack00:()=>fuse([...frame(),...sheet('#7d4a3a','#4a2a20')]),rack01:()=>fuse([...frame(),...sheet('#a5856a','#7a5a42',0,1)]),rack02:()=>fuse([...frame(),...sheet('#a98350','#6d4c2b',0,1)]),
     rack10:()=>fuse([...frame(),...sheet('#5c3a2e','#34211a',1)]),rack11:()=>fuse([...frame(),...sheet('#83664f','#563f30',1,1)]),rack12:()=>fuse([...frame(),...sheet('#7b5a38','#46301d',1,1)])};
-  S.rack0=S.rack00;S.rack1=S.rack10;return S}
+  const HIDE1='#87643f',HIDE2='#6f5033',LACE='#cdb988';
+  // a tube down a limb, open at both ends: rings are [x, y, front to back, side to side]
+  const tube=(rings,c,o={})=>robe(rings,c,{gap:.001,rag:.008,n:14,fold:.04,k:.14,...o});
+  const lace=(x0,y0,x1,y1,z,n)=>Array.from({length:n},(_,i)=>{const t=(i+.5)/n;return paint(new T.CylinderGeometry(.0035,.0035,.045,4).rotateX(PI/2).rotateY(i%2?.5:-.5).rotateZ(PI/2).translate(x0+(x1-x0)*t,y0+(y1-y0)*t,z),LACE,.1)});
+  // a curved claw hanging down, or standing up if up is 1
+  const claw=(l,c)=>{const L=[];for(let i=0;i<4;i++){const r=l*.16*(1-i/4.6);L.push(paint(new T.CylinderGeometry(r,r*.72,l*.3,6).rotateZ(-.18*i).translate(l*.035*i*i,-l*.26*i-l*.13,0),c,.1))}return L};
+  // a string round the neck, with things on it. y: how far down it hangs in front
+  const string=(n,thing)=>{const L=[];const at=a=>[.03+cos(a)*(.115+.035*max(0,cos(a))),1.475-.11*max(0,cos(a))**1.5,sin(a)*.125];for(let i=0;i<28;i++){const a=i/28*2*PI,p=at(a),q=at(a+2*PI/28),d=new T.Vector3(q[0]-p[0],q[1]-p[1],q[2]-p[2]),l=d.length();L.push(paint(new T.CylinderGeometry(.004,.004,l,4).applyQuaternion(new T.Quaternion().setFromUnitVectors(new T.Vector3(0,1,0),d.normalize())).translate((p[0]+q[0])/2,(p[1]+q[1])/2,(p[2]+q[2])/2),LACE,.1))}
+    for(let i=0;i<n;i++){const a=(i-(n-1)/2)*(1.9/n),p=at(a);for(const g of thing(i))L.push(g.rotateY(-a).translate(p[0]+.012,p[1],p[2]))}return fuse(L)};
+  const shells=i=>i%3===1?[paint(new T.SphereGeometry(.013,8,6).translate(0,-.014,0),i%2?'#efe6d8':'#5a4350',.06)]:[paint(new T.SphereGeometry(.02,8,6,0,2*PI,0,PI/2).rotateZ(-PI/2).scale(.5,1.1,1).translate(0,-.022,0),i%2?'#c9b08a':'#d9cbb2',.2)];
+  Object.assign(S,{sinew:()=>fuse(Array.from({length:7},(_,i)=>paint(new T.CylinderGeometry(.003,.0022,.24,4).rotateZ(.08*sin(i*2.1)).rotateX(.09*cos(i*1.7)).translate(.008*cos(i*.9),0,.008*sin(i*.9)),i%2?'#dccdaa':'#c9b48c',.12))),
+    needle:()=>fuse([paint(new T.CylinderGeometry(.0045,.0008,.1,6),'#e0d3b2',.08),paint(new T.TorusGeometry(.005,.002,4,8).translate(0,.054,0),'#e0d3b2',.08)]),
+    shirt:()=>roll(HIDE1,.085,.46),plated:()=>fuse([roll('#5f452e',.13,.52),...[-.17,-.06,.06,.17].map(x=>paint(new T.BoxGeometry(.075,.018,.09).translate(x,.135,0),'#a39272',.2))]),leggings:()=>roll(HIDE2,.07,.44),hood:()=>roll(HIDE2,.07,.26),
+    shoes:()=>fuse([1,-1].flatMap(s=>[S.foot_shoes().translate(0,.09,s*.07)])),
+    // what he is at work on: two pieces of hide held edge to edge, half sewn
+    sewing(){const half=(x0,x1,c)=>{const g=new T.PlaneGeometry(x1-x0,.26,8,8).translate((x0+x1)/2,.06,0),p=g.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),e=Math.abs(x)/.17;p.setX(i,x*(1+.07*sin(y*31)*e));p.setY(i,y-.05*e*e+.012*sin(x*40)*(y>.1?1:-1));p.setZ(i,-.55*x*x*4+.012*sin(y*24+x*9))}g.computeVertexNormals();return paint(g,c,.2)};
+      return fuse([half(-.17,.004,HIDE1),half(-.004,.17,HIDE2),...lace(0,.18,0,-.02,.006,7)])},
+    // round the head, which is centred on .05, 1.69
+    on_hood:()=>fuse([paint(new T.SphereGeometry(.128,16,10,.62,2*PI-1.24,0,PI*.72).rotateY(PI).scale(.98,1.06,.92).translate(.035,1.7,0),HIDE2,.16),tube([[.025,1.64,.1,.105],[.01,1.54,.125,.15],[-.01,1.45,.16,.215]],HIDE2,{gap:.8,rag:.02}),tie(1.545,.12)]),
+    on_toothband(){const L=[paint(new T.CylinderGeometry(.101,.104,.036,20,1,true).scale(.98,1,.92).translate(.045,1.755,0),HIDE2,.15)];for(let i=0;i<11;i++){const a=(i-5)*.3;for(const g of claw(.085-.004*Math.abs(i-5),i%2?'#d9cba8':'#3d332a'))L.push(g.rotateZ(PI).rotateY(-a).translate(.045+cos(a)*.101,1.755,sin(a)*.095))}return fuse(L)},
+    on_clawneck:()=>string(9,i=>claw(.075-.005*Math.abs(i-4),i%3?'#3d332a':'#d9cba8')),on_beadneck:()=>string(15,shells),
+    clawneck:()=>S.on_clawneck().translate(-.03,-1.42,0),beadneck:()=>S.on_beadneck().translate(-.03,-1.42,0),toothband:()=>S.on_toothband().translate(-.045,-1.75,0),
+    on_shirt:()=>fuse([robe([[0,1.5,.085,.095],[0,1.44,.155,.185],[0,1.25,.165,.19],[-.005,1.05,.15,.175],[-.01,.9,.165,.19],[-.01,.74,.185,.21]],HIDE1,{gap:.001,rag:.025,fold:.04}),...lace(.165,1.4,.165,1.12,0,8),tie(1.02,.178)]),
+    // the coat, with rows of plates over the shoulders, chest and back
+    on_plated(){const L=[S.on_coat()];for(const[y,a,b,n]of[[1.36,.222,.257,11],[1.26,.232,.264,12],[1.16,.24,.274,12]])for(let i=0;i<n;i++){const q=.32+(2*PI-.64)*i/(n-1);L.push(paint(new T.BoxGeometry(.022,.098,.118).rotateZ(.1).rotateY(-q).translate(cos(q)*a,y,sin(q)*b),['#a39272','#94835f','#b1a07e'][(i+n)%3],.22),paint(new T.ConeGeometry(.018,.02,5).rotateZ(-PI/2).rotateY(-q).translate(cos(q)*(a+.018),y,sin(q)*(b+.018)),'#8a7a58',.15))}return fuse(L)},
+    // from the hip, the knee and the ankle down, so that each part goes with its own bone
+    thigh_leggings:()=>fuse([tube([[0,.0,.088,.084],[.006,-.14,.084,.08],[.012,-.3,.07,.066],[.018,-.43,.06,.058]],HIDE2),...lace(.004,-.05,.014,-.38,.078,6)]),shin_leggings:()=>fuse([tube([[0,.02,.061,.059],[-.012,-.12,.064,.06],[-.02,-.26,.052,.05],[-.026,-.36,.05,.048]],HIDE2),...lace(-.004,-.03,-.024,-.32,.058,5)]),
+    foot_shoes:()=>fuse([paint(new T.SphereGeometry(1,14,9).scale(.138,.048,.056).translate(.045,-.05,0),HIDE1,.16),tube([[-.004,.055,.05,.048],[-.002,.0,.049,.047],[.0,-.05,.058,.05]],HIDE1,{rag:.012}),paint(new T.TorusGeometry(.05,.005,5,16).rotateX(PI/2).translate(-.003,.02,0),LACE,.12)])});
+  S.cuff_shirt=S.cuff_cloak;S.cuff_plated=S.cuff_coat;S.rack0=S.rack00;S.rack1=S.rack10;return S}
