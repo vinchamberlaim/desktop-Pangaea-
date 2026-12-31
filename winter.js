@@ -43,7 +43,7 @@ export const soaking=(s,dt,rain,in_,fire,cold=0)=>s<in_?min(in_,s+dt*.6):clamp(s
 // What is known: icy water takes your breath first, then in some ten minutes the use of your hands, and only after that, over about an hour, your life. Wet clothes go on killing you once you're out. Shivering stops
 // as it gets serious, and near the end some feel warm. Lying flat spreads your weight on ice, and the ice you came over is the ice known to hold. The order is real; the times are squeezed to fit a day of under five minutes, and every number is a guess.
 // Plain winter cold only kills somebody who goes night after night with no fire, no roof and nothing on. Water does it in minutes. Any fire turns it round, and so does getting dry and out of the wind
-export const NUMB={water:75,wet:140,dry:110,fire:55,rest:200,     // seconds from well to dead in icy water, soaked in the open, and dry on the worst of nights; and from nearly dead to well by a fire, and out of the cold
+export const NUMB={water:75,wet:120,dry:110,fire:55,rest:200,     // seconds from well to dead in icy water, soaked in the open, and dry on the worst of nights; and from nearly dead to well by a fire, and out of the cold
   chill:.35,          // how cold ordinary winter water is, next to water with ice on it
   easy:3,             // a new player's first days of play, when all this comes at half the pace
   tell:[.12,.36,.6,.82],pace:.4,hands:1.1};  // when you notice each thing. How much slower you walk, and how much longer everything you do takes, at the end of it
@@ -53,7 +53,7 @@ export const bitter=({winter,snow=0,night=0,h=0})=>clamp(max(.6*winter,snow,.22*
 export function numbing(n,dt,{in_=0,ice=0,winter=0,cold=0,aim=0,soak=0,fire=false,alive=9}){const N=NUMB,easy=.5+.5*clamp(alive/N.easy);let k;
   if(in_>.5&&max(ice,winter)>.05)k=max(clamp(ice*1.4),N.chill*winter)*in_/N.water;
   else if(fire)return max(0,n-dt/N.fire);
-  else k=max(cold*soak*clamp((aim-.35)/.3,0,1.6)/N.wet,cold*clamp((aim-.85)/.5,0,1.1)/N.dry);
+  else k=max(cold*soak*clamp((aim-.2)/.35,0,1.5)/N.wet,cold*clamp((aim-.85)/.5,0,1.1)/N.dry);
   return k>0?min(1,n+dt*k*easy):max(0,n-dt/N.rest*smooth((.5-aim)/.5))}
 // food burnt, against an ordinary hour of standing about
 // going from 0, standing, to 1, running. In the cold, being out and about costs far more than sitting it out (Vin)
