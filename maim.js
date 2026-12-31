@@ -102,7 +102,7 @@ export function maims(G){
   function scoop(){const o=water();if(!o)return null;o.w=max(0,o.w-.4);return o}
   function own(){const d=D(),L=[],e=G.me();if(!e)return L;
     if(paralysed()||lost()>1||!hands()){if(sure)L.push({n:'Yes, start again',nh:1,w:'*',f:()=>G.die('Their story ends here','')},{n:'Not yet',nh:1,w:'*',f:()=>{sure=0}});else L.push({n:'Start again as somebody new',nh:1,w:'-',f:()=>{sure=12}})}
-    if((grounded()||G.crawling())&&callT<=0&&G.crew().length)L.push({n:'Call out to your friends',nh:1,f:()=>{callT=2.5;G.shout()}});
+    if((grounded()||G.crawling())&&callT<=0&&G.crew().length)L.push({n:'Call out to your friends',nh:1,last:1,f:()=>{callT=2.5;G.shout()}});
     if(!hands())return L;
     for(const k of open_()){const o=d.limb[k];if(o.b>.1&&F())L.push({n:'Press on it and bind it',w:'*',f:()=>G.act('Holding it shut',4,'whittle',()=>{if(!F())return;G.use('fibre');o.b=0;G.practise('mend',2);G.touch()})});
       if(o.fresh<.5&&F()>=STUMP.fibre&&water())L.push({n:'Clean it and bind it afresh',w:'*',f:()=>G.act('Cleaning it',slow()*1.3,'mud',()=>{if(F()<STUMP.fibre)return;const q=scoop();if(!q)return;G.use('fibre',STUMP.fibre);dress(o,dressing(lv(),1,G.clean(q)),G.clean(q));G.practise('mend',4);G.touch()})});
