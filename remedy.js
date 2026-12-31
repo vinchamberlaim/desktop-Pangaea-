@@ -42,11 +42,11 @@ export function remedies(G){
   // what he puts on by himself: only what he already believes in, once on each wound. Rotten wood is left for you to pick
   const byHand=(i,q)=>known(i)&&q.k!=='punk'&&(q.clot<.5?D().cuts.some(c=>c.b>.08&&!(c.had||'').includes(i))||G.stumps().some(o=>o.b>.08&&o.on!==q.k):D().cuts.some(c=>!(c.had||'').replace('1',''))||G.stumps().some(o=>i===0?!(o.r>.4):!o.on&&!(o.r>0)));
   function options(){const L=[],e=G.me();if(!e||!G.hands())return L;
-    CURES.forEach((q,i)=>{const k=has(i);if(!k||!(known(i)||inHand(i)))return;if(wants(i))L.push({n:word(i,'it'),w:inHand(i)?k:'*',...(byHand(i,q)?{first:2,auto:1,down:1}:{}),f:()=>G.act('Putting it on',3,'mud',()=>{if(!D().bag[k])return;G.use(k);put(i,known(i));G.practise('mend',1.5)})})});
+    CURES.forEach((q,i)=>{const k=has(i);if(!k||!(known(i)||inHand(i)))return;if(wants(i))L.push({n:word(i,'it'),w:inHand(i)?k:'*',...(byHand(i,q)?{first:2,auto:1,down:1}:{}),f:()=>G.act('Putting it on',3,'mud:'+'smear:'+k,()=>{if(!D().bag[k])return;G.use(k);put(i,known(i));G.practise('mend',1.5)})})});
     if(G.down())return L;
     for(const p of G.crew().filter(p=>hypot(p.x-e.x,p.z-e.z)<1.9*M).slice(0,2))CURES.forEach((q,i)=>{const k=has(i);if(!k)return;
-      if(p.maim?.hurt&&(known(i)||inHand(i)))L.push({n:word(i,p.name+'’s wound'),w:inHand(i)?k:'*',f:()=>G.act('Putting it on',3,'mud',()=>{if(!near(p.n)||!D().bag[k])return;G.use(k);G.send('aid',p.n,'on',i,known(i)?1:0);G.practise('mend',3)})});
-      if(known(i)&&inHand(i)&&!told.has(p.name+i)&&p.st!=='limp')L.push({n:'Show '+p.name+' what you do with '+q.n,w:k,f:()=>G.act('Showing '+p.name,3,'mud',()=>{if(!near(p.n))return;told.add(p.name+i);G.send('aid',p.n,'show',i);G.practise('mend',2)})})});
+      if(p.maim?.hurt&&(known(i)||inHand(i)))L.push({n:word(i,p.name+'’s wound'),w:inHand(i)?k:'*',f:()=>G.act('Putting it on',3,'mud:'+'smear:'+k,()=>{if(!near(p.n)||!D().bag[k])return;G.use(k);G.send('aid',p.n,'on',i,known(i)?1:0);G.practise('mend',3)})});
+      if(known(i)&&inHand(i)&&!told.has(p.name+i)&&p.st!=='limp')L.push({n:'Show '+p.name+' what you do with '+q.n,w:k,f:()=>G.act('Showing '+p.name,3,'mud:'+'show:'+k,()=>{if(!near(p.n))return;told.add(p.name+i);G.send('aid',p.n,'show',i);G.practise('mend',2)})})});
     return L}
   // from a friend's phone, who has already been found to be beside you
   function got(p,what,i,ok){if(!Number.isInteger(i)||i<0||i>=CURES.length)return;const q=CURES[i];

@@ -76,7 +76,7 @@ const side=w=>{const x=w.x-L.x,y=w.y-L.y,z=w.z-L.z,d=Math.hypot(x,y,z)||1,n=Math
 const LEAN=.6,DULL=.6;
 // how many metres off a sound is still at full strength, on foot. m is the animal's length, loud 0 to 1
 export const callReach=(m,loud)=>(.6+1.1*Math.min(m,8))*(.5+loud);
-const REACH={thunder:[60,0],splash:[1.2,3],thud:[.6,3.6],step:[.9,0],snow:[.8,4],crackle:[.7,3.5],rustle:[2.5,0],ripple:[1.2,0],brook:[3.5,0],twig:[4,0],knock:[4,0],cricket:[2,0],pant:[1.2,3],drum:[14,0],slap:[11,0],tock:[4,0],clap:[3.5,0],sing:[4.5,0],moan:[10,0]};
+const REACH={thunder:[60,0],splash:[1.2,3],thud:[.6,3.6],step:[.9,0],snow:[.8,4],crackle:[.7,3.5],sizzle:[.7,3.5],rustle:[2.5,0],ripple:[1.2,0],brook:[3.5,0],twig:[4,0],knock:[4,0],cricket:[2,0],pant:[1.2,3],drum:[14,0],slap:[11,0],tock:[4,0],clap:[3.5,0],sing:[4.5,0],moan:[10,0]};
 // People's music, and caves breathing. It carries, so it's heard down to very faint, gets dull with distance, and has a count of its own so that a band never drowns out a footstep behind you. The number is how many metres take the top off it
 const TUNES={drum:260,slap:150,tock:110,clap:90,sing:130,moan:400};let band=0;
 export const smallReach=(type,m)=>{const[a,b]=REACH[type]||[.8,2.5];return a+b*Math.min(1,m/7)};
@@ -115,6 +115,7 @@ let small=0;export function foley(type,m,vol,get,x={}){const tune=TUNES[type];if
   case'chomp':hiss(g,{dur:.05,f:[2600,900],q:.8,vol:1.6});thump(150-70*big,.09,1.2);e=hiss(g,{at:.07,dur:.16,f:[900,400],q:1.4,vol:.7});break;
   case'sniff':for(let i=0;i<2;i++)e=hiss(g,{at:i*.17,dur:.1,f:[2300,3100],q:1.2,vol:.45});break;
   case'pant':hiss(g,{dur:.26,f:[900-450*big,1500-800*big],q:1.1,vol:.5});e=hiss(g,{at:.34,dur:.34,f:[1300-650*big,600-300*big],q:.9,vol:.6});break;
+  case'sizzle':e=1.3;hiss(g,{dur:.12,f:[1500,3800],q:.8,vol:1.1});hiss(g,{at:.06,dur:1.25,f:[5200,2600],q:.6,vol:.7});break; // something hot in water, or wet meat on the embers
   case'knock':thump(190,.07,1.3);hiss(g,{dur:.04,f:[2600,1200],q:2,vol:.9});break;
   case'twig':hiss(g,{dur:.03,f:[3400,1500],q:2.5,vol:2});thump(240,.05,.9);hiss(g,{at:.05,dur:.03,f:[2600,1300],q:3,vol:.9});break;
   case'knap':hiss(g,{dur:.035,f:[5200,3600],q:5,vol:1.5});hiss(g,{at:.012,dur:.05,f:[2900,1900],q:3,vol:.8});break;
