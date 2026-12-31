@@ -28,20 +28,21 @@ export function plans(G){const {T,B}=G,ht=G.floor,D=()=>G.data(),L_=()=>D().plan
   /* ---------------- what he does next ----------------
      The first thing there is the wood for. null when there is nothing he can do with what is here: he can only wait for more */
   const lacks=need=>{const K=G.kit();for(const k in need)if((K[k]||0)<need[k])return true;return false};
-  function step(o,e){const near=q=>hypot(q.x-e.x,q.z-e.z)<PLAN.near*M,K=kd(o),E=edges(o),flat=even(o),axe=D().bag.axe>0,out=[];
+  // at: which bit of the hut it is, so that a friend can take another. only: just that one, to see whether it still wants doing
+  function step(o,e,only){const skip=busy(o)?o.wi:-1,ok=i=>only===undefined?i!==skip:i===only,near=q=>hypot(q.x-e.x,q.z-e.z)<PLAN.near*M,K=kd(o),E=edges(o),flat=even(o),axe=D().bag.axe>0,out=[];
     // a floor that isn't needed to stand anything on comes last, inside
-    const floors=()=>{if(!K.floor||flat&&K.floor==='base'||!can(K.floor)||!axe)return null;for(const q of squares(o)){if(deckAt(o,q)||!near(q))continue;const s=spec(o,K.floor,q),need=PIECES[P[K.floor]].need;s.a=wrap(o.n<o.m?o.a+PI/2:o.a);if(!B.fits(s))continue;if(!lacks(need))return{s,need};
+    const floors=()=>{if(!K.floor||flat&&K.floor==='base'||!can(K.floor)||!axe)return null;for(const[i,q]of squares(o).entries()){const at=100+i;if(!ok(at)||deckAt(o,q)||!near(q))continue;const s=spec(o,K.floor,q),need=PIECES[P[K.floor]].need;s.a=wrap(o.n<o.m?o.a+PI/2:o.a);if(!B.fits(s))continue;if(!lacks(need))return{at,s,need};
         // half logs that reach right across the row are split out of a trunk
-        if(K.floor==='halves'){const t=trunk(e,S+PLAN.cut);if(t)return{s,trunk:t,kg:need.log*LOG}}}return null};
+        if(K.floor==='halves'){const t=trunk(e,S+PLAN.cut);if(t)return{at,s,trunk:t,kg:need.log*LOG}}}return null};
     if(!flat){const f=floors();if(f)return f;if(squares(o).some(q=>!deckAt(o,q)))return null}
     const kinds=PIECES[P[K.wall]],laid=kinds.laid,top=laid?COURSES:1;
     for(let c=0;c<top;c++){if(laid&&know()<(kinds.wood?HANG:LAY)[c])break;
       for(let s=0;s<4;s++){const W=E.filter(q=>q.side===s).map(q=>({q,w:onEdge(o,q),k:wallOf(o,q)})),open=W.filter(({w,k})=>c?w&&w.p===P[k]&&(w.g||1)===c:!w&&can(k));if(!open.length)continue;
         // one trunk as long as the whole wall. It has to weigh enough for at least one round of the logs that go into it
-        if(kinds.need.log&&axe&&W.every(({w,k})=>w||can(k))){const n=W.length,row=open.length*kinds.need.log*LOG,long=n*S+PLAN.cut,mid=W[floor(n/2)].q,t=near(mid)&&trunk(e,long,row);if(t&&open.every(({q,w,k})=>w?G.bears(w):B.fits(spec(o,k,q)))){const times=laid?clamp(floor(t.kg/t.l*long/row),1,(know()<HANG[1]?1:know()<HANG[2]?2:COURSES)-c):1;return{row:open,trunk:t,long,times,course:c}}}
-        for(const{q,w,k}of open){if(!near(q))continue;const N=PIECES[P[k]],need={...N.need};if(N.have&&!axe)continue;let li=0;if(k==='stonedoor'&&c===COURSES-1){li=[2,1].find(i=>!lacks({[LINTEL[i]]:1}));if(!li)continue;need[LINTEL[li]]=1}
-          if(lacks(need))continue;if(w){if(G.bears(w))return{w,need,li,course:c}}else{const s=spec(o,k,q);if(B.fits(s))return{s,need}}}}}
-    for(const q of roofs(o)){if(roofAt(o,q)||!near(q))continue;const s=spec(o,'roof',q,o.y+H*M);if(!lacks(PIECES[P.roof].need)&&B.fits(s))return{s,need:PIECES[P.roof].need}}
+        if(ok(300+s)&&(only===undefined?!(skip<100&&open.some(({q})=>q.i===skip)):true)&&kinds.need.log&&axe&&W.every(({w,k})=>w||can(k))){const n=W.length,row=open.length*kinds.need.log*LOG,long=n*S+PLAN.cut,mid=W[floor(n/2)].q,t=near(mid)&&trunk(e,long,row);if(t&&open.every(({q,w,k})=>w?G.bears(w):B.fits(spec(o,k,q)))){const times=laid?clamp(floor(t.kg/t.l*long/row),1,(know()<HANG[1]?1:know()<HANG[2]?2:COURSES)-c):1;return{at:300+s,row:open,trunk:t,long,times,course:c}}}
+        for(const{q,w,k}of open){if(!ok(q.i)||skip===300+s||!near(q))continue;const N=PIECES[P[k]],need={...N.need};if(N.have&&!axe)continue;let li=0;if(k==='stonedoor'&&c===COURSES-1){li=[2,1].find(i=>!lacks({[LINTEL[i]]:1}));if(!li)continue;need[LINTEL[li]]=1}
+          if(lacks(need))continue;if(w){if(G.bears(w))return{at:q.i,w,need,li,course:c}}else{const s=spec(o,k,q);if(B.fits(s))return{at:q.i,s,need}}}}}
+    for(const[i,q]of roofs(o).entries()){if(!ok(200+i)||roofAt(o,q)||!near(q))continue;const s=spec(o,'roof',q,o.y+H*M);if(!lacks(PIECES[P.roof].need)&&B.fits(s))return{at:200+i,s,need:PIECES[P.roof].need}}
     return flat?floors():null}
   const trunk=(e,long,kg=0)=>{let b=null;for(const t of G.trunks(e.x,e.z,PLAN.by))if(t.l>=long-PLAN.spare&&t.kg*min(1,long/t.l)>=kg&&(!b||t.l<b.l))b=t;return b};
   const done=o=>edges(o).every(q=>{const w=onEdge(o,q);return w?B.whole(w):q.i===o.d&&!can(kd(o).door)})&&roofs(o).every(q=>roofAt(o,q))&&(!kd(o).floor||even(o)&&kd(o).floor==='base'||!can(kd(o).floor)||squares(o).every(q=>deckAt(o,q)));
@@ -49,11 +50,12 @@ export function plans(G){const {T,B}=G,ht=G.floor,D=()=>G.data(),L_=()=>D().plan
   const higher=(w,times,li)=>{const per=strength(w)/(w.g||1);w.g=min(COURSES,(w.g||1)+times);if(li)w.w=li;w.hp=min(strength(w),w.hp+per*times)};
   // friends at the same hut take different bits of it. Whoever is at something says which, for as long as it takes
   const seen=new WeakMap,busy=o=>o.wk&&o.wk!==G.myN()&&D().t-(seen.get(o)??-99)<14;
-  function build(o,e=G.me()){if(!e||!L_().includes(o)||busy(o))return;const q=step(o,e);if(!q)return;const lv=know(),k=q.s?.p??q.w?.p??P[q.row[0].k],K=PIECES[k],kg=q.trunk?q.trunk.kg/q.trunk.l*(q.long||S+PLAN.cut):0,t=(q.trunk?6+kg/30:K.t+2*(q.course||0))*(1-.12*min(3,lv));
-    o.wk=G.myN();G.touch();G.act(q.trunk?q.s?'Splitting a trunk':'Raising a trunk':q.s&&K.sort==='base'&&K.deck?'Splitting logs':'Building',t,q.trunk?'hit:hew:axe>lift:log>lay:log':K.deck?'hit:hew:axe>lay:split':'hit:'+G.raising(K),()=>{if(!L_().includes(o))return;o.wk=0;const now=G.me(),r=now&&step(o,now);/* a friend may have been quicker, or the wood gone */if(!r||!!r.trunk!==!!q.trunk||(r.w!==q.w)||r.s&&!(q.s&&hypot(r.s.x-q.s.x,r.s.z-q.s.z)<.2*M))return G.touch();
+  const free=o=>{if(o.wk===G.myN())o.wk=0};
+  function build(o,e=G.me()){if(!e||!L_().includes(o))return;const q=step(o,e);if(!q)return;const lv=know(),k=q.s?.p??q.w?.p??P[q.row[0].k],K=PIECES[k],kg=q.trunk?q.trunk.kg/q.trunk.l*(q.long||S+PLAN.cut):0,t=(q.trunk?6+kg/30:K.t+2*(q.course||0))*(1-.12*min(3,lv));
+    o.wk=G.myN();o.wi=q.at;G.touch();G.act(q.trunk?q.s?'Splitting a trunk':'Raising a trunk':q.s&&K.sort==='base'&&K.deck?'Splitting logs':'Building',t,q.trunk?'hit:hew:axe>lift:log>lay:log':K.deck?'hit:hew:axe>lay:split':'hit:'+G.raising(K),()=>{if(!L_().includes(o))return;free(o);const now=G.me(),r=now&&step(o,now,q.at);/* a friend may have been quicker, or the wood gone */if(!r||!!r.trunk!==!!q.trunk||r.w!==q.w||r.course!==q.course){G.touch();return build(o)}
       if(r.trunk&&!G.useTrunk(r.trunk,min(r.trunk.l,r.long||S+PLAN.cut)))return;for(const i in r.need||{})G.use(i,r.need[i]);
       if(r.row)for(const{q:i,w,k:n}of r.row)w?higher(w,r.times):place(o,spec(o,n,i),r.times);else if(r.w)higher(r.w,1,r.li);else{place(o,r.s);if(r.trunk){/* what is over from a length goes on to the next square */const left=floor((r.trunk.kg/r.trunk.l*min(r.trunk.l,S+PLAN.cut)-r.kg)/LOG);if(left>0)G.spill('log',now.x-sin(now.yaw)*.9*M,now.z-cos(now.yaw)*.9*M,left)}}
-      G.practise('build',r.row?1.5*r.row.length:1);D().done.build=1;G.rebuilt();G.touch();if(done(o)){forget(o);G.finished()}G.save();build(o)});G.doing().quit=()=>{o.wk=0;G.touch()}}
+      G.practise('build',r.row?1.5*r.row.length:1);D().done.build=1;G.rebuilt();G.touch();if(done(o)){forget(o);G.finished()}G.save();build(o)});G.doing().quit=()=>{free(o);G.touch()}}
   // logs and sticks near an unfinished plan are for the hut, and not for the fire
   const wants=e=>{return L_().some(o=>away(o,e)<PLAN.by)?['log','stick']:null};
   /* ---------------- how it looks: a line scratched in the ground, and pegs ---------------- */
@@ -93,10 +95,10 @@ export function plans(G){const {T,B}=G,ht=G.floor,D=()=>G.data(),L_=()=>D().plan
     G.buttons([{n:mk.ok?'Mark it out here':'It won’t fit here',off:!mk.ok,f:mark},...(L.length>1?[{n:kd(mk).n,f:()=>{if(mk)mk.k=L[(L.indexOf(mk.k)+1)%L.length]}}]:[]),{n:'Never mind',f:stop}])}
   function mark(){if(!mk?.ok||lacks({stick:PLAN.pegs}))return;const o={x:+mk.x.toFixed(5),z:+mk.z.toFixed(5),y:+mk.y.toFixed(5),a:+mk.a.toFixed(4),n:mk.n,m:mk.m,d:mk.d,k:mk.k,by:G.myName()};stop();G.act('Pegging it out',4,'mud:delve:stick>stake:stick',()=>{if(lacks({stick:PLAN.pegs}))return;G.use('stick',PLAN.pegs);L_().push(o);show(o);G.touch();G.save();G.again()})}
   function options(e){if(mk||e.vr||e.st==='crawl')return[];const o=L_().filter(o=>away(o,e)<PLAN.near).sort((a,b)=>away(a,e)-away(b,e))[0];if(!o)return[];if(done(o)){forget(o);G.touch();return[]}const L=[];
-    if(!busy(o)&&step(o,e))L.push({n:'Work on the hut',now:1,auto:1,w:'*',f:()=>build(o)});
+    if(step(o,e))L.push({n:'Work on the hut',now:1,auto:1,w:'*',f:()=>build(o)});
     if(G.still()>1&&G.mine(o)&&away(o,e)<2)L.push({n:'Pull the pegs up',low:1,f:()=>G.act('',2,'grab:tug:stick',()=>{if(!L_().includes(o))return;forget(o);G.give('stick',PLAN.pegs);G.touch();G.save();G.again()})});return L}
   /* ---------------- shared with friends ---------------- */
-  const keeps=['a','y','n','m','d','k','wk'],sig=o=>[o.n,o.m,o.d,o.k,o.wk||0].join('.');
-  const sane=d=>{for(const q of['n','m','d','k','wk'])d[q]=max(0,floor(d[q]||0));d.n=clamp(d.n,1,PLAN.long);d.m=clamp(d.m,1,PLAN.long);if(min(d.n,d.m)>PLAN.deep||!(d.y>=-1&&d.y<=9))return false;d.a=wrap(d.a||0);d.k=min(d.k,SORTS.length-1);d.d=min(d.d,2*(d.n+d.m)-1);return true};
+  const keeps=['a','y','n','m','d','k','wk','wi'],sig=o=>[o.n,o.m,o.d,o.k,o.wk||0,o.wk?o.wi:0].join('.');
+  const sane=d=>{for(const q of['n','m','d','k','wk','wi'])d[q]=max(0,floor(d[q]||0));d.n=clamp(d.n,1,PLAN.long);d.m=clamp(d.m,1,PLAN.long);if(min(d.n,d.m)>PLAN.deep||!(d.y>=-1&&d.y<=9))return false;d.a=wrap(d.a||0);d.k=min(d.k,SORTS.length-1);d.d=min(d.d,2*(d.n+d.m)-1);return true};
   const heard=o=>{if(o.wk)seen.set(o,D().t)};
   return{keeps,sig,sane,heard,show,hide,options,offered,start,stop,frame,touch,wants,step,build,done,judge,even,mark,get marking(){return mk}}}
