@@ -139,7 +139,7 @@ export function trophies({flames,lit,G,T,D,M:_,wor,mat,shape,show,hide,live,B,le
   const had=new WeakMap,left=(o,id)=>partsOf(id).filter(k=>!had.get(o)?.[k]),note=(o,k)=>had.set(o,{...had.get(o),[k]:1});
   let told=0;const first=()=>{if(D().told.prize||told)return;D().told.prize=told=1;G.tell('That’s one to keep. Back home, you can set it on the floor, hang it on a wall or put it up on a stick.',7000)};
   const off=(k,o,done,cut)=>({...opt('Take the '+(kindOf(k)==='skull'?nameOf(k):THINGS[k].n),()=>act('Working it loose',cut?3.4:1.4,cut?'cut:cut:knife':'grab:tug:'+k,()=>{if(had.get(o)?.[k]||!give(k,OFF[kindOf(k)]||1))return;note(o,k);done(k);snd('dig');first();refind()}),0,cut?'knife':undefined),now:1,soon:1,top:kindOf(k)==='skull'?1:0,/* claws he sees to himself, until he has a few */auto:kindOf(k)==='claw'&&!!cut&&Object.keys(D().bag).filter(q=>q.startsWith('claw_')).reduce((n,q)=>n+D().bag[q],0)<4});
-  const room=k=>(D().bag[k]||0)<THINGS[k].cap;
+  const room=k=>(D().bag[k]||0)<(G.most?.(k)??THINGS[k].cap);
   const carcass=c=>c.dead&&!c.bn&&ROWS[c.id]&&(c.grow||1)>.6&&knife()?left(c,c.id).filter(room).map(k=>off(k,c,q=>{if(kindOf(q)==='skull')G.behead(c)},1)):[];
   const skeleton=o=>{const id=o.userData.of;return id&&ROWS[id]&&(o.userData.grow||1)>.6?left(o,id).filter(k=>!(kindOf(k)==='skull'&&o.userData.bare)&&room(k)).map(k=>off(k,o,q=>{if(kindOf(q)==='skull')G.bareHead(o)})):[]};
   const yard=(o,free,taken)=>{const id=whose(o.x,o.z,o.k),k='skull_'+id;return free(o.key+'h')&&room(k)?[{...off(k,{},()=>taken(o)),now:1}]:[]};

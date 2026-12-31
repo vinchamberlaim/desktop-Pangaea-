@@ -22,8 +22,7 @@ assert.equal(H.working([]),1);assert.equal(H.working([['table',5]]),1);assert(H.
 // a rattle line goes off for what walks through it, and not for what goes round the end or is too small
 {const o={x:0,z:0,a:0};assert(H.inLine(o,0,0,3)&&H.inLine(o,.3*M,1.2*M,1)&&!H.inLine(o,0,0,.3)&&!H.inLine(o,3*M,0,3)&&!H.inLine(o,0,3*M,3));const q={x:0,z:0,a:Math.PI/2};assert(H.inLine(q,1.2*M,0,1)&&!H.inLine(q,0,1.2*M,1))}
 assert(R.TOOLS.includes('waterskin')&&R.MARROW.food<.3);
-// the hide pack only ever adds room, to things there are, and a sling beats the hand
-for(const k in R.PACK.room)assert(R.THINGS[k]&&R.PACK.room[k]>0,k);
+// the hide pack only makes the load sit lighter, and a sling beats the hand
 assert(R.PACK.feels<1&&R.SLING.hard>1&&R.SLING.fast>1&&R.BROTH.food<.3&&!R.TOOLS.includes('hidepack')&&!R.TOOLS.includes('sling'));
 // the bone hut: each stage can be carried in one go, and everything it takes is a thing there is
 {const src=read('build.js'),H_=new Function('return {'+src.match(/export const HUT=\{(.*)\};/)[1]+'}')(),base=new Function('return '+src.match(/k:'hut'.*?need:(\{.*?\})/)[1])();for(const n of[base,H_.more,...H_.hides.map(h=>({...h,...H_.tie}))])for(const k in n)assert(n[k]<=R.THINGS[k].cap,'the hut takes '+n[k]+' '+k);assert(/hut3:/.test(src)&&/hutflap:/.test(src)&&/hutopen:/.test(src));assert(read('wheel.js').includes('I.p_hut='))}
