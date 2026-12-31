@@ -1,7 +1,7 @@
 // Run with: node tools/test-maim.mjs
 // Plays the rules for lasting injuries thousands of times, to see that they come out as meant, and that nothing odd from another phone or a save gets through.
 import {readFileSync,writeFileSync,mkdtempSync} from 'node:fs';import {tmpdir} from 'node:os';import {join} from 'node:path';import {pathToFileURL,fileURLToPath} from 'node:url';import assert from 'node:assert/strict';
-const t=mkdtempSync(join(tmpdir(),'maim-'));writeFileSync(join(t,'package.json'),'{"type":"module"}');for(const f of['maim.js','rules.js','grove.js','winter.js','remedy.js'])writeFileSync(join(t,f),readFileSync(fileURLToPath(new URL('../'+f,import.meta.url))));
+const t=mkdtempSync(join(tmpdir(),'maim-'));writeFileSync(join(t,'package.json'),'{"type":"module"}');for(const f of['maim.js','water.js','rules.js','grove.js','winter.js','remedy.js'])writeFileSync(join(t,f),readFileSync(fileURLToPath(new URL('../'+f,import.meta.url))));
 const X=await import(pathToFileURL(join(t,'maim.js')).href),N=20000,DAY=288,pc=v=>(100*v).toFixed(0)+'%';
 {const go=(t,b)=>{let k=0,p=0,n=0;for(let i=0;i<N;i++){const f=X.fate(t,b);if(f.where!=='neck')continue;n++;if(f.kill)k++;else if(f.neck>1)p++}return[k/n,p/(n-k)]},full=go(1,1),soon=go(.3,1),tough=go(1,1.4);console.log('Shaken by the neck: '+pc(full[0])+' die, and of the rest '+pc(full[1])+' are paralysed. Dropped early: '+pc(soon[0])+' die');
   assert(full[0]>.6&&full[0]<.85);assert(soon[0]<.25);assert(tough[0]<full[0])}
