@@ -80,19 +80,19 @@ export const MAKE=[
   {k:'strips',n:'Dry some meat',do:'Cut the meat thin and lay it out',skill:{keep:1},w:'food',meat:1,dry:1,need:{stick:3},have:{knife:1},t:7,how:'cut',put:1,say:'Thin strips over sticks, where the sun and the wind get at them.'},
   {k:'bed',n:'Fern bed',need:{fibre:8},have:{},t:6,how:'whittle',put:1,say:'Fern and soft leaves, heaped up as long as you are.'},
   // fishing. You have to have caught a few by hand or with a spear before any of it comes to mind
-  {k:'cord',n:'Cord',do:'Twist the fibre into cord',need:{fibre:3},have:{},t:5,how:'whittle',say:'Thin, and stronger than it looks.'},
-  {k:'gorge',n:'Bone splinters',do:'Split the bone into splinters',skill:{fish:1},makes:3,need:{bone:1},have:{stone:1},t:4,how:'knap',say:'Sharp at both ends.'},
-  {k:'line',n:'Fishing line',do:'Tie the splinter to the cord',skill:{fish:1},need:{cord:1,gorge:1},have:{},t:4,how:'whittle',say:'A splinter tied by its middle, to turn sideways when it is swallowed.'},
-  {k:'leister',n:'Pronged spear',do:'Tie the splinters round the end of a stick',skill:{fish:1},need:{stick:1,gorge:3,cord:1},have:{},t:7,how:'whittle',say:'Three points instead of one.'},
-  {k:'fishtrap',n:'Fish trap',do:'Weave a basket with a narrow way in',skill:{fish:1},need:{stick:3,fibre:6},have:{},t:9,how:'whittle',say:'Easy to swim into, and hard to find the way out of.'},
-  {k:'rod',n:'Fishing rod',do:'Tie the line to a long stick',skill:{fish:2},need:{stick:1,line:1},have:{},t:6,how:'whittle',say:'Reaches out to deeper water.'},
-  {k:'net',n:'Hand net',do:'Knot the cord into a net',skill:{fish:2},need:{cord:4,stick:1},have:{},t:16,how:'whittle',say:'Hung on a bent stick.'},
+  {k:'cord',n:'Cord',do:'Twist some cord',need:{fibre:3},have:{},t:5,how:'whittle',say:'Thin, and stronger than it looks.'},
+  {k:'gorge',n:'Bone splinters',do:'Split the bone',skill:{fish:1},makes:3,need:{bone:1},have:{stone:1},t:4,how:'knap',say:'Sharp at both ends.'},
+  {k:'line',n:'Fishing line',do:'Make a fishing line',skill:{fish:1},need:{cord:1,gorge:1},have:{},t:4,how:'whittle',say:'A splinter tied by its middle, to turn sideways when it is swallowed.'},
+  {k:'leister',n:'Pronged spear',do:'Make a pronged spear',skill:{fish:1},need:{stick:1,gorge:3,cord:1},have:{},t:7,how:'whittle',say:'Three points instead of one.'},
+  {k:'fishtrap',n:'Fish trap',do:'Weave a fish trap',skill:{fish:1},need:{stick:3,fibre:6},have:{},t:9,how:'whittle',say:'Easy to swim into, and hard to find the way out of.'},
+  {k:'rod',n:'Fishing rod',do:'Make a fishing rod',skill:{fish:2},need:{stick:1,line:1},have:{},t:6,how:'whittle',say:'Reaches out to deeper water.'},
+  {k:'net',n:'Hand net',do:'Knot a hand net',skill:{fish:2},need:{cord:4,stick:1},have:{},t:16,how:'whittle',say:'Hung on a bent stick.'},
   // Better gear, a part at a time. up: which part, to: which step it gets to, for: what you need to have one of. fits() in fishing.js says which is next, and he sees to these himself at camp. Hooks come first, best first
-  ...[['hook',3,'Carve a hook from the tusk',3,{tusk:1},{knife:1},9],['hook',2,'Carve a hook with a barb',2,{bone:2},{knife:1},8],['hook',1,'Tie the bone hook on',1,{hook:1},{},3],['hook',1,'Carve the bone into a hook',2,{bone:1},{knife:1},8],['hook',0,'Tie a new splinter on',1,{gorge:1},{},3],
-    ['float',1,'Tie on a bit of bark for a float',1,{bark:1,fibre:1},{},4],['weight',1,'Tie on a stone for a weight',1,{stone:1,fibre:1},{},4],['cord',1,'Plait the line double',2,{cord:2},{},8],['rod',1,'Bind the rod with cord',2,{cord:1},{},6],
-    ['prong',1,'Cut barbs into the prongs',2,{gorge:1},{knife:1},6],['trap',1,'Weave a second way in behind the first',2,{stick:1,fibre:4},{},8],['net',1,'Knot the net finer',2,{cord:2},{},10],
-    ['float',2,'Carve a float and seal it with resin',2,{stick:1,resin:1},{knife:1},7],['weight',2,'Bake a clay weight by the fire',2,{grey:1},{},9],['cord',2,'Rub the line with fat and resin',3,{tallow:1,resin:1},{},7],['rod',2,'Fit a longer, springier rod',3,{stick:2,cord:1},{knife:1},9],
-    ['prong',2,'Tie on two more prongs',3,{gorge:2,cord:1},{},7],['trap',2,'Bind the trap tight with cord',3,{stick:2,cord:2},{},8],['net',2,'Widen the net',3,{stick:1,cord:3},{},12]]
+  ...[['hook',3,'Carve a tusk hook',3,{tusk:1},{knife:1},9],['hook',2,'Carve a barbed hook',2,{bone:2},{knife:1},8],['hook',1,'Tie the bone hook on',1,{hook:1},{},3],['hook',1,'Carve a bone hook',2,{bone:1},{knife:1},8],['hook',0,'Tie a new splinter on',1,{gorge:1},{},3],
+    ['float',1,'Tie on a bark float',1,{bark:1,fibre:1},{},4],['weight',1,'Tie on a weight',1,{stone:1,fibre:1},{},4],['cord',1,'Plait the line double',2,{cord:2},{},8],['rod',1,'Bind the rod with cord',2,{cord:1},{},6],
+    ['prong',1,'Cut barbed prongs',2,{gorge:1},{knife:1},6],['trap',1,'Weave a tighter trap',2,{stick:1,fibre:4},{},8],['net',1,'Knot a finer net',2,{cord:2},{},10],
+    ['float',2,'Carve a better float',2,{stick:1,resin:1},{knife:1},7],['weight',2,'Bake a clay weight',2,{grey:1},{},9],['cord',2,'Wax the line',3,{tallow:1,resin:1},{},7],['rod',2,'Fit a springier rod',3,{stick:2,cord:1},{knife:1},9],
+    ['prong',2,'Tie on more prongs',3,{gorge:2,cord:1},{},7],['trap',2,'Bind the trap tighter',3,{stick:2,cord:2},{},8],['net',2,'Widen the net',3,{stick:1,cord:3},{},12]]
     .map(([up,to,n,fish,need,have,t])=>({k:up+to,n,do:n,txt:'Mending your gear',up,to,for:{hook:['line','rod'],float:['line','rod'],weight:['line','rod'],cord:['line','rod'],rod:['rod'],net:['net'],trap:['fishtrap'],prong:['leister']}[up],skill:{fish},need,have,t,how:'whittle',...(need.grey?{fire:1}:{})})),
   // traps: see traps.js
   {k:'snare',n:'Snare',do:'Tie a loop across the path',need:{cord:1,stick:1},have:{},t:6,how:'whittle',put:1,say:'A loop of cord held open on a stick, at the height of a small animal’s head.'},
