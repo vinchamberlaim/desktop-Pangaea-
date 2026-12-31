@@ -252,7 +252,7 @@ export function traps(K){const {G,data,T,wor,mat,M_=M}=K,P=TRAP.pit,look=new Wea
   function out(o,secs){const e=G.me();if(!e||!inPit(o,e.x,e.z)||!steep(o))return;const d=K.act('Climbing out',secs*(data().leg>0?2.5:1),'mud:clamber',()=>over(o));d.firm=1}
   function over(o){const e=G.me();if(!e||!inPit(o,e.x,e.z))return;for(const a of[0,.6,-.6,1.2,-1.2,1.9,-1.9,2.6,-2.6,3.1]){const w=e.yaw+a,r=(o.k===3?1:1.75)*M,x=(o.k===3?e.x:o.x)-sin(w)*r,z=(o.k===3?e.z:o.z)-cos(w)*r;if(at(x,z)||G.solid(x,z,.012,.3)||!G.inside(x,z,2.95))continue;e.x=x;e.z=z;e.y=e.peak=G.ht(x,z);e.vy=e.vx=e.vz=0;e.face=null;K.practiseClimb();return}}
   // Down in a pit there is one thing to do, and nobody needs hands for it to be offered
-  function around(e){const o=at(e.x,e.z);if(!o||!steep(o))return[];return[{n:'Climb out',nh:1,first:1,f:()=>K.act('Climbing out',max(1.5,2.95*depth(o)*U)*(data().leg>0?2.5:1),'mud:clamber',()=>over(o))}]}
+  function around(e){const o=at(e.x,e.z);if(!o||!steep(o))return[];return[{n:'Climb out',nh:1,go:1,first:1,f:()=>K.act('Climbing out',max(1.5,2.95*depth(o)*U)*(data().leg>0?2.5:1),'mud:clamber',()=>over(o))}]}
   // for walking: from inside, the sides stop you a little short of the wall, except in one that is hardly begun
   // Nobody walks onto a cover they can see the pegs of, but running you may not stop in time
   const stops=(x,z,X,Z,run)=>{if(!run&&holes.some(o=>o.c&&inPit(o,X,Z,P.half+.15)&&!inPit(o,x,z,P.half+.15)))return true;if(!run&&!at(x,z)){const q=at(X,Z);if(q?.k===3&&steep(q))return true}

@@ -512,6 +512,8 @@ export function fold(L,held){const out=[],G=new Map;for(const o of L){const i=o.
   return out.map(g=>!g.of?g:g.of.length<2?g.of[0]:{...g,of:[...g.of].sort((a,b)=>LOGS.test(b.n)-LOGS.test(a.n))}).sort((a,b)=>best(a,held)-best(b,held))}
 const best=(o,held)=>o.of?Math.min(...o.of.map(q=>rank(q,held))):rank(o,held);
 // The first few go on the screen. He does one job at a time, so only the next one has a place there, and it always has one. Seeing to a broken leg (first: 2) never gives up its place
+// Vin: "the menu should disappear while you're moving". t is how long you have been walking, or below 0 how long you haven't. A step or two leaves the list alone, and so does a pause of a moment. v is the speed below which you aren't getting anywhere
+export const ROAM={v:.004,go:.3,back:.25},away=(was,t)=>was?t>-ROAM.back:t>=ROAM.go;
 export function front(L,n){const i=L.findIndex(o=>o.auto),top=[],rest=[];L.forEach((o,j)=>(top.length<n-(i>j?1:0)&&(!o.auto||j===i||o.first>1)?top:rest).push(o));return[top,rest]}
 // Longer lists come a page at a time
 export const PAGE=6,page=(L,more,n=PAGE)=>L.length<=n?L:[...L.slice(0,n-1),more(L.slice(n-1))];

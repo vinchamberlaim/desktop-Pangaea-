@@ -1458,7 +1458,7 @@ function afoot(dt){const m=ME;let hx=0,hz=0;if(m.seek){skyNow(cam.getWorldDirect
     // a real step is a real step: this place is life size. A sudden jump is the phone losing its place, so that is ignored
     const ax=PP.x-m.pl.x,az=PP.z-m.pl.z;m.pl.copy(PP);if(hypot(ax,az)<.4&&!VIEW?.on){const c=cos(m.wy),q=sin(m.wy);hx=(ax*c-az*q)/U;hz=(ax*q+az*c)/U}}
   else if(TLT.ok){if(!m.tq){m.tq=TLT.q.clone();m.ty=m.yaw-yawOf(TLT.q);m.tp=0}m.tq.slerp(TLT.q,min(1,dt*22));m.yaw=yawOf(m.tq)+m.ty}
-  m.t+=m.dead?0:dt;let mx=m.mx+(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0),my=m.my+(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0),n=hypot(mx,my);if(n>1){mx/=n;my/=n;n=1}if(m.held)inJaws(m,dt);if(m.loom)looked(m);if(m.dead||m.held)mx=my=n=0;if(m.lie&&abed(m,dt,n)){mx=my=n=0;hx=hz=0}
+  m.t+=m.dead?0:dt;let mx=m.mx+(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0),my=m.my+(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0),n=hypot(mx,my);if(n>1){mx/=n;my/=n;n=1}if(m.held)inJaws(m,dt);if(m.loom)looked(m);if(m.dead||m.held)mx=my=n=0;if(m.lie&&abed(m,dt,n)){mx=my=n=0;hx=hz=0}m.go=n>.05;
   {const flat=!!CAMP?.MA.paralysed();if(m.held)m.st='held';else if(flat||crawling()&&!m.vr){m.face=m.up=null;const s=flat?'limp':'crawl';if(m.st!==s)m.st=s}else if(['crawl','limp','held'].includes(m.st))stance('walk');
     // flat on your back you can only turn your head
     if(m.st==='limp'){hx=hz=0;if(!m.lie){m.by??=m.yaw;const o=wrap(m.yaw-m.by),d=clamp(o,-1.2,1.2)-o;if(d&&!m.vr){m.yaw+=d;if(m.tq)m.ty+=d}}}else m.by=undefined;if(m.held)hx=hz=0;else if(!m.dead&&m.fall>0)m.fall=max(0,m.fall-dt*.7)}
