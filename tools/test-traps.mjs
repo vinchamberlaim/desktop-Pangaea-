@@ -35,7 +35,7 @@ function world(at=[0,0]){const D={t:0,snares:[],walls:[],fires:[],baskets:[],bed
 // left alone: only with animals living by, only ones out of sight, and never in plain view
 {const go=(far,n,near)=>many(()=>{const w=world([far,0]),o=w.trap('snare',0,0);for(let i=0;i<n;i++)w.beast('Small',3,1,near?far:-.5,0,{near:!!near,v:0});w.run(1);w.skip(600);w.run(4);return o.st>0},300);const a=go(2.4,3);console.log('two days away, three animals by it: '+(a*100).toFixed(0)+'% have caught something');assert(a>.4&&a<.95);assert.equal(go(2.4,0),0);assert.equal(go(1,3),0);assert.equal(go(2.4,3,1),0)}
 // what a friend's phone says is put right or left out
-{const w=world(),d={k:9,st:7,g:99,left:1e9,food:[]};w.W.sane(d,{kd:'Nobody',by:3});assert.deepEqual([d.k,d.st,d.g,d.kd,d.by],[2,3,4,undefined,undefined])}
+{const w=world(),d={k:9,st:7,g:99,left:1e9,food:[]};w.W.sane(d,{kd:'Nobody',by:3});assert.deepEqual([d.k,d.st,d.g,d.kd,d.by],[3,3,4,undefined,undefined])}
 // digging: slow with a stick, quicker with a bone to scoop with, hard ground slower but less so with an axe
 {const T=(h,o)=>[0,1,2,3].reduce((s,g)=>s+X.goSecs(h,g+.5,o),0);assert(T(.4,{})>600&&T(.4,{})<900,'ten to fifteen minutes');assert(T(.4,{bone:1})<T(.4,{})*.8);assert(T(1,{})>T(0,{})*1.5);assert(T(1,{axe:1})<T(1,{})*.8)}
 // two at the same hole: it never gets shallower, and nonsense about it is put right
@@ -46,6 +46,17 @@ function world(at=[0,0]){const D={t:0,snares:[],walls:[],fires:[],baskets:[],bed
 {const w=world([.5,.5]),o=w.trap('pit',0,0,{g:4,c:1});w.D.food=[{from:'Small',f:1,c:0}];w.me.x=.1;w.W.options(o).find(q=>/on it$/.test(q.n)).f();assert.equal(o.food.length,1);assert.equal(w.D.food.length,0);assert(!w.W.options(o).some(q=>/on it$/.test(q.n)))}
 {const w=world([.5,.5]),o=w.trap('pit',0,0,{g:4,c:1,food:[{k:'seed'}]}),b=w.beast('Small',40,2,.3,0);for(let i=0;i<400&&!b.q.length;i++)w.run(1);assert(b.q[0]?.trap===o);b.x=0;w.run(.3);assert.equal(o.c,0);assert.equal(o.food.length,0);assert(b.trap===o||b.dead)}
 {const w=world([.5,.5]),o=w.trap('pit',0,0,{g:4,c:1,food:[{k:'seed'}]}),b=w.beast('Small',2,.6,0,0);b.q=[{pose:'eat',t:3,trap:o}];w.run(.3);assert.equal(o.c,1);assert.equal(o.food.length,0)}
+// a trench: narrow, quicker to dig than a pit, joined end to end, and you can walk along it but not up its sides
+{const w=world([0,0]),a=w.W.along(.1,.1,.3);assert.equal(a.x,.1);const o=w.trap('trench',0,0,{g:4,a:0}),L=1.5*M;assert(Math.abs(w.W.dug(0,L)-1.2*M)<1e-6);assert.equal(w.W.dug(.5*M,0),0);
+  const n=w.W.along(.3*M,3.1*M,0);assert(Math.hypot(n.x+Math.sin(n.a)*L,n.z+Math.cos(n.a)*L)>0);const ends=[-1,1].map(e=>Math.hypot(n.x+e*Math.sin(n.a)*L,n.z+e*Math.cos(n.a)*L-L));assert(Math.min(...ends)<1e-6,'it starts where the last one ends');
+  assert(w.W.fits('trench',n.x,n.z,n.a));assert(!w.W.fits('trench',0,0,0));w.trap('trench',n.x,n.z,{g:4,a:n.a});
+  assert(w.W.stops(1*M,0,.4*M,0,false),'nobody walks into it');assert(!w.W.stops(1*M,0,.4*M,0,true));assert(w.W.stops(0,0,.4*M,0,true));for(let v=0;v<2.6;v+=.2)assert(!w.W.stops(0,v*M,0,(v+.2)*M,true),'along it '+v);
+  o.b=1;assert.equal(w.W.dug(0,0),0);assert(!w.W.stops(1*M,0,.4*M,0,false),'over the logs');assert(w.W.dug(0,1*M)>0)}
+// what each size of animal does at a trench
+{const go=(len,kg,o,b=0)=>{const w=world([.5,.5]),t=w.trap('trench',0,0,{g:4,a:0,b}),h=w.beast('Big',kg,len,.2*M,0,{P:{diet:'meat'},...o});w.run(.3);return{w,t,h}};
+  let r=go(1.8,40,{mine:{}});assert(r.h.trap===r.t||r.h.dead);r.w.run(200);assert(r.h.dead||!r.h.trap&&r.t.st===0,'it gets out again');
+  r=go(1.8,40,{});assert(!r.h.trap);assert.equal(r.w.W.at(r.h.x,r.h.z),null);r=go(7,2000,{mine:{}});assert(!r.h.trap&&r.h.mine);r=go(1.8,40,{mine:{}},1);assert(!r.h.trap&&r.h.mine,'logs carry it too');
+  let turned=0;for(let i=0;i<200;i++){r=go(4,300,{mine:{}});assert(!r.h.trap);turned+=r.h.mine?0:1}assert(turned>70&&turned<150,'turned '+turned)}
 // taken apart, you have back what went into it
 {const w=world([.5,.5]),o=w.trap('snare',0,0);w.W.options(o).find(q=>/down/.test(q.n)).f();assert.deepEqual(w.D.bag,{stick:1,cord:1});assert.equal(w.D.snares.length,0)}
 console.log('Traps catch what they should');
