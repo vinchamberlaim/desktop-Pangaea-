@@ -28,4 +28,4 @@ const H=R.HOLD.map(k=>({k}));assert(R.sorted(H).length<=5);assert.equal(R.sorted
 const kg=R.laden({...C.scoop},0);assert(kg<10,'what he picks up in passing weighs '+kg+' kg');assert(A.deedOf('Top up your kit').length)}
 console.log('The options come in order');
 // stones for boiling stay in the fire, and can be put in by anybody
-{const W=await import('../water.js');assert(W.BOIL.tend===0&&W.BOIL.crack<.1&&W.heated(0,W.BOIL.ready)>=1);assert(W.germs(false,0)>W.BOIL.still&&W.germs(false,0)<W.BOIL.running&&W.germs(true,0)<W.BOIL.clear&&W.germs(true,.6)>W.BOIL.clear);assert(A.deedOf('Put stones in the fire').length);assert.equal(R.fold([{n:'Put stones in the fire'},{n:'Put a stick on the fire'},{n:'Put a log on the fire'}],'').length,2)}
+{const W=await import('../water.js');assert(!('tend' in W.BOIL)&&W.BOIL.crack<.1&&W.heated(0,W.BOIL.ready)>=1);assert(W.germs(false,0)>W.BOIL.still&&W.germs(false,0)<W.BOIL.running&&W.germs(true,0)<W.BOIL.clear&&W.germs(true,.6)>W.BOIL.clear);assert(A.deedOf('Put stones in the fire').length);assert.equal(R.fold([{n:'Put stones in the fire'},{n:'Put a stick on the fire'},{n:'Put a log on the fire'}],'').length,2)}
