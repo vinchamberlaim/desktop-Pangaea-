@@ -6,6 +6,7 @@
 // Every face is made up from a number, like the rest of the body. None of them is meant to be anybody.
 const {sin,cos,abs,min,max,hypot,PI,sqrt,random}=Math,clamp=(v,a=0,b=1)=>min(b,max(a,v)),lerp=(a,b,t)=>a+(b-a)*t,smooth=t=>{t=clamp(t);return t*t*(3-2*t)},ss=(a,b,v)=>smooth((v-a)/(b-a)),gs=(v,s)=>Math.exp(-v*v/(s*s));
 
+import {mould,HAIRS,BEARDS} from './looks.js?v=1870300000';
 /* ---------------- what a face can do ----------------
    in: inner brows up. down: brows down and together. out: outer brows up. cheek: cheeks up, as in a squint. nose: nose wrinkled, top lip up.
    jaw: mouth open. wide: corners pulled out and down, as in terror. part: lips drawn back off shut teeth. smile, frown: corners up or down. round: lips pushed forward */
@@ -37,13 +38,14 @@ const LIP=-.39,ROWS=[1,.985,.95,.89,.81,.73,.66,.59,.53,.47,.42,.37,.33,.29,.25,
 const open_=z=>sqrt(max(0,1-(z/.34)**2)); // how much of the mouth there is at this distance from the middle
 /* folk: the looks of one person, from life.js. noise and C (a colour) come from there too. Gives the skin with every movement in it, for a head about .235 tall with its middle at 0 */
 export function shape(T,L,noise,C){
-  const nz=(x,y,z)=>.12*(noise(z*9+L.f(7)*9,x*6+y*7)-.5),hairy=(x,y,z)=>{const e=nz(x,y,z);return max(ss(.5,.66,y+e-.28*max(0,-x)-.1*gs(abs(z)-.75,.2)),ss(.08,.24,-x+e+.3*max(0,y))*ss(-.62,-.45,y))};
+  const cut=L.cut||HAIRS[0],brd=L.brd||BEARDS[2],nz=(x,y,z)=>.12*(noise(z*9+L.f(7)*9,x*6+y*7)-.5),hairy=(x,y,z)=>{const e=nz(x,y,z);return max(ss(.5,.66,y+e-.28*max(0,-x)-.1*gs(abs(z)-.75,.2)),ss(.08,.24,-x+e+.3*max(0,y)+(cut.side||0))*ss(-.62,-.45,y))*(cut.bare?ss(.62,.4,y+e):1)};
   const beard=(x,y,z)=>{if(!L.beard||x<-.2)return 0;const e=nz(x,y,z),j=ss(.0,.14,-y+e-.36-.1*gs(z,.3)+.34*ss(.45,.85,abs(z)));return min(1,max(j*(1-gs(y+.42,.07)*(abs(z)<.33)),gs(y+.31,.045)*ss(.45,.3,abs(z))))};
   // where the skin rests
   const rest=(x,y,z,lip)=>{let X=x*(x>0?.088:.1),Y=y*.118,Z=z*.077*(1-.2*max(0,-y)*(x>-.2))*(1-.05*max(0,y));const a=abs(z);
     if(x>0){X+=.025*gs(z,.17)*(y>-.14?gs(y+.14,.25):gs(y+.14,.09))+.004*gs(a-.13,.07)*gs(y+.17,.06)+.007*gs(y-.27,.09)*(a<.7)-.0135*gs(a-.4,.17)*gs(y-.1,.13)+.006*gs(y+.355,.045)*gs(z,.27)+.008*gs(y+.435,.045)*gs(z,.25)-.004*gs(y+.53,.05)*gs(z,.3)+.01*gs(y+.74,.17)*gs(z,.35)+.005*gs(a-.55,.2)*gs(y+.12,.2);
       if(lip>0&&lip<4){const d=open_(z);X-=(lip===2?.034:.02)*d}}
-    const g=max(beard(x,y,z)*(.006+.012*ss(-.5,-.9,y)),hairy(x,y,z)*(.009+.006*noise(z*7+L.f(7)*9,x*7+y*5)));if(g){const l=hypot(X,Y,Z)||1;X+=X/l*g;Y+=Y/l*g;Z+=Z/l*g}return[X,Y,Z]};
+    [X,Y,Z]=mould(L.face,x,y,z,[X,Y,Z]);
+    const bd=beard(x,y,z),g=max(bd*(L.brd?bd:1)*brd.thick/.8*(.006+.012*ss(-.5,-.9,y)),hairy(x,y,z)*cut.thick*(.009+.006*cut.wild*noise(z*7+L.f(7)*9,x*7+y*5)));if(brd.drop)Y-=brd.drop*bd*ss(-.5,-.85,y)*ss(-.1,.4,x);if(g){const l=hypot(X,Y,Z)||1;X+=X/l*g;Y+=Y/l*g;Z+=Z/l*g}return[X,Y,Z]};
   // how one movement at full strength shifts a point
   const shift=(k,x,y,z,p,lip)=>{const a=abs(z),s=z<0?-1:1,F=ss(.0,.3,x),d=open_(z),lo=lip===undefined?(y<LIP?1:0):[0,.05,.5,.95,1][lip],lips=gs(y-LIP,.12)*F;let X=0,Y=0,Z=0;
     if(k==='in'){const m=gs(a-.17,.15)*gs(y-.32,.15)*F;Y=.0125*m;X=.002*m;Z=-s*.002*m}
@@ -61,7 +63,7 @@ export function shape(T,L,noise,C){
     return[X,Y,Z]};
   const pos=[],col=[],uv=[],gl=[],idx=[],mv=MOVES.map(()=>[]),q=C('#000'),lipC=C('#7a3a30').lerp(L.skin,.45),deep=C('#1c0504'),gum=C('#4a1512');
   const put=(x,y,z,lip)=>{const p=rest(x,y,z,lip),a=abs(z);pos.push(...p);uv.push(.31,.43);gl.push(lip>0&&lip<4?.2*open_(z):0);MOVES.forEach((k,i)=>mv[i].push(...shift(k,x,y,z,p,lip)));
-    const hr=max(beard(x,y,z)*.92,hairy(x,y,z));q.copy(L.skin).multiplyScalar(.9+.16*noise(z*5+3,y*5));
+    const hr=max(beard(x,y,z)*.92*brd.cover,hairy(x,y,z)*cut.cover);q.copy(L.skin).multiplyScalar(.9+.16*noise(z*5+3,y*5));
     if(x>0){q.multiplyScalar(1-.5*gs(a-.4,.16)*gs(y-.1,.11));q.lerp(L.hair,.85*gs(y-.275-.02*gs(a-.45,.2),.05)*ss(.07,.15,a)*ss(.72,.56,a));q.lerp(lipC,.8*max(gs(y+.36,.035),gs(y+.43,.045))*ss(.36,.28,a));q.multiplyScalar(1-.4*gs(y+.23,.035)*gs(a-.09,.06))}
     if(hr>0)q.lerp(C('#000').copy(L.hair).multiplyScalar(.65+.8*noise(z*16+x*3,y*5)),hr);if(lip!==undefined&&x>0&&lip>0&&lip<4)q.lerp(lip===2?deep:gum,min(1,open_(z)*2.2));col.push(q.r,q.g,q.b)};
   for(const r of ROWS){const y=r[0]??r,R=sqrt(max(0,1-y*y));for(let i=0;i<=AROUND;i++){const w=i/AROUND*2*PI-PI,a=w-.66*sin(w);put(R*cos(a),y,R*sin(a),r[1])}}

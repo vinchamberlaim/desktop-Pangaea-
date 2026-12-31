@@ -221,7 +221,8 @@ export const SKILLS={
   cook:{n:'Cooking',A:4,learn:{3:'You can smell when it’s done.',10:'You don’t lose much to the fire any more.'}},
   swim:{n:'Swimming',A:5,learn:{3:'You’ve stopped fighting the water.',10:'You slip through it now.'}}};
 // skilled() is the level with its fraction, which is what everything that gets better bit by bit goes by
-export const skilled=(k,done=0)=>Math.log(1+Math.max(0,done||0)*.1/SKILLS[k].A)/Math.log(1.1);
+// Somebody who starts out worse than most (who.js) has practice below 0 to make up first
+export const skilled=(k,done=0)=>Math.log(Math.max(.4,1+(done||0)*.1/SKILLS[k].A))/Math.log(1.1);
 export const level=(k,done=0)=>Math.floor(skilled(k,done)+1e-9);
 // how much practice it takes to be at a level
 export const practiceFor=(k,l)=>SKILLS[k].A*(1.1**l-1)/.1;
@@ -240,7 +241,7 @@ export const THROW={speed:13,far:9,soft:.4,stray:.14},throwing=l=>({speed:THROW.
 // for chances: 0 for a beginner, half way at level 25, and never quite 1
 export const knack=l=>l/(l+25);
 // What your body can do, in metres, going by your jumping level: how high a thing you clear at a run, how wide a gap, and how far you can drop before it hurts, may sprain an ankle, may break a leg, surely breaks one, or kills. All guesses
-// bone: how strong your bones are, 1 for most people. It moves the heights where a leg breaks. Nothing changes it yet: it is there for strong and weak bones, toughness and body weight
+// bone: how strong your bones are, 1 for most people. It moves the heights where a leg breaks. You choose it when you start: see who.js
 export const spring=(l,bone=1)=>({hop:.35*(1+l/25),gap:1.6*(1+l/25),safe:2.2*(1+l/60),sprain:2.6*(1+l/60),leg:6*(1+l/60)*bone,sure:11*(1+l/80)*bone,dead:16*(1+l/200)});
 // Climbing. need: how hard the next handhold is. steep: metres up for each metre along. hold: 0 for smooth rock, 1 for cracks everywhere. bare trunks are like smooth rock, branches like a ladder, and a loop of rope does most of the work on a bare one
 export const HANDHOLD=.7;
