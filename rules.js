@@ -2,13 +2,13 @@
 // Nothing in here draws anything, so it can be run and changed on its own. Distances are in the game's units (1 unit = 22 m), times in seconds.
 // A day in this world is about 288 seconds.
 
-import {SEEDS,isNut,kernelOf} from './grove.js?v=1871300000';
-import {SMOKE} from './winter.js?v=1871300000';
+import {SEEDS,isNut,kernelOf} from './grove.js?v=1872300000';
+import {SMOKE} from './winter.js?v=1872300000';
 /* ---------------- things ---------------- */
-// cap: the most you can carry. reach in metres. power: hit points a good hit takes off (a person has 100). point: the toughest hide it gets through (see toughness.js)
+// cap: 1 is a tool or something to wear, and one is all he makes. How much you can carry goes by weight alone (room_). reach in metres. power: hit points a good hit takes off (a person has 100). point: the toughest hide it gets through (see toughness.js)
 export const THINGS={
   stick:{n:'stick',many:'sticks',cap:20,back:860,reach:1.7,power:7,point:1,verb:'Hit'},
-  stone:{n:'stone',many:'stones',cap:20,back:2880,power:10,point:1,verb:'Throw'},
+  stone:{n:'stone',many:'stones',cap:20,back:2880,power:25,point:1,verb:'Throw'},
   flint:{n:'piece of flint',many:'pieces of flint',cap:6,back:2880},
   fibre:{n:'bunch of plant fibre',many:'bunches of plant fibre',cap:20,back:860},
   knife:{n:'stone knife',many:'stone knives',cap:1,reach:1.2,power:15,point:2,verb:'Stab'},
@@ -198,11 +198,53 @@ export const dye=s=>{const m=typeof s==='string'&&/^([a-z_]+)([0-9])$/.exec(s);r
 export const WHISTLE={far:38,shy:2.2,k:.8,times:4,ear:4,slow:.9};
 
 /* ---------------- skills ---------------- */
-// Skills grow by doing the thing. steps: how much practice each level takes. Add others here as they come
-export const SKILLS={boat:{n:'Boats',A:8,learn:{1:'You’ve started to feel how a thing sits in the water. A whole trunk, hollowed out, would run straight.',5:'You lean with it now, and it lies steadier under you.',15:'You hardly think about the paddle any more.'}},throw:{n:'Throwing',A:6,learn:{2:'Your arm has begun to know the weight of it.',6:'It goes where you look, more often than not.',15:'You can pick out the small ones now.'}},dive:{n:'Diver',A:9,learn:{1:'You kept calm down there, and your breath lasted longer.',5:'Your ears don’t trouble you the way they did.',15:'You go down as easily as you walk.'}},fish:{n:'Fishing',steps:[6,28,80],learn:['You’ve started to see how fish think. There must be easier ways than this.','You know where they lie, and when to wait.','You feel them on the line before they know it themselves.']},clothes:{n:'Clothing',steps:[8,30,80],learn:['You’ve handled enough hide to see how it could lie in layers.','You waste less of a hide, and it dries flat.','What you tie together stays together.']},build:{n:'Builder',steps:[4,18,50],learn:['You can see now how sticks could carry a floor, and how to leave a way in.','Your joints are tighter. What you put up stands more. You’ve started to notice which stones would sit well on each other.','People could live in what you build.']},stalk:{n:'Stalker',steps:[90,360,1080],learn:['Your feet have started to find the quiet places by themselves.','You keep lower now, and it doesn’t slow you down as much.','You can move through a wood like something that lives there.']},grow:{n:'Plant growing',steps:[10,40,110],learn:['You’ve started to notice where things come up, and where they don’t.','Things come up best where something has died. You could help that along.','You know which seeds are worth stooping for.']},fire:{n:'Fire keeper',steps:[9,40,90],learn:['You’ve been round fire long enough to think you could make it yourself. It’ll be hard work.','You can feel when an ember is about to catch, and you have ideas about how to make a stick burn for longer.','Damp doesn’t beat you as often now.']},jump:{n:'Jumper',A:12,learn:{3:'You land softer than you did.',10:'Logs hardly slow you down now.',25:'You look at a gap and know.'}},climb:{n:'Climber',A:8,learn:{2:'Your fingers find the cracks by themselves.',5:'You’ve started to see a way up most things.',15:'You trust your feet on rock you’d once have walked away from.'}},strong:{n:'Strength',A:50,learn:{5:'Your arms don’t shake the way they did.',20:'You lift things without thinking about it now.'}},fit:{n:'Fitness',A:50,learn:{5:'You get your breath back sooner than you did.',20:'You could keep this pace up all day.'}},mend:{n:'Healer',A:12,learn:{1:'You keep looking from the sticks to your leg.',5:'Your knots hold.',6:'You know now where you would cut, if you had to.'}},keep:{n:'Food keeping',steps:[4,16],learn:['What you put by doesn’t all last, and you’ve started to see why. It might do better up off the ground, or dried in the sun.','You cut your strips thinner now, and they dry sooner.']},trap:{n:'Trapper',steps:[4,16,45],learn:['You’ve started to see how little it takes to hold a heavy thing up.','Your loops hang where heads go.','You look at a bit of ground and know what walks there.']},music:{n:'Music',steps:[12,45,130],learn:['Your hands have stopped arguing with each other.','You can hear where the beat is going before it gets there.','People’s feet move when you play.']},dance:{n:'Dancing',steps:[12,45,130],learn:['You’ve stopped watching your feet.','You know what your body will do next, and so do the people round you.','When you dance, it’s hard to look anywhere else.']},art:{n:'Artist',steps:[2500,8000,18000],learn:['You’ve worked out how to make green from leaves.','You’ve worked out how to make orange and a deep black, with fire.','You’ve worked out how to make paint from beetles and seeds.']}};
-// Skills with an A have no top level. The first takes A of practice and each one after a tenth more, so you never stop getting better, only slower at it. skilled() is the level with its fraction, for anything that grows bit by bit
-export const skilled=(k,done=0)=>Math.log(1+done*.1/SKILLS[k].A)/Math.log(1.1);
-export const level=(k,done=0)=>SKILLS[k].A?Math.floor(skilled(k,done)+1e-9):SKILLS[k].steps.filter(s=>done>=s).length;
+// Skills grow by doing the thing, on the curve from Tibia, as Vin asked: the first level takes A of practice and each one after a tenth more. None has a top, so you never stop getting better, only slower at it.
+// learn: what you notice at that level. Those levels are also where new ideas come, so a recipe that asks for fish:2 asks for the second of them. Add others here as they come
+// What is saved is the practice, not the level. A and the levels were picked so that what somebody had already learnt before there was a curve is still learnt
+export const SKILLS={
+  boat:{n:'Boats',A:8,learn:{1:'You’ve started to feel how a thing sits in the water. A whole trunk, hollowed out, would run straight.',5:'You lean with it now, and it lies steadier under you.',15:'You hardly think about the paddle any more.'}},
+  throw:{n:'Throwing',A:6,learn:{2:'Your arm has begun to know the weight of it.',6:'It goes where you look, more often than not.',15:'You can pick out the small ones now.'}},
+  dive:{n:'Diver',A:9,learn:{1:'You kept calm down there, and your breath lasted longer.',5:'Your ears don’t trouble you the way they did.',15:'You go down as easily as you walk.'}},
+  fish:{n:'Fishing',A:5.8,learn:{1:'You’ve started to see how fish think. There must be easier ways than this.',4:'You know where they lie, and when to wait.',9:'You feel them on the line before they know it themselves.'}},
+  clothes:{n:'Clothing',A:3.7,learn:{2:'You’ve handled enough hide to see how it could lie in layers.',6:'You waste less of a hide, and it dries flat.',12:'What you tie together stays together.'}},
+  build:{n:'Builder',A:0.84,learn:{4:'You can see now how sticks could carry a floor, and how to leave a way in.',12:'Your joints are tighter. What you put up stands more. You’ve started to notice which stones would sit well on each other.',20:'People could live in what you build.'}},
+  stalk:{n:'Stalker',A:26,learn:{3:'Your feet have started to find the quiet places by themselves.',9:'You keep lower now, and it doesn’t slow you down as much.',17:'You can move through a wood like something that lives there.'}},
+  grow:{n:'Plant growing',A:2.1,learn:{4:'You’ve started to notice where things come up, and where they don’t.',11:'Things come up best where something has died. You could help that along.',19:'You know which seeds are worth stooping for.'}},
+  fire:{n:'Fire keeper',A:4.2,learn:{2:'You’ve been round fire long enough to think you could make it yourself. It’ll be hard work.',7:'You can feel when an ember is about to catch, and you have ideas about how to make a stick burn for longer.',12:'Damp doesn’t beat you as often now.'}},
+  jump:{n:'Jumper',A:12,learn:{3:'You land softer than you did.',10:'Logs hardly slow you down now.',25:'You look at a gap and know.'}},
+  climb:{n:'Climber',A:8,learn:{2:'Your fingers find the cracks by themselves.',5:'You’ve started to see a way up most things.',15:'You trust your feet on rock you’d once have walked away from.'}},
+  strong:{n:'Strength',A:50,learn:{5:'Your arms don’t shake the way they did.',20:'You lift things without thinking about it now.'}},
+  fit:{n:'Fitness',A:50,learn:{5:'You get your breath back sooner than you did.',20:'You could keep this pace up all day.'}},
+  mend:{n:'Healer',A:12,learn:{1:'You keep looking from the sticks to your leg.',5:'Your knots hold.',6:'You know now where you would cut, if you had to.'}},
+  keep:{n:'Food keeping',A:0.86,learn:{4:'What you put by doesn’t all last, and you’ve started to see why. It might do better up off the ground, or dried in the sun.',11:'You cut your strips thinner now, and they dry sooner.'}},
+  trap:{n:'Trapper',A:0.86,learn:{4:'You’ve started to see how little it takes to hold a heavy thing up.',11:'Your loops hang where heads go.',19:'You look at a bit of ground and know what walks there.'}},
+  music:{n:'Music',A:5.7,learn:{2:'Your hands have stopped arguing with each other.',6:'You can hear where the beat is going before it gets there.',12:'People’s feet move when you play.'}},
+  dance:{n:'Dancing',A:5.7,learn:{2:'You’ve stopped watching your feet.',6:'You know what your body will do next, and so do the people round you.',12:'When you dance, it’s hard to look anywhere else.'}},
+  art:{n:'Artist',A:500,learn:{4:'You’ve worked out how to make green from leaves.',10:'You’ve worked out how to make orange and a deep black, with fire.',16:'You’ve worked out how to make paint from beetles and seeds.'}},
+  fight:{n:'Fighting',A:6,learn:{3:'You’ve stopped shutting your eyes as you strike.',10:'You put your whole weight behind it now.',25:'You see the place to hit before you’ve lifted your arm.'}},
+  craft:{n:'Toolmaking',A:3,learn:{3:'The stone has begun to break where you mean it to.',10:'Your hands get on with it while you look about.',25:'What you make holds when it has to.'}},
+  knife:{n:'Knife work',A:3,learn:{3:'You’ve started to feel where a joint comes apart.',10:'The blade finds its own way now.'}},
+  wood:{n:'Woodcutting',A:3,learn:{3:'You let the axe do the work.',10:'You can tell from the sound when a trunk is about to go.'}},
+  dig:{n:'Digging',A:3,learn:{3:'You lift with your legs now.',10:'You can tell soft ground by the look of it.'}},
+  cook:{n:'Cooking',A:4,learn:{3:'You can smell when it’s done.',10:'You don’t lose much to the fire any more.'}},
+  swim:{n:'Swimming',A:5,learn:{3:'You’ve stopped fighting the water.',10:'You slip through it now.'}}};
+// skilled() is the level with its fraction, which is what everything that gets better bit by bit goes by
+export const skilled=(k,done=0)=>Math.log(1+Math.max(0,done||0)*.1/SKILLS[k].A)/Math.log(1.1);
+export const level=(k,done=0)=>Math.floor(skilled(k,done)+1e-9);
+// how much practice it takes to be at a level
+export const practiceFor=(k,l)=>SKILLS[k].A*(1.1**l-1)/.1;
+const marks=Object.fromEntries(Object.entries(SKILLS).map(([k,S])=>[k,Object.keys(S.learn).map(Number).sort((a,b)=>a-b)]));
+// how many of its ideas have come to you, for what you can and can't do yet
+export const learnt=(k,done=0)=>{const l=level(k,done);return marks[k].filter(m=>m<=l).length};
+// the same with everything in between, for how well you do it: 1 at the first idea, 2 at the second, and on past the last without end
+export const mastery=(k,done=0)=>{const l=skilled(k,done)+1e-9,L=marks[k],i=L.findIndex(m=>m>l),a=i>0?L[i-1]:0;return i<0?L.length+(l-L.at(-1))/L.at(-1):i+(l-a)/(L[i]-a)};
+// Three rules for what a level is worth, for every skill that has no better one of its own. In Tibia everyone begins at 10 and harm goes up in a straight line with skill, so ten levels are worth as much again as you began with: that is able(), for throwing
+// deft: how much faster a job goes, and how much harder a blow lands. Twice as much at 25
+export const able=l=>1+l/10,deft=l=>1+l/25,brawn=strong=>1+strong/50;
+// What your hands learn from what they are doing, whatever it is for: by the movement, from deeds.js. Ten seconds of it is one of practice, and the better you are, the less time it takes
+export const HANDS={knap:'craft',whittle:'craft',twist:'craft',weave:'craft',grind:'craft',pound:'craft',tie:'craft',chop:'wood',hew:'wood',hollow:'wood',cut:'knife',peel:'knife',scrape:'knife',sew:'clothes',dig:'dig',delve:'dig',scoop:'dig',pry:'dig'},HANDSECS=10;
+// A throw. speed: metres a second for a beginner, far: metres. Speed and reach go up with the root of able(), as harm does with the square of speed. soft: how much of its power it lands with at first, which for a spear is what a stab does. stray: how far off it goes for each metre
+export const THROW={speed:13,far:9,soft:.4,stray:.14},throwing=l=>({speed:THROW.speed*Math.sqrt(able(l)),far:THROW.far*Math.sqrt(able(l)),harm:THROW.soft*able(l),stray:THROW.stray/able(l)});
 // for chances: 0 for a beginner, half way at level 25, and never quite 1
 export const knack=l=>l/(l+25);
 // What your body can do, in metres, going by your jumping level: how high a thing you clear at a run, how wide a gap, and how far you can drop before it hurts, may sprain an ankle, may break a leg, surely breaks one, or kills. All guesses
@@ -240,25 +282,37 @@ export const padded=w=>1+.5*over(w)-.3*thin(w),stifled=(w,heat)=>1+.4*over(w)*he
 // Bones big enough to build with come off animals built heavily enough. from: how long each kind of animal has to be, in metres, before a leg bone is about as long as your arm. Two then, and each: how many more for every metre beyond that. Guesses
 export const BIGBONE={from:{sauro:3.5,saurq:4,rauiq:4,raui:4.2,thero:4.5,dicyno:2.4,phyto:5,aeto:3.5},each:1.2,most:10};
 // Marrow: only in the bones of something not long dead. food: what one bone is worth to you, want: how hungry he is before he cracks one by himself
-// With a pack on: how much more of each he can take, how many more pieces of food, and how much of the load he still feels
-export const PACK={room:{bone:8,bigbone:3,hide:2,bighide:1,rawhide:4,bigrawhide:2,stone:10,stick:10,fibre:10,flint:4,tallow:4,grease:4,oil:4,sinew:8,twigs:6,bark:4},food:8,feels:.75};
-// A stone from a sling: how much faster and harder than from the hand, the seconds until the next, and how wide it goes for a beginner and for the best there is
-export const SLING={fast:1.6,hard:1.8,slow:1.6,wide:[2,.9],half:8};
+// A hide pack on your back: how much of the load you still feel, as it sits close and leaves your hands free
+export const PACK={feels:.75};
+// A stone from a sling: how much faster and harder than from the hand, the seconds until the next, and how much wider it goes
+export const SLING={fast:1.6,hard:1.8,slow:1.6,wide:1.6};
 // A bone left in boiled water while it's hot: how hot it has to be, what a bowlful is worth, and how hungry he is when he does it by himself
 export const BROTH={hot:.6,food:.14,want:.75};
 export const MARROW={food:.16,want:.6,secs:3};
 export const bigBones=(plan,long)=>{const f=BIGBONE.from[plan];return!f||!(long>=f)?0:Math.min(BIGBONE.most,2+Math.floor((long-f)*BIGBONE.each))};
-export const KILOS={whistle:.03,flute:.08,hidepack:1.5,sling:.15,waterskin:.5,stick:.6,paddle:1.2,stone:1.1,flint:.4,fibre:.1,knife:.3,axe:1.4,spear:1.2,hardspear:1.2,bonespear:1.3,tuskspear:1.6,bigspear:4.2,hide:3.5,bighide:8,rawhide:1.3,bigrawhide:3.6,cape:1.6,cloak:3.2,coat:13,sinew:.05,needle:.02,shirt:4,plated:19,leggings:2.6,shoes:.9,hood:1,toothband:.4,skullhat:1.6,clawneck:.3,beadneck:.2,bone:.8,bigbone:3.5,tusk:1.5,log:9,slab:24,split:3,rope:1.5,made:.9,torch:.7,red:.7,yellow:.7,grey:.7,white:.7,kindling:.4,twigs:.3,firesticks:.6,nut:.1,bowl:.2,cord:.1,gorge:.02,hook:.02,line:.15,rod:.8,net:.7,harpoon:2.4,castnet:2.6,gillnet:1.8,noose:.6,lure:.05,fishtrap:1.6,leister:1.3,mask:.5,drum:3.4,cup:.02,badcup:.02};
-export const laden=(bag,food)=>{let k=food*.8;for(const q in bag)k+=(bag[q]||0)*(KILOS[q]??.15);return k};
+export const KILOS={whistle:.03,flute:.08,hidepack:1.5,sling:.15,waterskin:.5,stick:.6,paddle:1.2,stone:1.1,flint:.4,fibre:.1,knife:.3,axe:1.4,spear:1.2,hardspear:1.2,bonespear:1.3,tuskspear:1.6,bigspear:4.2,hide:3.5,bighide:8,rawhide:1.3,bigrawhide:3.6,cape:1.6,cloak:3.2,coat:13,sinew:.05,needle:.02,shirt:4,plated:19,leggings:2.6,shoes:.9,hood:1,toothband:.4,skullhat:1.6,clawneck:.3,beadneck:.2,bone:.8,bigbone:3.5,tusk:1.5,log:9,slab:24,split:3,rope:1.5,made:.9,torch:.7,red:.7,yellow:.7,grey:.7,white:.7,kindling:.4,twigs:.3,firesticks:.6,nut:.1,bowl:.2,cord:.1,gorge:.02,hook:.02,line:.15,rod:.8,net:.7,harpoon:2.4,castnet:2.6,gillnet:1.8,noose:.6,lure:.05,fishtrap:1.6,leister:1.3,mask:.5,drum:3.4,cup:.02,badcup:.02,beetle:.01,seed:.03,shoot:.03,redseed:.05,yellowseed:.04,soakseed:.04,charcoal:.1,blood:.2,green:.05,orange:.2,bone_black:.1,crimson:.05,plum:.05,tinder:.1,bark:.2,punk:.15,crust:.05,knob:.1,jelly:.1,resin:.15,gum:.15,tallow:.4,grease:.4,oil:.4,embers:.5};
+// a piece of food by what it is: a bug, a seed, something in a shell, or meat, which loses water as it cooks and most of it as it dries
+export const foodKg=p=>p.from===undefined?KILOS[p.k]??.15:isBug(p)?.03:isNut(p)?.1:p.diet==='bug'?.15:p.s===2?.3:p.c?.65:.8;
+// food: the pieces, or how many
+export const laden=(bag,food)=>{let k=typeof food==='number'?food*.8:food.reduce((s,p)=>s+foodKg(p),0);for(const q in bag)k+=(bag[q]||0)*(KILOS[q]??.15);return k};
 // Strength and fitness have no top level. strain is the one sum behind it all: your weight and your load against your strength, 1 for an ordinary beginner with empty hands. Twice the weight at the same strength is twice the strain
 // bones: how much harder all of that comes down on your legs in a fall
 export const PERSON=60,total=(w,load)=>.7+.3*w+load/PERSON,strain=(w,load,strong)=>total(w,load)/(1+strong/50),bones=(w,load)=>Math.max(1,total(w,load));
 // Fitness is how much breath you have in all, and the more you have the sooner it comes back. What the game keeps is the share of it that's left, so a bigger tank empties more slowly
 export const tank=fit=>1+fit/50,
 // how much faster running and jumping wear you out
-  winded=(s,w,fit)=>Math.sqrt(s)*(1+.25*over(w)+.15*thin(w))/tank(fit);
+  winded=(s,w,fit)=>s*(1+.25*over(w)+.15*thin(w))/tank(fit);
 // how fast you run, against somebody ordinary with empty hands. Being weak for your weight slows you a good deal; being strong for it helps less and less, and so does being fit. The quickest hunters, at about 3.3 metres a second to your 2.8, stay ahead of all but the very best
-export const swift=(s,fit)=>s**(s>1?-.35:-.1)*(1+fit/50)**.05;
+// What you can hold up at all is where strain reaches LIFT: 120 kilos for a beginner, and about 200 (Vin) for somebody fit, at Strength 22. There is no other limit.
+// burden: how far along the way there you are, 0 with nothing on you and 1 when you can only just stagger. Everything below comes from it: 20 kilos you hardly notice, 45 is a soldier's march, 80 across the camp is hard work
+export const LIFT=3,burden=s=>Math.min(1.3,Math.max(0,(s-1)/(LIFT-1))),spareKg=(w,strong,feels=1)=>PERSON*(LIFT*(1+strong/50)-total(w,0))/feels,
+  swift=(s,fit)=>s**(s>1?-.35:-.1)*(1-.82*Math.min(1,burden(s)**1.2))*(1+fit/50)**.05,
+// the same at a walk, and how much of your breath comes back as you walk (Vin: the more you carry, the faster you get knackered). Below 0 it runs out, and you have to stop, or drag it
+  tread=s=>Math.max(.12,1-.75*burden(s)**1.6),easeOf=s=>1-2.4*burden(s)**2;
+// Dragging: how much of what lies behind you comes on you, on the flat: over bare ground, and on a sled. A slope adds as much as it rises, and takes off as much as it falls. of: what is worth a drag. least: kilos
+// steady: how far along the way to LIFT he still gets back as much breath as he spends at a walk. What a sled holds goes by that, so by his strength
+export const steadyKg=(w,strong,feels=1)=>PERSON*((1+.6*(LIFT-1))*(1+strong/50)-total(w,0))/feels;
+export const DRAG={bare:.6,sled:.35,of:['log','split','slab','bigbone','stone'],least:20,/* what he has on him besides, as he pulls */kit:10},tugOf=(kg,mu,rise=0)=>Math.max(0,kg*(mu+Math.min(.7,Math.max(-.7,rise))));
 // Climbing costs you all the time, and you get some of it back all the time, so somebody strong, light and practised enough can go on for as long as they like. need is how hard the handhold is
 // BREATH: what comes back each second, of 1. grips: how much of the cost goes on when you're only hanging there, from smooth rock to cracks, on a bare trunk, and with a rope round it
 export const BREATH=.03;
@@ -278,7 +332,7 @@ export function lacking(r,bag){const L=[];for(const k in r.need){const w=r.need[
 // seen: how much less often it fails once you have stood in front of the old painting of somebody doing it
 export const RUB={from:1,seen:.25,secs:[45,40,35,30],odds:[.35,.5,.62,.72],kindling:.15};
 // how long one try takes and how likely it is to catch. damp and wind go from 0 to 1. Each try uses up a bundle of tinder, and the kindling if you have any and the skill to use it
-export function rubbing(lv,damp,wind,kindling){const k=kindling&&lv>0?RUB.kindling:0;return{secs:RUB.secs[lv]*(1+.5*damp),odds:Math.min(.9,Math.max(.04,(RUB.odds[lv]+k)*(1-damp*(.75-.12*lv-k))*(1-.35*wind)))}}
+export function rubbing(lv,damp,wind,kindling){const k=kindling&&lv>=1?RUB.kindling:0,top=RUB.secs.length-1,i=Math.min(top-1,Math.floor(lv)),u=Math.min(1,lv-i),on=L=>L[i]+(L[i+1]-L[i])*u,past=Math.max(0,lv-top);return{secs:on(RUB.secs)/(1+.1*past)*(1+.5*damp),odds:Math.min(.95,Math.max(.04,(1-(1-on(RUB.odds))/(1+.3*past)+k)*(1-damp*Math.max(0,.75-.12*lv-k))*(1-.35*wind)))}}
 // how fast everything outdoors gets soaked in full rain, and how long it takes to dry out again
 export const SOAK=20,DRY=170;
 // practice in keeping fire
@@ -343,11 +397,11 @@ const heft=f=>{let w=0;for(const k in f.bed)w+=(f.bed[k][0]+f.bed[k][1])*BURNS[k
 // from: the skill level. need: how deep the embers have to be, which a few sticks never manage. coal: the embers it keeps up while there is wood. rain: how much rain gets through the ash
 // slow: how much longer it all lasts, at the least, and what is added by practice and by embers of the best kind. full: the practice at which you can do it no better
 // keep: how good the embers of each fuel are for it, 0 to 1. Dense wood and fungus hold, thin stuff falls to ash. The order is real, the numbers are guesses, and the game never says which is best
-export const BANK={from:2,need:200,coal:150,rain:2,slow:1.5,skill:1.5,fuel:1.5,full:240,keep:{log:.8,split:.8,stick:.35,twigs:.1,bark:.15,kindling:.1,punk:.75,knob:1,crust:.5,jelly:0}};
+export const BANK={from:2,need:200,coal:150,rain:2,slow:1.5,skill:1.5,fuel:1.5,full:2,keep:{log:.8,split:.8,stick:.35,twigs:.1,bark:.15,kindling:.1,punk:.75,knob:1,crust:.5,jelly:0}};
 const worth=k=>BURNS[k].secs?BURNS[k].secs*BURNS[k].hot/(HEAP.at-.5):BURNS[k].glow;
 export const bankable=f=>!f.bank&&f.coal>BANK.need;
 // bank on a fire is how many times longer than usual it lasts under the ash. done: your practice with fire
-export const holding=(f,done)=>{const a=SKILLS.fire.steps[BANK.from-1];return BANK.slow+BANK.skill*Math.min(1,Math.max(0,(done-a)/(BANK.full-a)))+BANK.fuel*(f.hold??BANK.keep.stick)};
+export const holding=(f,done)=>{return BANK.slow+BANK.skill*Math.max(0,mastery('fire',done)-BANK.from)/BANK.full+BANK.fuel*(f.hold??BANK.keep.stick)};
 export function bank(f,done=0){f.bank=holding(f,done);f.srcT=f.blow=0;for(const k in f.bed)f.bed[k]=[f.bed[k][0]+f.bed[k][1],0]}
 // raked open again, what was smouldering soon flames
 export function unbank(f){if(!f.bank)return;f.bank=0;if(f.coal>8)for(const k in f.bed){const q=f.bed[k],n=BURNS[k].secs?Math.min(q[0],1):0;q[0]-=n;q[1]+=n}}
@@ -398,7 +452,7 @@ export const MUD=240,masked=m=>1-.83*Math.sqrt(m);
 /* ---------------- food ---------------- */
 // a piece of food: {from: which animal, diet: what that animal ate, f: 1 fresh to 0 rotten, c: 0 raw, 1 cooked, 2 burnt}
 // HUNGER: seconds a full stomach lasts, doing nothing much. STARVE: share of your hit points a second once it is empty. Going without food must always take clearly longer to kill than going without water, as it does in life, even running all day
-export const HUNGER=2400,STARVE=.0005,FOODCAP=12,BASKETCAP=24,COOK=26,BURN=62;
+export const HUNGER=2400,STARVE=.0005,/* what he takes by himself, and no limit on you */FOODCAP=12,BASKETCAP=24,COOK=26,BURN=62;
 const LASTS=[600,1500,3000];
 /* ---------------- keeping food ----------------
    Three ways round what gets at it: hung in a tree, dried, or in a hole with the beetles burnt out. None of them beats rot, bugs, thieves and wet all at once, and the game never says so.
@@ -444,8 +498,8 @@ export const SPIT={holds:4,sticks:3,secs:.75,hook:1},threads=p=>isGrub(p)||!!cri
 // what hangs on each stick over a fire. Meat has one to itself
 export function spits(food){const L=[];let s=null;for(const p of food){if(!threads(p)){L.push([p]);continue}if(!s||s.length>=SPIT.holds)L.push(s=[]);s.push(p)}return L}
 // which of these there is still room for
-// how likely a piece is to be burnt by somebody still learning to mind a fire: one in eight at first, and never once he has cooked a good deal. done: practice at Fire keeper
-export const scorch=(done=0)=>.12*Math.max(0,1-done/60);
+// how likely a piece is to be burnt by somebody still learning to cook: one in eight at first, a quarter of that at level 10, and hardly ever after. l: level at Cooking. savour: how good he makes a piece that had begun to go off
+export const scorch=(l=0)=>.12/able(l)**2,savour=(l=0)=>.75+.25*knack(l);
 export const fits=(food,raw)=>{const on=[];for(const p of raw)if(spits([...food,...on,p]).length<=SPIT.sticks)on.push(p);return on};
 // Some beetles have wing cases that shine, and he keeps one now and then. Real ones shine in the same way from layers in the shell, and still do as fossils, though the oldest known are later than this. Which of ours shone is a guess
 export const SHINY={of:['Notocupes','Holcoptera'],odds:.35};
@@ -467,9 +521,10 @@ export const GREENS=[...Object.keys(SEEDS),'soakseed','shoot','fibre','cup','bad
 // a stash. It is a basket with a g: 1 is a frame of sticks, 2 a hole in the ground under a big stone. holds: how many things, and food: how many pieces of food besides. dig: what it takes to make the one into the other, out of your bag or the stash itself. The numbers are guesses
 // toHand: what stays on you when you put everything in
 export const STASH={holds:[0,400,1500],food:[0,60,150],dig:{stone:10,stick:2},secs:24,toHand:['knife','axe','spear','hardspear','bonespear','tuskspear','bigspear','leister','harpoon','rod','line','lure','net','castnet','gillnet','noose','torch','embers','bowl','rope','firesticks','made','mask','drum','needle','cape','cloak','coat','shirt','plated','leggings','shoes','hood','toothband','skullhat','clawneck','beadneck']};
-// Tools and clothes: you make one of each, but can pick up spares, off a body for one. In the stash the spares go in and one stays on you
+// Tools and clothes: you make one of each, but can pick up spares, off a body for one (the numbers are for a kit, and no limit). In the stash the spares go in and one stays on you
 export const SPARE={whistle:2,flute:2,hidepack:2,sling:2,waterskin:2,knife:3,axe:3,spear:5,hardspear:5,bonespear:3,tuskspear:3,bigspear:2,leister:3,harpoon:2,castnet:2,gillnet:3,noose:2,lure:3,rod:2,line:3,net:2,firesticks:2,rope:3,bowl:2,mask:2,drum:2,cape:2,cloak:2,coat:2,shirt:2,plated:2,leggings:2,shoes:2,hood:2,toothband:2,skullhat:2,clawneck:2,beadneck:2};
-export const most=k=>SPARE[k]||THINGS[k].cap;
+// the things there can only be one of, as they burn while he has them
+export const ONLY=['torch','embers'];
 // Spears are the one thing he carries spares of (Vin: at least five), so that a throw that misses doesn't leave him without. of: the ones that are thrown, best first: plain wood. Those with a point of bone or tusk lashed on, the heavy one and the pronged one stay in his hands (Vin: some are for throwing and some aren't, and the bone one isn't), and he has one of each
 export const ARMS={most:5,of:['hardspear','spear']};
 export const arms=bag=>ARMS.of.reduce((n,k)=>n+(bag[k]||0),0),
@@ -578,7 +633,7 @@ export const sameBag=(a,b)=>[...new Set([...Object.keys(a),...Object.keys(b)])].
 export const foodKey=p=>typeof p==='string'?p:(p.from||p.k)+'.'+(p.c||0)+(p.s||'');
 export function bothFood(was,now,mine){const left=[...was],add=[],out=[...mine];for(const p of now){const i=left.indexOf(foodKey(p));i<0?add.push(p):left.splice(i,1)}for(const k of left){const i=out.findIndex(p=>foodKey(p)===k);if(i>=0)out.splice(i,1)}return[...out,...add]}
 export const kitTools=['knife','axe','firesticks','bowl','waterskin','needle'];
-export const CHORES={turn:2,gather:{stick:3,stone:4,flint:2,fibre:6,bone:1,tusk:1},aside:{stick:3,fibre:5},bait:3,chilly:.25,ember:.35,scoop:{stick:6,stone:4,flint:2,fibre:6},arm:1,again:90,splits:6,carry:{stick:3,stone:3,fibre:5,flint:1,tinder:1,kindling:1},camp:6,near:4,tidy:6,laid:20,wait:2.5,soon:1.2,next:.7,eat:.5,starving:.25,cooks:3,gets:6,passing:2,late:44,putby:20,reach:12,keeps:3,low:120,swift:.88,hides:2,sinew:6,racks:3};
+export const CHORES={turn:2,gather:{stick:3,stone:4,flint:2,fibre:6,bone:1,tusk:1},aside:{stick:3,fibre:5},bait:3,chilly:.25,ember:.35,scoop:{stick:6,stone:4,flint:2,fibre:6},arm:1,again:90,splits:6,carry:{stick:3,stone:3,fibre:5,flint:1,tinder:1,kindling:1},camp:6,near:4,tidy:6,laid:20,wait:2.5,soon:1.2,next:.7,eat:.5,starving:.25,cooks:3,gets:6,passing:2,late:44,putby:20,reach:12,keeps:3,low:120,swift:.76,hides:2,sinew:6,racks:3};
 // the tools he makes for himself at camp when he has what they take, best first
 export const TOOLS=['knife','axe','bowl','tuskspear','bonespear','spear','needle','rod','line','waterskin'];
 // The clothes he sews for himself, one for each part of him that has nothing on it. What slows you down, takes a lot of hide or is only to look at is up to you, and comes up at your fire once you have what it takes

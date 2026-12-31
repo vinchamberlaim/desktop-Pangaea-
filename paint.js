@@ -1,7 +1,7 @@
 // Painting on rock with whatever you have: a finger, a whole hand, a chewed stick, a pointed stick, a mouthful of colour blown round your hand, and a wet thumb to rub out.
 // A painting is kept as strokes, not as a picture: {t: tool, c: colour, s: seed, p: [x,y, x,y, ...] in thousandths of its width}.
 // The same strokes always come out the same, so a painting can be stored small and sent to other phones. Only a painting of a remedy matters to the game (remedy.js). The rest are for fun.
-import {PAINTS,DAB,SKILLS,level} from './rules.js?v=1871300000';
+import {PAINTS,DAB,SKILLS,level,learnt} from './rules.js?v=1872300000';
 const {sin,cos,PI,hypot,min,max,floor}=Math;
 export const PW=768,PH=512,TOOLS={finger:'Finger',palm:'Hand',stick:'Chewed stick',point:'Pointed stick',hand:'Blow round your hand',thumb:'Wet thumb'};
 export const MOST=9000; // numbers in one painting, all strokes together
@@ -29,8 +29,8 @@ function rock(g){const r=rng(5),N=64,L=new Float32Array(N*N).map(()=>r()),v=(x,y
 
 const el=(t,c,s)=>{const e=document.createElement(t);if(c)e.className=c;if(s!=null)e.textContent=s;return e};
 // every colour there is, whether you have it, and where to get it
-export function swatches(left,done){const lv=level('art',done),box=el('div','sw'),next=SKILLS.art.steps[lv];box.append(el('p','',SKILLS.art.n+', level '+lv+' of '+SKILLS.art.steps.length+'. '+(next?'Keep painting to learn how to make more colours.':'You know every colour there is.')));
-  for(const c in PAINTS){const P=PAINTS[c],r=el('div','swr'),d=el('i','dot'),t=el('div');d.style.background=P.col;if(!left(c))r.classList.add('none');t.append(el('b','',P.n),el('small','',P.where+(P.art>lv?' You’ll learn how at artist level '+P.art+'.':'')));r.append(d,t);box.append(r)}return box}
+export function swatches(left,done){const lv=learnt('art',done),box=el('div','sw'),at=Object.keys(SKILLS.art.learn),next=at[lv];box.append(el('p','',SKILLS.art.n+', level '+level('art',done)+'. '+(next?'Keep painting to learn how to make more colours.':'You know every colour there is.')));
+  for(const c in PAINTS){const P=PAINTS[c],r=el('div','swr'),d=el('i','dot'),t=el('div');d.style.background=P.col;if(!left(c))r.classList.add('none');t.append(el('b','',P.n),el('small','',P.where+(P.art>lv?' You’ll learn how at artist level '+at[P.art-1]+'.':'')));r.append(d,t);box.append(r)}return box}
 
 // the page you paint on. open(strokes, kit), where kit is {left: {colour: how much}, stick, point: whether you have them, done: practice so far, end(strokes, left, practice)}
 export function easel(){const $=i=>document.getElementById(i),box=$('paint'),C=$('rock'),P=$('pigment'),W=$('paintWhere'),g=P.getContext('2d');for(const c of[C,P]){c.width=PW;c.height=PH}let L=[],tool='finger',col='charcoal',kit=null,old=0,drawn=false,hint='';const on={};

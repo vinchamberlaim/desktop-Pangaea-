@@ -62,7 +62,7 @@ export function traps(K){const {G,data,T,wor,mat,M_=M}=K,P=TRAP.pit,look=new Wea
   const at=(x,z)=>{if(x<bx||x>bX||z<bz||z>bZ)return null;let b=null;for(const o of holes)if(!o.c&&inPit(o,x,z)){if(onLogs(o,x,z))return null;if(!b||depth(o)>depth(b))b=o}return b},dug=(x,z)=>{const o=at(x,z);return o?depth(o):0},raw=(x,z)=>G.ht(x,z)+dug(x,z);
   const again=()=>{holes.length=0;for(const o of list())if(o.k>=2)holes.push(o);bx=bz=9e9;bX=bZ=-9e9;for(const o of holes){bx=min(bx,o.x-.12);bX=max(bX,o.x+.12);bz=min(bz,o.z-.12);bZ=max(bZ,o.z+.12)}cuts()};
   let cutT=0;function cuts(){const e=G.OFF,L=holes.filter(o=>!o.c).sort((a,b)=>hypot(a.x-e.x,a.z-e.z)-hypot(b.x-e.x,b.z-e.z));G.cutPits?.(L.map(o=>[o.x,o.z,cos(o.a||0),sin(o.a||0),o.k===3]))}
-  const kgOf=b=>K.tuf(b).kg*max(.02,(b.grow||1)**3),longOf=b=>b.size*U*(b.grow||1),lv=()=>K.know('trap');
+  const kgOf=b=>K.tuf(b).kg*max(.02,(b.grow||1)**3),longOf=b=>b.size*U*(b.grow||1),lv=()=>K.grade('trap');
   const changed=o=>{K.dirty();show(o)};
 
   /* ---- what it looks like ---- */
@@ -204,7 +204,7 @@ export function traps(K){const {G,data,T,wor,mat,M_=M}=K,P=TRAP.pit,look=new Wea
     if(o.k>=2)return pitOptions(o,L,opt);
     if(o.k===1)bait(o,L,opt);
     if(o.st&&(o.st!==3||need('cord',1)))L.push(opt(o.k?'Prop the '+(o.g?'stone':'log')+' up again':o.st===3?'Tie a new loop':'Open the loop again',()=>act('',o.k?3.5:2,o.k?'hit:prop:'+(o.g?'slab':'log'):'whittle:tie:cord:stick',()=>{if(!there(o)||!o.st||o.st===2)return;if(o.st===3){if(!need('cord',1))return;K.use('cord',1)}o.st=0;K.practise('trap',.5);changed(o)}),{auto:1}));
-    L.push(opt(o.k?'Take it apart':'Take the snare down',()=>act('',1.6,'grab:'+(o.k?'lift:'+(o.g?'slab':'log'):'tug:cord'),()=>{if(!there(o)||o.st===2)return;gone(o);if(o.k){K.spill('stick',o.x,o.z,3);K.spill(o.g?'slab':'log',o.x,o.z)}else{K.give('stick');if(o.st!==3)K.give('cord')}if(o.food[0]&&!o.food[0].k)D.food.length<12&&D.food.push(o.food[0]);K.touch()}),{low:1}));return L}
+    L.push(opt(o.k?'Take it apart':'Take the snare down',()=>act('',1.6,'grab:'+(o.k?'lift:'+(o.g?'slab':'log'):'tug:cord'),()=>{if(!there(o)||o.st===2)return;gone(o);if(o.k){K.spill('stick',o.x,o.z,3);K.spill(o.g?'slab':'log',o.x,o.z)}else{K.give('stick');if(o.st!==3)K.give('cord')}if(o.food[0]&&!o.food[0].k)K.takeFood(o.food[0]);K.touch()}),{low:1}));return L}
   // Something to draw them. On a pit it is always for you to choose, since what comes for meat may be what you dug it to keep away
   function bait(o,L,opt){const D=data(),act=K.act;if(!o.st&&!o.food.length&&(o.k===1||o.c)){const g=D.bag[D.held]>0&&K.greens(D.held)?{k:D.held}:null,p=o.k===1&&D.food.find(p=>!p.c&&K.threads(p))||D.food.find(p=>!(p.c===1)),bug=p&&o.k===1&&K.threads(p);for(const q of[g,p])if(q)L.push(opt('Put the '+K.nameOf(q)+(o.k===2?' on it':' under it'),()=>act('',1.2,'grab:'+'put:'+(q.k||(K.threads(q)?'bug0':'food0')),()=>{if(!there(o)||o.st||o.food.length||o.k===2&&!o.c)return;if(q.k){if(!(D.bag[q.k]>0))return;K.use(q.k);o.food=[{k:q.k}]}else{const i=D.food.indexOf(q);if(i<0)return;D.food.splice(i,1);if(!D.food.length&&D.held==='food')D.held='';o.food=[q];K.touch()}changed(o)}),{w:q.k||'food',auto:o.k===1&&!q.k&&(D.food.length>K.spareFood||bug&&D.belly>K.starving)}))}}
   function pitOptions(o,L,opt){const D=data(),act=K.act,e=G.me();if(inPit(o,e.x,e.z)&&!o.c&&steep(o)&&!onLogs(o,e.x,e.z))return L;if((o.g||1)<P.goes){if(need('stick',1))L.push(opt('Keep digging',()=>dig(o),{w:'stick',auto:(own(o).dug||mineToo(o))&&(e.air??1)>.35&&wornNow()<=TRAP.dig.ready&&!G.nearL().some(b=>b.mine&&!b.dead)?1:0}))}
@@ -215,7 +215,7 @@ export function traps(K){const {G,data,T,wor,mat,M_=M}=K,P=TRAP.pit,look=new Wea
       const lay=(k,q,most,n,how)=>L.push(opt(n,()=>act(how,1+1.3*min(most-(o[q]||0),K.kit()[k]||0),'whittle:lay:'+k,()=>{const n=min(most-(o[q]||0),K.kit()[k]||0);if(!clear()||n<1)return;K.use(k,n);o[q]=(o[q]||0)+n;if(q==='f'&&o.f>=P.fibre){o.c=1;o.l=o.f=0;K.practise('trap',1)}changed(o)}),{w:k,auto:o.s||l?1:0}));
       if(l<P.stick){if(need('stick',1))lay('stick','l',P.stick,'Lay sticks across it','Laying sticks')}else if(f<P.fibre&&need('fibre',1))lay('fibre','f',P.fibre,'Lay fern over the sticks','Laying fern')}
     bait(o,L,opt);
-    L.push(opt('Fill it in',()=>act('Filling it in',3+4*(o.g||1),'dig',()=>{const e=G.me();if(!there(o)||inPit(o,e.x,e.z)||G.beasts.some(b=>b.trap===o))return;if(o.food[0]&&!o.food[0].k&&D.food.length<12)D.food.push(o.food[0]);gone(o);if(o.b)K.spill('log',o.x,o.z,TRAP.trench.logs);K.touch()}),{low:1}));return L}
+    L.push(opt('Fill it in',()=>act('Filling it in',3+4*(o.g||1),'dig',()=>{const e=G.me();if(!there(o)||inPit(o,e.x,e.z)||G.beasts.some(b=>b.trap===o))return;if(o.food[0]&&!o.food[0].k)K.takeFood(o.food[0]);gone(o);if(o.b)K.spill('log',o.x,o.z,TRAP.trench.logs);K.touch()}),{low:1}));return L}
   function trenchOptions(o,L,opt){const D=data(),act=K.act,R=TRAP.trench,clear=()=>there(o)&&!G.beasts.some(b=>b.trap===o);
     if(open(o).length&&need('stick',1))L.push(opt('Dig on from the end',()=>K.again('trench'),{w:'stick'}));
     if(!o.s&&need('stick',R.stakes)&&D.bag.knife)L.push(opt('Stand sharp sticks in the bottom',()=>act('',6,'whittle:stake:stick',()=>{if(!clear()||o.s||!need('stick',R.stakes))return;K.use('stick',R.stakes);o.s=1;K.practise('trap',1);changed(o)}),{w:'knife'}));
@@ -247,10 +247,10 @@ export function traps(K){const {G,data,T,wor,mat,M_=M}=K,P=TRAP.pit,look=new Wea
       if(!threw&&p>=.8){threw=1;const h=raw(o.x,o.z),w=[o.x+.5*c*M,o.z-.5*s*M];for(let i=0;i<3;i++)G.splash?.(w[0]+(i*.35)*c*M,max(h,e.y)+(.35+.15*i)*M,w[1]-(i*.35)*s*M,.32,4,2)}
       if(p<1)return false;
       p-=1;n++;stab=threw=0;const g0=o.g||0,helped=G.now()-(q.help??-99)<14?2:1;o.g=min(P.goes,g0+helped*S.beat/(kd(o).work||1)/goSecs(hard,g0,{bone:kit.bone,axe:kit.axe},lv()));
-      K.practise('strong',S.beat*.05);if(Math.floor(o.g)>Math.floor(g0))K.practise('trap',1);changed(o);
+      K.practise('strong',S.beat*.05);K.practise('dig',S.beat/10);/* how fast he goes at it is in act(), as for any work of the hands */if(Math.floor(o.g)>Math.floor(g0))K.practise('trap',1);changed(o);
       // on hard ground the axe breaks it up between one scoop and the next
       d.w=hard>.45&&kit.axe&&d.w!=='axe'?'axe':kit.bone?'bone':'stick';if(d.w==='stick'&&random()<S.snap){K.use('stick');say(o,'twig',1.4,1.4)}
-      wear(S.beat*slow*(1/S.worn+1/S.back)/(1+.06*(K.know('fit')||0)));if(o.g<P.goes&&wornNow()>=.99){K.got('Your arms can’t do any more for now');return true}
+      wear(S.beat*slow*(1/S.worn+1/S.back)/(1+.06*(K.skilled?.('fit')||0)));if(o.g<P.goes&&wornNow()>=.99){K.got('Your arms can’t do any more for now');return true}
       if(air<S.low)rest=1;return o.g>=P.goes};
     d.done=()=>out(o,2)}
   // up over the edge, the way you are facing, however hard you are pushed. A pit you are digging has a step left in it

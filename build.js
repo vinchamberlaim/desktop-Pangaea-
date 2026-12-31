@@ -64,7 +64,7 @@ const tight=o=>isHut(o)?HUT.tight:isTent(o)?TENT.tight:isLaid(o)?1:isLog(o)?.9+.
 export const LINTEL=['','log','slab'];
 const isRock=k=>k==='stone'||k==='stonedoor';
 const isLaid=o=>!!kind(o).laid,isCabin=o=>isLaid(o)&&!!kind(o).wood,whole=o=>isHut(o)?o.g>=HUT.stages:!isLaid(o)||o.g>=COURSES,tallness=o=>isLaid(o)?(o.g||1)/COURSES:1;
-export const strength=o=>kind(o).hp*(isLaid(o)||isHut(o)?o.g||1:isLog(o)?1+BETTER*(o.w||0):1)*(1+.25*min(3,o.s||0));
+export const strength=o=>kind(o).hp*(isLaid(o)||isHut(o)?o.g||1:isLog(o)?1+BETTER*(o.w||0):1)*(1+.25*(o.s||0));
 // slope: the most a base can level off, from its highest corner to its lowest, in metres. It never cuts into the ground: the highest corner sits on it and posts fill in below the rest
 export const LEVEL=1.5,TREAD=1.25;
 // how well a trunk holds a floor lashed to it: nothing under 18 cm through the radius or 6 m tall, all of it from 30 cm
@@ -310,7 +310,7 @@ export function build(G){
   const form=o=>{const k=kind(o).k;return isHut(o)?k+(o.g>1?min(HUT.stages,o.g):''):isCabin(o)?k+(floor((wrap(o.a)+2*PI+.013)/(PI/2))&1?'up':'')+(o.g>1?min(COURSES,o.g):''):isLaid(o)?k+(o.g>1?min(COURSES,o.g)+(k==='stonedoor'&&o.g>=COURSES?o.w>1?'2':'1':''):''):isLog(o)&&o.w?k+min(HEWN,o.w):k};
   function draw(c){const L=list().filter(o=>max(abs(o.x-c.x),abs(o.z-c.z))<1.7),n=new Map,put=(k,neat,x,y,z,a,sy=1,rx=0,rz=0)=>{const id=k+(neat?1:0);let im=ims.get(id),i=n.get(id)||0;if(!im||i>=im.cap){const cap=im?im.cap*2:24,w=new T.InstancedMesh(G.shape(k,neat),G.mat,cap);w.cap=cap;w.castShadow=w.receiveShadow=true;w.frustumCulled=false;for(let j=0;j<i;j++){im.getMatrixAt(j,m4);w.setMatrixAt(j,m4)}if(im){G.wor.remove(im);im.dispose()}G.wor.add(w);ims.set(id,im=w)}
       im.setMatrixAt(i,m4.compose(p3.set(x,y,z),q4.setFromEuler(e3.set(rx,a,rz,'YXZ')),s3.set(1,sy,1)));n.set(id,i+1)};
-    for(const o of L){const k=kind(o).k,Y=bottom(o),neat=(o.s||0)>1,st=isLaid(o),lg=isLog(o),w=(1-clamp(o.hp/strength(o)))*(st?.3:lg?.5:1),sh=(st?.3:1)*(o.sh||0)*.03*sin(G.time()*40),t=EDGE.has(kind(o).sort)?w*.22+sh:w*.05+sh;
+    for(const o of L){const k=kind(o).k,Y=bottom(o),neat=(o.s||0)>=2,st=isLaid(o),lg=isLog(o),w=(1-clamp(o.hp/strength(o)))*(st?.3:lg?.5:1),sh=(st?.3:1)*(o.sh||0)*.03*sin(G.time()*40),t=EDGE.has(kind(o).sort)?w*.22+sh:w*.05+sh;
       if(k==='ladder'){const g=ht(o.x,o.z),l=(Y-g)*U,f=l*.42,[u,v]=OUT(o.a),L=hypot(l,f);put(k,neat,o.x+u*f*M,g-.02*M,o.z+v*f*M,o.a,L,-Math.atan2(f,l));continue}
       put(form(o),neat,o.x,Y,o.z,o.a,1,t,w*.03);
       // props from the trunk out to a floor that is lashed to it
