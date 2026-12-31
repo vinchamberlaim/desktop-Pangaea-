@@ -26,7 +26,9 @@ export function ground({moving,beach,HM,FR,TM,CM}){
   // no background help on this phone: do it here, a tile at a time
   let alone=false;function dismiss(){for(const w of crew||[]){if(w.job)queue.unshift(w.job);w.terminate()}crew=[];free=[];if(!alone){alone=true;slog()}}
   function slog(){const t0=performance.now();while(queue.length&&performance.now()-t0<9){const[a,b]=queue.shift();if(want.has(key(a,b)))arrive(tile(a,b,beach))}setTimeout(slog,queue.length?4:60)}
-  function hand(){if(!crew)hire();while(free.length&&queue.length){const w=free.pop(),[a,b]=queue.shift();if(!want.has(key(a,b))){free.push(w);continue}w.job=[a,b];w.postMessage({a,b,beach})}}
+  // A phone short of memory can stop a helper without a word, and then the land ahead never comes and you walk on the spot. One that has been silent for SILENT seconds of play is let go and new ones taken on, and after the second time the work is done here
+  const SILENT=4;let hired=0,seen=0;function check(){const t=performance.now(),dt=min(.1,(t-seen)/1000);seen=t;if(!crew?.some(w=>w.job&&(w.idle+=dt)>SILENT))return;console.warn('land-worker went silent');if(++hired>2)return dismiss();for(const w of crew){w.onmessage=w.onerror=null;w.terminate();if(w.job)queue.unshift(w.job)}crew=null;free=[];hand()}
+  function hand(){if(!crew)hire();while(free.length&&queue.length){const w=free.pop(),[a,b]=queue.shift();if(!want.has(key(a,b))){free.push(w);continue}w.job=[a,b];w.idle=0;w.postMessage({a,b,beach})}}
   const ask=(a,b)=>{const k=key(a,b),t=done.get(k);if(t){done.delete(k);done.set(k,t);return t}if(!want.has(k)){want.set(k,[]);queue.push([a,b])}return null};
   const get=(a,b)=>{const t=ask(a,b);return t||new Promise(f=>want.get(key(a,b)).push(f))};
   function forget(){if(done.size<=KEEP)return;const inside=t=>t.a>=G.A&&t.a<G.A+TILES&&t.b>=G.B&&t.b<G.B+TILES;for(const[k,t]of done){if(done.size<=KEEP)break;if(!inside(t))done.delete(k)}}
@@ -47,7 +49,7 @@ export function ground({moving,beach,HM,FR,TM,CM}){
   G.load=async(x,z,bar=()=>{})=>{G.busy=true;const A=aim(x),B=aim(z),L=[];queue=[];want.clear();let n=0;const all=[];for(let b=0;b<TILES;b++)for(let a=0;a<TILES;a++)all.push([A+a,B+b]);const mid=TILES/2-.5;all.sort((p,q)=>Math.hypot(p[0]-A-mid,p[1]-B-mid)-Math.hypot(q[0]-A-mid,q[1]-B-mid));
     for(const[a,b]of all){const t=get(a,b);L.push(t.then?t.then(t=>{bar(++n/400);return t}):(++n,t))}hand();const got=await Promise.all(L);G.A=A;G.B=B;middle();for(const t of got)lay(t);for(const[t]of SETS)t.needsUpdate=true;stock();forget();G.moves++;G.busy=false;G.onMove?.(null)};
   // called every frame with where the middle should be. Moves one strip at most
-  G.follow=(R,x,z)=>{if(!moving||G.busy)return;const da=(x-G.x)/TILE,db=(z-G.z)/TILE;for(const[d,col]of abs(da)>abs(db)?[[da,true],[db,false]]:[[db,false],[da,true]]){if(abs(d)<.35)continue;const s=d>0?1:-1,first=col?G.A:G.B;if(first+s<-floor((WORLD-HALF)/TILE)||first+s>LIM)continue;
+  G.follow=(R,x,z)=>{if(!moving)return;check();if(G.busy)return;const da=(x-G.x)/TILE,db=(z-G.z)/TILE;for(const[d,col]of abs(da)>abs(db)?[[da,true],[db,false]]:[[db,false],[da,true]]){if(abs(d)<.35)continue;const s=d>0?1:-1,first=col?G.A:G.B;if(first+s<-floor((WORLD-HALF)/TILE)||first+s>LIM)continue;
       // the next strip, and the one after it, so it is ready before it's needed
       const strip=n=>{const L=[];for(let i=0;i<TILES;i++)L.push(col?ask(n,G.B+i):ask(G.A+i,n));return L},n=s>0?first+TILES:first-1,L=strip(n);strip(n+s);hand();if(abs(d)<.8||L.some(t=>!t))continue;
       if(col)G.A+=s;else G.B+=s;middle();for(const t of L)lay(t);send(R,n,col);stock();forget();G.moves++;G.onMove?.({tiles:L,col,n});return}};
