@@ -6,7 +6,7 @@
 //  crocodiles come to splashing; heavy animals are hurt far worse by a fall than light ones (Haldane, "On Being the Right Size", 1926);
 //  people have driven herds over drops for thousands of years, as at Head-Smashed-In in Canada.
 // The distances, chances and speeds are guesses made to fit that. No one can know how these animals took to a shouting person.
-import {SNOW} from './winter.js?v=1866300000';
+import {SNOW} from './winter.js?v=1867300000';
 const {sin,cos,PI,hypot,min,max,abs,random,floor,atan2}=Math,U=22,M=1/U,clamp=(v,a=0,b=1)=>min(b,max(a,v)),lerp=(a,b,t)=>a+(b-a)*t,rnd=(a,b)=>a+random()*(b-a),wrap=a=>atan2(sin(a),cos(a));
 // how loud your feet are, by what is on them. Only bare feet for now: hide shoes and wooden soles belong with clothing
 export const FEET={bare:1};
@@ -31,10 +31,13 @@ export function stalk(G){
 
   /* ---------------- fish ---------------- */
   // k: how badly it is scared, 0 to 1
-  function spook(b,x,z,k){const now=G.now();if(!b.sc)b.back=b.back||[b.x,b.z];const s=b.sc;b.br=0;b.sc={x,z,k:max(k,s?s.k*.7:0),t:now+1+2.6*k,n:s?s.n:random()*.12,burst:s?.burst||0};if(!s){b.to=null;b.stuck=0}}
+  function spook(b,x,z,k){const now=G.now();if(!b.sc)b.back=b.back||[b.x,b.z];const s=b.sc;b.br=0;b.sc={x,z,k:max(k,s?s.k*.7:0),t:now+1+2.6*k,n:s?s.n:random()*.12,burst:s?.burst||0,way:s?.way,w:s?.w};if(!s){b.to=null;b.stuck=0}}
   // one that has been stabbed and isn't dead: it bursts away through the water, and leaves blood on it for a while. part: how much of its life that blow took
   const GASH={burst:1.6,speed:3.4*M,secs:25,every:.5};
-  function gash(b,part){const e=me();if(e)spook(b,e.x,e.z,1);if(!b.sc)return;b.sc.burst=G.now()+GASH.burst;b.sc.n=0;b.puff=1;b.gash=max(b.gash||0,GASH.secs*clamp(.3+part));b.drip=0;G.wash(b.x,b.z,clamp(b.size*8,.3,1))}
+  // what it does about it. left: how much of its life is left. Most bolt. One that is nearly done rolls at the surface, a bigger one makes for deep water and keeps to the bottom, a smaller one goes a little way and lies still, and now and then a big hunter of fish comes at you first
+  const WAY={roll:[.35,.6,3.2],turn:[1.2,.22],deep:.4,still:[.9,.35,13]};
+  function manner(b,left){const L=b.row[2]*(b.grow||1),H=HUMANS[b.id],e=me();if(left<WAY.roll[0]&&random()<WAY.roll[1])return'roll';if(L>=WAY.turn[0]&&/^fish/.test(H?.food||'')&&e&&hw(e.x,e.z)<-.012&&random()<WAY.turn[1])return'turn';if(L<WAY.still[0]&&random()<WAY.still[1])return'still';return random()<WAY.deep?'deep':''}
+  function gash(b,part,left=1){const e=me();if(e)spook(b,e.x,e.z,1);if(!b.sc)return;const s=b.sc;s.way=manner(b,left);s.w=0;if(s.way==='roll')s.t=max(s.t,G.now()+WAY.roll[2]+2);if(s.way==='still')s.t=G.now()+WAY.still[2];if(s.way==='deep')s.t+=7;b.sc.burst=G.now()+GASH.burst;b.sc.n=0;b.puff=1;b.gash=max(b.gash||0,GASH.secs*clamp(.3+part));b.drip=0;G.wash(b.x,b.z,clamp(b.size*8,.3,1))}
   function bleeds(b,dt){if(!(b.gash>0))return;b.gash-=dt;if((b.drip=(b.drip||0)-dt)>0)return;b.drip=GASH.every;G.blood(b.x,b.z);if(b.sc?.burst>G.now())G.wash(b.x,b.z,.3)}
   // everyone on foot. mates are your friends, and is empty when you play alone
   const mates=[],crew=()=>{const e=me();return e&&!e.dead?[e,...mates]:[]};
@@ -50,6 +53,10 @@ export function stalk(G){
       else if(b.dom==='amph'&&who&&H.awake[3]>=10&&d<r*1.7&&d>.1&&b.hunger>.4&&!b.mine&&!b.prey_&&!b.chaser&&b.pose!=='sleep'&&now>(b.full||0)&&now>(b.come||0)&&random()<.22*b.hunger&&G.take(b)){b.come=now+rnd(20,40);for(let i=0;i<14;i++){const a=rnd(0,6.3),q=rnd(.07,.2),X=x+cos(a)*q,Z=z+sin(a)*q;if(b.ok(X,Z)&&hw(X,Z)<0){b.with=null;b.q=[{go:[X,Z],txt:'Sliding over for a look',run:1.2},{pose:'lurk',t:rnd(5,9),txt:'Watching from the water'}];break}}}}}
   // a scared fish: pick the way out, a few times a second. Returns how fast to swim, or 0 once it has calmed down
   function dart(b,dt){const s=b.sc,now=G.now();if(now>s.t){b.sc=null;b.to=null;b.pin=0;b.calm=now+rnd(9,24);return 0}
+    if(s.way){const e=me();s.w+=dt;
+      if(s.way==='roll'){if(s.w>WAY.roll[2])s.way='';else{b.to=null;b.v=min(b.v,.3*M);b.yaw+=dt*5;b.txt='Rolling at the surface';if((s.r=(s.r||0)-dt)<0){s.r=.35;G.wash(b.x,b.z,.7);G.blood(b.x,b.z)}return .25*M}}
+      if(s.way==='turn'){const d=e&&!e.dead?hypot(e.x-b.x,e.z-b.z):9;if(d>.4||s.w>2.5||hw(e.x,e.z)>-.008)s.way='';else if(d<.02+b.size*.45){s.way='';s.burst=now+GASH.burst;G.wash(b.x,b.z,1);if(G.mine(b))G.hurt(b,clamp(b.size*1.2,.05,.16),'knock')}else{const a=wrap(atan2(-(e.z-b.z),e.x-b.x)-b.yaw),x=b.x+cos(b.yaw)*.02,z=b.z-sin(b.yaw)*.02;b.yaw+=clamp(a,-8*dt,8*dt);b.txt='Coming at you';if(!b.ok(x,z))s.way='';else{b.to=[e.x,e.z];const top=min(b.snag||9,3.2*M);b.v=min(top,b.v+dt*.7);return top}}}
+      if(s.way==='still'&&now>s.burst){const g=G.refuge?.(b.x,b.z);if(!g||hypot(g.x-b.x,g.z-b.z)<.025){b.to=null;b.v=min(b.v,.02*M);b.txt='Lying still on the bottom';return .01*M}b.to=[g.x,g.z];b.txt='Making for cover';return min(b.snag||9,b.speed*2)}}
     b.puff=max(0,(b.puff??1)-dt*(b.pin?.02:.16));
     if((s.n-=dt)<=0||!b.to||hypot(b.to[0]-b.x,b.to[1]-b.z)<.02+b.size*.3||b.stuck>.3){s.n=rnd(.2,.34);b.stuck=0;
       const T=[s];for(const p of crew())if(hw(p.x,p.z)<-.004&&hypot(p.x-b.x,p.z-b.z)<.42)T.push(p);const far=(x,z)=>{let m=.6;for(const t of T)m=min(m,hypot(x-t.x,z-t.z));return m};
@@ -57,7 +64,7 @@ export function stalk(G){
       const d0=far(b.x,b.z),pack=(x,z)=>n?.22*hypot(x-cx,z-cz):0;let best=null,bs=-9,gain=0,vx=0,vz=0;for(const t of T){const q=hypot(b.x-t.x,b.z-t.z)+.02;vx+=(b.x-t.x)/q/q;vz+=(b.z-t.z)/q/q}const ax=atan2(vz,vx);
       for(let i=0;i<18;i++){const a=i/18*2*PI+rnd(-.1,.1);for(const r of[.34,.17,.08]){const x=b.x+cos(a)*r,z=b.z+sin(a)*r;let clear=1,mid=9;for(const q of[.33,.66,1]){const X=lerp(b.x,x,q),Z=lerp(b.z,z,q);if(!b.ok(X,Z)){clear=0;break}mid=min(mid,far(X,Z))}if(!clear)continue;
         // straight away from the fright, not cleverly round it: that is how they end up in a corner
-        const f=far(x,z),sc=.5*f+.12*cos(a-ax)-pack(x,z)-(mid<d0*.85?.5*(d0-mid)/d0:0)-(mid<min(d0*.95,.14)?.3:0)+rnd(0,.015);if(sc>bs){bs=sc;best=[x,z];gain=f-d0}break}}
+        const f=far(x,z),sc=.5*f+.12*cos(a-ax)-pack(x,z)-(mid<d0*.85?.5*(d0-mid)/d0:0)-(mid<min(d0*.95,.14)?.3:0)+rnd(0,.015)+(s.way==='deep'?min(.4,-hw(x,z)*3):0);if(sc>bs){bs=sc;best=[x,z];gain=f-d0}break}}
       const near=d0<.34;b.pin=near&&gain<.045?1:0;
       if(b.pin){s.t=max(s.t,now+.5);
         // nowhere left to go: mill about with the rest, and now and then one makes a dash for it past your legs
