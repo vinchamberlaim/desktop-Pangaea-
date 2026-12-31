@@ -6,7 +6,7 @@
 const NEAR=3.2,OUT=.6,      // how near a thing has to be to go to somebody, and how much further before it is taken back
   CELL=4,MOST=60000,EACH=1500, // things in a world, and by one player
   GONE=20000,BIGGEST=80000, // how many of those taken away are remembered, and bytes for one thing
-  OUTAFTER=600;             // seconds with nobody near after which a fire has burned out
+  OUTAFTER=600;             // seconds with nobody near after which a fire has burned out, if the game didn't say how long it would last (v.last)
 const {abs,floor,min}=Math,num=v=>typeof v==='number'&&isFinite(v)&&abs(v)<200,ID=/^[a-z0-9]{1,12}$/,KIND=/^[a-z]{1,12}$/,cell=(x,z)=>floor(x/CELL)*4096+floor(z/CELL);
 
 // q.mine: whoever they are, the same each time they come. people(): everyone in the world
@@ -21,7 +21,7 @@ export function camps({say,eyes,people,now=()=>Date.now()/1000}){
   // send what has been put by, in pieces that the game will take
   function flush(q){const b=q.post;if(!b)return;q.post=null;const off=b.off.filter(id=>!q.things.has(id));let L=[],n=0;const go=()=>{if(L.length)say(q,{t:'camp',L,off:[]});L=[];n=0};if(off.length)say(q,{t:'camp',L:[],off});for(const m of new Set(b.L)){if(!m.gone&&!q.things.has(m.id))continue;const s=JSON.stringify(m).length;if(n+s>BIGGEST)go();L.push(m);n+=s}go()}
   // time has gone by with nobody there to see it
-  function age(g){const dt=now()-g.t;if(g.seen.size||dt<1)return;const v=g.m.v;if(!v)return;if(g.m.k==='fires'&&dt>OUTAFTER&&v.fuel>0)g.m={...g.m,v:{...v,fuel:0,coal:0,blow:0},bed:{}};if(g.m.k==='piles'&&v.body)g.m={...g.m,v:{...v,rot:min(1e5,(v.rot||0)+dt)}};g.t=now()}
+  function age(g){const dt=now()-g.t;if(g.seen.size||dt<1)return;const v=g.m.v;if(!v)return;if(g.m.k==='fires'&&(v.fuel>0||v.coal>0)){const late=(v.late||0)+dt;g.m=late>(v.last>0?v.last:OUTAFTER)?{...g.m,v:{...v,fuel:0,coal:0,blow:0,late:0},bed:{}}:{...g.m,v:{...v,late}}}if(g.m.k==='piles'&&v.body)g.m={...g.m,v:{...v,rot:min(1e5,(v.rot||0)+dt)}};g.t=now()}
   function show(q,g){if(q.things.has(g.id))return;age(g);q.things.set(g.id,g);g.seen.add(q);box(q).L.push(g.m)}
   function hide(q,g){q.things.delete(g.id);g.seen.delete(q);g.t=now()}
   const join=q=>{q.things=new Map;q.fresh=1},leave=q=>{for(const g of[...q.things.values()])hide(q,g)};

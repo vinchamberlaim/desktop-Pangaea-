@@ -197,32 +197,39 @@ export const CHILL={after:80,warm:20,hunger:.35,heal:.8,pace:.1,bold:1.4};
 // Three kinds of fungus on trunks, none of them a shelf. By the family tree most early ones grew as flat crusts (Varga and others 2019), so the pale crust is the safest guess. The hard black lump and the soft one are bigger guesses: soft things hardly ever turn to stone.
 // A big dense lump smoulders for hours, a thin one doesn't, and a wet one hardly at all
 export const BURNS={
-  tinder:{light:.08,slow:.6,secs:5,hot:.32,glow:0,damp:1,wind:1},
-  fibre:{light:.14,slow:1,secs:7,hot:.42,glow:0,damp:1,wind:.9},
-  kindling:{light:.2,slow:1.5,secs:16,hot:.6,glow:4,damp:.35,wind:.6},
-  bark:{light:.24,slow:1.8,secs:15,hot:.5,glow:4,damp:.4,wind:.6},
-  twigs:{light:.3,slow:2.5,secs:22,hot:.62,glow:10,damp:.7,wind:.6},
-  stick:{light:.5,slow:8,secs:70,hot:.72,glow:60,damp:.6,wind:.4},
-  log:{light:1.35,slow:26,secs:300,hot:1.1,glow:260,damp:.5,wind:.2},
+  tinder:{light:.08,slow:.6,secs:7,hot:.32,glow:0,damp:1,wind:1},
+  fibre:{light:.14,slow:1,secs:10,hot:.42,glow:0,damp:1,wind:.9},
+  kindling:{light:.2,slow:1.5,secs:24,hot:.6,glow:4,damp:.35,wind:.6},
+  bark:{light:.24,slow:1.8,secs:26,hot:.5,glow:4,damp:.4,wind:.6},
+  twigs:{light:.3,slow:2.5,secs:35,hot:.62,glow:10,damp:.7,wind:.6},
+  stick:{light:.5,slow:8,secs:130,hot:.72,glow:60,damp:.6,wind:.4},
+  log:{light:1.35,slow:26,secs:560,hot:1.1,glow:260,damp:.5,wind:.2},
   punk:{light:.1,slow:4,secs:0,hot:0,glow:180,damp:.9,wind:.3},
   crust:{light:.16,slow:3,secs:0,hot:0,glow:50,damp:1,wind:.4},
   knob:{light:.34,slow:9,secs:0,hot:0,glow:240,damp:.35,wind:.15},
   jelly:{light:.7,slow:12,secs:0,hot:0,glow:3,damp:1,wind:.3},
-  resin:{light:.26,slow:2,secs:26,hot:1,glow:0,damp:.1,wind:.35},
-  gum:{light:.36,slow:3,secs:42,hot:.8,glow:0,damp:.1,wind:.25},
-  tallow:{light:.55,slow:4,secs:40,hot:.7,glow:0,damp:.15,wind:.5},
-  grease:{light:.45,slow:3,secs:28,hot:.8,glow:0,damp:.15,wind:.5},
-  oil:{light:.4,slow:2,secs:18,hot:.95,glow:0,damp:.15,wind:.6}};
+  resin:{light:.26,slow:2,secs:38,hot:1,glow:0,damp:.1,wind:.35},
+  gum:{light:.36,slow:3,secs:62,hot:.8,glow:0,damp:.1,wind:.25},
+  tallow:{light:.55,slow:4,secs:60,hot:.7,glow:0,damp:.15,wind:.5},
+  grease:{light:.45,slow:3,secs:42,hot:.8,glow:0,damp:.15,wind:.5},
+  oil:{light:.4,slow:2,secs:27,hot:.95,glow:0,damp:.15,wind:.6}};
 export const FUELS=Object.keys(BURNS);
+// A fire takes only as much as it needs to keep going, and the rest of the heap waits its turn. So more wood makes it last longer, and not just burn bigger.
+// at: the heat at which nothing more catches. over: how far past what the hardest piece needs it may go, so that a log still catches on a wet day. dries: how much of the damp a good bed of embers takes out of the wood lying by it
+export const HEAP={at:2.1,over:1.2,dries:.6,most:500};
 // A fire is {bed:{stick:[not yet lit, burning]}, coal: seconds of embers, src, srcT: heat held to it from outside, and for how much longer}
 export const coalHeat=c=>c>0?.5*Math.sqrt(Math.min(1,c/150)):0;
 export const flame=f=>{let h=0;for(const k in f.bed)h+=f.bed[k][1]*BURNS[k].hot;return h};
 export const unlit=f=>Object.values(f.bed).some(q=>q[0]>.02);
+// about how many seconds are left in it, in still, dry air
+export const lasts=f=>{let s=f.coal||0;for(const k in f.bed)s+=(f.bed[k][0]+f.bed[k][1])*BURNS[k].secs*BURNS[k].hot/(HEAP.at-.5);return s};
 // one moment of a fire. air: {rain, damp, wind} from 0 to 1. There's no luck in it, so every phone that shows the same fire sees it burn the same way
 export function burnStep(f,dt,air){const big=flame(f);f.srcT=Math.max(0,(f.srcT||0)-dt);const h=(big+coalHeat(f.coal)*(f.blow>0?1.7:1)+(f.srcT>0?f.src:0))*(1-.3*air.wind*(big<1?1:0))*(1-.35*air.rain);if(f.blow>0)f.blow-=dt;
-  for(const k in f.bed){const q=f.bed[k],B=BURNS[k],need=B.light*(1+1.5*air.damp*B.damp);
-    if(q[1]>0){const n=Math.max(.6,q[1]),gone=Math.min(q[1],B.secs?dt*n/B.secs*(1+.8*air.wind*B.wind+1.4*air.rain*(big>1.5?.4:1)):q[1]);q[1]-=gone;f.coal=Math.min(500,(f.coal||0)+gone*B.glow)}
-    if(q[0]>0&&h>=need){const c=Math.min(q[0],dt/B.slow*Math.min(1,.25+2*(h/need-1))*Math.max(1,q[0]));q[0]-=c;q[1]+=c}
+  const damp=air.damp*(1-HEAP.dries*Math.min(1,(f.coal||0)/150)),needs=B=>B.light*(1+1.5*damp*B.damp);let full=HEAP.at;for(const k in f.bed)if(f.bed[k][0]>.02&&BURNS[k].secs)full=Math.max(full,needs(BURNS[k])*HEAP.over);
+  for(const k in f.bed){const q=f.bed[k],B=BURNS[k],need=needs(B);
+    if(q[1]>0){const n=Math.max(1,q[1]),gone=Math.min(q[1],B.secs?dt*n/B.secs*(1+.8*air.wind*B.wind+1.4*air.rain*(big>1.5?.4:1)):q[1]);q[1]-=gone;f.coal=Math.min(HEAP.most,(f.coal||0)+gone*B.glow)}
+    // what only smoulders waits until there is room for its embers
+    if(q[0]>0&&h>=need&&(B.secs?h<full:(f.coal||0)<=HEAP.most-B.glow)){const c=Math.min(q[0],dt/B.slow*Math.min(1,.25+2*(h/need-1))*Math.max(1,q[0]));q[0]-=c;q[1]+=c}
     if(q[0]<.02&&q[1]<.004){delete f.bed[k]}}
   // embers last under a fire that is still burning, and fade once they're on their own
   f.coal=Math.max(0,(f.coal||0)-dt*(big>.25?.25:1)*(1+3*air.rain)*(1+.5*air.wind));return flame(f)}

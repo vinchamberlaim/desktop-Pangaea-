@@ -99,7 +99,7 @@ export function wildfire(G){
   /* ---------------- what starts one ---------------- */
   // Dry lightning, mostly in the first storms at the end of the dry season; and sparks from a campfire nobody is minding, in a strong wind with dry ferns close by
   const chance=()=>{const w=G.wetSeason(),turn=G.rising()?smooth((w-.12)/.2)*(1-smooth((w-.6)/.2)):0;return(FIRE.perDay[0]*smooth((.5-w)/.3)+FIRE.perDay[1]*turn)/G.daySecs};
-  function sparks(dt){const o=G.me()||G.OFF;if(!tends(o.x,o.z)||burning.size||G.rain()>.05)return;if(random()<chance()*dt)strike();const d=dryness(),wind=G.wind,e=G.me();if(d<.55||wind.v<.6)return;for(const f of G.fires())if(f.fuel>40&&!(e&&hypot(e.x-f.x,e.z-f.z)<.2)&&random()<dt*.0012){const r=rnd(.07,.2),k=at(f.x+wind.x*r,f.z+wind.z*r);if(k>=0&&ready(k)>.3)light(k)}}
+  function sparks(dt){const o=G.me()||G.OFF;if(!tends(o.x,o.z)||burning.size||G.rain()>.05)return;if(random()<chance()*dt)strike();const d=dryness(),wind=G.wind,e=G.me();if(d<.55||wind.v<.6)return;for(const f of G.fires())if(f.fuel>40&&!(e&&hypot(e.x-f.x,e.z-f.z)<.2)&&random()<dt*.0005){const r=rnd(.07,.2),k=at(f.x+wind.x*r,f.z+wind.z*r);if(k>=0&&ready(k)>.3)light(k)}}
 
   // The first fire anyone has is one they go and find: lightning strikes somewhere they can walk to, and it smokes for days.
   // Nothing says so, there is only the thunder and the smoke. If they never got to it, another comes some days later
