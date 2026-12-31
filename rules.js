@@ -70,6 +70,8 @@ export const MAKE=[
   {k:'kindling',n:'Kindling',tend:1,need:{stick:1},have:{knife:1},t:6,how:'whittle',say:'A stick shaved into thin curls.'},
   {k:'basket',n:'Food basket',need:{stick:2,fibre:5},have:{},t:5,how:'whittle',put:1,say:'Woven, for storing food at camp. In the shade it keeps longer, and it isn’t on you, smelling.'},
   {k:'stash',n:'Stash',do:'Lay sticks out for a stash',need:{stick:6},have:{},t:5,how:'knap',put:1,say:'A frame of sticks to keep your things in and off the wet ground.'},
+  // meat: how many pieces of raw meat go on it, at the least
+  {k:'strips',n:'Dry some meat',do:'Cut the meat thin and lay it out',skill:{keep:1},w:'food',meat:1,dry:1,need:{stick:3},have:{knife:1},t:7,how:'cut',put:1,say:'Thin strips over sticks, where the sun and the wind get at them.'},
   {k:'bed',n:'Fern bed',need:{fibre:8},have:{},t:6,how:'whittle',put:1,say:'Fern and soft leaves, heaped up as long as you are.'},
   // paints. art: how good an artist you must be. fire: only beside a lit fire
   {k:'green',n:'Leaf green',art:1,need:{fibre:3},have:{stone:1},t:4,how:'knap',say:'Leaves, pounded to a wet mush.'},
@@ -99,7 +101,7 @@ export const LUMP=6000,DAB={finger:1,palm:2.2,stick:.5,point:.25,hand:500,print:
 
 /* ---------------- skills ---------------- */
 // Skills grow by doing the thing. steps: how much practice each level takes. Add others here as they come
-export const SKILLS={clothes:{n:'Clothing',steps:[8,30,80],learn:['You’ve handled enough hide to see how it could lie in layers.','You waste less of a hide, and it dries flat.','What you tie together stays together.']},build:{n:'Builder',steps:[4,18,50],learn:['You can see now how sticks could carry a floor, and how to leave a way in.','Your joints are tighter. What you put up stands more. You’ve started to notice which stones would sit well on each other.','People could live in what you build.']},stalk:{n:'Stalker',steps:[90,360,1080],learn:['Your feet have started to find the quiet places by themselves.','You keep lower now, and it doesn’t slow you down as much.','You can move through a wood like something that lives there.']},grow:{n:'Plant growing',steps:[10,40,110],learn:['You’ve started to notice where things come up, and where they don’t.','Things come up best where something has died. You could help that along.','You know which seeds are worth stooping for.']},fire:{n:'Fire keeper',steps:[9,40,90],learn:['You’ve been round fire long enough to think you could make it yourself. It’ll be hard work.','You can feel when an ember is about to catch, and you have ideas about how to make a stick burn for longer.','Damp doesn’t beat you as often now.']},jump:{n:'Jumper',A:12,learn:{3:'You land softer than you did.',10:'Logs hardly slow you down now.',25:'You look at a gap and know.'}},climb:{n:'Climber',A:8,learn:{2:'Your fingers find the cracks by themselves.',5:'You’ve started to see a way up most things.',15:'You trust your feet on rock you’d once have walked away from.'}},strong:{n:'Strength',A:50,learn:{5:'Your arms don’t shake the way they did.',20:'You lift things without thinking about it now.'}},fit:{n:'Fitness',A:50,learn:{5:'You get your breath back sooner than you did.',20:'You could keep this pace up all day.'}},mend:{n:'Healer',A:12,learn:{1:'You keep looking from the sticks to your leg.',5:'Your knots hold.',6:'You know now where you would cut, if you had to.'}},art:{n:'Artist',steps:[2500,8000,18000],learn:['You’ve worked out how to make green from leaves.','You’ve worked out how to make orange and a deep black, with fire.','You’ve worked out how to make paint from beetles and seeds.']}};
+export const SKILLS={clothes:{n:'Clothing',steps:[8,30,80],learn:['You’ve handled enough hide to see how it could lie in layers.','You waste less of a hide, and it dries flat.','What you tie together stays together.']},build:{n:'Builder',steps:[4,18,50],learn:['You can see now how sticks could carry a floor, and how to leave a way in.','Your joints are tighter. What you put up stands more. You’ve started to notice which stones would sit well on each other.','People could live in what you build.']},stalk:{n:'Stalker',steps:[90,360,1080],learn:['Your feet have started to find the quiet places by themselves.','You keep lower now, and it doesn’t slow you down as much.','You can move through a wood like something that lives there.']},grow:{n:'Plant growing',steps:[10,40,110],learn:['You’ve started to notice where things come up, and where they don’t.','Things come up best where something has died. You could help that along.','You know which seeds are worth stooping for.']},fire:{n:'Fire keeper',steps:[9,40,90],learn:['You’ve been round fire long enough to think you could make it yourself. It’ll be hard work.','You can feel when an ember is about to catch, and you have ideas about how to make a stick burn for longer.','Damp doesn’t beat you as often now.']},jump:{n:'Jumper',A:12,learn:{3:'You land softer than you did.',10:'Logs hardly slow you down now.',25:'You look at a gap and know.'}},climb:{n:'Climber',A:8,learn:{2:'Your fingers find the cracks by themselves.',5:'You’ve started to see a way up most things.',15:'You trust your feet on rock you’d once have walked away from.'}},strong:{n:'Strength',A:50,learn:{5:'Your arms don’t shake the way they did.',20:'You lift things without thinking about it now.'}},fit:{n:'Fitness',A:50,learn:{5:'You get your breath back sooner than you did.',20:'You could keep this pace up all day.'}},mend:{n:'Healer',A:12,learn:{1:'You keep looking from the sticks to your leg.',5:'Your knots hold.',6:'You know now where you would cut, if you had to.'}},keep:{n:'Food keeping',steps:[4,16],learn:['What you put by doesn’t all last, and you’ve started to see why. It might do better up off the ground, or dried in the sun.','You cut your strips thinner now, and they dry sooner.']},art:{n:'Artist',steps:[2500,8000,18000],learn:['You’ve worked out how to make green from leaves.','You’ve worked out how to make orange and a deep black, with fire.','You’ve worked out how to make paint from beetles and seeds.']}};
 // Skills with an A have no top level. The first takes A of practice and each one after a tenth more, so you never stop getting better, only slower at it. skilled() is the level with its fraction, for anything that grows bit by bit
 export const skilled=(k,done=0)=>Math.log(1+done*.1/SKILLS[k].A)/Math.log(1.1);
 export const level=(k,done=0)=>SKILLS[k].A?Math.floor(skilled(k,done)+1e-9):SKILLS[k].steps.filter(s=>done>=s).length;
@@ -286,6 +288,27 @@ export const MUD=240,masked=m=>1-.83*Math.sqrt(m);
 // HUNGER: seconds a full stomach lasts, doing nothing much. STARVE: share of your hit points a second once it is empty. Going without food must always take clearly longer to kill than going without water, as it does in life, even running all day
 export const HUNGER=2400,STARVE=.0008,FOODCAP=12,BASKETCAP=24,COOK=26,BURN=62;
 const LASTS=[600,1500,3000];
+/* ---------------- keeping food ----------------
+   Three ways round what gets at it: hung in a tree, dried, or in a hole with the weevils burnt out. None of them beats rot, bugs, thieves and wet all at once, and the game never says so.
+   All the numbers are guesses. That dried meat keeps for months is well known; here it is some two weeks of the game, as everything in it goes faster */
+// HANG. from: the lowest tree with a branch that will do, in metres. high: how far up the food ends up. keeps: how much slower it spoils up in the wind. sniff, swoop: how often, each time it is asked, something on the ground comes to look up at it, and something that flies takes a piece
+export const HANG={from:5,high:[2.6,4],keeps:1.2,holds:12,sniff:.05,swoop:.07};
+// STRIPS. secs: in full sun on a dry day. night: how fast it goes in the dark. fire: how much faster beside a fire. damp: how much a damp spell takes off. wet: how fast rain undoes it. raw: how fast the meat spoils meanwhile, and rained: in the rain. thin: how much sooner for somebody who has done a lot of it
+export const STRIPS={secs:130,night:.15,fire:2.2,damp:.6,wet:1.6,raw:.5,rained:1.5,keeps:6,holds:4,thin:1.35,sticks:3};
+// one moment of a frame of meat. o.d: how dry, 0 to 1. sun, rain, damp and fire: 0 to 1
+export function airing(o,dt,{sun=1,rain=0,damp=0,fire=0}){const wet=rain>.1&&!fire;o.d=Math.min(1,Math.max(0,(o.d||0)+dt/STRIPS.secs*(wet?-rain*STRIPS.wet:(STRIPS.night+(1-STRIPS.night)*sun)*(1-STRIPS.damp*damp)*(1+(STRIPS.fire-1)*fire)*(o.c?STRIPS.thin:1))));for(const p of o.food)age(p,dt,o.d>=1?1/STRIPS.keeps:wet?STRIPS.rained:STRIPS.raw)}
+export const thinned=p=>!p.c&&!p.s&&p.f>0&&!isBug(p)&&!isNut(p);
+// WEEVILS, or whatever it is that gets into stores. w on a basket or stash is how bad it is, 0 to 1. Nothing says it is there: you see them on the ground round it, and there is less than you left.
+// start: the chance in a day that they find a store with food in it. old: how much more they like it once it is going off. near: how much sooner if another store within so many metres has them. first: how many come. fills: days until it is as bad as it gets. eats: seconds for each piece at the worst. dies: days without any food until the last of them is gone
+// Whatever comes out of such a store has some in it (b on the piece), and takes them wherever it goes next. Cooking, smoking and drying kills those
+export const WEEVIL={start:.16,old:2,near:[12,6],first:.08,fills:3,eats:110,dies:4,least:.05,each:.05,shown:12,fuel:['twigs','fibre','bark','kindling','tinder'],burn:2,secs:9};
+const SEEDY=[...Object.keys(SEEDS),'soakseed'];
+export const storedSeeds=q=>q.bag?SEEDY.filter(k=>q.bag[k]>0):[];
+export const edible=q=>q.food.length>0||storedSeeds(q).length>0;
+// one moment of it. True once there is nothing left alive in there
+export function crawl(q,dt){if(!(q.w>0))return false;q.w=edible(q)?Math.min(1,q.w+dt/(WEEVIL.fills*DAY)):q.w-dt/(WEEVIL.dies*DAY);if(q.w>0)return false;q.w=0;return true}
+// the chance in a day that they turn up. close: whether a store that has them stands near. damp: 0 to 1, winter: 0 to 1
+export function found(q,{close=0,damp=0,winter=0}={}){if(q.w>0||!edible(q))return 0;const n=q.food.length,old=n?q.food.reduce((s,p)=>s+1-p.f,0)/n:0;return WEEVIL.start*(1+WEEVIL.old*old)*(close?WEEVIL.near[0]:1)*(.7+.8*damp)*(1-.85*winter)}
 export const isGrub=p=>p.from==='grub';
 // Small things you can catch with your bare hands. n: what you call it. fill: how much of a stomach it is, where a handful of grubs is .16. bad: the chance that eating it raw makes you ill. quick: how often you get it once it's running
 // All guesses, from their living relatives. Crayfish carry lung flukes and cockroaches live in muck, so those are the risky ones raw. Anything under four millimetres isn't here: you couldn't pick it up. Flying ones, and shells, aren't either
@@ -296,13 +319,13 @@ export const CRITTERS={Notocupes:cr('beetle',.05,.02,.85),Ademosyne:cr('beetle',
 export const CATCH={reach:1.5,slip:1.9,secs:.35,most:.25,still:.92,quick:.25,awake:.45,asleep:.95,sneak:.2,skill:.015,back:70};
 export const critter=p=>Object.hasOwn(CRITTERS,p.from||'')?CRITTERS[p.from]:null,isBug=p=>isGrub(p)||!!critter(p);
 export const catchOdds=(base,sneaking,skill)=>Math.min(.97,base+(sneaking?CATCH.sneak:0)+CATCH.skill*skill);
-export function age(p,dt,k=1){p.f=Math.max(0,p.f-dt*k/(isBug(p)&&!p.c?500:isNut(p)?6000:LASTS[p.c]*(p.s?SMOKE.keeps:1)))}
+export function age(p,dt,k=1){p.f=Math.max(0,p.f-dt*k/(isBug(p)&&!p.c?500:isNut(p)?6000:LASTS[p.c]*(p.s===2?STRIPS.keeps:p.s?SMOKE.keeps:1)))}
 export const fill=p=>isNut(p)?kernelOf(p.from).kernel*(p.f>0?1:.5):isGrub(p)?.16:critter(p)?critter(p).fill*[1,1.15,.5][p.c]*(p.f>0?1:.5):[.28,.42,.16][p.c]*(p.f>0?1:.5);
 // the chance it makes you ill. Animals that eat other animals pick up their parasites; cooking right through kills most of them, but does little for rotten meat. Fresh grubs are always safe, because you may go days without a fire
 const RISK={plant:.1,root:.12,bug:.12,any:.25,meat:.5};
-export function risk(p){if(isNut(p))return p.f>0?kernelOf(p.from).kbad:.6;if(isGrub(p))return p.f>0?0:.4;if(critter(p))return p.f>0?critter(p).bad*[1,.05,.02][p.c]:.4;if(p.f<=0)return p.c?.75:.95;return Math.min(.95,(RISK[p.diet]??.25)*(1+1.6*(1-p.f))*[1,.05,.02][p.c])}
+export function risk(p){if(isNut(p))return p.f>0?kernelOf(p.from).kbad:.6;if(isGrub(p))return p.f>0?0:.4;if(critter(p))return p.f>0?critter(p).bad*[1,.05,.02][p.c]:.4;if(p.f<=0)return p.c?.75:.95;return Math.min(.95,(RISK[p.diet]??.25)*(1+1.6*(1-p.f))*[1,.05,.02][p.c]*(p.s===2?.5:1))}
 export const stateOf=p=>p.f<=0?'rotten':p.f<.3?'going off':p.f<.7?'a day or two old':'fresh';
-export const foodName=p=>isNut(p)?'Roasted '+THINGS[p.from].n:isGrub(p)?'Grubs':critter(p)?['','Cooked ','Burnt '][p.c]+(p.c?critter(p).n:critter(p).n[0].toUpperCase()+critter(p).n.slice(1)):(p.s?'Smoked ':['Raw ','Cooked ','Burnt '][p.c])+p.from+' meat';
+export const foodName=p=>isNut(p)?'Roasted '+THINGS[p.from].n:isGrub(p)?'Grubs':critter(p)?['','Cooked ','Burnt '][p.c]+(p.c?critter(p).n:critter(p).n[0].toUpperCase()+critter(p).n.slice(1)):(p.s===2?'Dried ':p.s?'Smoked ':['Raw ','Cooked ','Burnt '][p.c])+p.from+' meat';
 // how many pieces a carcass has in it when nobody has eaten any
 /* ---------------- food lying on the ground ---------------- */
 // What each kind eats is in humans.js. Seeds and shoots are found by eye from close by. Meat is found by smell, further off the older it is and the better the nose.
@@ -320,7 +343,7 @@ export const STUFF=['stick','log','split','stone','flint','bone','tusk','twigs',
 const seedy=k=>k in SEEDS||k==='soakseed';
 const fungal=k=>k==='cup'||k==='badcup';
 export const eats=(food='',p)=>fungal(p.k)||STUFF.includes(p.k)?false:isNut(p)?/seed|anything/.test(food):p.k?seedy(p.k)?/seed|anything/.test(food):/plant|anything/.test(food):isBug(p)?/grub|insect|bug|anything/.test(food):/meat|scrap|anything|carr/.test(food);
-export const reach=(p,nose=.3)=>isNut(p)?9:p.k?seedy(p.k)?9:7:isBug(p)?5:(8+30*nose*nose)*(1+1.2*(1-p.f))*(p.c?.8:1);
+export const reach=(p,nose=.3)=>isNut(p)?9:p.k?seedy(p.k)?9:7:isBug(p)?5:(8+30*nose*nose)*(1+1.2*(1-p.f))*(p.c?.8:1)*(p.s===2?.5:1);
 export const pieces=kg=>Math.round(Math.min(30,Math.max(1,kg*.35)));
 
 /* ---------------- weapons ---------------- */
