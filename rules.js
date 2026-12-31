@@ -374,8 +374,15 @@ export const GREENS=[...Object.keys(SEEDS),'soakseed','shoot','fibre','cup','bad
 // toHand: what stays on you when you put everything in
 export const STASH={holds:[0,400,1500],food:[0,60,150],dig:{stone:10,stick:2},secs:24,toHand:['knife','axe','spear','hardspear','bonespear','tuskspear','bigspear','leister','rod','line','net','torch','embers','bowl','rope','firesticks','made','mask','drum','cape','cloak','coat']};
 // Tools and clothes: you make one of each, but can pick up spares, off a body for one. In the stash the spares go in and one stays on you
-export const SPARE={knife:3,axe:3,spear:3,hardspear:3,bonespear:3,tuskspear:3,bigspear:2,leister:3,rod:2,line:3,net:2,firesticks:2,rope:3,bowl:2,mask:2,drum:2,cape:2,cloak:2,coat:2};
+export const SPARE={knife:3,axe:3,spear:5,hardspear:5,bonespear:3,tuskspear:3,bigspear:2,leister:3,rod:2,line:3,net:2,firesticks:2,rope:3,bowl:2,mask:2,drum:2,cape:2,cloak:2,coat:2};
 export const most=k=>SPARE[k]||THINGS[k].cap;
+// Spears are the one thing he carries spares of (Vin: at least five), so that a throw that misses doesn't leave him without. of: the ones that are thrown, best first: plain wood. Those with a point of bone or tusk lashed on, the heavy one and the pronged one stay in his hands (Vin: some are for throwing and some aren't, and the bone one isn't), and he has one of each
+export const ARMS={most:5,of:['hardspear','spear']};
+export const arms=bag=>ARMS.of.reduce((n,k)=>n+(bag[k]||0),0),
+  // the one to hand after a throw: the plainest, so that the best aren't the first to be lost
+  nextSpear=bag=>[...ARMS.of].reverse().find(k=>bag[k]>0)||'';
+// how many of one kind he would leave behind, keeping the best five of them all
+export function armsOver(bag,k){let left=ARMS.most;for(const q of ARMS.of){const n=bag[q]||0;if(q===k)return Math.max(0,n-left);left=Math.max(0,left-n)}return 0}
 export const foodRoom=q=>q.g?STASH.food[q.g]:BASKETCAP;
 export const roomIn=q=>STASH.holds[q.g]-Object.values(q.bag).reduce((a,n)=>a+n,0);
 // what you can put down besides that. Nobody eats it, and it lies there until somebody picks it up
@@ -510,5 +517,5 @@ export const PAGE=6,page=(L,more,n=PAGE)=>L.length<=n?L:[...L.slice(0,n-1),more(
 // What you could hold, by sort. Anything not named is for making things with
 export const SORTED=[['Tools and weapons',['bigspear','leister','rod','line','net','fishtrap','tuskspear','bonespear','hardspear','spear','axe','knife','bowl','drum','mask']],['For the fire',['torch','embers','made','firesticks','tinder','kindling','stick','twigs','bark','log','split','punk','crust','knob','jelly','resin','gum','tallow','grease','oil']],['Food and seeds',['food',...Object.keys(SEEDS),'soakseed','cup','badcup']],['Hides and clothes',['hide','bighide','rawhide','bigrawhide','cape','cloak','coat']]],REST='Things to make with';
 export function sorted(L){const G=[...SORTED.map(q=>[q[0],[]]),[REST,[]]];for(const h of L){const i=SORTED.findIndex(q=>q[1].includes(h.k));G[i<0?G.length-1:i][1].push(h)}return G.filter(q=>q[1].length)}
-// What his kit is short of that the stash has, as [thing, how many]. One spear is enough, and the best there is. own: how many of each he keeps
-export function kitWants(bag,box,own=CHORES.carry){const L=[];for(const k of kitTools)if(!bag[k]&&box[k]>0)L.push([k,1]);if(!SPEARS.some(k=>bag[k])){const k=SPEARS.slice(0,-1).reverse().find(k=>box[k]>0);if(k)L.push([k,1])}for(const k in own){const n=Math.min(own[k]-(bag[k]||0),box[k]||0);if(n>0)L.push([k,n])}return L}
+// What his kit is short of that the stash has, as [thing, how many]. One spear for stabbing is enough, and the best there is. Those for throwing are made up to five (ARMS). own: how many of each he keeps
+export function kitWants(bag,box,own=CHORES.carry){const L=[];for(const k of kitTools)if(!bag[k]&&box[k]>0)L.push([k,1]);if(!SPEARS.some(k=>bag[k]&&!ARMS.of.includes(k))){const k=SPEARS.slice(0,-1).reverse().find(k=>box[k]>0&&!ARMS.of.includes(k));if(k)L.push([k,1])}let left=ARMS.most-arms(bag);for(const k of ARMS.of){const n=Math.min(left,box[k]||0);if(n>0){L.push([k,n]);left-=n}}for(const k in own){const n=Math.min(own[k]-(bag[k]||0),box[k]||0);if(n>0)L.push([k,n])}return L}
