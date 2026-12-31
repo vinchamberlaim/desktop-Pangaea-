@@ -1,20 +1,20 @@
 // Living off the land on foot: gathering, making, fire, food, walls and weapons. The numbers are in rules.js; this puts them in the world.
 // life.js calls camp() once with what it needs to know about the world, and then the functions at the bottom.
 import * as T from 'three';
-import {swelter,felt,exposure,soaking,burning,missing,SMOKE,SNOW,WINTER} from './winter.js?v=1846300000';
-import {skilled,knack,shin,LIMBS,ROPE_AT,TREETOP,BREAK,SPRAIN,THINGS,HOLD,some,MAKE,lacking,HUNGER,STARVE,FOODCAP,BASKETCAP,COOK,BURN,isGrub,critter,isBug,CATCH,CRITTERS,catchOdds,age,fill,risk,stateOf,foodName,pieces,wound,CELL,looseAt,EMBERS,BURNS,FUELS,burnStep,lasts,BANK,bankable,bank,unbank,flame,coalHeat,unlit,HAND,OILS,WICKS,torchOf,fatOf,HARDEN,MUD,daunt,masked,boneYards,YARDR,BONEBACK,PAINTS,LUMP,SKILLS,DAB,level,RUB,rubbing,SOAK,DRY,TEND,LIGHTNING,DAY,CHILL,GREENS,STUFF,STOKE,STASH,roomIn,eats,reach,emberSecs,fungusAt,spotLuck,spotId,GRATE,FLESH,fleshStep,tough as hardy,wane,bones,KILOS,laden,strain,winded,tank,swift,padded,stifled,FELL,fellSecs,BED,restful,LIVES,SOFT,remains} from './rules.js?v=1846300000';
-import {grove,SEEDS,SOAKED,SOAKING,SINK,FEED as RICHER,DIG,GROW,AGAIN,bears,isNut} from './grove.js?v=1846300000';
-import {build,shapes,trunkHold,hearthShape,PIECES,P as PC,strength,COURSES,LAY,HANG,STAKES,HEWN,HEW} from './build.js?v=1846300000';
-import {easel,redraw,swatches,cost,PW,PH} from './paint.js?v=1846300000';
-import {icon,pics} from './wheel.js?v=1846300000';
-import {trance,cupAt} from './trance.js?v=1846300000';
-import {CAVES} from './caves.js?v=1846300000';
-import {THIRST,settling,drying,slowed,germs,ROT,reaches,BOIL,heated,cool as settle,DIRT,WOUND,newWound,HARMS,harmOf,BLEED,bleeding,wash as treat,fester,cleanEnough,worst,VENOM,strength as sting,sicken} from './water.js?v=1846300000';
-import {maims,sound,ways} from './maim.js?v=1846300000';
-import {remedies,pictureOf,CURES} from './remedy.js?v=1846300000';
-import {HIDE,hideOf,RACK,drying as hang_,stage,WEAR,CLOTHES,BARE,turned,PATCH,wardrobe} from './clothes.js?v=1846300000';
-import {toughness} from './toughness.js?v=1846300000';
-import {HOIST,STRIPS,airing,thinned,WEEVIL,storedSeeds,edible,crawl,found as finds,washedAt} from './rules.js?v=1846300000';
+import {swelter,felt,exposure,soaking,burning,missing,SMOKE,SNOW,WINTER} from './winter.js?v=1847300000';
+import {skilled,knack,shin,LIMBS,ROPE_AT,TREETOP,BREAK,SPRAIN,THINGS,HOLD,some,MAKE,lacking,HUNGER,STARVE,FOODCAP,BASKETCAP,COOK,BURN,isGrub,critter,isBug,CATCH,CRITTERS,catchOdds,age,fill,risk,stateOf,foodName,pieces,wound,CELL,looseAt,EMBERS,BURNS,FUELS,burnStep,lasts,BANK,bankable,bank,unbank,flame,coalHeat,unlit,HAND,OILS,WICKS,torchOf,fatOf,HARDEN,MUD,daunt,masked,boneYards,YARDR,BONEBACK,PAINTS,LUMP,SKILLS,DAB,level,RUB,rubbing,SOAK,DRY,TEND,LIGHTNING,DAY,CHILL,GREENS,STUFF,STOKE,STASH,SPARE,most,foodRoom,roomIn,eats,reach,emberSecs,fungusAt,spotLuck,spotId,GRATE,FLESH,fleshStep,tough as hardy,wane,bones,KILOS,laden,strain,winded,tank,swift,padded,stifled,FELL,fellSecs,BED,restful,LIVES,SOFT,remains} from './rules.js?v=1847300000';
+import {grove,SEEDS,SOAKED,SOAKING,SINK,FEED as RICHER,DIG,GROW,AGAIN,bears,isNut} from './grove.js?v=1847300000';
+import {build,shapes,trunkHold,hearthShape,PIECES,P as PC,strength,COURSES,LAY,HANG,STAKES,HEWN,HEW} from './build.js?v=1847300000';
+import {easel,redraw,swatches,cost,PW,PH} from './paint.js?v=1847300000';
+import {icon,pics} from './wheel.js?v=1847300000';
+import {trance,cupAt} from './trance.js?v=1847300000';
+import {CAVES} from './caves.js?v=1847300000';
+import {THIRST,settling,drying,slowed,germs,ROT,reaches,BOIL,heated,cool as settle,DIRT,WOUND,newWound,HARMS,harmOf,BLEED,bleeding,wash as treat,fester,cleanEnough,worst,VENOM,strength as sting,sicken} from './water.js?v=1847300000';
+import {maims,sound,ways} from './maim.js?v=1847300000';
+import {remedies,pictureOf,CURES} from './remedy.js?v=1847300000';
+import {HIDE,hideOf,RACK,drying as hang_,stage,WEAR,CLOTHES,BARE,turned,PATCH,wardrobe} from './clothes.js?v=1847300000';
+import {toughness} from './toughness.js?v=1847300000';
+import {HOIST,STRIPS,airing,thinned,WEEVIL,storedSeeds,edible,crawl,found as finds,washedAt} from './rules.js?v=1847300000';
 const {sin,cos,PI,sqrt,hypot,min,max,abs,random,floor,exp}=Math,U=22,M=1/U,clamp=(v,a=0,b=1)=>min(b,max(a,v)),rnd=(a,b)=>a+random()*(b-a),lerp=(a,b,t)=>a+(b-a)*t,$=i=>document.getElementById(i);
 const wrap=a=>Math.atan2(sin(a),cos(a)),el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e};
 // animals keep this far from a fire that is burning well: 7 metres
@@ -204,7 +204,7 @@ export function camp(G){
   /* ---------------- telling you things ---------------- */
   let gotT=0;const got=t=>{const g=$('got');g.textContent=t;g.style.opacity=1;gotT=1.8;if(!$('bag').hidden)$('bagS').textContent=t},snd=(k,v=1,m=1)=>{const e=G.me();if(e){G.sound(k,m,v,[e.x-sin(e.yaw)*.02,e.y+.05,e.z-cos(e.yaw)*.02]);const r=LOUD[k];if(r)G.noise(e.x,e.z,r*min(1,v))}};
   const cap=s=>s[0].toUpperCase()+s.slice(1);
-  function give(k,n=1){const c=THINGS[k].cap,h=D.bag[k]||0,a=min(n,c-h);if(a<=0){got('You can’t carry any more '+THINGS[k].many);return 0}D.bag[k]=h+a;if(!D.held&&HOLD.includes(k))D.held=k;got('+ '+some(k,a));touch();return a}
+  function give(k,n=1){const c=most(k),h=D.bag[k]||0,a=min(n,c-h);if(a<=0){got('You can’t carry any more '+THINGS[k].many);return 0}D.bag[k]=h+a;if(!D.held&&HOLD.includes(k))D.held=k;got('+ '+some(k,a));touch();return a}
   // What lies in piles and stashes within r metres is as good as in your hands: making, building and feeding a fire go by all of it. What you carry goes first
   const stores=r=>{const e=G.me(),by=o=>hypot(o.x-e.x,o.z-e.z)<r*M&&abs(lev(o)-e.y)<2.5*M;return e?[...D.ground.filter(g=>STUFF.includes(g.food[0].k)&&by(g)),...D.baskets.filter(q=>q.g&&by(q))]:[]},
     lying=r=>{const A={};for(const o of stores(r))if(o.g)for(const k in o.bag)A[k]=(A[k]||0)+o.bag[k];else A[o.food[0].k]=(A[o.food[0].k]||0)+(o.n||1);return A},kit=()=>{const A=lying(NEARBY);for(const k in D.bag)A[k]=(A[k]||0)+D.bag[k];return A};
@@ -706,12 +706,15 @@ export function camp(G){
   const SPOTS=[[-.2,.1,-.2],[.2,.1,.2],[.05,.24,-.05],[-.15,.3,.2],[-.75,0,.1],[.1,0,-.78]];
   function showStore(o){hide(o);if(!o.g)return show(o,'basket');const m=show(o,o.g>1?'stash2':'stash'),L=Object.entries(o.bag).filter(([,n])=>n>0).sort((a,b)=>b[1]-a[1]).map(([k,n])=>HEAPS[k]?'heap:'+k+':'+min(n,HEAPS[k][1]):Object.hasOwn(SHAPE,k)?k:'stone');if(o.food.length)L.splice(3,0,shapeOf(o.food[0]));
     L.slice(0,SPOTS.length).forEach((k,i)=>{const c=new T.Mesh(shape(k),mat),[x,y,z]=SPOTS[i];c.position.set(x*M,(o.g>1&&i<4?y*.5-.04:y)*M,z*M);c.rotation.y=i*.35;c.scale.setScalar(i<4?.7:.85);c.castShadow=c.receiveShadow=true;m.add(c)});return m}
-  const stowable=()=>Object.keys(D.bag).filter(k=>D.bag[k]>0&&!STASH.toHand.includes(k)),both=(q,k)=>(D.bag[k]||0)+(q.bag[k]||0);
-  function stow(q){let left=roomIn(q),full=0;for(const k of stowable()){const n=min(D.bag[k],left);if(n<D.bag[k])full=1;if(n<=0)continue;left-=n;q.bag[k]=(q.bag[k]||0)+n;use(k,n);if(!D.bag[k])delete D.used[k]}kept(q);while(D.food.length&&q.food.length<BASKETCAP)q.food.push(D.food.shift());emptied();showStore(q);swing=.6;snd('knock',.6);findT=0;touch();save();if(full||D.food.length)got('It won’t all fit')}
+  // of the things that stay on you, all but one go in
+  const goes=k=>max(0,(D.bag[k]||0)-(!STASH.toHand.includes(k)?0:SPARE[k]?1:99)),stowable=()=>Object.keys(D.bag).filter(k=>goes(k)>0),both=(q,k)=>(D.bag[k]||0)+(q.bag[k]||0);
+  // a few things by name, most of first
+  const names=(bag,word)=>{const L=Object.keys(bag).filter(k=>bag[k]>0).sort((a,b)=>!THINGS[b]-!THINGS[a]||bag[b]-bag[a]).map(k=>THINGS[k]?.many||k);if(L.length>3)L.splice(2,L.length,'other things');return L.length>1?L.slice(0,-1).join(', ')+word+L.at(-1):L[0]||''};
+  function stow(q){let left=roomIn(q),full=0;for(const k of stowable()){const G_=goes(k),n=min(G_,left);if(n<G_)full=1;if(n<=0)continue;left-=n;q.bag[k]=(q.bag[k]||0)+n;use(k,n);if(!D.bag[k])delete D.used[k]}kept(q);while(D.food.length&&q.food.length<foodRoom(q))q.food.push(D.food.shift());emptied();showStore(q);swing=.6;snd('knock',.6);findT=0;touch();save();got(full||D.food.length?(full?'The stash is full':'There’s no room for more food in the stash')+'. You still have '+names({...(D.food.length?{'some food':1}:{}),...Object.fromEntries(stowable().map(k=>[k,goes(k)]))},' and '):Object.values(D.bag).some(n=>n>0)?'It’s all in the stash, except what you keep to hand':'It’s all in the stash')}
   // what is in the stash you have open, on the same card as the bag
   let store=null;const openStore=q=>{store=q;panel();$('bag').hidden=false};
   function inside(c){const q=store,row=(t,...B)=>{const r=el('div','row'),w=el('span','two');for(const[n,f]of B){const b=el('button','',n);b.onclick=()=>{if(D.baskets.includes(q))f()};w.append(b)}r.append(el('span','',t),w);c.append(r)},after=()=>{showStore(q);findT=0;touch()};
-    if(stowable().length||D.food.length)row('What you’re carrying',['Put everything in',()=>stow(q)]);const L=Object.keys(q.bag).filter(k=>q.bag[k]>0&&THINGS[k]);
+    if(stowable().length||D.food.length)row('What you’re carrying',['Put everything in',()=>stow(q)]);if(roomIn(q)<=0)c.append(el('p','next','The stash is full.'));const L=Object.keys(q.bag).filter(k=>q.bag[k]>0&&THINGS[k]);
     for(const k of L){const take=n=>()=>{const a=give(k,min(n,q.bag[k]));if(!a)return;if((q.bag[k]-=a)<=0)delete q.bag[k];after()};row(cap(some(k,q.bag[k])),['Take one',take(1)],...(q.bag[k]>1?[['All',take(999)]]:[]))}
     for(const p of q.food)row(foodName(p)+', '+stateOf(p),['Take',()=>{const i=q.food.indexOf(p);if(i<0||!takeFood(p))return;q.food.splice(i,1);riddled(q,p);after()}]);if(!L.length&&!q.food.length)c.append(el('p','','There’s nothing in it.'))}
 
@@ -719,7 +722,7 @@ export function camp(G){
      The rules are in rules.js. D.hung: food on a rope in a tree, {t: which tree, h: how high in metres, food}, and frames of meat drying, {k:1, d: how dry, c: cut thin, food} */
   const emptied=()=>{if(!D.food.length&&D.held==='food')D.held=HOLD.find(k=>D.bag[k])||''},rawMeat=()=>D.food.filter(thinned),airy_=()=>1-WINTER.dry*G.winter();
   // you learn about keeping food by keeping it, but not by taking the same piece in and out
-  let keptT=-99;const kept=q=>{if(D.food.length&&q.food.length<BASKETCAP&&D.t-keptT>45){keptT=D.t;practise('keep',2)}};
+  let keptT=-99;const kept=q=>{if(D.food.length&&q.food.length<foodRoom(q)&&D.t-keptT>45){keptT=D.t;practise('keep',2)}};
   // what comes out of a store that has weevils in it has some in it too
   const riddled=(q,p)=>{if(q.w>0)p.b=1};
   const dryness=g=>g.d>=1?2:g.d>.45?1:0,showHung=g=>{hide(g);return show(g,g.k?'strips:'+min(4,g.food.length)+':'+dryness(g):'bundle:'+min(3,Math.ceil(g.food.length/3))+':'+g.h)},unhook=g=>{const i=D.hung.indexOf(g);if(i>=0)D.hung.splice(i,1);hide(g);dirty=1;findT=0};
@@ -780,6 +783,8 @@ export function camp(G){
   /* ---------------- what is in front of you, and what you can do with it ---------------- */
   const artTip=()=>{if(D.told.art)return;D.told.art=1;G.tell('That will mark stone. Stand at a steep rock face and you can paint on it.',7000)};
   const takeFood=p=>{if(D.food.length>=FOODCAP){got('You can’t carry any more food');return 0}D.food.push(p);touch();return 1};
+  // what you had to leave, by name, so that it is plain what there is no room for
+  const leftOn=p=>names({...(p.food.length?{food:p.food.length}:{}),...p.bag},' or ');
   const peel=c=>{const q=pelt(c);return q&&D.bag.knife&&(D.bag[q[0]]||0)<THINGS[q[0]].cap?[{n:'Peel the hide off',w:'knife',f:()=>act('Peeling the hide off',HIDE.secs*(q[0]==='hide'?1:1.6),'cut',()=>{const p=c.dead&&pelt(c);if(!p)return got('There’s no whole hide left on it');if(give(p[0])){skinned.set(c,(skinned.get(c)||0)+1);practise('clothes',2)}})}]:[]};
   const feedIt=(f,k)=>{if(!D.fires.includes(f)||!kit()[k])return;use(k);(f.bed[k]??=[0,0])[0]++;f.cold=0;if(f.fuel>0&&(k==='stick'||k==='log'))tend('stick');swing=.6;snd('knock',.5);bump(f)};
   // At a fire that is alive and could do with more wood, that comes before anything else you could do there, whatever lies nearer. What is in your hand first, then as in stoke()
@@ -787,8 +792,8 @@ export function camp(G){
     if(!f)return[];bedOf(f);if(lasts(f)/GRATE[grade(f)].slow>=STOKE.secs||Object.values(f.bed).reduce((n,q)=>n+q[0]+q[1],0)>=STOKE.most)return[];const K=kit(),W=['split','stick','log','twigs','bark'],k=[D.held,...W].find(k=>W.includes(k)&&K[k]);return k?[{n:'Put '+some(k,1)+(f.fuel>0?' on the fire':' on the embers'),w:k,first:1,f:()=>feedIt(f,k)}]:[]}
   function options(o){const b=D.bag,opt=(n,f,off,w)=>({n,f,off,w});switch(o.what){
     case'loose':return[opt('Pick up '+some(o.o.k,1),()=>act('',.45,'grab',()=>{if(!near.includes(o.o)||!give(o.o.k))return;if(o.o.key)D.taken[o.o.key]=D.t;else D.extra.splice(D.extra.indexOf(o.o),1);cell='';snd('dig',.5);if(o.o.k in PAINTS)artTip()}))];
-    case'pile':{const p=o.o,n=p.body?'Take what '+(p.by||'they')+(p.by?' was':' were')+' carrying':p.by?'Pick up '+p.by+'’s things':'Pick up your things';return[opt(n,()=>act('',1,'grab',()=>{if(!D.piles.includes(p))return;let any=0;for(const k in p.bag){const t=min(p.bag[k],THINGS[k].cap-(D.bag[k]||0));if(!(t>0))continue;any=1;D.bag[k]=(D.bag[k]||0)+t;if(k==='made')D.made.push(...(p.made||[]).splice(0,t));if((p.bag[k]-=t)<=0)delete p.bag[k]}const f=p.food.splice(0,max(0,FOODCAP-D.food.length));D.food.push(...f);
-        const more=holds_(p);if(!more&&!p.body){D.piles.splice(D.piles.indexOf(p),1);hide(p)}D.held||=HOLD.find(q=>D.bag[q])||'';got(!any&&!f.length?'You can’t carry any more':more?'You can’t carry it all':p.body?'You have what '+(p.by?p.by+' was':'they were')+' carrying':p.by?'You have '+p.by+'’s things':'You have your things back');touch()}))]}
+    case'pile':{const p=o.o,n=p.body?'Take what '+(p.by||'they')+(p.by?' was':' were')+' carrying':p.by?'Pick up '+p.by+'’s things':'Pick up your things';return[opt(n,()=>act('',1,'grab',()=>{if(!D.piles.includes(p))return;for(const k in p.bag){if(!THINGS[k]){delete p.bag[k];continue}const t=min(p.bag[k],most(k)-(D.bag[k]||0));if(!(t>0))continue;D.bag[k]=(D.bag[k]||0)+t;if(k==='made')D.made.push(...(p.made||[]).splice(0,t));if((p.bag[k]-=t)<=0)delete p.bag[k]}const f=p.food.splice(0,max(0,FOODCAP-D.food.length));D.food.push(...f);
+        const more=holds_(p);if(!more&&!p.body){D.piles.splice(D.piles.indexOf(p),1);hide(p)}D.held||=HOLD.find(q=>D.bag[q])||'';got(more?'You can’t carry any more '+leftOn(p):p.body?'You have what '+(p.by?p.by+' was':'they were')+' carrying':p.by?'You have '+p.by+'’s things':'You have your things back');touch()}))]}
     case'tree':{const n=b.axe?3:1,L=!free(o.key+'x',860)?[]:[opt(b.axe?'Chop off sticks':'Break off a stick',()=>act('',b.axe?1.8:1.4,'hit',()=>{const key=o.key,q=D.taken[key+'n']=(free(key,860)?0:D.taken[key+'n']||0)+1;if(q===1)D.taken[key]=D.t;if(q>=4)D.taken[key+'x']=D.t;const t=(D.bag.twigs||0)<THINGS.twigs.cap&&random()<.6;if(t)give('twigs');give('stick',n)}))];
       const t=o.o,some_=(q,n,w,back,k,T,how)=>{if(free(o.key+q,back)&&(b[k]||0)<THINGS[k].cap)L.push(opt(n,()=>act('',T,how,()=>{if(free(o.key+q,back)&&give(k)){D.taken[o.key+q]=D.t;if(q==='u')cell='';snd('whittle',.6)}}),0,w))};
       if(b.axe)some_('g','Chop off a log','axe',860,'log',4.5,'hit');if(b.knife&&t.k!=='snag')some_('b','Peel off some bark','knife',860,'bark',2,'cut');if((t.k||'conifer')!=='ginkgo'&&t.k!=='snag'&&spotLuck(t.x,t.z,12.9898)<.45)t.k==='araucaria'?some_('r','Scrape off some dark resin','knife',2880,'gum',2.4,'cut'):some_('r','Scrape off some pale resin','knife',2880,'resin',2.4,'cut');
@@ -820,7 +825,7 @@ export function camp(G){
       if(q.g<2&&!lacking({need:P,have:{}},kit()))L.push(opt('Lay poles under it',()=>act('Laying poles',7,'knap',()=>{if(!there()||q.g>1||lacking({need:P,have:{}},kit()))return;for(const k in P)use(k,P[k]);q.g=2;showBed(q);dirty=1;findT=0;save()}),0,'stick'));
       if(still>1)L.push(opt('Take the bed apart',()=>act('Taking it apart',2.6,'whittle',()=>{if(!there()||taken(q))return;D.beds.splice(D.beds.indexOf(q),1);hide(q);give('fibre',q.g>1?9:5);if(q.g>1)give('stick',4);touch();save()}),0,'-'))}return L}
     case'basket':{const k=o.o,L=[];if(k.g){const there=()=>D.baskets.includes(k),fit=()=>k.g===1&&k.y===undefined&&Object.entries(STASH.dig).every(([q,n])=>both(k,q)>=n);
-      if(stowable().length&&roomIn(k)>0||D.food.length&&k.food.length<BASKETCAP)L.push(opt('Put everything in',()=>{if(there())stow(k)},0,'*'));if(Object.values(k.bag).some(n=>n>0)||k.food.length)L.push(opt('Take things out',()=>{if(there())openStore(k)},0,'*'));
+      if(stowable().length||D.food.length)L.push(opt('Put everything in',()=>{if(there())stow(k)},0,'*'));if(Object.values(k.bag).some(n=>n>0)||k.food.length)L.push(opt('Take things out',()=>{if(there())openStore(k)},0,'*'));
       if(fit())L.push(opt('Dig a hole for it, with a big stone on top',()=>act('Digging a hole',STASH.secs,'mud',()=>{if(!there()||!fit())return;for(const q in STASH.dig){const n=STASH.dig[q],a=min(n,k.bag[q]||0);if((k.bag[q]=(k.bag[q]||0)-a)<=0)delete k.bag[q];if(n>a)use(q,n-a)}k.g=2;showStore(k);findT=0;touch();save()})));L.push(...burnOut(k));return L.length?L:[opt('An empty stash',null,1)]}if(D.food.length&&k.food.length<BASKETCAP)L.push(opt('Put your food in',()=>{kept(k);while(D.food.length&&k.food.length<BASKETCAP)k.food.push(D.food.shift());if(!D.food.length&&D.held==='food')D.held=HOLD.find(q=>D.bag[q])||'';swing=.6;touch()},0,'food'));if(k.food.length)L.push(opt('Take some food',()=>{const p=k.food.reduce((a,b)=>risk(b)<risk(a)?b:a);if(takeFood(p)){k.food.splice(k.food.indexOf(p),1);riddled(k,p);got('+ '+foodName(p).toLowerCase())}}));L.push(...burnOut(k));return L.length?L:[opt('An empty basket',null,1)]}
     case'strips':return frame(o.o);
     case'hot':return takeFire(()=>sources.some(S=>S().includes(o.o)||S().some(q=>hypot(q.x-o.o.x,q.z-o.o.z)<.02))?.98:0);
@@ -971,7 +976,7 @@ export function camp(G){
     if(k==='extra'){if(!BLOCKK.includes(m.of))return;d.k=m.of}if(k==='grove'){if(typeof m.of!=='string'||!Object.hasOwn(SEEDS,m.of)||!num(d.a,0,7))return;d.k=m.of;d.g=clamp(d.g||0)}if(k==='soil')d.n=clamp(d.n||0,0,1.3);
     if(k==='piles'){d.by=str(m.by,20)&&m.by!==G.myName()?m.by:'';d.bag={};for(const q in m.bag||{})if(Object.hasOwn(THINGS,q)&&num(m.bag[q],0,999))d.bag[q]=m.bag[q];d.body=d.body?1:0;d.rot=clamp(d.rot||0,0,1e6);d.meat=clamp(d.meat||0);d.fat=clamp(d.fat??1,0,2.5);if(o){d.rot=max(d.rot,o.rot||0);d.meat=min(d.meat,o.meat??1);d.body=o.body||d.body}if(d.body&&d.meat<=0)for(const q of SOFT)delete d.bag[q]}
     if(k==='racks'){d.k=d.k?1:0;d.c=d.c||o?.c?1:0;d.d=max(clamp(d.d||0),o&&stage(o)>1?1:0);d.t=clamp(d.t||0,0,1e6)}
-    if(HAS[k]){if(!Array.isArray(m.food)||m.food.length>BASKETCAP||!m.food.every(foodOk)||k==='ground'&&m.food.length!==1)return;d.food=m.food.map(p=>p.from?{from:p.from,diet:str(p.diet,12)?p.diet:'any',f:p.f,c:p.c,...(num(p.k,0,1e5)?{k:p.k}:{}),...(p.s?{s:p.s===2?2:1}:{}),...(p.b?{b:1}:{})}:{k:p.k})}
+    if(HAS[k]){if(!Array.isArray(m.food)||m.food.length>(k==='baskets'?foodRoom({g:clamp(floor(+m.v?.g||0),0,2)}):BASKETCAP)||!m.food.every(foodOk)||k==='ground'&&m.food.length!==1)return;d.food=m.food.map(p=>p.from?{from:p.from,diet:str(p.diet,12)?p.diet:'any',f:p.f,c:p.c,...(num(p.k,0,1e5)?{k:p.k}:{}),...(p.s?{s:p.s===2?2:1}:{}),...(p.b?{b:1}:{})}:{k:p.k})}
     if(k==='hung'){if(d.food.some(p=>!p.from))return;d.k=d.k?1:0;d.d=clamp(d.d||0);d.c=d.c?1:0;if(d.k){delete d.t;delete d.h}else{if(!(d.t>=0))return;d.h=clamp(d.h||3,1,6)}}
     if(k==='baskets'){d.w=clamp(d.w||0);if(d.g>=1){d.g=max(o?.g||1,clamp(floor(d.g),1,2));d.bag={};for(const q in m.bag||{})if(Object.hasOwn(THINGS,q)&&num(m.bag[q],1,999))d.bag[q]=floor(m.bag[q])}else delete d.g}
     if(k==='ground'){if(STUFF.includes(d.food[0].k))d.n=clamp(floor(d.n||1),1,PILE);else delete d.n}
