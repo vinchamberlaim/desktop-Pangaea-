@@ -26,6 +26,14 @@ export const WEAR={
   cape:{warm:.14,shed:.55,hot:.05,guard:0,most:0,pace:1,puff:1.02,din:1.1},
   cloak:{warm:.36,shed:.4,hot:.3,guard:.14,most:.025,pace:.98,puff:1.05,din:1},
   coat:{warm:.42,shed:.45,hot:.75,guard:.5,most:.09,pace:.87,puff:1.1,din:1.35}};
+// Hides are no good in the rain (Vin). A plain dried hide keeps the first of it off, then drinks it up: it hangs heavy, stops keeping you warm, keeps you damp under it, and takes a long time to dry. Fat rubbed in keeps most of the water out until it wears off.
+// Real: dried hide does soak and go limp, and people have long worked fat, oil and smoke into skins against the wet. Plant fibre sheds it, so the cape isn't in here. Guesses: every number
+// wet: seconds of heavy rain that soak one through. greased: how much slower that is with fat in it. shed: what a greased one keeps off you. dry: seconds in the open, and by a fire. heavy: how much more it weighs. limp: how much of its warmth goes. clammy: how wet it keeps you. lasts: seconds of heavy rain the fat stands up to
+export const SOG={of:['cloak','coat'],wet:{cloak:70,coat:110},greased:.2,shed:.8,dry:260,fire:75,heavy:.8,limp:.8,clammy:.45,lasts:700,fats:['tallow','grease','oil'],need:{cloak:1,coat:2},again:.6};
+// one moment of a hide: how wet it is, 0 to 1, and how much fat is in it. in_: how far up you the water comes, or 0 if it is in your bag and you're not swimming
+export function sogging(wet,fat,k,dt,{rain=0,in_=0,fire=false,cold=0}){const keep=1-(1-SOG.greased)*fat;if(in_>.3)return[min(1,wet+dt*.15*in_*keep),max(0,fat-dt/SOG.lasts)];
+  if(rain>.1&&!fire)return[min(1,wet+dt*rain/SOG.wet[k]*keep),max(0,fat-dt*rain/SOG.lasts)];return[max(0,wet-dt/(fire?SOG.fire:SOG.dry)*(fire?1:1-.65*cold)),fat]}
+export const sheds=(w,wet,fat)=>max(w.shed*(1-wet),SOG.shed*fat*(1-.5*wet));
 export const CLOTHES=Object.keys(WEAR),BARE={warm:0,shed:0,hot:0,guard:0,most:0,pace:1,puff:1,din:1};
 // how well it stands up to each kind of harm
 const TURNS={bite:1,claw:1.15,spike:.55,tusk:.5,knock:.35};

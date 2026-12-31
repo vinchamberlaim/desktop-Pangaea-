@@ -34,8 +34,27 @@ export function exposure({night,winter,h=0,wind=0,soak=0,roof=0,walls=0,fire=fal
 // noon is 1 by day and 0 at night
 export const swelter=({noon,winter,cloud=0,rain=0,shade=0,soak=0,roof=0,h=0})=>clamp(noon*(1-.85*winter)*(1-.45*cloud)*(1-.8*rain)*(1-.55*max(shade,roof))*(1-.6*soak)*(1-.6*smooth((h-.7)/2.6)));
 // how fast you get wet and dry again, in seconds. Standing by a fire does it far quicker
-export const WET={rain:35,dry:200,fire:30};
-export const soaking=(s,dt,rain,wading,fire)=>clamp(wading?s+dt*.6:s+(rain>.1?rain*dt/WET.rain:0)-(rain>.1&&!fire?0:dt/(fire?WET.fire:WET.dry)));
+// It is all one wetness: rain, wading, swimming and going through ice. in_: how far up you the water comes, 0 to 1. cold: how bitter it is, as in bitter(), and nothing dries then without a fire
+export const WET={rain:80,dry:200,fire:45,cold:.8};
+export const soaking=(s,dt,rain,in_,fire,cold=0)=>s<in_?min(in_,s+dt*.6):clamp(s+(rain>.1?rain*dt/WET.rain:0)-(in_>0||rain>.1&&!fire?0:dt/(fire?WET.fire:WET.dry)*(fire?1:1-WET.cold*clamp(cold))));
+
+/* ---------------- the cold that kills ---------------- */
+// numb: how far gone you are, 0 to 1, and at 1 you die (Vin: "What about hypothermia?"). Being chilled comes and goes in a minute; this is what builds up behind it.
+// What is known: icy water takes your breath first, then in some ten minutes the use of your hands, and only after that, over about an hour, your life. Wet clothes go on killing you once you're out. Shivering stops
+// as it gets serious, and near the end some feel warm. Lying flat spreads your weight on ice, and the ice you came over is the ice known to hold. The order is real; the times are squeezed to fit a day of under five minutes, and every number is a guess.
+// Plain winter cold only kills somebody who goes night after night with no fire, no roof and nothing on. Water does it in minutes. Any fire turns it round, and so does getting dry and out of the wind
+export const NUMB={water:75,wet:140,dry:110,fire:55,rest:200,     // seconds from well to dead in icy water, soaked in the open, and dry on the worst of nights; and from nearly dead to well by a fire, and out of the cold
+  chill:.35,          // how cold ordinary winter water is, next to water with ice on it
+  easy:3,             // a new player's first days of play, when all this comes at half the pace
+  tell:[.12,.36,.6,.82],pace:.4,hands:1.1};  // when you notice each thing. How much slower you walk, and how much longer everything you do takes, at the end of it
+// how bitter it is out, 0 to 1. A warm summer night is none of this, so summer rain makes you cold and never kills
+export const bitter=({winter,snow=0,night=0,h=0})=>clamp(max(.6*winter,snow,.22*night,.75*smooth((h-.7)/2.6)*(.5+.5*night)));
+// one moment. in_: as above. aim: how cold it is where you stand, from exposure(). soak: how wet you are, clothes and all. alive: how long this person has lasted, in days
+export function numbing(n,dt,{in_=0,ice=0,winter=0,cold=0,aim=0,soak=0,fire=false,alive=9}){const N=NUMB,easy=.5+.5*clamp(alive/N.easy);let k;
+  if(in_>.5&&max(ice,winter)>.05)k=max(clamp(ice*1.4),N.chill*winter)*in_/N.water;
+  else if(fire)return max(0,n-dt/N.fire);
+  else k=max(cold*soak*clamp((aim-.35)/.3,0,1.6)/N.wet,cold*clamp((aim-.85)/.5,0,1.1)/N.dry);
+  return k>0?min(1,n+dt*k*easy):max(0,n-dt/N.rest*smooth((.5-aim)/.5))}
 // food burnt, against an ordinary hour of standing about
 // going from 0, standing, to 1, running. In the cold, being out and about costs far more than sitting it out (Vin)
 export const burning=({run,going,still,winter,cold,snug})=>(going>0?(run?1.8:1)+WINTER.walk*going*winter:snug&&still>WINTER.settle?WINTER.rest:1)*(1+WINTER.cold*min(1,cold));
@@ -54,7 +73,9 @@ export const stormy=(wet,luck)=>luck<.3*smooth((wet-.5)/.3);
 // high: the height, in units, where snow lies in midwinter at home. north: from this far north it starts to come lower, and by all it lies right down to the lakes
 export const SNOW={high:1.45,north:48,all:76,late:1.2,edge:.3,
   bear:.62,crack:.45,                 // how thick ice must be to carry you, and to be there at all
-  hole:70,slow:.72,hush:.4};          // seconds a hole stays open. How fast you walk in deep snow. How much of a snowfall soaks you, next to rain
+  hole:70,slow:.72,hush:.4,           // seconds a hole stays open. How fast you walk in deep snow. How much of a snowfall soaks you, next to rain
+  holds:.53,haul:2.5,snap:.9,         // how thick an edge must be to take your weight as you pull yourself out, the seconds that takes, and how long a thinner one lasts before it breaks off too
+  flat:.35,wide:.034};                // how much less ice feels you when you crawl. Half the width of a hole you made by falling in
 // how much snow lies at a spot, 0 to 1. The same sum is in the ground's shader, as SNOWGL
 export const snowOf=(winter,z,h)=>winter<=0?0:smooth((h/SNOW.high+1.35*smooth((-z-SNOW.north)/(SNOW.all-SNOW.north))-1-SNOW.late*(1-winter)+SNOW.edge/2)/SNOW.edge);
 export const SNOWGL=`float snowOf(float w,float z,float h){return w<=0.?0.:smoothstep(0.,1.,(h/${SNOW.high.toFixed(3)}+1.35*smoothstep(0.,1.,(-z-${SNOW.north.toFixed(1)})/${(SNOW.all-SNOW.north).toFixed(1)})-1.-${SNOW.late.toFixed(2)}*(1.-w)+${(SNOW.edge/2).toFixed(3)})/${SNOW.edge.toFixed(3)});}`;
