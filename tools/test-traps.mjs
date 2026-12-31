@@ -37,7 +37,7 @@ function world(at=[0,0]){const D={t:0,snares:[],walls:[],fires:[],baskets:[],bed
 // what a friend's phone says is put right or left out
 {const w=world(),d={k:9,st:7,g:99,left:1e9,food:[]};w.W.sane(d,{kd:'Nobody',by:3});assert.deepEqual([d.k,d.st,d.g,d.kd,d.by],[2,3,4,undefined,undefined])}
 // digging: slow with a stick, quicker with a bone to scoop with, hard ground slower but less so with an axe
-{const T=(h,o)=>[0,1,2,3].reduce((s,g)=>s+X.goSecs(h,g+.5,o),0);assert(T(.3,{})>120&&T(.3,{})<220,'about two or three minutes');assert(T(.3,{bone:1})<T(.3,{})*.7);assert(T(1,{})>T(0,{})*1.5);assert(T(1,{axe:1})<T(1,{})*.8)}
+{const T=(h,o)=>[0,1,2,3].reduce((s,g)=>s+X.goSecs(h,g+.5,o),0);assert(T(.4,{})>600&&T(.4,{})<900,'ten to fifteen minutes');assert(T(.4,{bone:1})<T(.4,{})*.8);assert(T(1,{})>T(0,{})*1.5);assert(T(1,{axe:1})<T(1,{})*.8)}
 // two at the same hole: it never gets shallower, and nonsense about it is put right
 {const w=world(),o=w.trap('pit',0,0,{g:1.5,id:'aaaaaaaa'}),d={id:'aaaaaaaa',k:2,g:1.2,l:3,f:9,c:1,food:[]};w.W.sane(d,{});assert.equal(d.g,1.5);assert.deepEqual([d.c,d.l,d.f],[0,0,0])}
 // a cover goes on a bit at a time, with whatever there is

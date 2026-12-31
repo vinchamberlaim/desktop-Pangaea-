@@ -17,7 +17,9 @@ export const TRAP={
   // Digging. go: seconds for each go with nothing but a stick, in the softest ground. hard: how much longer the hardest takes, and axe: how much of that is left if you have one to break it up with.
   // down: how much longer for each go already dug, since it all has to be thrown out. bone: how much faster with something to scoop with. beat: seconds a stroke.
   // tire: breath lost a second, and rest: how much he stops to get back. snap: how often a stroke breaks the stick
-  dig:{go:20,hard:.9,axe:.4,down:.3,bone:1.6,beat:1.7,tire:.018,low:.1,rest:.6,snap:.01,first:.04},
+  dig:{go:80,hard:.9,axe:.4,down:.3,bone:1.4,beat:1.7,tire:.018,low:.1,rest:.6,snap:.003,first:.04,
+  // Vin: ten or fifteen minutes, and you have to come back to it. worn: seconds of digging until his arms give out for now, back: seconds until they are as good as new, ready: how worn they may be to start again
+    worn:200,back:240,ready:.4},
   // away: how good a day is for one trap with one animal living by it that would go in, when nobody is there to see
   away:.3,wary:500,least:30};
 // what a loop does with something of this weight that has put its head in it. luck 0 to 1
@@ -159,7 +161,7 @@ export function traps(K){const {G,data,T,wor,mat,M_=M}=K,P=TRAP.pit,look=new Wea
     if(o.k===1&&!o.st&&!o.food.length){const g=D.bag[D.held]>0&&K.greens(D.held)?{k:D.held}:null,p=D.food.find(p=>!(p.c===1));for(const q of[g,p])if(q)L.push(opt('Put the '+K.nameOf(q)+' under it',()=>act('',1.2,'grab',()=>{if(!there(o)||o.st||o.food.length)return;if(q.k){if(!(D.bag[q.k]>0))return;K.use(q.k);o.food=[{k:q.k}]}else{const i=D.food.indexOf(q);if(i<0)return;D.food.splice(i,1);if(!D.food.length&&D.held==='food')D.held='';o.food=[q];K.touch()}changed(o)}),{w:q.k||'food'}))}
     if(o.st&&(o.st!==3||need('cord',1)))L.push(opt(o.k?'Prop the '+(o.g?'stone':'log')+' up again':o.st===3?'Tie a new loop':'Open the loop again',()=>act('',o.k?3.5:2,o.k?'hit':'whittle',()=>{if(!there(o)||!o.st||o.st===2)return;if(o.st===3){if(!need('cord',1))return;K.use('cord',1)}o.st=0;K.practise('trap',.5);changed(o)}),{auto:1}));
     L.push(opt(o.k?'Take it apart':'Take the snare down',()=>act('',1.6,'grab',()=>{if(!there(o)||o.st===2)return;gone(o);if(o.k){K.spill('stick',o.x,o.z,3);K.spill(o.g?'slab':'log',o.x,o.z)}else{K.give('stick');if(o.st!==3)K.give('cord')}if(o.food[0]&&!o.food[0].k)D.food.length<12&&D.food.push(o.food[0]);K.touch()}),{low:1}));return L}
-  function pitOptions(o,L,opt){const D=data(),act=K.act,e=G.me();if(inPit(o,e.x,e.z)&&!o.c&&(o.g||1)>=2)return L;if((o.g||1)<P.goes){if(need('stick',1))L.push(opt('Keep digging',()=>dig(o),{w:'stick',auto:(own(o).dug||mineToo(o))&&(e.air??1)>.35&&!G.nearL().some(b=>b.mine&&!b.dead)?1:0}))}
+  function pitOptions(o,L,opt){const D=data(),act=K.act,e=G.me();if(inPit(o,e.x,e.z)&&!o.c&&(o.g||1)>=2)return L;if((o.g||1)<P.goes){if(need('stick',1))L.push(opt('Keep digging',()=>dig(o),{w:'stick',auto:(own(o).dug||mineToo(o))&&(e.air??1)>.35&&wornNow()<=TRAP.dig.ready&&!G.nearL().some(b=>b.mine&&!b.dead)?1:0}))}
     else if(!o.c){const l=o.l||0,f=o.f||0,clear=()=>there(o)&&!o.c&&!inPit(o,G.me().x,G.me().z)&&!G.beasts.some(b=>b.trap===o);
       if(!o.s&&!l&&need('stick',P.stakes)&&D.bag.knife)L.push(opt('Stand sharp sticks in the bottom',()=>act('',7,'whittle',()=>{if(!there(o)||o.s||o.l||!need('stick',P.stakes))return;K.use('stick',P.stakes);o.s=1;K.practise('trap',1);changed(o)}),{w:'knife'}));
       // The cover goes on with whatever you have, a stick or a bunch at a time. Once it is begun, or there are points under it, he sees to the rest of it himself
@@ -169,8 +171,10 @@ export function traps(K){const {G,data,T,wor,mat,M_=M}=K,P=TRAP.pit,look=new Wea
   /* ---- digging ---- */
   // how hard the ground is, 0 to 1: soft by fresh water and after rain, hard where it is dry, steep or high up
   const hardAt=(x,z)=>clamp(.05+.45*(G.wetAt?.(x,z)??.5)+.9*G.slope(x,z)-.35*(data().damp||0));
-  // One press, and he keeps at it until it is deep enough or you move. He gets down in it, throws the earth out on the heap, and stops for breath when he has none left
-  function dig(o){const S=TRAP.dig,e=G.me();if(!there(o)||!e||(o.g||1)>=P.goes||o.c)return;const q=own(o),hard=hardAt(o.x,o.z),d=K.act('Digging',1e4,'dig',()=>{}),slow=d.T/1e4;q.dug=1;
+  // how worn out his arms are, 0 to 1
+  const wornNow=()=>{const D=data();return clamp((D.worn||0)-max(0,D.t-(D.wornT||0))/TRAP.dig.back)},wear=k=>{const D=data();D.worn=clamp(wornNow()+k);D.wornT=D.t};
+  // One press, and he keeps at it until it is deep enough, his arms give out or you move. He gets down in it, throws the earth out on the heap, and stops for breath when he has none left
+  function dig(o){const S=TRAP.dig,e=G.me();if(!there(o)||!e||(o.g||1)>=P.goes||o.c)return;if(wornNow()>S.ready){K.got('Your arms need a rest first');return}const q=own(o),hard=hardAt(o.x,o.z),d=K.act('Digging',1e4,'dig',()=>{}),slow=d.T/1e4;q.dug=1;
     let[u,v]=lit(o,e.x,e.z);const far=max(.01,hypot(u,v)),c=cos(o.a||0),s=sin(o.a||0);u*=.35/far;v*=.35/far;const X=o.x+(u*c+v*s)*M,Z=o.z+(-u*s+v*c)*M;let p=0,n=0,stab=0,threw=0,air=e.air??1,rest=0,pit=e.pit;
     d.beat=S.beat;d.bar=()=>(o.g||0)/P.goes;d.w=K.kit().bone?'bone':'stick';
     // hands() reads the stroke from how long he has been at it
@@ -186,9 +190,10 @@ export function traps(K){const {G,data,T,wor,mat,M_=M}=K,P=TRAP.pit,look=new Wea
       if(!threw&&p>=.8){threw=1;const h=raw(o.x,o.z),w=[o.x+.5*c*M,o.z-.5*s*M];for(let i=0;i<3;i++)G.splash?.(w[0]+(i*.35)*c*M,max(h,e.y)+(.35+.15*i)*M,w[1]-(i*.35)*s*M,.32,4,2)}
       if(p<1)return false;
       p-=1;n++;stab=threw=0;const g0=o.g||0,helped=G.now()-(q.help??-99)<14?2:1;o.g=min(P.goes,g0+helped*S.beat/goSecs(hard,g0,{bone:kit.bone,axe:kit.axe},lv()));
-      K.practise('strong',S.beat*.2);if(Math.floor(o.g)>Math.floor(g0))K.practise('trap',1);changed(o);
+      K.practise('strong',S.beat*.05);if(Math.floor(o.g)>Math.floor(g0))K.practise('trap',1);changed(o);
       // on hard ground the axe breaks it up between one scoop and the next
       d.w=hard>.45&&kit.axe&&d.w!=='axe'?'axe':kit.bone?'bone':'stick';if(d.w==='stick'&&random()<S.snap){K.use('stick');say(o,'twig',1.4,1.4)}
+      wear(S.beat*slow*(1/S.worn+1/S.back)/(1+.06*(K.know('fit')||0)));if(o.g<P.goes&&wornNow()>=.99){K.got('Your arms can’t do any more for now');return true}
       if(air<S.low)rest=1;return o.g>=P.goes};
     d.done=()=>out(o,2)}
   // up over the edge, the way you are facing, however hard you are pushed. A pit you are digging has a step left in it
@@ -206,6 +211,6 @@ export function traps(K){const {G,data,T,wor,mat,M_=M}=K,P=TRAP.pit,look=new Wea
   function place(r,o){const k=/^deadfall/.test(r.k)?1:r.k==='pit'?2:0;Object.assign(o,{k,st:0,food:[],by:G.myName(),t:data().t});delete o.y;if(k===1)o.g=+r.k[8];if(k===2){o.g=TRAP.dig.first;o.c=o.s=o.l=o.f=0}list().push(o);show(o);K.practise('trap',1);G.blocked()}
   // word from a friend's phone about one, put right. False if it makes no sense
   function sane(d,m){const whole=(v,a,b)=>clamp(Math.floor(+v||0),a,b);d.k=whole(d.k,0,2);d.st=whole(d.st,0,3);d.a||=0;d.g=d.k===2?clamp(+d.g||0,TRAP.dig.first,P.goes):whole(d.g,0,1);d.left=clamp(+d.left||0,0,P.secs[1]);if(d.k===2){d.c=d.c&&d.g>=P.goes?1:0;d.s=d.s?1:0;d.l=d.g>=P.goes&&!d.c?whole(d.l,0,P.stick):0;d.f=d.l>=P.stick?whole(d.f,0,P.fibre-1):0;/* a hole never gets shallower. Word of it from someone else while you dig means there are two of you at it */const o=list().find(o=>o.id===d.id);if(o?.k===2){if(d.g>(own(o).net||0)&&d.g<P.goes)own(o).help=G.now();own(o).net=d.g;d.g=max(d.g,o.g||0)}}else{delete d.c;delete d.s;delete d.l;delete d.f}if(typeof m.by==='string'&&m.by.length<=20)d.by=m.by;if(typeof m.kd==='string'&&Object.hasOwn(G.HUMANS,m.kd))d.kd=m.kd;if(d.st===2&&!d.kd)d.st=0;return d.food.length<2}
-  return{dig,hardAt,on:(x,z)=>holes.some(o=>inPit(o,x,z,P.half+.12)),step,options,around,place,fits,show,hide,gone,again,dug,at,stops,shallow,hold:held_,held,sane,sig:o=>[o.k,o.st,o.k===2?Math.floor((o.g||0)*8):o.g||0,o.l||0,o.f||0,o.c||0,o.s||0,o.kd||'',o.food.map(p=>(p.from||p.k)+p.c).join()].join('.'),holes,
+  return{dig,hardAt,on:(x,z)=>holes.some(o=>inPit(o,x,z,P.half+.12)),step,options,around,place,fits,show,hide,gone,again,dug,at,stops,shallow,hold:held_,held,sane,sig:o=>[o.k,o.st,o.k===2?Math.floor((o.g||0)*32):o.g||0,o.l||0,o.f||0,o.c||0,o.s||0,o.kd||'',o.food.map(p=>(p.from||p.k)+p.c).join()].join('.'),holes,
     // for tests
     _:{hold,catches,drop,through,into,while_}}}
