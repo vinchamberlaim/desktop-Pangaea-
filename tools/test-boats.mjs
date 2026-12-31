@@ -2,7 +2,7 @@
 // Runs boats.js on a pretend lake with a sloping shore: building one, pushing it out, getting in, paddling, landing, tipping over, filling up, and two people in one.
 import {mkdtempSync,writeFileSync,readFileSync,readdirSync} from 'node:fs';import {tmpdir} from 'node:os';import {join} from 'node:path';import {fileURLToPath,pathToFileURL} from 'node:url';import assert from 'node:assert/strict';
 const home=fileURLToPath(new URL('..',import.meta.url)),t=mkdtempSync(join(tmpdir(),'boats-'));writeFileSync(join(t,'package.json'),'{"type":"module"}');for(const f of readdirSync(home).filter(f=>f.endsWith('.js')))writeFileSync(join(t,f),readFileSync(join(home,f),'utf8').replace(/\?v=\d+/g,''));
-const load=f=>import(pathToFileURL(join(t,f)).href),{BOATS,HULLS,WATERS,boating,power,tipped,deepOf,seep,sealOf}=await load('boats.js'),R=await load('rules.js'),A=await load('aloud.js');
+const load=f=>import(pathToFileURL(join(t,f)).href),{BOATS,HULLS,AFLOAT,laden,drags,WATERS,boating,power,tipped,deepOf,seep,sealOf}=await load('boats.js'),R=await load('rules.js'),A=await load('aloud.js');
 const M=1/22,U=22,{hypot,sin,cos,PI,abs}=Math;
 const V=()=>({x:0,y:0,z:0,set(x,y,z){this.x=x;this.y=y;this.z=z;return this}});
 // dry land where x is below 0, and from there the bed falls away to the right, to 4 metres. land: another shore further out
@@ -22,23 +22,23 @@ assert(R.SKILLS.boat&&R.KILOS.paddle&&R.THINGS.paddle.cap===1);
 for(const n of['Push it out','Carry the boat','Carry the float','Climb on','Climb out','Turn it over','Put it down','Let go of it','Hollow it out','Burn it out','Start a dugout','Seal it with resin','Seal it with fat','Carve a paddle','Tie a paddle together','Take it apart','Get in with Sam',...R.MAKE.filter(r=>HULLS.includes(r.k)).map(r=>r.do)])assert(A.deedOf(n).length,n+' has no picture');
 // each is worth having for something: the raft is steadiest, the dugout fastest, the wicker one turns quickest, stems need no tools
 {const[r,f,c,d]=BOATS;assert(tipped(r,{waves:1,turn:1,shock:1})<1,'a raft never goes over');for(const K of[f,c,d])assert(tipped(K,{waves:1,turn:1,shock:1})>1&&tipped(K,{waves:.4,turn:1})<1&&tipped(K,{waves:1,turn:1,shock:1},40)<tipped(K,{waves:1,turn:1,shock:1}),K.k);
-assert(d.speed>1.7*c.speed&&c.turn>3*d.turn&&r.seats>d.seats&&c.pace>2*d.pace);for(const K of BOATS){assert(power(K,{paddle:1})>power(K)&&power(K,{level:20})>power(K)&&power(K,{load:40})<power(K));assert(K.floor>K.draft+.03,K.k+' would show the lake inside it')}
+assert(d.speed>1.7*c.speed&&c.turn>3*d.turn&&r.seats>d.seats&&c.pace>2*d.pace);for(const K of BOATS.filter(b=>!b.land)){assert(power(K,{paddle:1})>power(K)&&power(K,{level:20})>power(K)&&power(K,{load:40})<power(K));assert(K.floor>K.draft+.03,K.k+' would show the lake inside it')}
 assert.deepEqual(R.MAKE.find(q=>q.k==='float').have,{})}
 // what lets water in
 {const secs=(o,waves=0)=>{let n=0;while(!seep(o,1,waves)&&n<9e4)n++;return n};assert(secs({k:0})===9e4);const bare=secs({k:2,s:0}),done=secs({k:2,s:1});assert(bare<120&&done>20*bare,bare+' '+done);assert(secs({k:3})===9e4&&secs({k:3},1)<400);const f=secs({k:1});assert(f>600&&f<2000);assert(deepOf({k:1,t:1})>deepOf({k:1}))}
 // from the shore to the water and off across it with one press, and ashore again with none
-for(const k of HULLS){const W=lake({wide:40}),o=W.build(k);o.s=1;if(k==='dugout')assert.equal(o.g,1);W.D.bag.paddle=1;W.e.x=k==='coracle'?-.09:-.07-BOATS[o.k].long*.1*M;W.press(/^(Push|Carry)/);assert(W.B.haul===o&&W.B.pace()<1,k);const x0=W.e.x;W.run(90,0,1,()=>!!W.e.boat);assert(W.e.boat===o,k+' never floated: '+(W.e.x*U).toFixed(2)+' '+(o.x*U).toFixed(2));assert(W.e.x>x0);
+for(const k of AFLOAT){const W=lake({wide:40}),o=W.build(k);o.s=1;if(k==='dugout')assert.equal(o.g,1);W.D.bag.paddle=1;W.e.x=k==='coracle'?-.09:-.07-BOATS[o.k].long*.1*M;W.press(/^(Push|Carry)/);assert(W.B.haul===o&&W.B.pace()<1,k);const x0=W.e.x;W.run(90,0,1,()=>!!W.e.boat);assert(W.e.boat===o,k+' never floated: '+(W.e.x*U).toFixed(2)+' '+(o.x*U).toFixed(2));assert(W.e.x>x0);
   W.run(1);assert(W.e.y>=0,k+' sits in the wet');const x1=o.x;W.run(10,0,1);const far=(o.x-x1)*U;assert(far>4&&far<30,k+' went '+far);assert(o.x*U<40);W.go=far;
   W.run(80,0,1,()=>!W.e.boat);assert(!W.e.boat,k+' never landed '+o.x*U);assert(W.e.x*U>40,k);assert(o.m===1);const at=[o.x,o.z];W.run(20);assert.deepEqual([o.x,o.z],at,'pulled up, it stays');assert(!W.S.said.length,W.S.said.join())}
 // the dugout runs furthest, the raft least
-{const dist=k=>{const W=lake(),o=W.build(k,1);W.D.bag.paddle=1;o.s=1;W.e.x=1;W.B.board(o);W.run(1);const x=o.x;W.run(20,0,1);assert(W.e.boat);return(o.x-x)*U};const d=Object.fromEntries(HULLS.map(k=>[k,dist(k)]));assert(d.dugout>1.6*d.coracle&&d.coracle>d.float&&d.float<d.raft+4,JSON.stringify(d))}
+{const dist=k=>{const W=lake(),o=W.build(k,1);W.D.bag.paddle=1;o.s=1;W.e.x=1;W.B.board(o);W.run(1);const x=o.x;W.run(20,0,1);assert(W.e.boat);return(o.x-x)*U};const d=Object.fromEntries(AFLOAT.map(k=>[k,dist(k)]));assert(d.dugout>1.6*d.coracle&&d.coracle>d.float&&d.float<d.raft+4,JSON.stringify(d))}
 // it turns to where you look, and backs away when you pull back
 {const W=lake(),o=W.build('coracle',1);o.s=1;W.D.bag.paddle=1;W.e.x=1;W.B.board(o);W.run(1);W.e.yaw=0;W.run(8,0,1);assert(abs(Math.atan2(sin(o.a),cos(o.a)))<.5,'heading '+o.a);const z=o.z;W.run(6,0,-1);assert(o.z>z,'backwards')}
 // shaken about, a wicker boat goes over and has to be turned the right way up. A raft doesn't
 {const W=lake({gust:1}),o=W.build('coracle',1);o.s=1;W.e.x=1;W.B.board(o);W.run(1);for(let i=0;i<8&&W.e.boat;i++){W.B.shock(.6);W.run(.4,0,1)}assert(!W.e.boat&&o.u===1&&W.S.wet&&W.S.said.length===1);W.e.x=o.x;W.e.z=o.z;assert(!W.opt(/Climb on/));W.press(/^Turn it over/);assert(o.u===0&&W.opt(/^Climb on/));
 const Q=lake({gust:1}),r=Q.build('raft',1);Q.e.x=1;Q.B.board(r);Q.run(1);for(let i=0;i<30;i++){Q.B.shock(1);Q.run(.4,1,1)}assert(Q.e.boat===r)}
 // calm water and an ordinary jab never tip anything
-for(const k of HULLS){const W=lake({gust:.2}),o=W.build(k,1);o.s=1;W.e.x=1;W.B.board(o);W.run(1);for(let i=0;i<20;i++){if(i%4===0)W.B.shock(.55);W.run(.7,sin(i),1)}assert(W.e.boat===o,k)}
+for(const k of AFLOAT){const W=lake({gust:.2}),o=W.build(k,1);o.s=1;W.e.x=1;W.B.board(o);W.run(1);for(let i=0;i<20;i++){if(i%4===0)W.B.shock(.55);W.run(.7,sin(i),1)}assert(W.e.boat===o,k)}
 // nothing rubbed into the hide: it fills while you paddle, he bails when you rest, and it goes from under you if you never do
 {const W=lake(),o=W.build('coracle',.5);W.e.x=.5;W.B.board(o);W.run(1);W.run(25,0,1);assert(o.w>.2,'w '+o.w);const w=o.w;W.D.bag.bowl=1;W.run(8);assert(o.w<w);W.D.bag.resin=1;assert.equal(sealOf(W.D.bag),'resin');W.run(140,.2,1);assert(!W.e.boat&&o.u,'still afloat '+o.w)}
 {const W=lake(),o=W.build('coracle');W.e.x=o.x+.05;W.D.bag.resin=2;const q=W.opt(/^Seal it with resin/);assert(q.auto);W.press(/^Seal it with resin/);assert(o.s===1&&W.D.bag.resin===1&&!W.opt(/^Seal/),'and only once')}
@@ -52,7 +52,14 @@ for(const k of HULLS){const W=lake({gust:.2}),o=W.build(k,1);o.s=1;W.e.x=1;W.B.b
   // both got in at once
   W.S.crew=[p];W.B.clash(o,{x:o.x,z:o.z,k:3,g:1,r:1});assert(W.e.pass===1&&o.r===1);const Q=lake(),c=Q.build('coracle',1);Q.S.n=2;Q.S.crew=[p];Q.e.x=1;Q.B.board(c);Q.run(1);Q.B.clash(c,{x:1,z:0,k:2,g:1,r:1});assert(!Q.e.boat&&c.r===1)}
 // what is told is sensible, whatever comes in
-{const W=lake(),o=W.build('raft',1),s=W.B.sig(o);o.x+=.02;assert.equal(typeof s,'string');o.x+=3*M;assert.notEqual(W.B.sig(o),s);const d=W.B.sane({k:77,g:-4,r:-3,u:9,a:1e4});assert(d.k===3&&d.g===0&&d.r===0&&d.u===1&&abs(d.a)<4);for(const k of W.B.keeps)assert(Number.isFinite(d[k]),k)}
+{const W=lake(),o=W.build('raft',1),s=W.B.sig(o);o.x+=.02;assert.equal(typeof s,'string');o.x+=3*M;assert.notEqual(W.B.sig(o),s);const d=W.B.sane({k:77,g:-4,r:-3,u:9,a:1e4});assert(d.k===BOATS.length-1&&d.g===0&&d.r===0&&d.u===1&&abs(d.a)<4);for(const k of W.B.keeps)assert(Number.isFinite(d[k]),k)}
 // getting out leaves him beside it, and stopping half way leaves nothing behind
 {const W=lake(),o=W.build('raft',1);W.e.x=1;W.B.board(o);W.run(1);W.press(/^Climb out/);assert(!W.e.boat&&!o.r&&hypot(W.e.x-o.x,W.e.z-o.z)*U<3);W.B.board(o);W.B.stop();assert(!W.e.boat&&!W.B.on);const Q=lake(),c=Q.build('coracle');Q.e.x=-.1;Q.press(/^Carry/);Q.B.stop();assert(!Q.B.haul&&!c.c&&hypot(c.x-Q.e.x,c.z-Q.e.z)*U<2)}
+// the sled: it takes the heavy things, trails behind, slows you by what is on it, stays out of the water, and is emptied at home
+{const W=lake(),G=W.G,D=W.D;let home=0;const got={};Object.assign(G,{kilos:R.KILOS,goods:()=>['log','stone'].map(k=>[k,D.bag[k]||0]).filter(q=>q[1]>0),heap(){},home:()=>home,stow:(k,n)=>{got[k]=(got[k]||0)+n;return n}});
+  W.e.x=-1;const o=W.B.place('sled',{x:-1,z:-.05,a:0});assert.deepEqual(o.bag,{});D.bag.log=4;const q=W.opt(/^Load the sled/);assert(q.auto,'he loads it himself');W.press(/^Load the sled/);assert(o.bag.log===4&&!D.bag.log);assert(!W.B.options(W.e).some(a=>/^Load/.test(a.n)),'and then he is done');
+  D.bag.log=90;W.press(/^Load the sled/);assert(laden(o,R.KILOS)<=1&&D.bag.log>0,'it is full');assert(drags(1)<drags(.2)&&drags(1,1)>drags(1));D.bag.log=0;
+  assert(!W.B.options(W.e).some(a=>/Climb|Push|Carry|apart/.test(a.n)));W.press(/^Pull the sled/);assert(W.B.haul===o&&W.B.pace()<.6);W.e.yaw=0;for(let i=0;i<60;i++){W.e.z-=.004;W.e.v=.04;W.B.step(.1,W.e)}const d=hypot(o.x-W.e.x,o.z-W.e.z)*U;assert(d>1&&d<1.6&&o.z>W.e.z,'it trails behind: '+d);
+  W.e.v=0;home=2;const u=W.opt(/^Unload the sled/);assert(u.auto);W.press(/^Unload/);assert(got.log>4&&!Object.keys(o.bag).length);
+  for(let i=0;i<900&&W.B.haul;i++){W.e.x+=.004;W.e.v=.04;W.B.step(.1,W.e)}assert(!W.B.haul&&o.x*U<1.5&&!W.B.floats(o),'not into the lake');const j=o.x;for(let i=0;i<50;i++)W.B.world(.1);assert.equal(o.x,j)}
 console.log('Rafts, stem floats, wicker boats and dugouts all go as they should');
