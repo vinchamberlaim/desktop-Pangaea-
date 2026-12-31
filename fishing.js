@@ -19,8 +19,8 @@ export const FISHING={
   // sure: how much of the straying is gone for the best there is. half: the throwing level that gets you half way there. soft: how much of its harm a beginner's throw does. Small fish die of any of them
   // game: the same as cone for anything that isn't a fish. body: how much of its length counts as the thing itself
   throw:{far:9,speed:13,wide:.1,stray:.14,cone:.45,sure:.8,half:8,soft:.4,small:.5,game:.22,body:.26},
-  // a spear in the water. deep: metres of it that hide a spear, so that it works loose, floats, and drifts in to where you can reach it. bank: how deep that is. drift: metres a second. reach: metres from which he picks it up
-  adrift:{deep:.75,bank:.5,drift:1.3,look:14,reach:2,most:10},
+  // a spear in the water. deep: metres of it that hide a spear standing in the bed, so that the shaft lifts it out and it lies on the surface, where it came down. reach: metres from which he picks it up. most: pieces of fish that stay on it when he has no room
+  adrift:{deep:.75,reach:2,most:10},
   // the same for a stab at one within reach, but stray is for the whole of it, in metres. lands: seconds before the point is there
   jab:{wide:.2,stray:.28,cone:.6,lands:.15},
   net:{skill:.08},
@@ -137,7 +137,7 @@ export function fishing(G){
       const u=min(1,f.t/f.T),A=.05*f.T,X=lerp(f.p[0],x,u),Z=lerp(f.p[2],z,u),y=lerp(f.p[1],f.y,u)+A*sin(u*PI);dir_.set(x-f.p[0],f.y-f.p[1]+A*PI*cos(u*PI),z-f.p[2]).normalize();
       f.o.quaternion.setFromUnitVectors(UP_,dir_);f.o.position.set(X,y,Z).addScaledVector(dir_,-SHAFT);if(!f.wet&&hw(X,Z)<0&&y<wl(X,Z)){f.wet=1;G.wash(X,Z,.5)}if(u<1)continue;
       const g=under(x,z,F.throw.wide*M)||bulk(x,z,f.y),food=[],how=g&&{k:harm(g),snap:0};if(g){G.hit(g,f.k,how);G.threwOne(2);if(g.P.fishy&&g.dead&&len(g)<1){const n=cuts(len(g));for(let j=0;j<n;j++)food.push({from:g.id,diet:G.diet(g.id),f:1,c:0});G.take(g,1);g.meat=0;G.away(g);G.practise(3)}}
-      if(how?.snap&&!food.length){G.drop('stick',x,z);wor.remove(f.o);air.splice(i,1);continue}
+      if(how?.stuck||how?.snap&&!food.length){if(!how.stuck)G.drop('stick',x,z);wor.remove(f.o);air.splice(i,1);continue}
       if(hw(x,z)<0)G.disturb(x,z,.35,.8,1);else G.sound('knock',1,.7,[x,ht(x,z),z]);
       const y0=f.o.position.y,drop=max(0,f.y-ht(x,z));f.hit={y:y0,to:y0-drop,T:.05+drop*U/5,food}}} // through the fish, or past it, and into the bed
 
@@ -167,18 +167,10 @@ export function fishing(G){
      D.traps: k 0 a basket, 1 a line tied to a stone, 2 a curve of stones on the beach, 3 a spear you threw. n: bait left. h: 1 once the tide has been over the stones. food: the fish in it, whole.
      A fish in a basket or behind a wall is alive, so it doesn't go off */
   const TR=()=>D().traps,sort=o=>[F.trap,F.setline,F.wall,F.trap,F.pool,F.weir][o.k],BT=o=>o.u?[0,0,F.better.wall,0,F.better.pool,F.better.weir][o.k]||0:0,room=o=>sort(o).holds+(o.k?BT(o).room||0:F.tackle.trap.room[o.u||0]),soon=o=>o.k?BT(o).soon||1:F.tackle.trap.soon[o.u||0],steered=o=>o.k!==5&&TR().some(q=>q.k===5&&hypot(q.x-o.x,q.z-o.z)<F.weir.near*M)?TR().some(q=>q.k===5&&q.u&&hypot(q.x-o.x,q.z-o.z)<F.weir.near*M)?F.better.weir.steer:F.weir.steer:1,mouth=o=>[o.x+sin(o.a)*1.4*M,o.z+cos(o.a)*1.4*M];
-  // A spear you threw stands in the bed where the water is shallow. Where it is deeper the shaft lifts it and it floats, and comes in to where you can wade to it. It is saved where it is going to, and drawn on its way there
-  const lies=new Map,going=new Map,A_=F.adrift,deepAt=(x,z)=>-hw(x,z)*U,here_=o=>{const g=going.get(o);if(!g)return[o.x,o.z];const u=min(1,g.t/g.T);return[lerp(g.x,o.x,u),lerp(g.z,o.z,u)]};
-  function pose(o){const m=lies.get(o);if(!m)return;const[x,z]=here_(o),g=ht(x,z);if(going.has(o)||deepAt(x,z)>A_.deep){m.position.set(x,max(g+.05*M,wl(x,z)+.02*M+.03*M*sin(D().t*2+x*90)),z);m.rotation.set(PI/2-.12,(o.a||0)+.15*sin(D().t*.7),0,'YXZ')}else{m.position.set(x,g+.6*M,z);m.rotation.set(.35,o.a||0,.2)}}
-  // the first place it can lie in reach, going from where it is towards you, or towards the nearest bank if you're not about
-  function ashore(x,z,e){const ok=(X,Z)=>G.inside(X,Z)&&!G.iced(X,Z),to=(X,Z,stop)=>{const d=hypot(X-x,Z-z)*U;for(let s=.25;s<d-stop;s+=.25){const a=x+(X-x)*s/d,b=z+(Z-z)*s/d;if(!ok(a,b))return null;if(deepAt(a,b)<A_.bank)return[a,b,s]}return null};
-    if(e&&!e.dead&&hypot(e.x-x,e.z-z)*U<A_.look){const p=to(e.x,e.z,.5);if(p)return p;const d=hypot(e.x-x,e.z-z)*U;if(d<1.5)return null;const a=e.x+(x-e.x)/d,b=e.z+(z-e.z)/d;return ok(a,b)?[a,b,d-1]:null}
-    let g=null;for(let i=0;i<16;i++){const p=to(x+sin(i*PI/8)*A_.look*M,z+cos(i*PI/8)*A_.look*M,0);if(p&&(!g||p[2]<g[2]))g=p}return g}
-  function floatIn(o,e){if(going.has(o)||deepAt(o.x,o.z)<=A_.deep||G.iced(o.x,o.z))return;const p=ashore(o.x,o.z,e);if(!p)return;const n={x:+p[0].toFixed(4),z:+p[1].toFixed(4),a:o.a,k:3,s:o.s,food:o.food},i=TR().indexOf(o);if(i<0)return;G.hide(o);lies.delete(o);TR()[i]=n;going.set(n,{x:o.x,z:o.z,t:0,T:max(.5,p[2]/A_.drift)});show(n);G.touch()}
-  // a big fish that he has killed floats, and comes in the same way, so that he can get at it with a knife
-  const towed=new Map;function felled(b){if(!b.P.fishy||len(b)<1||deepAt(b.x,b.z)<=A_.bank)return;const p=ashore(b.x,b.z,me());if(p)towed.set(b,{x:b.x,z:b.z,X:p[0],Z:p[1],t:0,T:max(.5,p[2]/A_.drift)})}
-  function drifting(dt){for(const[o,g]of going){if((g.t+=dt)>=g.T||!lies.has(o))going.delete(o)}for(const[b,g]of towed){g.t+=dt;if(!b.dead||b.away||b.meat<=0||g.t>g.T){towed.delete(b);continue}b.x=lerp(g.x,g.X,g.t/g.T);b.z=lerp(g.z,g.Z,g.t/g.T);b.dn=null}
-    for(const o of lies.keys()){if(!TR().includes(o)){lies.delete(o);going.delete(o)}else pose(o)}}
+  // A spear you threw stands in the bed where the water is shallow. Where it is deeper the shaft lifts it and it floats, in the same place. It never comes to you (Vin): you go and get it
+  const lies=new Map,A_=F.adrift,deepAt=(x,z)=>-hw(x,z)*U;
+  function pose(o){const m=lies.get(o),{x,z}=o,g=ht(x,z);if(deepAt(x,z)>A_.deep){m.position.set(x,max(g+.05*M,wl(x,z)+.02*M+.03*M*sin(D().t*2+x*90)),z);m.rotation.set(PI/2-.12,(o.a||0)+.15*sin(D().t*.7),0,'YXZ')}else{m.position.set(x,g+.6*M,z);m.rotation.set(.35,o.a||0,.2)}}
+  const afloat=()=>{for(const o of lies.keys())if(TR().includes(o))pose(o);else lies.delete(o)};
   function show(o){G.hide(o);const m=G.show(o,o.k===3?SPEARS[o.s]||'spear':['fishtrap','setline','fishwall','','fishpool','weir'][o.k]+(o.u&&(o.k===2||o.k>3)?'1':''));if(!o.k&&o.u)m.scale.setScalar(1+.12*o.u);if(o.k===3){if(o.food.length){const f=new T.Mesh(G.shape('fish'),mat);f.position.y=-.1*M;f.scale.setScalar(1.6);m.add(f)}lies.set(o,m);pose(o)}else if(o.food.length&&o.k!==1)for(let i=0;i<min(3,o.food.length);i++){const f=new T.Mesh(G.shape('fish'),mat);f.position.set((i-1)*.16*M,(o.k===2?.06:o.k===4?.13:.16)*M,(o.k===2?.1*i:0)*M);f.rotation.y=i;m.add(f)}return m}
   const put=o=>{o.x=+o.x.toFixed(4);o.z=+o.z.toFixed(4);o.food??=[];TR().push(o);show(o);if(TR().length>F.most){const i=TR().findIndex(q=>q!==o&&q.k!==3&&!q.food.length);lift(TR()[max(0,i)])}G.touch();G.save()},lift=o=>{const i=TR().indexOf(o);if(i>=0)TR().splice(i,1);G.hide(o);G.touch()};
   const clear=(x,z,k=0)=>TR().length<F.most&&!TR().some(o=>o.k!==3&&hypot(o.x-x,o.z-z)<((o.k===5)!==(k===5)?1.5:3)*M);
@@ -190,10 +182,10 @@ export function fishing(G){
   // the fish out of a trap. Each is whole
   function empty(o){let n=0;while(o.food.length){const p=o.food[0],k=cutsOf(p.from),room=G.foodRoom();if(room<1||n&&room<k)break;o.food.shift();{pocket(p.from,min(k,room),p.f);const d=D();d.killed[p.from]=(d.killed[p.from]||0)+1;if(ROW[p.from])G.spotted(ROW[p.from]);G.practise(2)}n++}if(o.food.length)G.got('You can’t carry any more food');show(o);G.touch();return n}
   let sec=0,robT=0;
-  function world(dt){flying(dt);drifting(dt);for(const b of G.beasts){const o=b.q[0]?.robs;if(!o||b.q[0].pose!=='feed'||b.dead)continue;const q=b.q[0];q.n=(q.n||0)+dt;if(q.n<2.5)continue;q.n=0;if(!TR().includes(o)||!o.food.length){q.t=0;continue}o.food.shift();b.hunger=max(0,b.hunger-.35);G.learn(b,'fed',o);if(o.k===0&&b.size>.1&&random()<F.tackle.trap.wreck[o.u||0]){lift(o);for(let i=0;i<2;i++)G.drop('stick',o.x+rnd(-.03,.03),o.z+rnd(-.03,.03));q.t=0}else show(o);G.touch()}
+  function world(dt){flying(dt);afloat();for(const b of G.beasts){const o=b.q[0]?.robs;if(!o||b.q[0].pose!=='feed'||b.dead)continue;const q=b.q[0];q.n=(q.n||0)+dt;if(q.n<2.5)continue;q.n=0;if(!TR().includes(o)||!o.food.length){q.t=0;continue}o.food.shift();b.hunger=max(0,b.hunger-.35);G.learn(b,'fed',o);if(o.k===0&&b.size>.1&&random()<F.tackle.trap.wreck[o.u||0]){lift(o);for(let i=0;i<2;i++)G.drop('stick',o.x+rnd(-.03,.03),o.z+rnd(-.03,.03));q.t=0}else show(o);G.touch()}
     if((sec+=dt)<1)return;const s=sec;sec=0;const look=(robT-=s)<=0;if(look)robT=3;const e=me();
     for(const o of[...TR()]){if(!G.tends(o.x,o.z))continue;const h=hw(o.x,o.z),sea=salt(o.x,o.z),X=sort(o);
-      if(o.k===3){for(const p of o.food)G.age(p,s);floatIn(o,e);continue}
+      if(o.k===3){for(const p of o.food)G.age(p,s);continue}
       if(o.k===1)for(const p of o.food)G.age(p,s*.5);else if(o.k!==4&&h>(o.k===2?.004:-.004))for(const p of o.food)G.age(p,s);
       if(o.k===2||o.k===4&&sea){if(h<(o.k===4?-.006:-.012)){o.h=1;/* what you leave behind the stones may be gone with the next tide */if(o.food.length&&random()<s/90){o.food.shift();show(o);G.touch()}}else if(o.h&&h>(o.k===4?-.002:-.007)){o.h=0;let n=0;while(o.food.length<room(o)&&random()<min(.9,(X.odds+(BT(o).odds||0))*(o.n>0?1.5:1))*stockAt(o.x,o.z)){o.food.push(whole(1,X.size));o.n=max(0,(o.n||0)-1);n++}if(n){show(o);G.touch()}}}
       else if((o.k===4?hw(...mouth(o))<-.004:h<-.006)&&!G.iced(...(o.k===4?mouth(o):[o.x,o.z]))&&o.food.length<room(o)){const every=soon(o)*X.every[o.k<4?o.n>0?0:1:o.k===4&&o.n>0?1:0]/steered(o);if(every&&random()<1-exp(-s/every*stockAt(o.x,o.z))){o.food.push(whole(sea,X.size));o.n=max(0,(o.n||0)-1);fished(o.x,o.z);show(o);G.touch()}}
@@ -228,10 +220,10 @@ export function fishing(G){
   function bank(e){for(const d of[1.1,.4,1.8]){const[x,z]=fwd(e,d),h=hw(x,z);if(h<.001||h>.035||G.slope(x,z)>.45||!G.inside(x,z)||salt(x,z)&&!G.floods(x,z,F.pool.up))continue;for(let i=0;i<12;i++){const a=e.yaw+PI+(i%2?1:-1)*ceil(i/2)*PI/6;if(hw(x+sin(a)*1.4*M,z+cos(a)*1.4*M)<-.004)return[x,z,+a.toFixed(3)]}}return null}
   // the round button, with something to fish with in your hand. True if that was what it did
   function use(k,e){if(cast){pull();return true}if(k==='line'||k==='rod'){throwIn(k);return true}if(k==='net'){scoop(e);return true}return isSpear(k)&&hurl(e,k)}
-  let sp_=0;function step(dt,e){fish(dt,e);if((sp_+=dt)>1){unload(sp_);sp_=0}if(e.up||e.face||e.lie||e.held)return;for(const o of[...TR()])if(o.k===3&&(o.food.length||G.room(SPEARS[o.s]||'spear'))){const[x,z]=here_(o);if(hypot(x-e.x,z-e.z)<A_.reach*M)pickUp(o)}}
+  let sp_=0;function step(dt,e){fish(dt,e);if((sp_+=dt)>1){unload(sp_);sp_=0}if(e.up||e.face||e.lie||e.held)return;for(const o of[...TR()])if(o.k===3&&(o.food.length||G.room(SPEARS[o.s]||'spear')))if(hypot(o.x-e.x,o.z-e.z)<A_.reach*M)pickUp(o)}
   // what draws a calm fish: something wriggling on a line, or a light over the water at night
   function lure(b){if(cast&&!cast.bite&&hypot(cast.x-b.x,cast.z-b.z)<3*M)return cast;const e=me();if(e&&!e.dead&&G.night()>.4&&D().held==='torch'&&G.flaming()>0){const d=hypot(e.x-b.x,e.z-b.z);if(d<7*M&&d>1.7*M)return{x:e.x+(b.x-e.x)/d*1.6*M,z:e.z+(b.z-e.z)/d*1.6*M}}return null}
-  return{barbed,felled,straying,lay:(k,x,z)=>put({x,z,a:random()*6,k:3,s:max(0,SPEARS.indexOf(k)),food:[]}),fit,fitted,plain,about,gear,options,at,use,mark,struck,lands:F.jab.lands,step,world,stop,land,show,lure,find:go=>{for(const o of TR())if(o.k!==3)go('trap',o,o.x,o.z,o.k===1?3.2:2.4,o.k===2?.03:0,-.5)},get out(){return!!cast},get cast(){return cast},get air(){return air.length}}}
+  return{barbed,runs:b=>b.P.fishy&&len(b)<F.throw.small,/* a spear goes straight through one this small, and it stays on it */straying,lay:(k,x,z)=>put({x,z,a:random()*6,k:3,s:max(0,SPEARS.indexOf(k)),food:[]}),fit,fitted,plain,about,gear,options,at,use,mark,struck,lands:F.jab.lands,step,world,stop,land,show,lure,find:go=>{for(const o of TR())if(o.k!==3)go('trap',o,o.x,o.z,o.k===1?3.2:2.4,o.k===2?.03:0,-.5)},get out(){return!!cast},get cast(){return cast},get air(){return air.length}}}
 
 // what each thing looks like, in metres. s: the ways of making shapes in camp.js
 export const shapes=({T,paint,fuse,rod,lump,wrapOf,GREY,PALE})=>{const CORD='#b39a5a',WEAVE='#94803f',hoop=(r,x,c)=>paint(new T.TorusGeometry(r,.014,5,14).rotateY(PI/2).translate(x,r*.95,0),c,.2),coil=(r,n,c)=>Array.from({length:n},(_,i)=>paint(new T.TorusGeometry(r+.004*i,.005,4,14).rotateX(PI/2+.12*(i-1)).translate(0,.01*i,0),c,.2));
