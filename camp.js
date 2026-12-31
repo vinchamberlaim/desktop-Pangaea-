@@ -1,19 +1,19 @@
 // Living off the land on foot: gathering, making, fire, food, walls and weapons. The numbers are in rules.js; this puts them in the world.
 // life.js calls camp() once with what it needs to know about the world, and then the functions at the bottom.
 import * as T from 'three';
-import {swelter,felt,exposure,soaking,burning,missing,SMOKE,SNOW,WINTER} from './winter.js?v=1832300000';
-import {skilled,knack,shin,LIMBS,ROPE_AT,TREETOP,BREAK,SPRAIN,THINGS,HOLD,some,MAKE,lacking,HUNGER,STARVE,FOODCAP,BASKETCAP,COOK,BURN,isGrub,critter,isBug,CATCH,CRITTERS,catchOdds,age,fill,risk,stateOf,foodName,pieces,wound,CELL,looseAt,EMBERS,BURNS,FUELS,burnStep,flame,coalHeat,unlit,HAND,OILS,WICKS,torchOf,fatOf,HARDEN,MUD,daunt,masked,boneYards,YARDR,BONEBACK,PAINTS,LUMP,SKILLS,DAB,level,RUB,rubbing,SOAK,DRY,TEND,LIGHTNING,DAY,CHILL,GREENS,eats,reach,emberSecs,fungusAt,spotLuck,spotId,GRATE,FLESH,fleshStep,tough as hardy,wane,bones,laden,strain,winded,tank,swift,padded,stifled,FELL,fellSecs,BED,restful,LIVES,SOFT,remains} from './rules.js?v=1832300000';
-import {grove,SEEDS,SOAKED,SOAKING,SINK,FEED as RICHER,DIG,GROW,AGAIN,bears,isNut} from './grove.js?v=1832300000';
-import {build,shapes,trunkHold,hearthShape,PIECES,P as PC,strength,COURSES,LAY} from './build.js?v=1832300000';
-import {easel,redraw,swatches,cost,PW,PH} from './paint.js?v=1832300000';
-import {icon,pics} from './wheel.js?v=1832300000';
-import {trance,cupAt} from './trance.js?v=1832300000';
-import {CAVES} from './caves.js?v=1832300000';
-import {THIRST,settling,drying,slowed,germs,ROT,reaches,BOIL,heated,cool as settle,DIRT,WOUND,newWound,HARMS,harmOf,BLEED,bleeding,wash as treat,fester,cleanEnough,worst,VENOM,strength as sting,sicken} from './water.js?v=1832300000';
-import {maims,sound,ways} from './maim.js?v=1832300000';
-import {remedies,pictureOf,CURES} from './remedy.js?v=1832300000';
-import {HIDE,hideOf,RACK,drying as hang_,stage,WEAR,CLOTHES,BARE,turned,PATCH,wardrobe} from './clothes.js?v=1832300000';
-import {toughness} from './toughness.js?v=1832300000';
+import {swelter,felt,exposure,soaking,burning,missing,SMOKE,SNOW,WINTER} from './winter.js?v=1833300000';
+import {skilled,knack,shin,LIMBS,ROPE_AT,TREETOP,BREAK,SPRAIN,THINGS,HOLD,some,MAKE,lacking,HUNGER,STARVE,FOODCAP,BASKETCAP,COOK,BURN,isGrub,critter,isBug,CATCH,CRITTERS,catchOdds,age,fill,risk,stateOf,foodName,pieces,wound,CELL,looseAt,EMBERS,BURNS,FUELS,burnStep,flame,coalHeat,unlit,HAND,OILS,WICKS,torchOf,fatOf,HARDEN,MUD,daunt,masked,boneYards,YARDR,BONEBACK,PAINTS,LUMP,SKILLS,DAB,level,RUB,rubbing,SOAK,DRY,TEND,LIGHTNING,DAY,CHILL,GREENS,eats,reach,emberSecs,fungusAt,spotLuck,spotId,GRATE,FLESH,fleshStep,tough as hardy,wane,bones,laden,strain,winded,tank,swift,padded,stifled,FELL,fellSecs,BED,restful,LIVES,SOFT,remains} from './rules.js?v=1833300000';
+import {grove,SEEDS,SOAKED,SOAKING,SINK,FEED as RICHER,DIG,GROW,AGAIN,bears,isNut} from './grove.js?v=1833300000';
+import {build,shapes,trunkHold,hearthShape,PIECES,P as PC,strength,COURSES,LAY,STAKES} from './build.js?v=1833300000';
+import {easel,redraw,swatches,cost,PW,PH} from './paint.js?v=1833300000';
+import {icon,pics} from './wheel.js?v=1833300000';
+import {trance,cupAt} from './trance.js?v=1833300000';
+import {CAVES} from './caves.js?v=1833300000';
+import {THIRST,settling,drying,slowed,germs,ROT,reaches,BOIL,heated,cool as settle,DIRT,WOUND,newWound,HARMS,harmOf,BLEED,bleeding,wash as treat,fester,cleanEnough,worst,VENOM,strength as sting,sicken} from './water.js?v=1833300000';
+import {maims,sound,ways} from './maim.js?v=1833300000';
+import {remedies,pictureOf,CURES} from './remedy.js?v=1833300000';
+import {HIDE,hideOf,RACK,drying as hang_,stage,WEAR,CLOTHES,BARE,turned,PATCH,wardrobe} from './clothes.js?v=1833300000';
+import {toughness} from './toughness.js?v=1833300000';
 const {sin,cos,PI,sqrt,hypot,min,max,abs,random,floor,exp}=Math,U=22,M=1/U,clamp=(v,a=0,b=1)=>min(b,max(a,v)),rnd=(a,b)=>a+random()*(b-a),lerp=(a,b,t)=>a+(b-a)*t,$=i=>document.getElementById(i);
 const wrap=a=>Math.atan2(sin(a),cos(a)),el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e};
 // animals keep this far from a fire that is burning well: 7 metres
@@ -214,7 +214,13 @@ export function camp(G){
     for(const o of[...G.blazes(e.x,e.z,LIVES.smoke),...D.struck.filter(o=>near(o,LIVES.smoke))]){const q=D.marks.find(q=>q.k==='wild'&&hypot(q.x-o.x,q.z-o.z)<1.2),until=D.t+o.left;if(!q)mark('wild',o.x,o.z,{on:undefined,until});else if(until>=q.until-5||D.t>q.until){q.x=r4(o.x);q.z=r4(o.z);q.until=until}}
     const n=D.marks.length;D.marks=D.marks.filter(q=>q.k!=='wild'||D.t<q.until||D.t<q.until+2*DAY&&!near(q,6*M));if(D.marks.length!==n)dirty=1}
   // you have walked up to it
-  function reached(e){if(!D.marks)olds();wilds(e);for(const q of[...D.marks])if(q.k!=='wild'&&hypot(q.x-e.x,q.z-e.z)<(q.k==='body'?LIVES.reach:6)*M){D.marks.splice(D.marks.indexOf(q),1);dirty=1;if(q.k==='body')got('You found your old body');else{const f=fireAt(q);if(f){ours(f);const h=D.hearths.find(h=>fireAt(h)===f);if(h)h.on=q.on}}}}
+  function reached(e){if(!D.marks)olds();wilds(e);for(const q of[...D.marks])if(q.k!=='wild'&&hypot(q.x-e.x,q.z-e.z)<(q.k==='body'?LIVES.reach:6)*M){D.marks.splice(D.marks.indexOf(q),1);dirty=1;if(q.k==='body')got('You found your old body');else again(q)}}
+  const again=q=>{const f=fireAt(q);if(f){ours(f);const h=D.hearths.find(h=>fireAt(h)===f);if(h)h.on=q.on}};
+  /* Where somebody new can start again (Vin): at your camp, wherever that is by now. It goes by the fires, the latest life first, and a camp before a fire by itself. One that has been taken apart doesn't count.
+     yours(x, z): the nearest of all your old fires, if there is one within r */
+  const stands=q=>!!fireAt(q)||!!G.world&&hypot(q.x-G.OFF.x,q.z-G.OFF.z)>2; // in a big shared world this phone isn't told about a fire it is far from
+  function base(){if(!D.marks)olds();let g=null;const w=q=>[q.camp?1:0,q.t,q.home?1:0],more=(a,b)=>{for(let i=0;i<3;i++)if(a[i]!==b[i])return a[i]>b[i];return true};for(const q of D.marks)if(q.k==='fire'&&stands(q)&&(!g||more(w(q),w(g))))g=q;return g&&{x:g.x,z:g.z,camp:g.camp?1:0}}
+  function yours(x,z,r){if(!D.marks)olds();let g=null,bd=r;for(const q of D.marks){const d=hypot(q.x-x,q.z-z);if(q.k==='fire'&&d<bd&&stands(q)){bd=d;g=q}}return g&&{x:g.x,z:g.z,d:bd}}
   // Past the haze a fire still shows, as smoke by day and a glow by night. They are drawn in their true direction but pulled in close, just as far.js draws the hills, so a hill in between hides them. x, y, z is your eye, or nothing when you aren't on foot
   function afar(x,y,z){for(const f of D.fires){const m=live.get(f);if(!m?.fl?.visible)continue;const p=m.fl.position,dx=f.x-x,dz=f.z-z,r=x===undefined?0:hypot(dx,dz);if(r<.9){if(m.fl.scale.x!==1||p.x||p.y||p.z){p.set(0,0,0);m.fl.scale.setScalar(1);m.fl.material.uniforms.far.value=0}continue}
       const far=clamp((r-.9)/.6),k=lerp(1,(1.6+Math.log(max(r,1.01))*1.75)/r,far*(r>1.6?1:0)),s=clamp((r-6)/30),h=(r>1.6?G.landAt(f.x,f.z):lev(f))*(1+.9*s*s*(3-2*s)),u=m.fl.material.uniforms;
@@ -399,7 +405,18 @@ export function camp(G){
       const w=D.walls.filter(o=>B.wallsOf(o).length&&hypot(o.x-c.cx,o.z-c.cz)<c.R+M).sort((p,q)=>hypot(p.x-c.x,p.z-c.z)-hypot(q.x-c.x,q.z-c.z))[0];if(!w)continue;const in_=G.DEN.under(b.x,b.z)===c;
       if(hypot(b.x-w.x,b.z-w.z)<b.size*.5+1.2*M){b.lean=in_?1:(b.lean||0)+D_;if(b.lean>45){b.lean=0;const[fx,fz]=c.front;for(let i=0;i<30;i++){const a=rnd(0,6.3),r=rnd(.25,.7),x=fx+cos(a)*r,z=fz+sin(a)*r;if(b.always(x,z)&&!G.DEN.at(x,z)){b.home=[x,z,b.home[2]];b.q=[{go:[x,z],txt:'Giving up on its old cave',run:1}];b.lk=0;break}}}if(!in_)continue}else if(!in_&&hypot(b.x-w.x,b.z-w.z)>1.2)continue;
       if(!b.mine&&!b.met&&!b.prey_&&!b.chaser&&!b.q[0]?.hunt&&!b.q[0]?.lair&&random()<.35){const r=(in_?-1:1)*(b.size*.45+.55*M);b.lk=0;b.q=[{go:[w.x+sin(w.a)*r,w.z+cos(w.a)*r],txt:in_?'Looking for a way out':'Trying to get back into its cave',run:1,lair:1},{pose:'dig',t:9,txt:in_?'Shoving at the wall':'Scratching at the wall across its cave',face:[w.x,w.z],lair:1}]}}}
-  function ram(dt){let sh=0;lairs(dt);for(const w of[...D.walls]){const[x,y,z]=B.mid(w);if(w.sh>0)w.sh=max(0,w.sh-dt*2),sh=1;for(const b of G.nearL())if((b.mine&&b.size>.1||b.lean>0&&b.q[0]?.lair&&b.pose==='dig'&&b.size>=.05)&&!b.dead&&hypot(b.x-w.x,b.z-w.z)<b.size*.5+.06&&B.bottom(w)<ht(w.x,w.z)+b.size*.4){w.hp-=dt*b.size*1.6;w.sh=1;dirty=1;if(random()<dt*2.5)G.sound('knock',b.row[2],1.3,[x,y,z])}
+  // Sharp stakes. An animal that runs onto the points drives them in with its own weight, so the faster and heavier it comes the worse it is. One that walks up goes round them, and thick hide turns them.
+  // Only the phone that looks after the animal works this out. The damage is a guess, set beside what a spear does
+  function impale(dt){for(const w of D.walls){if(B.kind(w).k!=='stakes'||!(w.hp>0))continue;for(const b of G.nearL()){if(b.dead||b.bad||b.dom!=='land'||b.size<.05||!(b.v>b.speed*1.4||b.mine&&(b.v>b.speed*.3||b.pose==='bite'))||G.now()<(b.pricked||0)||!G.mine(b))continue;const len=b.size*U*(b.grow||1);
+      if(hypot(b.x-w.x,b.z-w.z)*U>len*.4+3||b.y-B.bottom(w)>1.2*M)continue;const[u,v]=B.before(w,b.x,b.z);if(abs(u)>1.1+len*.14||v<0||v>len*.32+STAKES.tip)continue;
+      // it has to be coming at the points, not along them or away
+      const into=-(cos(b.yaw)*sin(w.a)-sin(b.yaw)*cos(w.a));if(into<.35)continue;b.pricked=G.now()+1.8;
+      const t=tuf(b),full=t.hp*max(.15,(b.grow||1)**1.8),pace=clamp(b.v/b.speed,.4,2.4),k=26*(max(1,t.kg)/70)**.3*pace*into*(t.hide<=2?1:t.hide===3?.45:.08)*rnd(.75,1.25)*(1+.1*min(3,w.s||0)),share=k/full,at={x:w.x,z:w.z};
+      w.hp-=clamp(.25+len*.09*pace,.3,1.6);w.sh=1;dirty=1;b.v=0;G.sound(t.hide<=3?'chomp':'knock',b.row[2],1.4,[b.x,b.y+b.size*.15,b.z]);const chasing=!!b.mine;
+      if(harm(b,share)){b.txt='Killed on sharp stakes';if((w.by||G.myName())===G.myName())D.killed[b.id]=(D.killed[b.id]||0)+1;continue}G.learn(b,'hurt',at);if(share>.12)b.lame=max(b.lame||0,G.now()+90*min(1,share));
+      // most have had enough. A big one that is hardly scratched may come on again
+      if(!chasing||random()<.3+share*2.5){b.mine=b.trail=null;b.prey_&&(b.prey_.chaser===b&&(b.prey_.chaser=null),b.prey_=null);b.full=G.now()+rnd(25,50);b.met={w:'run',t:0,off:0,nx:G.now()+4};b.q=[];b.bolt(at,'Hurt on sharp stakes, and backing off',1.5,.5)}}}}
+  function ram(dt){let sh=0;lairs(dt);impale(dt);for(const w of[...D.walls]){const[x,y,z]=B.mid(w);if(w.sh>0)w.sh=max(0,w.sh-dt*2),sh=1;for(const b of G.nearL())if((b.mine&&b.size>.1||b.lean>0&&b.q[0]?.lair&&b.pose==='dig'&&b.size>=.05)&&!b.dead&&hypot(b.x-w.x,b.z-w.z)<b.size*.5+.06&&B.bottom(w)<ht(w.x,w.z)+b.size*.4){w.hp-=dt*b.size*1.6;w.sh=1;dirty=1;if(random()<dt*2.5)G.sound('knock',b.row[2],1.3,[x,y,z])}
       if(w.hp<=0&&G.tends(w.x,w.z)&&D.walls.includes(w))gone(w,0)}
     B.show(G.me()||G.OFF,sh)}
   // everything that has to know when something is built, changed or gone
@@ -774,13 +791,14 @@ export function camp(G){
     if(hw(x,z)<.001){let bd=9;for(let i=0;i<700;i++){const a=rnd(0,6.3),r=rnd(0,i<200?.7:2.6),X=e.x+cos(a)*r,Z=e.z+sin(a)*r;if(r<bd&&G.inside(X,Z,2.95)&&hw(X,Z)>.006){bd=r;x=X;z=Z}}}
     const p={x:r4(x),z:r4(z),...upon(x,z),a:random()*6,body:1,rot:0,meat:1,fat:D.flesh,bag:Object.fromEntries(Object.entries(D.bag).filter(([,n])=>n>0)),food:D.food,made:D.made};D.piles.push(p);lies_(p);
     // what whoever comes next can find again: the fires, and this body
-    if(!D.marks)olds();homeT=0;{const h=hearth();for(const q of D.hearths)mark('fire',q.x,q.z,{until:q.until,camp:q.camp,on:q.on??(q===h?1:0)})}mark('body',p.x,p.z);
+    if(!D.marks)olds();homeT=0;{const h=hearth();for(const q of D.hearths)mark('fire',q.x,q.z,{until:q.until,camp:q.camp,home:q===h?1:0,on:q.on??(q===h?1:0)})}mark('body',p.x,p.z);
     while(D.piles.length>LIVES.bodies){const i=D.piles.findIndex(q=>q!==p&&!holds_(q)&&!D.marks.some(m=>m.k==='body'&&hypot(m.x-q.x,m.z-q.z)<.5*M));hide(D.piles.splice(max(0,i),1)[0])}
     Object.assign(D,person());homeT=0;D.dead={x:p.x,z:p.z};for(const q of sites())if(!unknown(q.x,q.z,1))D.lost.push(q);if(D.lost.length>60)D.lost.splice(0,D.lost.length-60);cold=ill=illIn=foulIt=illFor=0;TR.stop();
     // no room on the phone: what was picked up where matters least
     if(!save()){D.taken={};save()}}
   // somebody new, with nothing, who has never seen any of it
-  function born(){Object.assign(D,person());homeT=0;D.hpT=D.t;D.dead=null;cell='';touch();save()}
+  // If they start at a camp of yours, they know it: its fire is theirs, and what is kept there
+  function born(at){Object.assign(D,person());homeT=0;D.hpT=D.t;D.dead=null;if(at){D.lost=D.lost.filter(q=>hypot(q.x-at.x,q.z-at.z)>2);for(const q of[...D.marks])if(q.k==='fire'&&hypot(q.x-at.x,q.z-at.z)<6*M){D.marks.splice(D.marks.indexOf(q),1);again(q)}}cell='';touch();save()}
   /* ---------------- shared with friends ----------------
      Everything standing or lying about in the world is the same for everyone: camps, food put down, paintings, what has been picked up.
      Rather than report each thing as it happens, this looks over the lists a few times a second and passes on what has changed. What you carry stays yours */
@@ -831,6 +849,6 @@ export function camp(G){
   api={guard,worn:(...a)=>['body','head'].map((s,i)=>typeof a[i]==='string'&&Object.hasOwn(THINGS,a[i])&&THINGS[a[i]].on===s?a[i]:''),wearing,rustle:()=>worn().din,putOn,takeOff,tuf,isDown,fallen,sway:()=>sway_,cutOf,...body,GROVE,limp,cut,bitten,fever,waterAt,watery,gulp,grazed:d=>{if(random()<clamp(.3+.1*d))cut(.1+d*.05,DIRT.graze)},snap,twist,crawling,mended,MA,hush(){buttons([]);sig='';doing=over=null;cancel();end_();HH.visible=false;$('prog').hidden=true;$('bag').hidden=true;if(PA.isOpen)PA.close()},stride:stride_,skilled:k=>skilled(k,D.skill[k]),takeUp,holds,pick,changes,all,apply,off,begin,save,HOLDS:['',...HOLD,'food','glow'],holding:()=>D.held==='torch'&&!flaming()?'glow':D.held||'',flaming,able,get over(){return over},prop:k=>{const o=new T.Mesh(shape(k==='food'?'food0':k==='glow'?'torch':k),mat);if(k==='glow'||k==='embers'){const t=new T.Mesh(new T.SphereGeometry(.03*M,8,6),glowM());t.material.opacity=.7;t.position.y=k==='glow'?.47*M:0;o.add(t)}if(k==='torch'){const f=flames();f.scale.setScalar(.25);f.position.y=.44*M;o.add(f)}return o},step,walk,enter,leave,afar,marks,pickMark(m){m.q.on=m.on;dirty=1;save()},days:m=>(D.t-m.t)/DAY,died,unseen(p,v){const m=p&&live.get(p);if(m)m.visible=!v},shuns,harm,splash,putDown,lure,skill:k=>level(k,D.skill[k]),hold:strike,B,build:begin_,lived:(x,z)=>{const c=G.DEN.near.length&&G.DEN.at(x,z)?.c;return!!c&&(B.closed(c,c.back.x,c.back.z).shut>.7||D.fires.some(f=>(f.fuel>0||f.g>1)&&G.DEN.at(f.x,f.z)?.c===c))},cover(x,z){const e=G.me(),r=B.room(x,z,e&&hypot(e.x-x,e.z-z)<.05?e.y:lev({x,z}));return{roof:r.cover,walls:r.shut}},posts:GROVE.posts,built:B.posts,busy:()=>!!doing||!!placing||!!laying,
     // how your state changes the way you walk, heal and smell
     pace:()=>{const e=G.me();return worn().pace*slowed(D.water)*(1-.3*fever())*(ill>0?.72:1)*(D.belly<.12?.85:1)*(1-CHILL.pace*cold)*(1-.4*TR.on)*(e?1-(1-SNOW.slow)*G.snowAt(e.x,e.z):1)},soak(){D.wet=1;cold=max(cold,.75)},get wet(){return D.wet||0},get aim(){return aim_},get hot(){return min(1,hot_*(1+.6*worn().hot))},bold:()=>{const e=G.me();return(e&&G.night()>.55&&!warm(e)?CHILL.bold:1)*(1-.3*TR.nerve())},nerve:()=>TR.nerve(),get trip(){return TR.on},get deep(){return TR.deep},TR,dances,get ease(){return ease},heal:()=>D.belly<=0||D.water<=0?0:ease*slowed(D.water)**2*(1-.9*fever())*(1-CHILL.heal*min(1,cold))*(ill>0?.15:1)*(D.belly<.2?.4:1),smell:()=>(1+(D.cuts.reduce((s,c)=>s+(c.b||0),0)+Object.values(D.limb).reduce((s,o)=>s+(o.b||0)+(o.q>.3?.5:0),0))*.8+D.food.reduce((s,p)=>s+(p.f<=0?.7:p.c||isBug(p)?.05:.3),0)+.25*min(3,(D.bag.hide||0)+(D.bag.bighide||0)))*masked(max(0,D.mud)),
-    unknown,home:()=>[D.fires,D.baskets].map(L=>L.filter(o=>!unknown(o.x,o.z)).at(-1)).find(o=>o)||null,places:()=>[...D.fires,...D.piles.filter(p=>!p.body||holds_(p))].filter(o=>!unknown(o.x,o.z)),yards,known:()=>yards.filter((y,i)=>D.yards[i]),get told(){return D.told},logs:()=>plants,lying(){const L=[];const ci=floor(G.OFF.x/CELL),cj=floor(G.OFF.z/CELL);for(let i=-18;i<=18;i++)for(let j=-18;j<=18;j++){const o=looseAt(ci+i,cj+j,here);if(o)L.push([o.k,o.x,o.z])}return L},practise,left,art,face,easel:PA,sources,strike:lightning,get clock(){return clock},set clock(v){clock=v},get struck(){return D.struck},get cold(){return cold},rub,tend,lost:()=>D.piles.some(p=>!p.body&&!p.by),born,
+    unknown,base,yours,home:()=>[D.fires,D.baskets].map(L=>L.filter(o=>!unknown(o.x,o.z)).at(-1)).find(o=>o)||null,places:()=>[...D.fires,...D.piles.filter(p=>!p.body||holds_(p))].filter(o=>!unknown(o.x,o.z)),yards,known:()=>yards.filter((y,i)=>D.yards[i]),get told(){return D.told},logs:()=>plants,lying(){const L=[];const ci=floor(G.OFF.x/CELL),cj=floor(G.OFF.z/CELL);for(let i=-18;i<=18;i++)for(let j=-18;j<=18;j++){const o=looseAt(ci+i,cj+j,here);if(o)L.push([o.k,o.x,o.z])}return L},practise,left,art,face,easel:PA,sources,strike:lightning,get clock(){return clock},set clock(v){clock=v},get struck(){return D.struck},get cold(){return cold},rub,tend,lost:()=>D.piles.some(p=>!p.body&&!p.by),born,
     // for looking inside from the console and from tests
     get data(){return D},wave,reset(){for(const o of[...live.keys()])hide(o);GROVE.clear();D=fresh();cell='';G.blocked();for(const a of art)unhang(a);art.length=0;rebuilt();keepArt();save()},give,make,put,run,swap,eat,find,options,hit,brave,heat,panel,set ill(v){ill=v},get ill(){return ill},get doing(){return doing},get placing(){return placing},get near(){return near},get acts(){return acts},takeFood};return api}
