@@ -54,7 +54,10 @@ export const stormy=(wet,luck)=>luck<.3*smooth((wet-.5)/.3);
 // high: the height, in units, where snow lies in midwinter at home. north: from this far north it starts to come lower, and by all it lies right down to the lakes
 export const SNOW={high:1.45,north:48,all:76,late:1.2,edge:.3,
   bear:.62,crack:.45,                 // how thick ice must be to carry you, and to be there at all
-  hole:70,slow:.72,hush:.4};          // seconds a hole stays open. How fast you walk in deep snow. How much of a snowfall soaks you, next to rain
+  hole:70,slow:.72,hush:.4,           // seconds a hole stays open. How fast you walk in deep snow. How much of a snowfall soaks you, next to rain
+  // a hole somebody has chopped. pit: half its width. again: seconds until it has frozen over. chop: seconds to get through with an axe, to begin with and for thick ice. stone: how much longer a stone takes. deep: how much water there must be under it
+  // lure: how far off fish come to it from, for the light and the air. A guess
+  pit:.018,again:420,chop:[2.5,5],stone:2.4,deep:.006,lure:.55};
 // how much snow lies at a spot, 0 to 1. The same sum is in the ground's shader, as SNOWGL
 export const snowOf=(winter,z,h)=>winter<=0?0:smooth((h/SNOW.high+1.35*smooth((-z-SNOW.north)/(SNOW.all-SNOW.north))-1-SNOW.late*(1-winter)+SNOW.edge/2)/SNOW.edge);
 export const SNOWGL=`float snowOf(float w,float z,float h){return w<=0.?0.:smoothstep(0.,1.,(h/${SNOW.high.toFixed(3)}+1.35*smoothstep(0.,1.,(-z-${SNOW.north.toFixed(1)})/${(SNOW.all-SNOW.north).toFixed(1)})-1.-${SNOW.late.toFixed(2)}*(1.-w)+${(SNOW.edge/2).toFixed(3)})/${SNOW.edge.toFixed(3)});}`;
