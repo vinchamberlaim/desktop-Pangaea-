@@ -67,7 +67,7 @@ export const ways=w=>({leg:clamp(+w?.leg||0),arm:clamp(+w?.arm||0)});
 export function maims(G){
   const D=()=>G.data(),lv=()=>G.skilled('mend'),st=k=>D().limb[k]?.s||0,good=k=>!st(k),hurts=G.hurts;let hold='',holdT=0,tow=null,towed=null,sure=0,sureOff='',sureT=0,sent=-1,sentT=0;
   const paralysed=()=>D().neck>1,part=k=>works(D().limb[k]),hands=()=>paralysed()?0:['armL','armR'].reduce((s,k)=>s+(good(k)?1:part(k)?.5:0),0),weak=()=>['legL','legR'].filter(part),lost=()=>['legL','legR'].filter(k=>st(k)&&!D().limb[k].peg&&!part(k)).length,pegs=()=>['legL','legR'].filter(k=>D().limb[k]?.peg).length;
-  const grounded=()=>paralysed()||lost()>1||lost()===1&&!(D().crutch===1&&hands()),lame=()=>lost()+pegs()+weak().length>0||!!tow,stride=()=>(grounded()?1:pace(lost(),pegs(),weak().map(k=>D().limb[k].u),D().crutch&&hands(),D().ways.leg))*(tow?.42:1)*(D().neck===1?.85:1);
+  const grounded=()=>paralysed()||lost()>1||lost()===1&&!(D().crutch===1&&hands()),lame=()=>lost()+pegs()+weak().length>0||!!tow,stride=(leg=k=>k)=>(grounded()?1:leg(pace(lost(),pegs(),weak().map(k=>D().limb[k].u),D().crutch&&hands(),D().ways.leg)))*(tow?.42:1)*(D().neck===1?.85:1);
   const open_=()=>LIMB.filter(k=>st(k)===2),bad=()=>open_().reduce((m,k)=>max(m,D().limb[k].q),0);
   function lose(k){const d=D();d.limb[k]=raw();d.cuts=d.cuts.filter(c=>c.l!==k);if(d.crutch&&!hands())d.crutch=0;if(!hands())d.held='';if(k[0]==='l')d.leg=d.splint=d.set=d.sprain=0;hold='';G.touch()}
   function mangle(k){if(st(k))return false;const d=D();d.limb[k]={s:1};G.cut(1,MANGLE.dirt,'bite',k);if(!hands())d.held='';G.touch();return true}

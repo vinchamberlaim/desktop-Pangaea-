@@ -28,3 +28,5 @@ const Y=await import(pathToFileURL(join(t,'remedy.js')).href);for(const[i,q]of Y
   assert(a[0]<=b[0]&&a[1]<=b[1]);for(const c of['charcoal','red'])for(const s of Y.pictureOf(i,c)){assert.equal(s.p.length%2,0);for(const v of s.p)assert(v>=0&&v<=1000)}}
 assert.deepEqual(Y.CURES.map(q=>q.k),['resin','crust','fat','jelly','punk'],'new ones go on the end');
 console.log('Lasting injuries come out as meant');
+// the water carries a bad leg: less of a hindrance the deeper it is, least of all when swimming, and no different on land
+{const R=await import(pathToFileURL(join(t,'rules.js')).href);for(const k of[.45,.65,.8,1]){assert(Math.abs(R.buoyed(k)-k)<1e-9);const a=[R.buoyed(k,.5),R.buoyed(k,1),R.buoyed(k,1,true)];if(k<1)assert(k<a[0]&&a[0]<a[1]&&a[1]<a[2]&&a[2]<1);else assert(a.every(v=>v===1))}console.log('In a splint: on land '+pc(R.buoyed(.65))+', wading deep '+pc(R.buoyed(.65,1))+', swimming '+pc(R.buoyed(.65,1,true)))}
