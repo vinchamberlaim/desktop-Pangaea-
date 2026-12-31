@@ -5,7 +5,7 @@ const home=fileURLToPath(new URL('..',import.meta.url)),d=mkdtempSync(join(tmpdi
 // the dice, so that a check can say how they fall. fishing.js picks Math.random up as it loads
 const real=Math.random;let dice=[];Math.random=()=>dice.length?dice.shift():real();
 const V=readFileSync(join(home,'fishing.js'),'utf8').match(/\?v=(\d+)/)[1],{FISHING:F,SPEARS,cuts,unseen,stocked,landing,meanBite,rig:tackle,wear,fits,fishing}=await import(pathToFileURL(join(d,'fishing.js')).href),{THINGS,MAKE,KILOS,HOLD,FOODCAP,CRITTERS,SKILLS}=await import(pathToFileURL(join(d,'rules.js')).href+'?v='+V),{BIG}=await import(pathToFileURL(join(d,'cast.js')).href+'?v='+V);
-const most=k=>99;
+const most=k=>k==='spear'?5:99;
 const M=1/22,U=22;
 // everything you fish with exists, weighs something, and each recipe can be made from things that are in the game
 for(const k of['cord','gorge','line','rod','net','fishtrap','leister','harpoon','castnet','gillnet','noose','lure']){assert(THINGS[k]&&KILOS[k]>0,k);const r=MAKE.find(m=>m.k===k);assert(r,k);for(const q in{...r.need,...r.have})assert(THINGS[q]&&THINGS[q].cap>=(r.need[q]||r.have[q]),k+' needs '+q);if(k!=='cord')assert(r.skill.fish>0)}

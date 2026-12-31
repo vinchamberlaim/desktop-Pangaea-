@@ -304,7 +304,7 @@ export const LIFT=3,burden=s=>Math.min(1.3,Math.max(0,(s-1)/(LIFT-1))),spareKg=(
 // Dragging: how much of what lies behind you comes on you, on the flat: over bare ground, and on a sled. A slope adds as much as it rises, and takes off as much as it falls. of: what is worth a drag. least: kilos
 // steady: how far along the way to LIFT he still gets back as much breath as he spends at a walk. What a sled holds goes by that, so by his strength
 export const steadyKg=(w,strong,feels=1)=>PERSON*((1+.6*(LIFT-1))*(1+strong/50)-total(w,0))/feels;
-export const DRAG={bare:.6,sled:.35,of:['log','split','slab','bigbone','stone'],least:20},tugOf=(kg,mu,rise=0)=>Math.max(0,kg*(mu+Math.min(.7,Math.max(-.7,rise))));
+export const DRAG={bare:.6,sled:.35,of:['log','split','slab','bigbone','stone'],least:20,/* what he has on him besides, as he pulls */kit:10},tugOf=(kg,mu,rise=0)=>Math.max(0,kg*(mu+Math.min(.7,Math.max(-.7,rise))));
 // Climbing costs you all the time, and you get some of it back all the time, so somebody strong, light and practised enough can go on for as long as they like. need is how hard the handhold is
 // BREATH: what comes back each second, of 1. grips: how much of the cost goes on when you're only hanging there, from smooth rock to cracks, on a bare trunk, and with a rope round it
 export const BREATH=.03;
