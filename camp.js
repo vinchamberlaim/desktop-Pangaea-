@@ -1019,7 +1019,7 @@ export function camp(G){
       if(e.go||e.red>.9||!quiet()){laid_=null;if(!doing)a.d.quit?.();return}
       if((a.look-=dt)>0&&a.t<6)return;a.look=.5;if(a.t<6&&sups(e).some(o=>a.left||!far_(o,e)))return;
       laid_=null;sipT=a.t<6?1:30;if(a.left)a.d.again();else doing=a.d;return}
-    const d=doing;if(!d||d.firm||!(D.water<THIRST.want)||!handsOff||(sipT-=dt)>0||!(d.each||QU.on||d.T>6))return;sipT=1;if(!quiet()||!$('bag').hidden||e.go)return;
+    const d=doing;if(!d||d.firm||!(D.water<THIRST.want)||!handsOff||(sipT-=dt)>0)return;/* a tree goes stroke by stroke, and he finds his own way back to it (reaping) */if(reap!==undefined&&d.how==='hit')d.again??=()=>{};else if(!(d.each||QU.on||d.T>6))return;sipT=1;if(!quiet()||!$('bag').hidden||e.go)return;
     /* as if he had put it down, to see what he would do then */doing=null;laid_={d,t:0,look:.5,left:0};const L=sups(e),by=L.some(o=>!far_(o,e));if(!by&&!(d.again&&L.length)){laid_=null;doing=d;return}
     lastly=1;waitT=0;findT=0;if(!by){laid_.left=1;d.quit?.()}}
   function watery(){const e=G.me(),L=[],o=D.bag.bowl?D.bowl:null,s=e&&!e.up&&!e.face?shore(e):null;L.push(...skinful(s));
