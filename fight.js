@@ -3,7 +3,7 @@
 // Walk along the bank, or turn away from it, and the line pulls it round to that side, so that it runs across in front of you and not straight out. It makes for deep water, and for rocks: a line that has gone round a rock holds nothing and saws through, unless you walk round until it comes free.
 // What follows by itself: a small one just comes in. A big one has to be let go when it runs and pulled when it rests. Better cord, a longer rod, a strong arm and walking along the bank all help, each in its own way.
 // What rests on something real: how hard a fish can pull goes up a little slower than its weight, and people have always tired big ones out before landing them. The numbers are guesses.
-import {BARB} from './barbs.js?v=1912300000';
+import {BARB} from './barbs.js?v=1913300000';
 const {sin,cos,PI,hypot,min,max,random,atan2}=Math,U=22,M=1/U,clamp=(v,a=0,b=1)=>min(b,max(a,v)),rnd=(a,b)=>a+random()*(b-a),lerp=(a,b,t)=>a+(b-a)*t;
 export const FIGHT={
   // pull: kilos that a fish of one kilo pulls with, going all out, and how that goes up with weight. heavy: kilos in a fish a metre long

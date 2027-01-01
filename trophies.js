@@ -1,9 +1,9 @@
 // Things worth having for their own sake: skulls and claws off the animals, what the sea and the rivers wash out, and a few things to furnish a home with.
 // They do nothing but look good. Every kind is an ordinary thing in THINGS, so bags, stashes, bodies and friends' phones know what to do with them.
 // A skull is drawn from the same outline as the animal it came off (planOf in life.js), so no two kinds look the same.
-import {THINGS,KILOS,STUFF,spotLuck} from './rules.js?v=1912300000';
-import {BIG} from './cast.js?v=1912300000';
-import {HOME,joinery,living} from './home.js?v=1912300000';
+import {THINGS,KILOS,STUFF,spotLuck} from './rules.js?v=1913300000';
+import {BIG} from './cast.js?v=1913300000';
+import {HOME,joinery,living} from './home.js?v=1913300000';
 const {sin,cos,PI,hypot,min,max,abs,floor,round}=Math,M=1/22,lerp=(a,b,t)=>a+(b-a)*t,clamp=(v,a=0,b=1)=>min(b,max(a,v));
 
 /* ---------------- what there is ---------------- */
@@ -20,6 +20,8 @@ export const CURIOS={
   crystal:{n:'clear crystal',many:'clear crystals',sea:0,bank:.009,land:.0045},banded:{n:'banded stone',many:'banded stones',sea:.008,bank:.013,land:.004},
   // off a beetle he has caught, never lying about
   wingcase:{n:'shiny beetle shell',many:'shiny beetle shells',sea:0,bank:0,land:0},
+  // fallen out of the sky, and never lying about anywhere else: see skyfall.js. The heavy one is iron. Nothing says so. Vin: a bit of it is a curiosity and no use for tools, so all it makes is a bead
+  skyiron:{n:'strangely heavy black stone',many:'strangely heavy black stones',sea:0,bank:0,land:0},skystone:{n:'burnt stone from the sky',many:'burnt stones from the sky',sea:0,bank:0,land:0},skybead:{n:'bright bead',many:'bright beads',sea:0,bank:0,land:0},
   // out of shellfish he has opened: see dive.js. The dark ones are from fan shells, whose living kin make brown and black pearls
   pearl:{n:'pearl',many:'pearls',sea:0,bank:0,land:0},darkpearl:{n:'dark pearl',many:'dark pearls',sea:0,bank:0,land:0}};
 // To make, and stand in a home: see home.js
@@ -30,7 +32,7 @@ const SHARE={dicyno:.2,amph:.28,phyto:.24,raui:.17,rauiq:.17,cyno:.2,ptero:.22},
 const PRIZES=new Set;
 {const add=(k,n,many,kg,cap=2,o={})=>{THINGS[k]={n,many,cap,...o};KILOS[k]=max(.02,kg);PRIZES.add(k)};
   for(const id in ROWS){const r=ROWS[id];add('skull_'+id,id+' skull',id+' skulls',heft(r[2]*(SHARE[r[1]]||.12)));for(const k in PARTS){const q=PARTS[k];if(q.of.test(r[1])&&r[2]>=q.from)add(k+'_'+id,id+' '+q.n,id+' '+q.many,k==='claw'?.03:heft(r[2]*q.long*(k==='shell'?.8:1)),k==='claw'?6:k==='plate'?8:2)}}
-  for(const k in CURIOS)add(k,CURIOS[k].n,CURIOS[k].many,k==='backbone'?2:/wingcase|pearl/.test(k)?.02:.2,/pearl/.test(k)?12:4,{back:2880})}
+  for(const k in CURIOS)add(k,CURIOS[k].n,CURIOS[k].many,k==='backbone'?2:k==='skyiron'?1.6:k==='skystone'?.7:/wingcase|pearl|skybead/.test(k)?.02:.2,/pearl|skybead/.test(k)?12:4,{back:2880})}
 // how many come off one animal
 export const OFF={claw:3,plate:4};
 export const isPrize=k=>PRIZES.has(k),kindOf=k=>k.split('_')[0],
@@ -81,6 +83,10 @@ export function finery({T,paint,fuse,lump,rod,plan}){
   const SMALL={
     // a pair of wing cases, still joined, green and copper
     pearl:()=>inShell('#f3ece0','#b9ae97'),darkpearl:()=>inShell('#4a3540','#7d5a3c'),
+    // thumb marks melted into it on the way down, and a thin black crust. Where the stone has broken, it is pale inside
+    skyiron:()=>fuse([lump(.085,'#2b2725',.72).scale(1.2,1,.95).translate(0,.05,0),...[[.05,.085,.03],[-.04,.09,-.02],[.01,.1,.0],[.075,.055,-.035],[-.07,.055,.04]].map(([x,y,z])=>ball(x,y,z,.02,.009,.018,'#4b4440',.05)),ball(-.085,.045,.0,.012,.018,.02,'#8f8a86',.03)]),
+    skystone:()=>fuse([lump(.07,'#1d1a19',.7).scale(1.1,1,1).translate(0,.042,0),paint(new T.CircleGeometry(.036,9).rotateY(PI/2).translate(.0735,.045,0),'#a39b8d',.12)]),
+    skybead:()=>fuse([paint(new T.TorusGeometry(.021,.0125,8,16).rotateX(PI/2).translate(0,.013,0),'#d5dde4',.03),paint(new T.TorusGeometry(.021,.0045,5,16).rotateX(PI/2).translate(0,.0235,0),'#ffffff',.02)]),
     wingcase:()=>fuse([1,-1].flatMap(s=>[paint(new T.SphereGeometry(1,14,9,0,2*PI,0,PI/2).scale(.036,.017,.0145).rotateY(s*.09).translate(0,.002,s*.0135),'#1f8a5b',.05),paint(new T.SphereGeometry(1,12,6,0,2*PI,0,PI/2).scale(.027,.0045,.006).rotateY(s*.09).translate(-.002,.0165,s*.0125),'#d08a35',.05),paint(new T.SphereGeometry(1,8,5).scale(.009,.005,.007).translate(.029,.0065,s*.0125),'#2f5fb0',.05)])),
     snailshell:()=>fuse(coil(.03,4,.42,1.1,['#d8bfa0','#c79d78'],.085)),coilshell:()=>fuse(coil(.09,3,.36,.8,['#cdb48f','#b98f68','#d9c6a4'])),
     clamshell:()=>fuse(Array.from({length:13},(_,i)=>{const a=(i-6)*.2;return paint(new T.CapsuleGeometry(.0075,.07,3,6).rotateZ(PI/2).translate(.036,.012,0).rotateZ(.14).rotateY(a),i%2?'#dccbb0':'#c4a988',.08)})),
