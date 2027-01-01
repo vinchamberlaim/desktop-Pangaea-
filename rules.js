@@ -58,6 +58,8 @@ export const THINGS={
   rope:{n:'rope',many:'ropes',cap:1},
   // clay, and what comes out of the fire (forge.js). A copper blade sits in the handle of the knife he has, and a copper head on the shaft of his axe
   greenstone:{n:'green stone',many:'green stones',cap:9,back:2880},rawpot:{n:'raw clay pot',many:'raw clay pots',cap:2},pot:{n:'clay pot',many:'clay pots',cap:3},bellows:{n:'pair of bellows',many:'pairs of bellows',cap:1},copper:{n:'lump of copper',many:'lumps of copper',cap:6},copperblade:{n:'copper blade',many:'copper blades',cap:1},copperhead:{n:'copper axe head',many:'copper axe heads',cap:1},
+  // what comes up when you dig: see SOIL
+  earth:{n:'armful of earth',many:'armfuls of earth',cap:6},
   paddle:{n:'paddle',many:'paddles',cap:1},
   bowl:{n:'bark bowl',many:'bark bowls',cap:1,verb:'Drink'},waterskin:{n:'water skin',many:'water skins',cap:1},hidepack:{n:'hide pack',many:'hide packs',cap:1},sling:{n:'sling',many:'slings',cap:1},whistle:{n:'bone whistle',many:'bone whistles',cap:1,verb:'Blow'},flute:{n:'bone flute',many:'bone flutes',cap:1,verb:'Play'},
   made:{n:'torch',many:'torches',cap:3},
@@ -346,7 +348,7 @@ export const SLING={fast:1.6,hard:1.8,slow:1.6,wide:1.6};
 export const BROTH={hot:.6,food:.14,want:.75};
 export const MARROW={food:.16,want:.6,secs:3};
 export const bigBones=(plan,long)=>{const f=BIGBONE.from[plan];return!f||!(long>=f)?0:Math.min(BIGBONE.most,2+Math.floor((long-f)*BIGBONE.each))};
-export const KILOS={greenstone:.6,rawpot:1.6,pot:1.2,bellows:2,copper:.5,copperblade:.25,copperhead:1,copperspear:1.7,javelin:.8,thrower:.4,dagger:.15,toothclub:1.9,bolas:2.2,whistle:.03,flute:.08,hidepack:1.5,sling:.15,waterskin:.5,stick:.6,paddle:1.2,stone:1.1,flint:.4,fibre:.1,knife:.3,axe:1.4,spear:1.2,hardspear:1.2,heartspear:1.9,bonespear:1.3,tuskspear:1.6,bigspear:4.2,hide:3.5,bighide:8,rawhide:1.3,bigrawhide:3.6,cape:1.6,cloak:3.2,coat:13,sinew:.05,needle:.02,shirt:4,plated:19,leggings:2.6,shoes:.9,hood:1,toothband:.4,skullhat:1.6,clawneck:.3,beadneck:.2,bone:.8,bigbone:3.5,tusk:1.5,log:9,slab:24,split:3,core:5,rope:1.5,made:.9,torch:.7,red:.7,yellow:.7,grey:.7,white:.7,kindling:.4,twigs:.3,firesticks:.6,bowdrill:1.8,nut:.1,bowl:.2,cord:.1,gorge:.02,hook:.02,line:.15,rod:.8,net:.7,harpoon:2.4,castnet:2.6,gillnet:1.8,noose:.6,lure:.05,fishtrap:1.6,leister:1.3,mask:.5,drum:3.4,cup:.02,badcup:.02,beetle:.01,seed:.03,shoot:.03,redseed:.05,yellowseed:.04,soakseed:.04,charcoal:.1,blood:.2,green:.05,orange:.2,bone_black:.1,crimson:.05,plum:.05,tinder:.1,bark:.2,punk:.15,crust:.05,knob:.1,jelly:.1,resin:.15,gum:.15,tallow:.4,grease:.4,oil:.4,embers:.5};
+export const KILOS={earth:10,greenstone:.6,rawpot:1.6,pot:1.2,bellows:2,copper:.5,copperblade:.25,copperhead:1,copperspear:1.7,javelin:.8,thrower:.4,dagger:.15,toothclub:1.9,bolas:2.2,whistle:.03,flute:.08,hidepack:1.5,sling:.15,waterskin:.5,stick:.6,paddle:1.2,stone:1.1,flint:.4,fibre:.1,knife:.3,axe:1.4,spear:1.2,hardspear:1.2,heartspear:1.9,bonespear:1.3,tuskspear:1.6,bigspear:4.2,hide:3.5,bighide:8,rawhide:1.3,bigrawhide:3.6,cape:1.6,cloak:3.2,coat:13,sinew:.05,needle:.02,shirt:4,plated:19,leggings:2.6,shoes:.9,hood:1,toothband:.4,skullhat:1.6,clawneck:.3,beadneck:.2,bone:.8,bigbone:3.5,tusk:1.5,log:9,slab:24,split:3,core:5,rope:1.5,made:.9,torch:.7,red:.7,yellow:.7,grey:.7,white:.7,kindling:.4,twigs:.3,firesticks:.6,bowdrill:1.8,nut:.1,bowl:.2,cord:.1,gorge:.02,hook:.02,line:.15,rod:.8,net:.7,harpoon:2.4,castnet:2.6,gillnet:1.8,noose:.6,lure:.05,fishtrap:1.6,leister:1.3,mask:.5,drum:3.4,cup:.02,badcup:.02,beetle:.01,seed:.03,shoot:.03,redseed:.05,yellowseed:.04,soakseed:.04,charcoal:.1,blood:.2,green:.05,orange:.2,bone_black:.1,crimson:.05,plum:.05,tinder:.1,bark:.2,punk:.15,crust:.05,knob:.1,jelly:.1,resin:.15,gum:.15,tallow:.4,grease:.4,oil:.4,embers:.5};
 // a piece of food by what it is: a bug, a seed, something in a shell, or meat, which loses water as it cooks and most of it as it dries
 export const foodKg=p=>p.from===undefined?KILOS[p.k]??.15:isBug(p)?.03:isNut(p)?.1:isGuts(p)?.3:p.diet==='bug'?.15:p.s===2?.3:p.c?.65:.8;
 /* What is in a tree comes from its own size, h being its height in the game's units, and everything cut from it is taken off that. thick: radius at the foot for its height. taper: how much of that is gone at the top. wet, dry: kilos in a cubic metre
@@ -688,7 +690,7 @@ export const roomIn=q=>STASH.holds[q.g]-Object.values(q.bag).reduce((a,n)=>a+n,0
 export const STOKE={secs:1200,most:14,keep:{stick:6,log:4},low:300};
 // Places for stones and logs that you put where you want them (Vin). of: what each is for. most: how many it holds. near: how close you come, in metres, before what you carry goes on it. keep: how many stay on you, as in his kit. The numbers are guesses
 export const HOARD={of:{stonepile:'stone',logpile:'log'},most:300,near:3,keep:{stone:3,log:0}};
-export const STUFF=['stick','log','split','core','stone','slab','flint','bone','bigbone','tusk','twigs','bark','kindling'];
+export const STUFF=['stick','log','split','core','stone','slab','flint','bone','bigbone','tusk','twigs','bark','kindling','earth','red','yellow','grey','white','greenstone'];
 const seedy=k=>k in SEEDS||k==='soakseed';
 const fungal=k=>k==='cup'||k==='badcup';
 export const eats=(food='',p)=>fungal(p.k)||STUFF.includes(p.k)?false:isNut(p)?/seed|anything/.test(food):p.k?seedy(p.k)?/seed|anything/.test(food):/plant|anything/.test(food):isBug(p)?/grub|insect|bug|anything/.test(food):/meat|scrap|anything|carr/.test(food);
@@ -718,6 +720,14 @@ export const SEAM={size:.8,one:9,share:.4},seam=(x,z)=>{const i=Math.floor(x/SEA
 export function looseAt(i,j,here){const x=(i+.15+.7*h1(i,j,1))*CELL,z=(j+.15+.7*h1(i,j,2))*CELL,e=here(x,z);if(!e)return null;
   const w={stick:.05+.42*e.wood,stone:.1+.22*e.wet,flint:.035+.09*e.wet,fibre:.1+.12*e.wood+.12*e.wet,seed:.035*e.wood,clay:e.bank>0?.08+.17*e.bank:0,shoot:.025+.05*e.wood+.05*e.wet,greenstone:seam(x,z)*(1-e.wet)*(1-.8*e.wood)*(e.bank>.4?0:1)};let r=h1(i,j,3);
   for(const k in w)if((r-=w[k])<0)return{k:k==='clay'?clay(x,z,e.sea,h1(i,j,6)):k,x,z,a:h1(i,j,4)*6.283,s:.8+.4*h1(i,j,5),key:i+','+j};return null}
+// What is in the ground where you dig, so that every scoop is something (Vin). The same rule for a pit, a trench, a storage pit or a hole out in the hills.
+// kg: what comes out of each quarter of an ordinary pit. Far less than a real one, as the digging is far quicker too, but the same hole always holds the same weight however it is dug.
+// at: x, z, slope, wet and bank as for looseAt, dry 0 to 1 away from fresh water, sea. deep: 0 at the top, 1 at the bottom. Gives the share of each by weight. The numbers are guesses: clay by the water, stones on slopes and dry ground, in some stretches more than in others, and more of them the deeper you go. Green stone only in its seams
+export const SOIL={kg:200,patch:1.1};
+export function inGround(at,deep){const rocky=Math.min(1,.1+.35*h1(Math.floor(at.x/SOIL.patch),Math.floor(at.z/SOIL.patch),88)+.9*at.slope+.25*at.dry),w={stone:(.07+.45*rocky)*(.5+deep),clay:(.07+.5*at.bank)*(.7+.5*deep),flint:(.006+.02*rocky)*(.5+deep),greenstone:seam(at.x,at.z)*(1-at.wet)*(.4+deep)*.25};
+  const all=w.stone+w.clay+w.flint+w.greenstone,k=Math.min(1,.85/all);for(const q in w)w[q]*=k;w.earth=1-all*k;return w}
+// one scoop of it. r, r2: two numbers from 0 to 1
+export function scoopOf(at,deep,r,r2){const w=inGround(at,deep);for(const k in w)if((r-=w[k])<0)return k==='clay'?clay(at.x,at.z,at.sea,r2):k;return'earth'}
 // Stones that running water and waves have washed out, on top of what looseAt finds. tries: how many more there can be in each square. odds: the chance of each right at the water
 export const WASHED={tries:2,odds:.75};
 // edge(x,z) is 1 at the water, falling to 0 where the bank ends

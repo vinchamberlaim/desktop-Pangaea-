@@ -41,11 +41,13 @@ export const PIECES=[
   // logs split down the middle and laid side by side with the flat side up (Vin). It does what a level base does. deck: it counts as one
   {k:'halves',n:'Split-log floor',sort:'base',deck:1,hp:12,skill:1,t:7,need:{log:4},have:{axe:1}},
   // a roof with a hole left in the thatch for the smoke (Vin: a smoke hole, and no windows). The fire goes right under it, and a chimney goes up through it later
-  {k:'vent',n:'Roof with a smoke hole',sort:'roof',vent:1,hp:2.8,skill:0,t:5,need:{stick:5,fibre:3}}];
+  {k:'vent',n:'Roof with a smoke hole',sort:'roof',vent:1,hp:2.8,skill:0,t:5,need:{stick:5,fibre:3}},
+  // earth heaped up and beaten hard between poles, thick at the foot. It doesn't burn. as: it counts as an ordinary wall in everything else
+  {k:'earth',n:'Earth wall',sort:'edge',as:'wall',hp:8,skill:0,t:9,need:{earth:12}}];
 export const VENT={w:.42,from:-.1,to:.72,mid:.31}; // half its width, and how far up the slope it starts and ends, in metres from the middle of the square
 export const P=Object.fromEntries(PIECES.map((p,i)=>[p.k,i]));
 // a camp may hold a piece from a newer version of the game than this one: that counts as a fence
-const kind=o=>PIECES[o.p||0]||PIECES[0],as=K=>K.deck?'base':K.vent?'roof':K.k,EDGE=new Set(['edge','ladder']);
+const kind=o=>PIECES[o.p||0]||PIECES[0],as=K=>K.deck?'base':K.vent?'roof':K.as||K.k,EDGE=new Set(['edge','ladder']);
 // how high a course of stones is, in metres, how many courses make a whole wall, and how good a builder you must be to lay each
 export const COURSE=H/3,COURSES=3,LAY=[2,2,3],HANG=[2,3,3];
 // how far out from the foot of a wall the row stands, and how far its points reach beyond that, in metres
@@ -64,7 +66,7 @@ export const domed=r=>HUT.h*(1-min(1,r/HUT.r)**2.6)**(1/2.6);
 const sidesOf=o=>Array.from({length:HUT.n},(_,i)=>{const a=o.a+i*2*HALF,[u,v]=OUT(a),r=HUT.r*cos(HALF)*M;return[o.x+u*r,o.z+v*r,a]});
 const isLog=o=>!!kind(o).log,isDoor=o=>!!kind(o).door,LOGS=["logwall","logdoor","logflap"].flatMap(k=>[0,1,2,3,4].map(w=>[k+(w||""),k,w/HEWN]));
 // how much of the wind a piece keeps out where it stands: sticks and round logs have gaps between them, and working the logs closes them
-const tight=o=>isHut(o)?HUT.tight:isTent(o)?TENT.tight:isLaid(o)?1:isLog(o)?.9+.1*(o.w||0)/HEWN:.9;
+const tight=o=>isHut(o)?HUT.tight:isTent(o)?TENT.tight:isLaid(o)||kind(o).need.earth?1:isLog(o)?.9+.1*(o.w||0)/HEWN:.9;
 // what holds the wall up over a stone doorway
 export const LINTEL=['','log','slab'];
 const isRock=k=>k==='stone'||k==='stonedoor';
@@ -175,6 +177,7 @@ export function shapes({rod,paint,fuse,lump}){const W='#7a5a3c',D='#5f4631',L='#
         O.push(bar(2.24,.035,0,.47,.42,D));for(let i=0;i<m;i+=2)O.push(tie(-1+i*2/(m-1),.47,.44,.075));return fuse(O)},
       // unit height: stretched to fit
       ladder:()=>{const O=[rod(1,.075,D).translate(0,.5,0)];for(let i=0;i<9;i++)O.push(paint(new T.BoxGeometry(.17,.012,.1).translate(0,.08+i*.105,.05),'#c9a878'));return fuse(O)},
+      earth:()=>{const g=new T.BoxGeometry(2.2,H+.5,1,10,12,2),p=g.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i)+(H-.5)/2,z=p.getZ(i),w=.66-.16*max(0,y)/H,q=abs(x)>1.09?0:1,b=.03*sin(y*9+x*q*3)+q*.035*sin(x*7+y*13);p.setY(i,y+(y>H-.05?q*.04*sin(x*5)-.05*abs(z)*2:0));p.setZ(i,z*(w+b))}g.computeVertexNormals();return fuse([paint(g,'#6b543a',.14)])},
       leg:()=>rod(1,.075,D).translate(0,.5,0),stone:()=>dry(1),stone2:()=>dry(2),stone3:()=>dry(3),stonedoor:()=>jambs(1),stonedoor2:()=>jambs(2),stonedoor31:()=>jambs(3,1),stonedoor32:()=>jambs(3,2)}};
   // Big stones at the foot, smaller ones higher up, each over the join below. It starts half a metre down, so a slope doesn't show under it
   const GR=['#6b665f','#7a746a','#5c5852','#807868'];
