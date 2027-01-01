@@ -12,10 +12,10 @@ const lerp=(a,b,t)=>a+(b-a)*t,clamp=(v,a=0,b=1)=>min(b,max(a,v)),smooth=t=>{t=cl
 const HOLES=30;
 const tex=new T.DataTexture(new Uint16Array(SZ*SZ*4),SZ,SZ,T.RGBAFormat,T.HalfFloatType);tex.magFilter=tex.minFilter=T.LinearFilter;tex.needsUpdate=true;
 const U={cvT:{value:tex},cvB:{value:new T.Vector4(0,0,1,0)},cvY:{value:0},cvM:{value:new T.Matrix4},cvP:{value:Array.from({length:HOLES},()=>new T.Vector4(0,0,0,0))},cvN:{value:0}};
-// Holes that people have dug, nearest first, as [x, z, cos, sin of the way it lies, whether it is a trench]. The ground isn't drawn over them. A pit is square, a trench has round ends: see TRAP in traps.js. A trench's cos and sin are sent doubled, which tells the two apart without another list, as old phones have little room for them
-export const cutPits=L=>{const n=U.cvN.value=min(HOLES,L.length);for(let i=0;i<n;i++){const q=L[i],k=q[4]?2:1;U.cvP.value[i].set(q[0],q[1],q[2]*k,q[3]*k)}};
+// Holes that people have dug, nearest first, as [x, z, cos, sin of the way it lies, 2 for a trench and half the width in metres for a pit]. The ground isn't drawn over them. A pit is square, a trench has round ends: see TRAP in traps.js. The cos and sin are sent times that number, which tells them apart without another list, as old phones have little room for them
+export const cutPits=L=>{const n=U.cvN.value=min(HOLES,L.length);for(let i=0;i<n;i++){const q=L[i],k=q[4];U.cvP.value[i].set(q[0],q[1],q[2]*k,q[3]*k)}};
 export const CUTGL=`uniform sampler2D cvT;uniform vec4 cvB;uniform float cvY;uniform vec4 cvP[${HOLES}];uniform int cvN;
-bool pitCut(vec2 p){for(int i=0;i<${HOLES};i++){if(i>=cvN)break;vec4 b=cvP[i];vec2 q=p-b.xy;bool t=dot(b.zw,b.zw)>2.;if(t)b.zw*=.5;q=abs(vec2(q.x*b.z-q.y*b.w,q.x*b.w+q.y*b.z));if(t?length(vec2(q.x,max(0.,q.y-${(TRAP.trench.len*M).toFixed(5)})))<${(TRAP.trench.half*M).toFixed(5)}:max(q.x,q.y)<${M.toFixed(5)})return true;}return false;}
+bool pitCut(vec2 p){for(int i=0;i<${HOLES};i++){if(i>=cvN)break;vec4 b=cvP[i];vec2 q=p-b.xy;float n=dot(b.zw,b.zw);bool t=n>3.;if(t)b.zw*=.5;q=abs(vec2(q.x*b.z-q.y*b.w,q.x*b.w+q.y*b.z));if(t?length(vec2(q.x,max(0.,q.y-${(TRAP.trench.len*M).toFixed(5)})))<${(TRAP.trench.half*M).toFixed(5)}:max(q.x,q.y)<n*${M.toFixed(5)})return true;}return false;}
 vec4 cvAt(vec2 p){if(cvB.w<.5)return vec4(0.,-1.,0.,0.);vec2 q=(p-cvB.xy)/cvB.z;if(max(abs(q.x),abs(q.y))>.98)return vec4(0.,-1.,0.,0.);vec4 c=texture2D(cvT,q*.5+.5);c.x+=cvY;return c;}
 bool cvCut(vec2 p,float h){if(pitCut(p))return true;vec4 c=cvAt(p);return c.y>.035&&h>c.x+.0006&&h<c.x+c.z*sqrt(c.y)-.0012;}`;
 export const cutUniforms=s=>Object.assign(s.uniforms,{cvT:U.cvT,cvB:U.cvB,cvY:U.cvY,cvP:U.cvP,cvN:U.cvN});

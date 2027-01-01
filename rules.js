@@ -198,6 +198,7 @@ export const MAKE=[
   {k:'deadfall0',n:'Log deadfall',do:'Prop the log up on sticks',w:'log',skill:{trap:1},need:{log:1,stick:3},have:{knife:1},t:9,how:'whittle',put:1,say:'A log held up by three notched sticks.'},
   {k:'deadfall1',n:'Stone deadfall',do:'Prop the flat stone up on sticks',w:'slab',skill:{trap:1},need:{slab:1,stick:3},have:{knife:1},t:9,how:'whittle',put:1,say:'A flat stone held up by three notched sticks.'},
   {k:'pit',n:'Pit',do:'Dig a hole',w:'stick',need:{},have:{stick:1},t:1,how:'dig',put:1,say:'A stick, a lot of earth, and a long time.'},
+  {k:'pitstore',n:'Storage pit',do:'Dig a big storage pit',w:'stick',need:{},have:{stick:1},skill:{keep:2},t:1,how:'dig',put:1,say:'Wide and deep, to keep all your food and everything else in. It takes a lot of digging.'},
   {k:'trench',n:'Trench',do:'Dig a trench',w:'stick',need:{},have:{stick:1},t:1,how:'dig',put:1,say:'Narrow, and as long as you care to make it.'},
   // paints. art: how good an artist you must be. fire: only beside a lit fire
   {k:'green',n:'Leaf green',art:1,need:{fibre:3},have:{stone:1},t:4,how:'knap',say:'Leaves, pounded to a wet mush.'},
@@ -264,7 +265,7 @@ export const SKILLS={
   strong:{n:'Strength',A:50,learn:{5:'Your arms don’t shake the way they did.',20:'You lift things without thinking about it now.'}},
   fit:{n:'Fitness',A:50,learn:{5:'You get your breath back sooner than you did.',20:'You could keep this pace up all day.'}},
   mend:{n:'Healer',A:12,learn:{1:'You keep looking from the sticks to your leg.',5:'Your knots hold.',6:'You know now where you would cut, if you had to.'}},
-  keep:{n:'Food keeping',A:0.86,learn:{4:'What you put by doesn’t all last, and you’ve started to see why. It might do better up off the ground, or dried in the sun.',11:'You cut your strips thinner now, and they dry sooner.'}},
+  keep:{n:'Food keeping',A:0.86,learn:{4:'What you put by doesn’t all last, and you’ve started to see why. It might do better up off the ground, or dried in the sun.',11:'You cut your strips thinner now, and they dry sooner. And you’ve noticed that what lies deepest keeps the longest. A really big pit would hold the lot.'}},
   trap:{n:'Trapper',A:0.86,learn:{4:'You’ve started to see how little it takes to hold a heavy thing up.',11:'Your loops hang where heads go.',19:'You look at a bit of ground and know what walks there.'}},
   music:{n:'Music',A:5.7,learn:{2:'Your hands have stopped arguing with each other.',6:'You can hear where the beat is going before it gets there.',12:'People’s feet move when you play.'}},
   dance:{n:'Dancing',A:5.7,learn:{2:'You’ve stopped watching your feet.',6:'You know what your body will do next, and so do the people round you.',12:'When you dance, it’s hard to look anywhere else.'}},
@@ -577,7 +578,7 @@ export const joinRacks=(a,b)=>{const n=a.food.length+b.food.length;if((a.n||1)+(
 // what high water does to one: over the rails it is carried off, and up to the meat that gets wet. up: metres of water over the foot of it
 export const swept=up=>up>STRIPS.top?2:up>STRIPS.meat?1:0;
 // and to a store: once it is over the top the food floats away, and before that what is in there is wet and goes off sooner. What isn't food stays. tops: how high a basket, a heaped stash and the stone over a hole keep it out, in metres. soaked: how much sooner
-export const STOREWET={tops:[.35,.6,.45],soaked:3},flooded=(q,up)=>up>STOREWET.tops[q.g||0]?2:up>0?1:0;
+export const STOREWET={tops:[.35,.6,.45,.45],soaked:3},flooded=(q,up)=>up>STOREWET.tops[q.g||0]?2:up>0?1:0;
 // what he says of it when he comes back to where it happened
 export const waterTook=L=>'High water has been here. It took '+(L.length>1?L.slice(0,-1).join(', ')+' and ':'')+L.at(-1)+'.';
 // one moment of a frame of meat. o.d: how dry, 0 to 1. sun, rain, damp and fire: 0 to 1
@@ -657,9 +658,9 @@ export const foodName=p=>isGuts(p)?'Guts':isNut(p)?'Roasted '+THINGS[p.from].n:i
 // What each kind eats is in humans.js. Seeds and shoots are found by eye from close by. Meat is found by smell, further off the older it is and the better the nose.
 // The distances are guesses, in metres. Living scavengers find a carcass from far further, but the smell of a piece this size soon thins out
 export const GREENS=[...Object.keys(SEEDS),'soakseed','shoot','fibre','cup','badcup'];
-// a stash. It is a basket with a g: 1 is a frame of sticks, 2 a hole in the ground under a big stone. holds: how many things, and food: how many pieces of food besides. dig: what it takes to make the one into the other, out of your bag or the stash itself. The numbers are guesses
+// a stash. It is a basket with a g: 1 is a frame of sticks, 2 a hole in the ground under a big stone, 3 a storage pit, big enough to get down into (Vin). holds: how many things, and food: how many pieces of food besides. dig: what it takes to make the one into the other, out of your bag or the stash itself. The numbers are guesses
 // toHand: what stays on you when you put everything in
-export const STASH={holds:[0,400,1500],food:[0,60,150],dig:{stone:10,stick:2},secs:24,toHand:['copperspear','copperblade','copperhead','knife','axe','spear','hardspear','heartspear','bonespear','tuskspear','bigspear','leister','harpoon','rod','line','lure','net','castnet','gillnet','noose','javelin','thrower','torch','embers','bowl','rope','firesticks','bowdrill','made','mask','drum','paddle','needle','cape','cloak','coat','shirt','plated','leggings','shoes','hood','toothband','skullhat','clawneck','beadneck']};
+export const STASH={holds:[0,400,1500,4000],food:[0,60,150,400],/* how fast food goes off in each, next to lying in the open. Deep under a roof it stays cool. shut: a storage pit with its logs on */rots:[.65,.65,.65,.55],shut:.3,dig:{stone:10,stick:2},secs:24,toHand:['copperspear','copperblade','copperhead','knife','axe','spear','hardspear','heartspear','bonespear','tuskspear','bigspear','leister','harpoon','rod','line','lure','net','castnet','gillnet','noose','javelin','thrower','torch','embers','bowl','rope','firesticks','bowdrill','made','mask','drum','paddle','needle','cape','cloak','coat','shirt','plated','leggings','shoes','hood','toothband','skullhat','clawneck','beadneck']};
 // how many of a thing are enough, on him and in the stash, so that he makes no more: two paddles (Vin), and one of whatever else you have one of
 export const plenty=k=>k==='paddle'?2:THINGS[k]?.cap===1?1:Infinity;
 // takes a camp's things of one kind down to so many, and gives back what each was made of: in the stash it lay in, or in the first there is, or on him. Those on him are kept first. Returns how many went
@@ -818,7 +819,7 @@ export const drawnBy=(t,hunger,d,fuel,alive)=>!t||d>=1||hunger<DRAWN.hunger?0:DR
 // The build menu (Vin): everything you could make or put up this minute, as pictures, always in the same place in the round menu. What belongs at a camp comes first, then gear, then odds and ends. names: a word or two under each picture
 // What furnishes a home has a page of its own in the build menu, or it would crowd out the rest
 export const FURNISH='Furniture',ROOM={beds:['bed','logbed','bonebed','hammock'],items:['seat','bench','chair','bonechair','table','bonetable','stonetable','lamp','mat','rug','bigrug','shelf','rattle']};
-export const BUILD='Build or make',BUILDS={order:['plan','move','walls','tent','hut','fire','heap',...ROOM.beds,'basket','sled','raft','coracle','float','stash',...ROOM.items,'stonepile','logpile','strips','rack0','rack1','snare','snare1','deadfall0','deadfall1','deadfall2','pit','trench'],last:['split','fibre','stick','twigs','kindling','tinder','cord','gorge'],names:{plan:'Mark out a hut',move:'Move things',walls:'Walls and floors',heap:'Small fire',rack0:'Dry a hide',rack1:'Dry a thick hide',strips:'Curing rack',coat:'Thick hides',plated:'Hides with plates',spear:'Sharp spear',javelin:'Flint spear'}};
+export const BUILD='Build or make',BUILDS={order:['plan','move','walls','tent','hut','fire','heap',...ROOM.beds,'basket','sled','raft','coracle','float','stash','pitstore',...ROOM.items,'stonepile','logpile','strips','rack0','rack1','snare','snare1','deadfall0','deadfall1','deadfall2','pit','trench'],last:['split','fibre','stick','twigs','kindling','tinder','cord','gorge'],names:{plan:'Mark out a hut',move:'Move things',walls:'Walls and floors',heap:'Small fire',rack0:'Dry a hide',rack1:'Dry a thick hide',strips:'Curing rack',coat:'Thick hides',plated:'Hides with plates',spear:'Sharp spear',javelin:'Flint spear'}};
 export const builds=L=>{const at=k=>{const i=BUILDS.order.indexOf(k),j=BUILDS.last.indexOf(k);return i>=0?i:j>=0?200+j:100};return[...L].sort((a,b)=>at(a.k)-at(b.k)).map(r=>({...r,n:BUILDS.names[r.k]||r.n}))};
 export const FOLDS=[[BUILD,o=>o.idea||o.mk],['Add to the fire',o=>/^(Put|Add) .* (on the (fire|embers)|to the cold pile)$/.test(o.n)],['Take some fire',o=>/^(Light (a stick|the (bark|fibre))$|Lay the .* in the embers|Wrap some embers|Char a )/.test(o.n)],['Put something on show',o=>/^Set out /.test(o.n)],['Dance or make music',o=>/^(Dance|Sing$|Knock out|Play the flute$)/.test(o.n)],['Paint yourself',o=>/^Paint yourself /.test(o.n)]];
 // what is said of one of them inside the list, where the heading has said the rest
