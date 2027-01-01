@@ -2,7 +2,7 @@
 // camp.js calls boating() once with what it needs to know about the world. life.js hands over the walking while ME.boat is set: sail() moves the boat and you with it.
 // What rests on something real: hide over a woven frame (coracles, bull boats) is light enough to carry on your back, spins at every stroke and has to be greased or it lets water in. Bundles of stems float because of the air in them, and soak it up, so they sit lower by the hour.
 // Dugouts were burnt and scraped hollow, and are fast and straight but roll. A raft can't be tipped over, and is slow and heavy. The oldest boat ever found is a dugout. All the numbers are guesses. Nobody was there in the Triassic to build any of them.
-import {knack,takeOff,TREE,barKg,DRAG,tugOf,laden} from './rules.js?v=1875300000';
+import {knack,takeOff,TREE,barKg,DRAG,tugOf,laden} from './rules.js?v=1876300000';
 const {sin,cos,PI,hypot,min,max,abs,random,atan2,floor,round}=Math,U=22,M=1/U,clamp=(v,a=0,b=1)=>min(b,max(a,v)),lerp=(a,b,t)=>a+(b-a)*t,wrap=a=>atan2(sin(a),cos(a));
 // long, wide, floor: metres, floor being how high you sit or stand above its lowest point. draft: how deep it lies. speed: metres a second with a paddle, for a beginner. hands: how much of that without one. turn: radians a second. quick: how soon it answers
 // spin: how much each stroke swings it round. sway: how much waves, a sharp turn and a sudden movement tip it. At 1 it goes over. wind: how far the wind carries it. seats. pace: how fast you walk with it. back: you carry it on your back
@@ -61,8 +61,8 @@ export function boating(G){
       else{const s=hypot(p.vx||0,p.vz||0),h=atan2(-(p.vx||0),-(p.vz||0));if(s>.012&&abs(wrap(h-o.a))<1.9)a=h;x+=sin(m.rotation.y)*aft(K)*-M;z+=cos(m.rotation.y)*aft(K)*-M}
       const k=dt?min(1,dt*8):1;if(hypot(x-m.position.x,z-m.position.z)<.3){x=lerp(m.position.x,x,k);z=lerp(m.position.z,z,k);a=m.rotation.y+wrap(a-m.rotation.y)*min(1,dt*3)}}
     else if(haul===o&&K.back&&me)return carried(m,K,me.x,me.y,me.z,me.yaw);
-    const wet=deep(x,z)>deepOf(o)&&o.g>=1,ice=G.iced(x,z),[by,bp,br]=wet&&!ice?bob(o):[0,0,0],y=ice?wl(x,z):wet?wl(x,z)-(o.u?K.floor*.55:deepOf(o))*M+by*M:ht(x,z)+(o.u?0:.01*M);
-    m.position.set(x,y+(o.u?K.floor*1.1*M:0),z);m.rotation.set(wet?bp*.6:slant(o,K),a,br+(o.u?PI:mine(o)&&me?.boat===o?roll():0))}
+    const wet=deep(x,z)>deepOf(o)&&o.g>=1,ice=G.iced(x,z),deck=K.land?G.deck?.(x,z):undefined,[by,bp,br]=wet&&!ice?bob(o):[0,0,0],y=ice?wl(x,z):wet?wl(x,z)-(o.u?K.floor*.55:deepOf(o))*M+by*M:(deck??ht(x,z))+(o.u?0:.01*M);
+    m.position.set(x,y+(o.u?K.floor*1.1*M:0),z);m.rotation.set(wet?bp*.6:deck!==undefined?0:slant(o,K),a,br+(o.u?PI:mine(o)&&me?.boat===o?roll():0))}
   function carried(m,K,x,y,z,yaw){m.position.set(x+sin(yaw)*.32*M,y+.95*M,z+cos(yaw)*.32*M);m.rotation.set(-PI/2+.15,yaw,0)}
   const roll=()=>tip*.42*(sin(clock*2.1)>-.2?1:.6)*(w<0?-1:1);
   // you sit towards the back of a long one, so that you see it in front of you
