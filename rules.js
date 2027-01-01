@@ -2,8 +2,8 @@
 // Nothing in here draws anything, so it can be run and changed on its own. Distances are in the game's units (1 unit = 22 m), times in seconds.
 // A day in this world is about 288 seconds.
 
-import {SEEDS,isNut,kernelOf} from './grove.js?v=1895300000';
-import {SMOKE} from './winter.js?v=1895300000';
+import {SEEDS,isNut,kernelOf} from './grove.js?v=1896300000';
+import {SMOKE} from './winter.js?v=1896300000';
 /* ---------------- things ---------------- */
 // cap: 1 is a tool or something to wear, and one is all he makes. How much you can carry goes by weight alone (room_). reach in metres. power: hit points a good hit takes off (a person has 100). point: the toughest hide it gets through (see toughness.js)
 export const THINGS={
