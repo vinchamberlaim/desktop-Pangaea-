@@ -2,8 +2,8 @@
 // Nothing in here draws anything, so it can be run and changed on its own. Distances are in the game's units (1 unit = 22 m), times in seconds.
 // A day in this world is about 288 seconds.
 
-import {SEEDS,isNut,kernelOf} from './grove.js?v=1898300000';
-import {SMOKE} from './winter.js?v=1898300000';
+import {SEEDS,isNut,kernelOf} from './grove.js?v=1899300000';
+import {SMOKE} from './winter.js?v=1899300000';
 /* ---------------- things ---------------- */
 // cap: 1 is a tool or something to wear, and one is all he makes. How much you can carry goes by weight alone (room_). reach in metres. power: hit points a good hit takes off (a person has 100). point: the toughest hide it gets through (see toughness.js)
 export const THINGS={
@@ -727,6 +727,18 @@ export const HARDEN=[6,13];
    strange: something new and upright is not on any hunter's menu yet. For so many seconds none sets out after somebody new, then they do so more and more, from a share of the usual to all of it. Living hunters are wary of what they have never seen; how long for is a guess
    gap: seconds after one gives up on you before another starts, and before the same one does. again: seconds a plant eater leaves you be once it has knocked you away. warned: seconds you have to back off in
    water: everybody starts with water they can drink this near, in map units (22 metres each), if there is any to be had, and looking at it */
+/* ---------------- fight, or get away ----------------
+   Vin's rule: not everything needs to be dangerous, and what is hunted should mostly run. An animal that can leave, leaves: being hurt worse is a bad bargain for anything that has to live on afterwards.
+   There is no list of fighters. It comes from how each kind takes to a person (humans.js), what it weighs, and how it is placed:
+   angry(): the chance that one you have hurt turns on you. mood: how often its kind warns or attacks, 0 to 1. kg: its weight. heavy: one of this weight or more thinks nothing of a person, and lighter ones think twice. far: a blow from further off than this, in metres, has nobody beside it to turn on, so it runs from it.
+            young: added for young beside it, or in the mating season. stuck: added for one with no way out. spent: what is left of the chance in one that is nearly done for
+   bluff: most charges by living plant eaters that want to be left alone stop short. hungry: below this a hunter isn't hunting, as a fed lion lies among its prey. peckish: how hungry a small one has to be to join the others in mobbing you (mob.js).
+   doubt(): a hunter that has crept up weighs you once before it commits, and mostly knows nothing about you. Its chance of thinking better of it: base, with its weight against yours, and more if you have turned to face it, hold a weapon or fire, or have company. Less if you run or are hurt, and less the hungrier it is.
+            People who live among lions, tigers and bears are told to face them and not to run, for this reason. The numbers are all guesses */
+export const TEMPER={heavy:400,far:5,thrown:.35,young:.35,stuck:.3,spent:.3,bluff:.65,hungry:.3,peckish:.55,base:.15,light:.25,faced:.28,armed:.15,fire:.3,mates:.15,ran:.3,hurt:.2,starved:.35};
+export const angry=({mood,kg,d=0,touchy=0,stuck=0,left=1})=>{const T=TEMPER,k=Math.min(1,Math.sqrt(Math.max(0,kg)/T.heavy));return mood<=0&&!stuck?0:Math.min(.9,Math.max(0,(mood*k*(d>T.far&&!stuck?T.thrown:1)+(mood>0?T.young*touchy*k:0)+(stuck?T.stuck*k:0))*(left<.45&&!stuck?T.spent:1)))};
+export const wants=hunger=>Math.max(0,Math.min(1,(hunger-TEMPER.hungry)/(1-TEMPER.hungry)));
+export const doubt=({kg,hunger=.6,faced=0,armed=0,fire=0,mates=0,ran=0,hp=1})=>{const T=TEMPER;return Math.min(.85,Math.max(.03,T.base+T.light*(1-Math.min(1,kg/T.heavy))+T.faced*faced+T.armed*armed+T.fire*fire+T.mates*Math.min(2,mates)-T.ran*ran-T.hurt*(1-hp)-T.starved*Math.max(0,hunger-.6)))};
 export const RESPITE={few:{land:.11,shore:.08},some:{land:.35,shore:.3},apart:1,counts:[4,15],strange:{none:90,from:.15,all:3*DAY},gap:[45,90],same:[120,220],again:90,warned:4,water:.5};
 export const daring=alive=>{const s=RESPITE.strange;return alive<s.none?0:s.from+(1-s.from)*Math.min(1,(alive-s.none)/(s.all-s.none))};
 export const LIVES={camp:10,people:6,hunter:1.6,table:4,found:.7,out:[12,24],home:[1.8,5],
