@@ -39,8 +39,8 @@ export const FISHING={
   bait:{bug:1,meat:4},
   // left in the water. holds: how many. near: metres from it, or from its way in, at which a fish that is only passing may go in, and odds: how likely that is each second. Bait brings them from further off: see bite.js
   trap:{near:1,odds:.04,holds:4,size:[.05,.5]},setline:{holds:1,size:[.2,1],odds:.75},wall:{stones:12,odds:.6,from:16,holds:3,size:[.05,.7],up:.24}, // from: metres out from which fish come in over the sand with the tide. up: how high on the beach it can be, as a part of the year's highest tide, for the sea to go over it on most days
-  // a pool dug into the bank with a narrow way in, and stakes across the water. Stakes also steer more of the fish that pass into a basket or a pool close by. steer: how many times as many, near: metres
-  pool:{near:1.3,odds:.05,holds:4,size:[.05,.8],up:.36},weir:{sticks:10,near:2.4,odds:.05,holds:3,size:[.1,.8],steer:2.2,near:5},
+  // a pool dug into the bank with a narrow way in, and stakes across the water. Stakes also steer more of the fish that pass into a basket or a pool close by. steer: how many times as many, guides: metres
+  pool:{near:1.3,odds:.05,holds:4,size:[.05,.8],up:.36},weir:{sticks:10,near:2.4,odds:.05,holds:3,size:[.1,.8],steer:2.2,guides:5},
   rob:.035, // how often something hungry comes for what is in one, each time it's asked
   most:60};
 export const SPEARS=['spear','hardspear','bonespear','tuskspear','leister','bigspear','harpoon','heartspear'],isSpear=k=>SPEARS.includes(k);
@@ -50,7 +50,7 @@ export const cuts=L=>L<.45?1:L<.8?2:L<1.2?3:5;
 export const cutsOf=id=>cuts(ROW[id]?.[2]??.3);
 // what you've got on the end, from which step each part is at. w: how much of the hook's life is gone
 export const rig=(kind,g={})=>{const K=FISHING.tackle,B=FISHING[kind],at=(p,q)=>K[p][q][clamp(g[p]||0,0,K[p][q].length-1)],b=FISHING.blunt,rod=kind==='rod';
-  return{cast:B.cast+at('weight','cast')+(rod?at('rod','cast'):0),sinks:at('weight','sinks'),window:B.window+at('float','window'),land:B.land+at('hook','land')+(rod?at('rod','land'):0)-b.offT*clamp(((g.w||0)-b.from)/(1-b.from)),size:[B.size[0],B.size[1]+at('hook','big')+at('cord','big')],snap:at('cord','snap'),lose:at('hook','snap')}};
+  return{cast:B.cast+at('weight','cast')+(rod?at('rod','cast'):0),sinks:at('weight','sinks'),window:B.window+at('float','window'),land:B.land+at('hook','land')+(rod?at('rod','land'):0)-b.off*clamp(((g.w||0)-b.from)/(1-b.from)),size:[B.size[0],B.size[1]+at('hook','big')+at('cord','big')],snap:at('cord','snap'),lose:at('hook','snap')}};
 export const wear=(hook,L)=>(1+FISHING.blunt.big*max(0,L-.4))/FISHING.tackle.hook.life[max(0,hook)];
 // whether a step on MAKE is the next one for you. A hook that has gone, or nearly, can be any he has learnt to make
 export function fits(r,g,have){if(!r.for.some(have))return false;const now=g[r.up]??0,top=g.best?.[r.up]??0;if(r.up!=='hook')return r.to===now+1;return r.to<=max(top,now)+1&&(r.to>now||r.to===now&&(g.w||0)>=FISHING.blunt.tired)}
@@ -176,7 +176,7 @@ export function fishing(G){
   /* ---------------- things left in the water ----------------
      D.traps: k 0 a basket, 1 a line tied to a stone, 2 a curve of stones on the beach, 3 a spear you threw, 4 a pool in the bank, 5 stakes, 6 a standing net, 7 a brush pile, 8 a length of fence. n: bait left. h: 1 once the tide has been over the stones. food: the fish in it, whole.
      A fish in a basket or behind a wall is alive, so it doesn't go off */
-  const STILL={holds:0,size:[0,0]},TR=()=>D().traps,sort=o=>[F.trap,F.setline,F.wall,F.trap,F.pool,F.weir,WAYS.gill,STILL,STILL][o.k],BE=o=>o.u?[0,0,F.better.wall,0,F.better.pool,F.better.weir][o.k]||0:0,room=o=>sort(o).holds+(o.k?BE(o).room||0:F.tackle.trap.room[o.u||0]),apt=o=>1/(o.k?BE(o).soon||1:F.tackle.trap.soon[o.u||0]),steered=o=>o.k!==5&&TR().some(q=>q.k===5&&hypot(q.x-o.x,q.z-o.z)<F.weir.near*M)?TR().some(q=>q.k===5&&q.u&&hypot(q.x-o.x,q.z-o.z)<F.weir.near*M)?F.better.weir.steer:F.weir.steer:WY.steers(o),mouth=o=>[o.x+sin(o.a)*1.4*M,o.z+cos(o.a)*1.4*M];
+  const STILL={holds:0,size:[0,0]},TR=()=>D().traps,sort=o=>[F.trap,F.setline,F.wall,F.trap,F.pool,F.weir,WAYS.gill,STILL,STILL][o.k],BE=o=>o.u?[0,0,F.better.wall,0,F.better.pool,F.better.weir][o.k]||0:0,room=o=>sort(o).holds+(o.k?BE(o).room||0:F.tackle.trap.room[o.u||0]),apt=o=>1/(o.k?BE(o).soon||1:F.tackle.trap.soon[o.u||0]),steered=o=>o.k!==5&&TR().some(q=>q.k===5&&hypot(q.x-o.x,q.z-o.z)<F.weir.guides*M)?TR().some(q=>q.k===5&&q.u&&hypot(q.x-o.x,q.z-o.z)<F.weir.guides*M)?F.better.weir.steer:F.weir.steer:WY.steers(o),mouth=o=>[o.x+sin(o.a)*1.4*M,o.z+cos(o.a)*1.4*M];
   // A spear you threw stands in the bed where the water is shallow. Where it is deeper the shaft lifts it and it floats, in the same place. It never comes to you (Vin): you go and get it
   const lies=new Map,A_=F.adrift,deepAt=(x,z)=>-hw(x,z)*U;
   function pose(o){const m=lies.get(o),{x,z}=o,g=ht(x,z);if(deepAt(x,z)>A_.deep){m.position.set(x,max(g+.05*M,wl(x,z)+.02*M+.03*M*sin(D().t*2+x*90)),z);m.rotation.set(PI/2-.12,(o.a||0)+.15*sin(D().t*.7),0,'YXZ')}else{m.position.set(x,g+.6*M,z);m.rotation.set(.35,o.a||0,.2)}}
