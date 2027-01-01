@@ -108,8 +108,8 @@ let small=0;export function foley(type,m,vol,get,x={}){const tune=TUNES[type];if
   case'step':hiss(g,{dur:.17,f:[800,330],q:.45,vol:.6});break;
   case'snow':for(let i=0;i<3;i++)e=hiss(g,{at:i*.035,dur:.07,f:[rnd(1500,2600),900],q:1.6,vol:.7});if(m>3)thump(60,.2,.6);break;
   case'splash':e=.42;hiss(g,{dur:.4,f:[1000,380],q:.6,vol:.9});hiss(g,{at:.12,dur:.28,f:[1700,900],q:.8,vol:.3});break;
-  // one arm stroke of somebody swimming: water pushed aside, swelling and dying away, and a few drips and bubbles after it
-  case'stroke':{const k=rnd(.9,1.1);hiss(g,{dur:.75,f:[330*k,620*k],q:.7,vol:.5});hiss(g,{at:.22,dur:.8,f:[700*k,380*k],q:.6,vol:.42});const t0=ac.currentTime+.5;for(let i=0,n=2+(Math.random()*3|0);i<n;i++){const t=t0+rnd(0,.55),f=rnd(380,760),d=rnd(.05,.09),o=ac.createOscillator(),q=ac.createGain();o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(f*1.5,t+d);q.gain.setValueAtTime(0,t);q.gain.linearRampToValueAtTime(rnd(.03,.07),t+.012);q.gain.exponentialRampToValueAtTime(.0008,t+d);o.connect(q).connect(g);o.start(t);o.stop(t+d+.02)}e=1.2;break}
+  // one arm stroke of somebody swimming: one slow wash of water that swells and dies away. Nothing in it starts sharply, and there is only one rise, or stroke after stroke turns into a knocking
+  case'stroke':{const t=ac.currentTime+.01,d=rnd(1.3,2),p=rnd(.4,.55),n=33,c=new Float32Array(n),v=rnd(.3,.5),s=nz(t,d+.05),b=ac.createBiquadFilter(),q=ac.createGain(),f=rnd(480,680);for(let i=0;i<n;i++)c[i]=v*Math.sin(Math.PI*Math.pow(i/(n-1),Math.log(.5)/Math.log(p)))**2;b.type='bandpass';b.Q.value=.5;b.frequency.setValueAtTime(f,t);b.frequency.linearRampToValueAtTime(f*rnd(1.1,1.4),t+d*p);b.frequency.linearRampToValueAtTime(f*.8,t+d);q.gain.setValueAtTime(0,0);q.gain.setValueCurveAtTime(c,t,d);s.connect(b).connect(q).connect(g);e=d;break}
   case'munch':for(let i=0;i<3;i++)e=hiss(g,{at:i*rnd(.34,.46),dur:.2,f:[rnd(1500,2700)-900*big,800],q:1.8,vol:1});break;
   case'tear':e=hiss(g,{dur:.32,f:[700,2100],q:1.5,vol:1.2});hiss(g,{at:.34,dur:.12,f:[1700,500],q:2,vol:1});break;
   case'lap':for(let i=0;i<4;i++)e=hiss(g,{at:i*.19,dur:.07,f:[900,1900],q:3,vol:1});break;
