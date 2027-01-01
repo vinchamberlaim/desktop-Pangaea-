@@ -8,6 +8,7 @@
 // How sure is this? Hundreds of Coelophysis were buried together at Ghost Ranch, but that may only mean they gathered at water or died in one flood. Nobody has shown that any
 // dinosaur of the time hunted as a pack. Living crocodiles, Komodo dragons and many birds do mob a kill together without any plan, so that is what this copies: a loose crowd, not wolves.
 // That they had grasping hands with sharp claws, and rows of blade-like teeth, is in the bones. Every number is a guess.
+import {TEMPER} from './rules.js?v=1896300000';
 const {sin,cos,PI,hypot,min,max,abs,random,atan2}=Math,U=22,M=1/U,clamp=(v,a=0,b=1)=>min(b,max(a,v)),rnd=(a,b)=>a+random()*(b-a),wrap=a=>atan2(sin(a),cos(a));
 // pack: how strongly a kind is drawn on by company (humans.js) to do this at all. kg: the heaviest that does it. least, most: how many it takes, and how many come. call: how far the first one's call brings others, in metres
 // new: seconds a new character is left alone. hold: how many can hang on at once, standing and on the ground. leap: from how far it jumps, in metres, and how long it's in the air
@@ -20,7 +21,7 @@ const grit=b=>.36+.34*((b.seed*7.31)%1);
 export function mob(G){
   const gang=new Set;let t=0,fear=0,downT=0,down=0,upT=0,lastLeap=0,jolt=0,joltA=0,yaw0=null,bitten=0,met=0;
   const me=()=>G.me(),kg=b=>G.kg(b)*max(.2,(b.grow||1)**3),fits=b=>{const H=G.HUMANS[b.id];return!!H&&H.pack>=MOB.pack&&b.dom==='land'&&G.kg(b)<=MOB.kg};
-  const free=b=>!b.dead&&!b.bad&&!b.mine&&!b.prey_&&!b.chaser&&!b.fall&&!b.child&&(b.grow||1)>.7&&b.pose!=='sleep'&&G.now()>=(b.full||0)&&!((b.tame||0)>.5);
+  const free=b=>!b.dead&&!b.bad&&!b.mine&&!b.prey_&&!b.chaser&&!b.fall&&!b.child&&(b.grow||1)>.7&&b.pose!=='sleep'&&G.now()>=(b.full||0)&&!((b.tame||0)>.5)&&b.hunger>TEMPER.peckish; // one that has eaten has no reason to risk it, whatever the others are doing
   const on=()=>{let n=0;for(const b of gang)if(b.mob.on)n++;return n},busy_=()=>{let n=0;for(const b of gang)if(b.mob.on||b.mob.fly)n++;return n};
   function add(b){if(!G.take(b))return false;const e=me();b.mob={nerve:0,ang:atan2(b.z-e.z,b.x-e.x),way:random()<.5?1:-1,t:0,low:0,wait:0};b.mine={t:0,lost:0,on:1,mob:1};b.met={w:'go',t:0,off:0,nx:0};b.trail=null;b.with=null;b.lk=0;b.q=[];gang.add(b);return true}
   // b has made up its mind to go for you. True if there are enough of them for it to be done this way

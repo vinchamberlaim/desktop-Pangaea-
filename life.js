@@ -1386,7 +1386,7 @@ const wary=(b,H)=>H.at*M1*(ME.v>.08?1.35:ME.v<.01?.6:1)*(b.pose==='sleep'?.25:1)
 const pick1=(L,f)=>{let g=L[0],m=1e9;for(const o of L){const v=f(o);if(v<m){m=v;g=o}}return g};
 function decide(b,H){let[run,stay,warn,go]=STALK?STALK.odds(b,H.awake):H.awake;if(go&&b.P.diet==='meat'&&CAMP)go*=CAMP.bold();const calm=1-(b.tame||0),n=H.pack?min(4,kinNear(b,.6)):0;
   // company makes a pack animal bold, an empty stomach makes any hunter bold, and a youngster close by makes its elders touchy
-  if(go||n){go=(go+H.pack*n)*1.3*wants(b.hunger)*(WEB?WEB.bold(b):1);run*=max(.3,1-.2*n)}if(time<(b.full||0)||ME.t<15||time<(ME.peace||0))go=0;go*=daring(max(ME.t,CAMP?.data.alive||0));
+  if(go||n){go=(go+H.pack*n)*wants(b.hunger)*(WEB?WEB.bold(b):1);run*=max(.3,1-.2*n)}if(time<(b.full||0)||ME.t<15||time<(ME.peace||0))go=0;go*=daring(max(ME.t,CAMP?.data.alive||0));
   if(WEB){const k=WEB.touchy(b);run*=max(.4,1-.35*k);warn*=1+k}else if(b.grow>.8&&!H.pack&&warn&&nearL.some(o=>o.id===b.id&&o.grow<.7&&!o.dead&&hypot(o.x-b.x,o.z-b.z)<.35))warn*=1.7;if(b.grow<.7){run+=60;go*=.3;warn*=.3}
   run*=calm;warn*=calm;go*=calm;let r=random()*(run+stay+warn+go);return(r-=run)<0?'run':(r-=stay)<0?'stay':(r-=warn)<0?'warn':'go'}
 const RUNS={bolt:'Running from you',charge:'Keeping well away from you',stalk:'Slinking off, one eye on you',hunker:'Hurrying off to cover',swing:'Trundling off, plates rattling',slip:'Slipping away from you',ambush:'Sinking out of sight',shell:'Plodding away from you'};
