@@ -134,7 +134,7 @@ export function traps(K){const {G,data,T,wor,mat,M_=M}=K,P=TRAP.pit,look=new Wea
   function slay(b,o,txt){b.hpl=null;b.mine=b.trail=b.met=null;b.hush=0;b.trap=null;b.kill({id:'fall'});b.txt=txt;won(b,o)}
   function won(b,o){if(!mineToo(o))return;const D=data();D.killed[b.id]=(D.killed[b.id]||0)+1;K.practise('trap',3)}
   // light enough for the sapling to lift
-  const hangs=(o,b)=>!o.k&&!!o.g&&o.st===2&&kgOf(b)<=TRAP.spring.hangs,lift=b=>b.trap&&b.hung?TRAP.spring.high*M:0;
+  const hangs=(o,b)=>!o.k&&!!o.g&&o.st===2&&kgOf(b)<=TRAP.spring.hangs,lift=b=>b.hung&&(b.trap||b.hangs)?.st===2?TRAP.spring.high*M:0;
   const free=b=>{b.hung=0;b.with&&(b.with.with=null);b.with=null;if(b.chaser)b.chaser.prey_===b&&(b.chaser.prey_=null);b.chaser=null;if(b.prey_)b.prey_.chaser=null;b.prey_=b.mine=b.trail=b.met=null;b.trek&&(b.trek.on=0);b.lean=0;b.v=0;b.q=[]};
   function hold(b,o,left){free(b);b.trap=o;b.tug=3;o.st=2;o.kd=b.id;if(o.k===2)o.l=o.f=0;[b.x,b.z]=o.k>=2?within(o,b.x,b.z,.45):[o.x+rnd(-.35,.35)*M,o.z+rnd(-.35,.35)*M];o.left=left??rnd(...(o.k>=2?kd(o).secs:o.g?TRAP.spring.secs:TRAP.snare.secs));own(o).lost=0;changed(o)}
   const within=(o,x,z,m)=>{const[u,v]=lit(o,x,z),c=cos(o.a||0),s=sin(o.a||0),l=o.k===3?1.2:m,p=clamp(u,-(m=o.k===3?.1:m),m)*M,q=clamp(v,-l,l)*M;return[o.x+p*c+q*s,o.z-p*s+q*c]};
@@ -202,7 +202,7 @@ export function traps(K){const {G,data,T,wor,mat,M_=M}=K,P=TRAP.pit,look=new Wea
     if(o.s&&!q.me&&e.y<raw(o.x,o.z)-depth(o)+.25*M){q.me=1;K.staked(e)}}
   // the animal in it may have been killed, or gone to another phone, or not be there yet after a rest
   function keep(o,q,el){const b=G.beasts.find(b=>b.trap===o);if(b){if(b.dead||b.away||b.bad){b.trap=null;if(b.dead){o.st=o.k>=2?0:3;changed(o)}}else q.lost=0;return}
-    const n=held(o);if(n){q.lost=0;if(G.mine(n)){const l=o.left;hold(n,o,l)}return}if((q.lost+=el)<4||!G.tends(o.x,o.z))return;
+    const n=held(o);if(n){q.lost=0;if(G.mine(n)){const l=o.left;hold(n,o,l)}else{/* a friend's phone runs it, and it hangs here as well */n.hangs=o;n.hung=hangs(o,n)?1:0}return}if((q.lost+=el)<4||!G.tends(o.x,o.z))return;
     const f=G.beasts.filter(b=>b.id===o.kd&&can(b)&&!b.near).sort((a,b)=>hypot(a.x-o.x,a.z-o.z)-hypot(b.x-o.x,b.z-o.z))[0];if(f&&hypot(f.x-o.x,f.z-o.z)<1&&!shown(o))hold(f,o,o.left);else{o.st=o.k>=2?0:1;changed(o)}}
   const shown=o=>max(abs(o.x-G.OFF.x),abs(o.z-G.OFF.z))<1.85;
   // What happened while nobody was near. Only real animals that live close to it can be in it, and only if you are too far off to see one turn up there
