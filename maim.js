@@ -5,8 +5,8 @@
 // What is real: people did this very early. Somebody on Borneo had a lower leg taken off about 31,000 years ago and lived for years afterwards (Maloney and others, Nature 2022),
 // which took stone tools, a way to stop the bleeding, and somebody nursing them for a long time. Healed stumps are the ones we find. How many died of it nobody knows.
 // Guesses: every number, how these animals would take hold of a person, and that one can be shouted off what it has in its jaws. People have shouted big cats and bears off a friend.
-import {knack} from './rules.js?v=1900300000';
-import {nibbled} from './water.js?v=1900300000';
+import {knack} from './rules.js?v=1901300000';
+import {nibbled} from './water.js?v=1901300000';
 const {min,max,random,hypot,sin}=Math,DAY=288,U=22,M=1/U,clamp=(v,a=0,b=1)=>min(b,max(a,v));
 
 export const LIMB=['armL','armR','legL','legR'],WORD={armL:'left arm',armR:'right arm',legL:'left leg',legR:'right leg'};

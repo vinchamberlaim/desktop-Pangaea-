@@ -2,7 +2,7 @@
 // There is no roll of the dice for whether it comes in. The line can take so much and no more, a fish pulls as hard as its weight lets it, and it wears itself out pulling. Pull while it runs and a big one breaks the line. Let it run and the line goes out, until there is none left. Give it slack and the hook can fall out.
 // What follows by itself: a small one just comes in. A big one has to be let go when it runs and pulled when it rests. Better cord, a longer rod, a strong arm and walking along the bank all help, each in its own way.
 // What rests on something real: how hard a fish can pull goes up a little slower than its weight, and people have always tired big ones out before landing them. The numbers are guesses.
-import {BARB} from './barbs.js?v=1900300000';
+import {BARB} from './barbs.js?v=1901300000';
 const {sin,cos,PI,hypot,min,max,random,atan2}=Math,U=22,M=1/U,clamp=(v,a=0,b=1)=>min(b,max(a,v)),rnd=(a,b)=>a+random()*(b-a),lerp=(a,b,t)=>a+(b-a)*t;
 export const FIGHT={
   // pull: kilos that a fish of one kilo pulls with, going all out, and how that goes up with weight. heavy: kilos in a fish a metre long
