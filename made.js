@@ -2,8 +2,8 @@
 // They move by the same movements as the plain head in face.js, so nobody's phone has to be told which sort they are looking at. Hair, brows and beard are locks of their own, in whatever colour was picked.
 // It is used only close up. Further off, and for anybody who was never one of these, there is the plain head.
 const {sin,cos,abs,min,max,hypot,PI,sqrt,random}=Math,clamp=(v,a=0,b=1)=>min(b,max(a,v)),lerp=(a,b,t)=>a+(b-a)*t,smooth=t=>{t=clamp(t);return t*t*(3-2*t)},ss=(a,b,v)=>smooth((v-a)/(b-a)),gs=(v,s)=>Math.exp(-v*v/(s*s));
-import {mould,HAIRS,BEARDS,PIC} from './looks.js?v=1883300000';
-import {MOVES,MOODS} from './face.js?v=1883300000';
+import {mould,HAIRS,BEARDS,PIC} from './looks.js?v=1884300000';
+import {MOVES,MOODS} from './face.js?v=1884300000';
 // each person's measurements: relief, wide, brow and mouth in crowd.js. They are put here while one head is being built
 let RELIEF,WIDE,BROW,LIPS=.34;export const wear=m=>{RELIEF=m.relief;WIDE=m.wide;BROW=m.brow;LIPS=clamp((m.mouth||255)/1e4/.0745,.27,.4)};
 /* ---------------- the shape ---------------- */
