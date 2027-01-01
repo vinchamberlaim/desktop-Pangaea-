@@ -181,7 +181,7 @@ export function boating(G){
   // how the view tips, over and forward
   const lean=calm=>{const e=G.me(),o=e?.boat;if(!o||hop)return null;const[,p,r]=bob(o),k=calm?.25:1;return[(r*.8+(e.pass?0:roll()*.8))*k,p*.5*k]};
   return{keeps,sig,sane,clash,yours:mine,lean,options,step,world,sail,stop,show,stops,shore,place,trunk,hull,begin,most,loose,trunks,shorten,weighs,shock,board,out,capsize,rider,take,floats,gap,rough,seat,
-    of:n=>L_().find(o=>o.r===n&&!o.c&&rider(o)?.n===n)||null,get arms(){return hop?'':busy_},get beat(){return ph},get roll(){return G.me()?.boat?roll():0},get on(){return!!G.me()?.boat},get haul(){return haul},get tug(){return haul?tug:0},drag,spare,sleds,get tip(){return tip},get speed(){return v},pace:()=>!haul?1:kind(haul).land?kind(haul).pace:kind(haul).pace*(1+.5*knack(G.strong())),get towing(){return haul?kind(haul).land?'draw':kind(haul).back?'shoulder':'heave':''}}}
+    of:n=>L_().find(o=>o.r===n&&!o.c&&rider(o)?.n===n)||null,get arms(){return hop?'':busy_},get beat(){return ph},get roll(){return G.me()?.boat?roll():0},get on(){return!!G.me()?.boat},get haul(){return haul},get tug(){return haul?tug:0},drag,spare,sleds,drop,stow:(...a)=>G.stow(...a),get tip(){return tip},get speed(){return v},pace:()=>!haul?1:kind(haul).land?kind(haul).pace:kind(haul).pace*(1+.5*knack(G.strong())),get towing(){return haul?kind(haul).land?'draw':kind(haul).back?'shoulder':'heave':''}}}
 const WADE_=.055;
 
 // what each looks like, in metres. The bow points away from you, to -z, and the lowest point is at 0
