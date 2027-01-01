@@ -2,8 +2,8 @@
 // Nothing in here draws anything, so it can be run and changed on its own. Distances are in the game's units (1 unit = 22 m), times in seconds.
 // A day in this world is about 288 seconds.
 
-import {SEEDS,isNut,kernelOf} from './grove.js?v=1883300000';
-import {SMOKE} from './winter.js?v=1883300000';
+import {SEEDS,isNut,kernelOf} from './grove.js?v=1884300000';
+import {SMOKE} from './winter.js?v=1884300000';
 /* ---------------- things ---------------- */
 // cap: 1 is a tool or something to wear, and one is all he makes. How much you can carry goes by weight alone (room_). reach in metres. power: hit points a good hit takes off (a person has 100). point: the toughest hide it gets through (see toughness.js)
 export const THINGS={
@@ -97,6 +97,9 @@ export const MAKE=[
   // the cord wears out long before the wood does, but that is left out. tend: between the first idea about fire and the second
   {k:'bowdrill',n:'Bow drill',do:'Make a bow drill',tend:1.5,need:{stick:3,stone:1,sinew:2},have:{knife:1},t:16,how:'whittle',say:'A bent stick with a cord that spins the drill, and a stone to press it down with. Far quicker than your palms.'},
   {k:'bowdrill',n:'Bow drill',do:'Make a bow drill',without:'sinew',tend:1.5,need:{stick:3,stone:1,fibre:3},have:{knife:1},t:20,how:'whittle',say:'A bent stick with a cord that spins the drill, and a stone to press it down with. Far quicker than your palms.'},
+  // Inner bark: under the rough outside of a tree lies a layer of long fibres. The oldest string known, 41 to 52 thousand years old and Neanderthal, is twisted out of a conifer's (Abri du Maras, Hardy et al 2020). That the trees here have as much of it is a guess
+  // Half the weight of the strip is fibre, and it is slow work: ferns and low plants give it far quicker
+  {k:'fibre',n:'Fibre out of bark',do:'Strip fibre out of the bark',txt:'Stripping the inner bark',need:{bark:1},have:{},t:6,how:'whittle',say:'The stringy layer on the inside of the bark, pulled off in ribbons.'},
   {k:'tinder',n:'Tinder',tend:1,need:{fibre:4},have:{},t:7,dry:1,how:'whittle',say:'Dry fibre, teased out fine enough to catch from one tiny ember. Can’t be made in the rain.'},
   {k:'rope',n:'Rope',need:{fibre:8},have:{},t:12,how:'whittle',say:'Plant fibre, twisted and doubled back on itself until it holds your weight.'},
   {k:'bowl',n:'Bark bowl',need:{bark:2,fibre:1},have:{},t:9,how:'whittle',say:'Bark, folded up at the corners and tied. It holds water.'},
@@ -346,6 +349,8 @@ export const HEART={ring:{conifer:.06,snag:.06},long:2.1,kg:KILOS.core,lost:.4,s
 // what the next piece of a felled trunk o holds: n lengths of heartwood, everything else as split logs, and what is left of the trunk. null: too thin, too short, or not that kind of tree
 export function coreIn(o,kind){const w=HEART.ring[kind],c=w&&takeOff(o,HEART.long);if(!c)return null;const r=Math.max(0,thickAt(o,(o.u||0)+HEART.long/2)/2-w),n=Math.floor(heavy(o.k)*Math.PI*r*r*HEART.long*(1-HEART.lost)/HEART.kg);return n>0?{n,split:Math.floor((c.kg-n*HEART.kg)/KILOS.split),left:{n:c.n,u:c.u}}:null}
 // one go at stripping the branches: the kilos that come off, and what they are
+// a trunk's bark: a strip for every log that is still whole. What is cut up takes its bark with it. r: strips left on it
+export const barkOn=o=>o.k?0:Math.max(0,Math.min(o.r??o.n,o.n));
 export const limbing=(o,b=o.b)=>{const kg=Math.min(b,Math.max(.9,boughKg(o.h,o.k)/TREE.goes+.05));return{kg,secs:1.2+kg/8,stick:Math.max(1,Math.round(kg*.7/KILOS.stick)),twigs:Math.round(kg*.3/KILOS.twigs)}};
 // trees felled before their size counted held six logs at most: the same share of them is left
 export const resize=o=>{if(o.dn&&o.b===undefined){o.n=o.n>0?Math.max(1,Math.min(logsIn(o.h,o.k),Math.round(o.n/Math.max(1,Math.min(6,Math.round(o.h*22*.55)))*logsIn(o.h,o.k)))):0;o.b=0}return o};
@@ -725,7 +730,7 @@ export const drawnBy=(t,hunger,d,fuel,alive)=>!t||d>=1||hunger<DRAWN.hunger?0:DR
 // The build menu (Vin): everything you could make or put up this minute, as pictures, always in the same place in the round menu. What belongs at a camp comes first, then gear, then odds and ends. names: a word or two under each picture
 // What furnishes a home has a page of its own in the build menu, or it would crowd out the rest
 export const FURNISH='Furniture',ROOM={beds:['bed','logbed','bonebed','hammock'],items:['seat','bench','chair','bonechair','table','bonetable','stonetable','lamp','mat','rug','bigrug','shelf','rattle']};
-export const BUILD='Build or make',BUILDS={order:['plan','move','walls','tent','hut','fire','heap',...ROOM.beds,'basket','sled','raft','coracle','float','stash',...ROOM.items,'stonepile','logpile','strips','rack0','rack1','snare','deadfall0','deadfall1','pit','trench'],last:['split','stick','twigs','kindling','tinder','cord','gorge'],names:{plan:'Mark out a hut',move:'Move things',walls:'Walls and floors',heap:'Small fire',rack0:'Dry a hide',rack1:'Dry a thick hide',strips:'Dry meat',coat:'Thick hides',plated:'Hides with plates',spear:'Sharp spear'}};
+export const BUILD='Build or make',BUILDS={order:['plan','move','walls','tent','hut','fire','heap',...ROOM.beds,'basket','sled','raft','coracle','float','stash',...ROOM.items,'stonepile','logpile','strips','rack0','rack1','snare','deadfall0','deadfall1','pit','trench'],last:['split','fibre','stick','twigs','kindling','tinder','cord','gorge'],names:{plan:'Mark out a hut',move:'Move things',walls:'Walls and floors',heap:'Small fire',rack0:'Dry a hide',rack1:'Dry a thick hide',strips:'Dry meat',coat:'Thick hides',plated:'Hides with plates',spear:'Sharp spear'}};
 export const builds=L=>{const at=k=>{const i=BUILDS.order.indexOf(k),j=BUILDS.last.indexOf(k);return i>=0?i:j>=0?200+j:100};return[...L].sort((a,b)=>at(a.k)-at(b.k)).map(r=>({...r,n:BUILDS.names[r.k]||r.n}))};
 export const FOLDS=[[BUILD,o=>o.idea||o.mk],['Add to the fire',o=>/^(Put|Add) .* (on the (fire|embers)|to the cold pile)$/.test(o.n)],['Take some fire',o=>/^(Light (a stick|the (bark|fibre))$|Lay the .* in the embers|Wrap some embers|Char a )/.test(o.n)],['Put something on show',o=>/^Set out /.test(o.n)],['Dance or make music',o=>/^(Dance|Sing$|Knock out|Play the flute$)/.test(o.n)],['Paint yourself',o=>/^Paint yourself /.test(o.n)]];
 // what is said of one of them inside the list, where the heading has said the rest
