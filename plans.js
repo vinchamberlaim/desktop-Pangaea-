@@ -3,8 +3,8 @@
 // camp.js calls plans() once. A plan is {x,z,y,a,n,m,d,h,k,f,c}: its middle, how high the feet of its walls are, which way it faces, how many squares long and deep, which stretch of wall has the door (counted round from the front), h: which square has the fire and the smoke hole over it, and 3 in k if the walls are to be of stone. f: 1 once it is up but still has walls of sticks in it, 2 when there is nothing left to better. c: the old wood that lay there has been cleared off.
 // Nothing is remembered about what has been done: he looks at what stands there. So friends can help, you can put pieces up yourself, and what falls down is put back.
 // A long trunk is worth what it weighs, as logs are. One that reaches from end to end of a wall does the whole of it at once, a few rows at a time
-import {THINGS} from './rules.js?v=1916300000';
-import {PIECES,P,S,H,COURSES,LAY,HANG,LINTEL,VENT,strength} from './build.js?v=1916300000';
+import {THINGS} from './rules.js?v=1917300000';
+import {PIECES,P,S,H,COURSES,LAY,HANG,LINTEL,VENT,strength} from './build.js?v=1917300000';
 const {sin,cos,PI,hypot,min,max,abs,round,floor}=Math,U=22,M=1/U,clamp=(v,a=0,b=1)=>min(b,max(a,v)),wrap=a=>Math.atan2(sin(a),cos(a));
 export const SORTS=[{wall:'wall',door:'door',floor:'base',n:'Stick walls'},{wall:'logwall',door:'logdoor',floor:'halves',n:'Log walls'},{wall:'cabin',door:'cabindoor',floor:'halves',n:'Notched logs'},{wall:'stone',door:'stonedoor',n:'Stone walls'}];
 // long: the most squares it can be one way, and deep: the other way, which is as far as a roof reaches. near: how close he has to be to work on a piece, by: how close the wood has to lie, in metres. pegs: sticks it takes to mark out. sizes: what it can be, from one corner to the other. least, far: how far apart the corners can be. clear: trees this near to it come down too

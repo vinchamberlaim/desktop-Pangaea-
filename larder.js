@@ -1,8 +1,8 @@
 // How the food at camp stands, as big pictures with a number and a word at the left of the Walk screen (Vin: "he's making food, but I don't know what's going on with the food"). camp.js says what there is, and this sorts it.
 // Only what you could see by looking round the camp: what is raw, on the fire, on the rack, ready to eat, and gone off.
-import {pics} from './wheel.js?v=1916300000';
-import {isNut} from './grove.js?v=1916300000';
-import {HUNGER,DAY,fill,isBug,isGuts,lastsFor} from './rules.js?v=1916300000';
+import {pics} from './wheel.js?v=1917300000';
+import {isNut} from './grove.js?v=1917300000';
+import {HUNGER,DAY,fill,isBug,isGuts,lastsFor} from './rules.js?v=1917300000';
 Object.assign(pics,{
   f_raw:'M5 15c-3-4 0-10 6-11 6-1 10 3 9 7-1 5-4 4-6 6-3 3-7 1-9-2zM13 7a2.500 2.500 0 1 0 .1 0',
   f_fire:'M6 7c0-3 12-3 12 0s-12 3-12 0zM2 7h4M18 7h4M12 22c-4 0-6-2-6-4.500 0-2 2-3 2.500-5 1.500.7 2 1.500 2 2.500 1.500-.7 2-2 1.700-3.500 3.300 1.500 5.800 3.500 5.800 6 0 2.500-2 4.500-6 4.500z',

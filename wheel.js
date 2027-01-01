@@ -39,7 +39,7 @@ export const icon=k=>{const s=document.createElementNS(NS,'svg'),p=document.crea
 // how long a press is a hold, and how far to slide before it points at something, in pixels
 const HOLD=240,FAR=30;
 
-import {within,page,sorted,BUILD,FURNISH,ROOM} from './rules.js?v=1916300000';
+import {within,page,sorted,BUILD,FURNISH,ROOM} from './rules.js?v=1917300000';
 export function wheel({me,camp,stance,ears}){
   const B=$('held'),R=$('ring'),btn=(k,n,f,sub,c)=>({k,n,f,sub,c});let open=null,on=-1,press=null,skip=0;
   // listening for one sort of creature. The colour is the one its sounds show in
