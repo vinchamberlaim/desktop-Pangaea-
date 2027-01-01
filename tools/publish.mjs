@@ -26,6 +26,6 @@ await build({entryPoints:[...entry,'land-worker.js'].map(f=>join(home,f)),outdir
   external:['three','three/addons/*','https://*'],chunkNames:'[hash]',plugins:[names],logLevel:'error'});
 
 writeFileSync(join(out,'index.html'),address?page.replaceAll('https://vinchamberlaim.github.io/desktop-Pangaea-/',address.replace(/\/*$/,'/')):page);
-for(const f of['sw.js','manifest.webmanifest','icons','world.webp','world.png','voices.mp3','CREDITS.txt'])cpSync(join(home,f),join(out,f),{recursive:true});
+for(const f of['sw.js','manifest.webmanifest','icons','faces','world.webp','world.png','voices.mp3','CREDITS.txt'])cpSync(join(home,f),join(out,f),{recursive:true});
 writeFileSync(join(out,'.nojekyll'),'');writeFileSync(join(out,MARK),'Made from the source by tools/publish.mjs. Change the source, not this.\n');
 console.log('Filled '+out+' with '+readdirSync(out).length+' files and folders');

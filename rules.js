@@ -2,8 +2,8 @@
 // Nothing in here draws anything, so it can be run and changed on its own. Distances are in the game's units (1 unit = 22 m), times in seconds.
 // A day in this world is about 288 seconds.
 
-import {SEEDS,isNut,kernelOf} from './grove.js?v=1873300000';
-import {SMOKE} from './winter.js?v=1873300000';
+import {SEEDS,isNut,kernelOf} from './grove.js?v=1875300000';
+import {SMOKE} from './winter.js?v=1875300000';
 /* ---------------- things ---------------- */
 // cap: 1 is a tool or something to wear, and one is all he makes. How much you can carry goes by weight alone (room_). reach in metres. power: hit points a good hit takes off (a person has 100). point: the toughest hide it gets through (see toughness.js)
 export const THINGS={
@@ -233,7 +233,8 @@ export const SKILLS={
   cook:{n:'Cooking',A:4,learn:{3:'You can smell when it’s done.',10:'You don’t lose much to the fire any more.'}},
   swim:{n:'Swimming',A:5,learn:{3:'You’ve stopped fighting the water.',10:'You slip through it now.'}}};
 // skilled() is the level with its fraction, which is what everything that gets better bit by bit goes by
-export const skilled=(k,done=0)=>Math.log(1+Math.max(0,done||0)*.1/SKILLS[k].A)/Math.log(1.1);
+// Somebody who starts out worse than most (who.js) has practice below 0 to make up first
+export const skilled=(k,done=0)=>Math.log(Math.max(.4,1+(done||0)*.1/SKILLS[k].A))/Math.log(1.1);
 export const level=(k,done=0)=>Math.floor(skilled(k,done)+1e-9);
 // how much practice it takes to be at a level
 export const practiceFor=(k,l)=>SKILLS[k].A*(1.1**l-1)/.1;
@@ -252,7 +253,7 @@ export const THROW={speed:13,far:9,soft:.4,stray:.14},throwing=l=>({speed:THROW.
 // for chances: 0 for a beginner, half way at level 25, and never quite 1
 export const knack=l=>l/(l+25);
 // What your body can do, in metres, going by your jumping level: how high a thing you clear at a run, how wide a gap, and how far you can drop before it hurts, may sprain an ankle, may break a leg, surely breaks one, or kills. All guesses
-// bone: how strong your bones are, 1 for most people. It moves the heights where a leg breaks. Nothing changes it yet: it is there for strong and weak bones, toughness and body weight
+// bone: how strong your bones are, 1 for most people. It moves the heights where a leg breaks. You choose it when you start: see who.js
 export const spring=(l,bone=1)=>({hop:.35*(1+l/25),gap:1.6*(1+l/25),safe:2.2*(1+l/60),sprain:2.6*(1+l/60),leg:6*(1+l/60)*bone,sure:11*(1+l/80)*bone,dead:16*(1+l/200)});
 // Climbing. need: how hard the next handhold is. steep: metres up for each metre along. hold: 0 for smooth rock, 1 for cracks everywhere. bare trunks are like smooth rock, branches like a ladder, and a loop of rope does most of the work on a bare one
 export const HANDHOLD=.7;
@@ -691,7 +692,7 @@ export const drawnBy=(t,hunger,d,fuel,alive)=>!t||d>=1||hunger<DRAWN.hunger?0:DR
 // The build menu (Vin): everything you could make or put up this minute, as pictures, always in the same place in the round menu. What belongs at a camp comes first, then gear, then odds and ends. names: a word or two under each picture
 // What furnishes a home has a page of its own in the build menu, or it would crowd out the rest
 export const FURNISH='Furniture',ROOM={beds:['bed','logbed','bonebed','hammock'],items:['seat','bench','chair','bonechair','table','bonetable','stonetable','lamp','mat','rug','bigrug','shelf','rattle']};
-export const BUILD='Build or make',BUILDS={order:['walls','tent','hut','fire','heap',...ROOM.beds,'basket','sled','raft','coracle','float','stash',...ROOM.items,'stonepile','logpile','strips','rack0','rack1','snare','deadfall0','deadfall1','pit','trench'],last:['split','twigs','kindling','tinder','cord','gorge'],names:{walls:'Walls and floors',heap:'Small fire',rack0:'Dry a hide',rack1:'Dry a thick hide',strips:'Dry meat',coat:'Thick hides',plated:'Hides with plates',spear:'Sharp spear'}};
+export const BUILD='Build or make',BUILDS={order:['plan','walls','tent','hut','fire','heap',...ROOM.beds,'basket','sled','raft','coracle','float','stash',...ROOM.items,'stonepile','logpile','strips','rack0','rack1','snare','deadfall0','deadfall1','pit','trench'],last:['split','twigs','kindling','tinder','cord','gorge'],names:{plan:'Mark out a hut',walls:'Walls and floors',heap:'Small fire',rack0:'Dry a hide',rack1:'Dry a thick hide',strips:'Dry meat',coat:'Thick hides',plated:'Hides with plates',spear:'Sharp spear'}};
 export const builds=L=>{const at=k=>{const i=BUILDS.order.indexOf(k),j=BUILDS.last.indexOf(k);return i>=0?i:j>=0?200+j:100};return[...L].sort((a,b)=>at(a.k)-at(b.k)).map(r=>({...r,n:BUILDS.names[r.k]||r.n}))};
 export const FOLDS=[[BUILD,o=>o.idea||o.mk],['Add to the fire',o=>/^(Put|Add) .* (on the (fire|embers)|to the cold pile)$/.test(o.n)],['Take some fire',o=>/^(Light (a stick|the (bark|fibre))$|Lay the .* in the embers|Wrap some embers|Char a )/.test(o.n)],['Put something on show',o=>/^Set out /.test(o.n)],['Dance or make music',o=>/^(Dance|Sing$|Knock out|Play the flute$)/.test(o.n)],['Paint yourself',o=>/^Paint yourself /.test(o.n)]];
 // what is said of one of them inside the list, where the heading has said the rest

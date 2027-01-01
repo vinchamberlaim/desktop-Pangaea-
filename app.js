@@ -1,7 +1,7 @@
 // The game as an app: putting it on the home screen, sharing it, and keeping it up to date.
 // Sharing gives someone the game, with a world of their own. Inviting a friend into your world is in crew.js.
 // Runs before life.js, so that a camp brought over from the browser is in place before the game reads it.
-import {drawQR} from './qr.js?v=1873300000';
+import {drawQR} from './qr.js?v=1875300000';
 const $=i=>document.getElementById(i),C=document.body.classList,D=$('app'),B=$('appB'),el=(t,x,c)=>{const e=document.createElement(t);if(x!==undefined)e.textContent=x;if(c)e.className=c;return e},btn=(x,f,c='wide')=>{const b=el('button',x,c);b.onclick=()=>f(b);return b};
 const mode=m=>matchMedia(`(display-mode:${m})`).matches,framed=self!==top;
 const inApp=!!navigator.standalone||mode('standalone')||mode('fullscreen')&&!document.fullscreenElement;
@@ -33,7 +33,7 @@ if(iOS&&!inApp&&!framed)can(true);
 
 /* ---------------- bringing a camp from the browser to the icon on an iPhone ----------------
    Only the game's own things go: nothing from the other page on this site, and not the codes that let friends in */
-const MARK='desktop-pangaea-camp:',OURS=/^(camp1|paint1|foodweb|seen|book|tame|left|stood)(pangaea)?$|^(mydesk|lasted|onfoot|gyro|byhimself|sound|aloud|skytold|ideaName|pangaea-name)$/;
+const MARK='desktop-pangaea-camp:',OURS=/^(camp1|paint1|foodweb|seen|book|tame|left|stood)(pangaea)?$|^(mydesk|lasted|onfoot|self|gyro|byhimself|sound|aloud|skytold|ideaName|pangaea-name)$/;
 function kept(){const o={};try{if(localStorage.getItem('camp1'))for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(OURS.test(k))o[k]=localStorage.getItem(k)}}catch{}return o}
 const take=t=>{if(!t.startsWith(MARK))return null;try{const o=JSON.parse(t.slice(MARK.length)),L=Object.entries(o).filter(([k,v])=>OURS.test(k)&&typeof v==='string');return L.some(([k])=>k==='camp1')?L:null}catch{return null}};
 // left here by the last page, which could not put it in place itself: the running game saves over it on the way out
