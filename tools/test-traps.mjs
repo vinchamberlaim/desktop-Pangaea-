@@ -70,6 +70,8 @@ function world(at=[0,0]){const D={t:0,snares:[],walls:[],fires:[],baskets:[],bed
 {const w=world([.5,.5]),o=w.trap('pit',0,0,{g:4,c:1}),b=w.beast('Theirs',40,2.5,.3,0),n=()=>w.log.filter(t=>/your pit/.test(t)).length;w.G.mine=x=>x!==b;w.run(3);b.x=0;o.c=0;o.st=2;o.kd='Theirs';w.run(5);assert.equal(n(),1);
   o.st=0;b.x=.05;b.txt='Pulling its leg out of a hole';w.run(20);b.txt='Limping away from a hole';w.run(3);assert.equal(n(),2);
   const v=world([.5,.5]),q=v.trap('pit',0,0,{g:4,st:2,kd:'Theirs'}),c=v.beast('Theirs',40,2.5,0,0);v.G.mine=()=>false;v.run(5);assert(!v.log.some(t=>/your pit/.test(t)))}
+// this phone takes over one with its leg down: it pulls it out here, once, and does not run on with it
+{const w=world([.5,.5]),o=w.trap('pit',0,0,{g:4}),b=w.beast('Theirs',400,5,.05,0);b.txt='Pulling its leg out of a hole';w.run(.3);assert(b.down);for(let t=0;t<50&&b.down;t++)w.W.hold(b,.1);assert(b.fled&&!b.down);w.run(3);assert(!b.down)}
 // taken apart, you have back what went into it
 {const w=world([.5,.5]),o=w.trap('snare',0,0);w.W.options(o).find(q=>/down/.test(q.n)).f();assert.deepEqual(w.D.bag,{stick:1,cord:1});assert.equal(w.D.snares.length,0)}
 // a loop on a bent sapling holds more, and what it lifts is out of reach of whatever hears it
