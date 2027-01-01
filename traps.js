@@ -134,7 +134,7 @@ export function traps(K){const {G,data,T,wor,mat,M_=M}=K,P=TRAP.pit,look=new Wea
   function slay(b,o,txt){b.hpl=null;b.mine=b.trail=b.met=null;b.hush=0;b.trap=null;b.kill({id:'fall'});b.txt=txt;won(b,o)}
   function won(b,o){if(!mineToo(o))return;const D=data();D.killed[b.id]=(D.killed[b.id]||0)+1;K.practise('trap',3)}
   // light enough for the sapling to lift
-  const hangs=(o,b)=>!o.k&&!!o.g&&o.st===2&&kgOf(b)<=TRAP.spring.hangs,lift=b=>b.hung&&(b.trap||b.hangs)?.st===2?TRAP.spring.high*M:0;
+  const hangs=(o,b)=>!o.k&&!!o.g&&o.st===2&&kgOf(b)<=TRAP.spring.hangs,lift=b=>{const o=b.hung&&(b.trap||b.hangs);return o&&o.st===2&&o.kd===b.id&&hypot(b.x-o.x,b.z-o.z)<.07?TRAP.spring.high*M:0};
   const free=b=>{b.hung=0;b.with&&(b.with.with=null);b.with=null;if(b.chaser)b.chaser.prey_===b&&(b.chaser.prey_=null);b.chaser=null;if(b.prey_)b.prey_.chaser=null;b.prey_=b.mine=b.trail=b.met=null;b.trek&&(b.trek.on=0);b.lean=0;b.v=0;b.q=[]};
   function hold(b,o,left){free(b);b.trap=o;b.tug=3;o.st=2;o.kd=b.id;if(o.k===2)o.l=o.f=0;[b.x,b.z]=o.k>=2?within(o,b.x,b.z,.45):[o.x+rnd(-.35,.35)*M,o.z+rnd(-.35,.35)*M];o.left=left??rnd(...(o.k>=2?kd(o).secs:o.g?TRAP.spring.secs:TRAP.snare.secs));own(o).lost=0;changed(o)}
   const within=(o,x,z,m)=>{const[u,v]=lit(o,x,z),c=cos(o.a||0),s=sin(o.a||0),l=o.k===3?1.2:m,p=clamp(u,-(m=o.k===3?.1:m),m)*M,q=clamp(v,-l,l)*M;return[o.x+p*c+q*s,o.z-p*s+q*c]};
