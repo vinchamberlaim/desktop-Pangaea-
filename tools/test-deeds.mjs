@@ -12,7 +12,7 @@ for(const n of NAMES){const m=MOVES[n];assert(m.say&&m.say.length<34,n+' says no
 for(const r of MAKE){const k=making(r);assert(read(k),r.k+' has no movement of its own')}for(const k in MAKING)assert(read(MAKING[k]),k);
 for(const K of[{need:{stone:3}},{need:{log:2}},{need:{stick:3},sort:'roof'},{need:{stick:3},k:'ladder'},{need:{stick:3}}])assert(read(raising(K)));
 // every job in the code
-let jobs=0;const plain=[];for(const f of['boats.js','camp.js','dive.js','fishing.js','maim.js','plans.js','remedy.js','traps.js']){const s=src(f);
+let jobs=0;const plain=[];for(const f of['boats.js','camp.js','dive.js','fishing.js','maim.js','move.js','plans.js','remedy.js','traps.js']){const s=src(f);
   for(const m of s.matchAll(/'(?:hit|knap|whittle|cut|mud|grab|touch|eat|sip):([a-zA-Z]*:?[^']*)'/g)){if(!m[1])continue;jobs++;const names=m[1].split('>').map(q=>q.split(':')[0]);for(const n of names)assert(MOVES[n],f+': there is no movement called '+n)}
   for(const m of s.matchAll(/gest\('([^']*)'/g)){jobs++;for(const q of m[1].split('>'))assert(MOVES[q.split(':')[0]],f+': '+m[1])}
   for(const m of s.matchAll(/act\('[^']*',[^;]{0,60}?,'(hit|knap|whittle|cut|mud|grab|touch)'[,)]/g))plain.push(f+': '+m[0].slice(0,60))}
