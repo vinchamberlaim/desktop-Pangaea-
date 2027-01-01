@@ -1,7 +1,7 @@
 // The game as an app: putting it on the home screen, sharing it, and keeping it up to date.
 // Sharing gives someone the game, with a world of their own. Inviting a friend into your world is in crew.js.
 // Runs before life.js, so that a camp brought over from the browser is in place before the game reads it.
-import {drawQR} from './qr.js?v=1891300000';
+import {drawQR} from './qr.js?v=1892300000';
 const $=i=>document.getElementById(i),C=document.body.classList,D=$('app'),B=$('appB'),el=(t,x,c)=>{const e=document.createElement(t);if(x!==undefined)e.textContent=x;if(c)e.className=c;return e},btn=(x,f,c='wide')=>{const b=el('button',x,c);b.onclick=()=>f(b);return b};
 const mode=m=>matchMedia(`(display-mode:${m})`).matches,framed=self!==top;
 const inApp=!!navigator.standalone||mode('standalone')||mode('fullscreen')&&!document.fullscreenElement;

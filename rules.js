@@ -2,8 +2,8 @@
 // Nothing in here draws anything, so it can be run and changed on its own. Distances are in the game's units (1 unit = 22 m), times in seconds.
 // A day in this world is about 288 seconds.
 
-import {SEEDS,isNut,kernelOf} from './grove.js?v=1891300000';
-import {SMOKE} from './winter.js?v=1891300000';
+import {SEEDS,isNut,kernelOf} from './grove.js?v=1892300000';
+import {SMOKE} from './winter.js?v=1892300000';
 /* ---------------- things ---------------- */
 // cap: 1 is a tool or something to wear, and one is all he makes. How much you can carry goes by weight alone (room_). reach in metres. power: hit points a good hit takes off (a person has 100). point: the toughest hide it gets through (see toughness.js)
 export const THINGS={
@@ -743,7 +743,7 @@ export function bothFood(was,now,mine){const left=[...was],add=[],out=[...mine];
 export const kitTools=['knife','axe','bowdrill','firesticks','bowl','waterskin','needle',/* his fishing things weigh next to nothing (Vin: "the lure I should keep on me") */'rod','line','lure'];
 /* bugs (Vin: there were many round the camp and he ignored them). far: how near one has to be, to him and to the fire, for him to see it and go after it by himself, in metres, and dark: how much less at night. every: seconds between two hunts, so that there is time to press something. pile: how many he keeps lying by the fire for bait, and roasted: how many cooked ones are enough to have about */
 export const HUNT={far:9,dark:.6,every:8,miss:4,pile:6,roasted:30,ring:[2,2.5,3,3.6]};
-export const CHORES={guts:2,turn:2,gather:{stick:3,stone:4,flint:2,fibre:6,bone:1,tusk:1},aside:{stick:3,fibre:5},bait:3,chilly:.25,/* how hot before he sheds clothes, how cool before they go back on, and what counts as warm */hot:.8,cooler:.55,sultry:.1,ember:.35,scoop:{stick:6,stone:4,flint:2,fibre:6},arm:1,again:90,splits:6,carry:{stick:3,stone:3,fibre:5,flint:1,tinder:1,kindling:1,hook:1,gorge:2},camp:6,near:4,tidy:6,laid:20,wait:2.5,soon:1.2,next:.7,eat:.5,starving:.25,cooks:3,gets:6,passing:2,late:44,putby:20,reach:15,plenty:30,keeps:3,low:120,swift:.76,hides:2,sinew:6,racks:3};
+export const CHORES={guts:2,turn:2,gather:{stick:3,stone:4,flint:2,fibre:6,bone:1,tusk:1},aside:{stick:3,fibre:5},bait:3,chilly:.25,/* how hot before he sheds clothes, how cool before they go back on, and what counts as warm */hot:.8,cooler:.55,sultry:.1,ember:.35,scoop:{stick:6,stone:4,flint:2,fibre:6},arm:1,again:90,splits:6,carry:{stick:3,stone:3,fibre:5,flint:1,tinder:1,kindling:1,hook:1,gorge:2},camp:6,near:4,tidy:6,laid:20,wait:2.5,soon:1.2,next:.7,/* pace: seconds longer he waits for each metre to a job. rest: how long he is left alone, after you took him off them, before he starts again. pause: how soon after the last one that still counts as taking him off */pace:.4,rest:60,pause:4,eat:.5,starving:.25,cooks:3,gets:6,passing:2,late:44,putby:20,reach:15,plenty:30,keeps:3,low:120,swift:.76,hides:2,sinew:6,racks:3};
 // the tools he makes for himself at camp when he has what they take, best first
 export const TOOLS=['knife','axe','bowl','tuskspear','bonespear','spear','needle','rod','line','waterskin'];
 // The clothes he sews for himself, one for each part of him that has nothing on it. What slows you down, takes a lot of hide or is only to look at is up to you, and comes up at your fire once you have what it takes
