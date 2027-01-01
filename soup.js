@@ -1,9 +1,9 @@
 // Soup: whatever is in reach that can be eaten, put in water that has just boiled. Nothing here is a recipe. What goes in is what would go off first, one of each sort and then more until there is a meal in it,
 // and what it is worth is what those things are worth cooked, no more. It makes raw meat safe as a fire does, and gives him the water and the warmth as well.
 // A bowl of it is a bowl of water (water.js) with br: 1, fd: what a full one feeds, rk: the chance that it makes him ill, n: what it is called, of: what is in it
-import {BIG} from './cast.js?v=1911300000';
-import {BROTH,fill,risk,lastsFor,isBug,isGrub,isGuts} from './rules.js?v=1911300000';
-import {isNut} from './grove.js?v=1911300000';
+import {BIG} from './cast.js?v=1912300000';
+import {BROTH,fill,risk,lastsFor,isBug,isGrub,isGuts} from './rules.js?v=1912300000';
+import {isNut} from './grove.js?v=1912300000';
 
 // full: when there is enough in it. most: pieces in a bowl. warm: how much of the cold a bowlful takes off him, if he drinks it hot
 export const SOUP={full:.55,most:6,warm:1.6,secs:4.5};

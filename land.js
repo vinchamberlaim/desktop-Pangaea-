@@ -6,7 +6,7 @@
 // the one the game had before the world grew. That land is still here, unchanged, as a headland on the coast of the Tethys.
 // The country follows what is thought of the Late Triassic: monsoon rain off the Tethys to the east, wetter to the north, dry to the south,
 // and a rain shadow behind the mountains. How far apart things are is not real: a few kilometres stand for a continent.
-import {RIVERS,LAKES} from './map.js?v=1911300000';
+import {RIVERS,LAKES} from './map.js?v=1912300000';
 const {hypot,min,max,abs,sqrt,floor,exp,sin,round}=Math;
 const lerp=(a,b,t)=>a+(b-a)*t,clamp=(v,a=0,b=1)=>min(b,max(a,v)),smooth=t=>{t=clamp(t);return t*t*(3-2*t)};
 
@@ -96,7 +96,7 @@ const lushness=(x,z,c,k)=>{const old=k<1?GREEN[region(x,z)]:0;return k<=0?old:le
 /* ---------------- one tile, ready to use ---------------- */
 // sRGB hex to the linear numbers the lighting works in
 const col=h=>{const v=parseInt(h.slice(1),16),f=c=>{c/=255;return c<.04045?c*.0773993808:(c*.9478672986+.0521327014)**2.4};return{r:f(v>>16),g:f(v>>8&255),b:f(v&255)}};
-const mix=(c,o,t)=>{c.r+=(o.r-c.r)*t;c.g+=(o.g-c.g)*t;c.b+=(o.b-c.b)*t},K={mud:'#54452f',sand:'#b39b70',moss:'#5d6234',litter:'#5c4630',rock:'#7d7266',deep:'#3d4636',sea:'#a89c78'};for(const k in K)K[k]=col(K[k]);
+const mix=(c,o,t)=>{c.r+=(o.r-c.r)*t;c.g+=(o.g-c.g)*t;c.b+=(o.b-c.b)*t},K={mud:'#54452f',sand:'#b39b70',moss:'#5d6234',litter:'#5c4630',rock:'#7d7266',deep:'#3d4636',sea:'#a89c78',gravel:'#8b857a'};for(const k in K)K[k]=col(K[k]);
 const T2={U:['#9a5a3a','#7c4630'],A:['#a0643e','#7f4a33'],S:['#a88a62','#86694a'],G:['#7c6c4a','#5f5439'],W:['#a08c66','#7d6c4e'],wetland:['#6f6446','#544c36'],fern:['#8d6a45','#6f5638'],forest:['#6f5a3e','#57462f'],dry:['#a8623c','#86503a'],upland:['#86705a','#6a5a48'],alpine:['#8b8379','#6d675f'],coast:['#a08c66','#7d6c4e']};for(const k in T2)T2[k]=T2[k].map(col);
 const f16=(()=>{const f=new Float32Array(1),u=new Uint32Array(f.buffer);return v=>{f[0]=v;const b=u[0],s=b>>>16&0x8000,e=(b>>>23&255)-112,m=b&0x7fffff;if(e<=0){if(e<-10)return s;const q=(m|0x800000)>>>(1-e);return s|(q+0x1000>>>13)}return s|((e<<10|m>>>13)+(m>>>12&1))}})();
 const hash=(a,b,s)=>{let h=Math.imul(a+7919,374761393)^Math.imul(b+104729,668265263)^Math.imul(s,2246822519);h=Math.imul(h^h>>>13,1274126177);return(h^h>>>16)>>>0};
@@ -116,7 +116,7 @@ export function tile(a,b,beach){
     const green=smooth(1-fr/.34)*(.5+f2)+.35*exp(-((x-1.05)**2+(z+1.3)**2))+(far>0?far*(.3*ct.fern+.25*ct.forest+.2*ct.wetland+.12*ct.upland):0);if(h>0){mix(c,K.moss,clamp(smooth((green-.3+(f-.5)*.9)*1.8)*.75));mix(c,K.litter,smooth((f2-.5)*4)*.45)}
     const lit=h>.004?clamp(wood(x,z,ct,far)*(max(smooth(1-fr/.5)*1.1,far>0?far*(ct.forest+.6*ct.upland):0)+.12)*(.55+1.1*f)*(1-smooth((sl-.35)/.3))*(1-smooth((h-tl+.02)/.08))):0;mix(c,K.litter,lit*.6);mix(c,K.rock,smooth((sl-.45)/.35)*.8*smooth((fr-.015)/.07));
     if(far>0)mix(c,K.rock,.7*far*smooth((h-tl+.2)/.5));
-    const inland=d>.06;if(h<.012)mix(c,inland?K.mud:K.sand,smooth((.012-h)/.012)*.85);if(h<-.01)mix(c,inland?K.deep:K.sea,.7);{const e=beach*t;if(h>=0&&e>.002)mix(c,K.sand,(1-smooth((h-e*.8)/(e*.5)))*.75)}
+    const inland=d>.06;if(h<.012)mix(c,inland?K.mud:K.sand,smooth((.012-h)/.012)*.85);if(h<-.01){mix(c,inland?K.deep:K.sea,.7);/* stones on the bed of a river, seen best where it is shallow */if(inland&&h>-.07&&fr<.03&&!isLake(x,z))mix(c,K.gravel,(.35+.5*f)*(1-smooth((-h-.03)/.04)))}{const e=beach*t;if(h>=0&&e>.002)mix(c,K.sand,(1-smooth((h-e*.8)/(e*.5)))*.75)}
     const v=.86+.28*f,wet=clamp(1-(h-.001)/.014)*(1-t);cd[k*4]=sqrt(clamp(c.r*v))*255;cd[k*4+1]=sqrt(clamp(c.g*v))*255;cd[k*4+2]=sqrt(clamp(c.b*v))*255;cd[k*4+3]=wet*255;half[k*2]=f16(h);half[k*2+1]=f16(lit)}
   // heights between the spots, and slopes, inside this tile
   const at=(A,x,z)=>{const u=clamp((x+HALF)/STEP-x0+1,0,TC-.001),v=clamp((z+HALF)/STEP-z0+1,0,TC-.001),i=u|0,j=v|0,k=j*W+i,p=u-i,q=v-j;return lerp(lerp(A[k],A[k+1],p),lerp(A[k+W],A[k+W+1],p),q)},ht=(x,z)=>at(H,x,z),slope=(x,z)=>hypot(ht(x+.008,z)-ht(x-.008,z),ht(x,z+.008)-ht(x,z-.008))/.016;
