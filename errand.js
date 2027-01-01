@@ -18,8 +18,8 @@ export function errands(G){let job=null;
     if(j.at&&L.some(o=>S.some(([k])=>G.has(o,k)>0))&&Object.keys(j.need).some(k=>G.heaps(k)&&G.bag(k)>0))return set(e,j.at,'drop');
     /* nothing more to be had, or nowhere to put it: he goes and makes do, and the job sees for itself whether it has enough */
     set(e,j.at,'work')}
-  // need: {thing: how many}. at: where the work is, or null for right here. go: what to do once he is there with it. Back: false if there is nothing to walk for, and then it is done already
-  function start(need,at,go){const e=G.me();if(job||!e||!G.free(e)){go();return false}const j=job={need:{...need},at:at?{x:at.x,z:at.z}:{x:e.x,z:e.z},go};
+  // need: {thing: how many}. at: where the work is, or null for right here. With runs on it, it can move, and he goes after it. go: what to do once he is there with it. Back: false if there is nothing to walk for, and then it is done already
+  function start(need,at,go){const e=G.me();if(job||!e||!G.free(e)){go();return false}const j=job={need:{...need},at:at?.runs?at:at?{x:at.x,z:at.z}:{x:e.x,z:e.z},go};
     if(!short(j).length&&far(e,j.at)<=ERRAND.arm+.5){job=null;go();return false}
     const S=short(j);next(e);if(S.length)G.look(S);return true}
   const stop=()=>{const was=job;job=null;return!!was};

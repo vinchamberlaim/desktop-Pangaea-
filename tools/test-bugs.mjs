@@ -5,8 +5,12 @@ const home=fileURLToPath(new URL('../',import.meta.url)),t=mkdtempSync(join(tmpd
 const load=f=>import(pathToFileURL(join(t,f)).href),R=await load('rules.js'),W=await load('water.js'),X=await load('trophies.js'),{spits,fits,threads,CRITTERS,SPIT}=R;
 const bug=(from='Notocupes',o={})=>({from,diet:'bug',f:1,c:0,...o}),meat=o=>({from:'Coelophysis',diet:'meat',f:1,c:0,...o}),n=(k,f=bug)=>Array.from({length:k},()=>f());
 // on the stick
-assert.deepEqual(spits([...n(2),meat(),...n(3)]).map(L=>L.length),[4,1,1]);assert.equal(fits([],n(20)).length,SPIT.holds*SPIT.sticks);assert.equal(fits(n(2,meat),[meat(),...n(9)]).length,1,'meat first');
-assert.equal(fits([meat(),meat(),bug()],[meat(),...n(5)]).length,3,'what doesn’t fit is passed over');assert.equal(fits(n(3,meat),n(3)).length,0);
+assert.deepEqual(spits([...n(2),meat(),...n(3)]).map(L=>L.length),[5,1]);assert.equal(fits([],n(40)).length,SPIT.holds*SPIT.sticks);assert.equal(fits(n(2,meat),[meat(),...n(9)]).length,1,'meat first');
+assert.equal(fits([meat(),meat(),bug()],[meat(),...n(20)]).length,SPIT.holds-1,'what doesn’t fit is passed over');assert.equal(fits(n(3,meat),n(3)).length,0);
+// ten to a stick, and a stick of them takes the room of one piece in a store
+{const L=n(23,()=>bug('Notocupes',{c:1}));assert.equal(SPIT.holds,10);assert.equal(R.stickOf(L[3],L).length,10);assert.equal(new Set(R.stickOf(L[3],L)).size,10);assert.deepEqual(R.stickOf(meat({c:1}),L).length,1);assert.equal(R.bulky([...L,meat()]),4);assert.equal(R.foodRoom({g:1,food:L})-L.length,R.STASH.food[1]-3);assert.equal(R.foodRoom({g:1}),R.STASH.food[1])}
+// he waits for ten, unless he is hungry or they are going off
+assert(!R.skewers(9,1,false)&&R.skewers(10,1,false)&&R.skewers(2,1,true)&&R.skewers(2,.1,false)&&!R.skewers(0,0,true));
 assert(threads(bug('grub'))&&threads(bug('Triassaraneus'))&&!threads(bug('Antediplodon'))&&!threads(bug('Rhaetavicula'))&&!threads(meat())&&!threads({k:'stick'}));
 // cooked is better, and nothing cooked is ever more likely to make you ill
 for(const k of['grub',...Object.keys(CRITTERS)]){const a=bug(k),b=bug(k,{c:1}),z=bug(k,{c:2});assert(R.fill(b)>R.fill(a)&&R.fill(z)<R.fill(a),k);assert(R.risk(b)<=R.risk(a),k);assert(R.foodName(b)!==R.foodName(a),k)}
