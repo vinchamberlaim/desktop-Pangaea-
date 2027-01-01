@@ -18,4 +18,7 @@ Snoring, by Erik Pritzens: http://www.freesound.org/people/Erik%20Pritzens/sound
 Two bulls singing in the desert of Arizona, by felix.blume: http://www.freesound.org/people/felix.blume/sounds/202111/
 crow.wav, by nigelcoop: http://www.freesound.org/people/nigelcoop/sounds/75162/
 
+The recording inside breath.mp3, also CC0 from freesound.org by way of ESC-50, cut into single breaths:
+Breathing.mp3, by movethemoon: http://www.freesound.org/people/movethemoon/sounds/205526/
+
 Faces (faces/, people/ and crowd.js): made with an image generator, Z-Image Turbo. None of them is meant to be anybody.
