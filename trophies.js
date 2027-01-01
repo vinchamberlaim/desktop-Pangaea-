@@ -105,7 +105,7 @@ export const POLE=1.27;
 
 /* ---------------- setting them out ----------------
    D.finds: {k: what, x, z, y: how high, if it isn't on the bare ground, a: which way it faces, m: 0 stood there, 1 hung on a wall, 2 on a stick in the ground} */
-export function trophies({flames,lit,G,T,D,M:_,wor,mat,shape,show,hide,live,B,lev,over,act,opt,give,use,kit,got,snd,know,touch,save,refind,start,stop,stillFor,knife,solid,shared}){
+export function trophies({flames,lit,G,T,D,M:_,wor,mat,shape,show,hide,live,B,lev,over,act,cut_,opt,give,use,kit,got,snd,know,touch,save,refind,start,stop,stillFor,knife,solid,shared}){
   const {ht,hw}=G,size={},big=k=>size[k]??=(()=>{const g=shape(k);g.computeBoundingBox();const b=g.boundingBox;return[(b.max.x-b.min.x)/M,(b.max.y-b.min.y)/M,(b.max.z-b.min.z)/M]})(),nameOf=k=>FURNITURE[k]?.n||THINGS[k].n,the=k=>'the '+nameOf(k);
   const showFind=o=>{hide(o);if(o.m!==2){const m=show(o,o.k);LV.flame(o,m);return m}const m=show(o,'pole'),c=new T.Mesh(shape(o.k),mat);c.position.y=(POLE-.06*min(1,big(o.k)[1]))*M;c.castShadow=c.receiveShadow=true;m.add(c);return m};
   const list=()=>D().finds,LV=living({G,T,D,list,lev,hide,redraw:o=>showFind(o),flames,wor,opt,act,use,kit,shared,refind,save,snd,stillFor,lit}),atHome=e=>[...D().fires,...D().beds,...D().walls,...D().baskets,...list()].some(o=>hypot(o.x-e.x,o.z-e.z)<10*M);
@@ -136,9 +136,9 @@ export function trophies({flames,lit,G,T,D,M:_,wor,mat,shape,show,hide,live,B,le
 
   /* ---------------- taking them ---------------- */
   // taken: what has been had from each animal or skeleton, by the thing itself. Off a fresh animal it takes a knife, off old bones nothing
-  const had=new WeakMap,left=(o,id)=>partsOf(id).filter(k=>!had.get(o)?.[k]),note=(o,k)=>had.set(o,{...had.get(o),[k]:1});
+  const has=(o,k)=>!!o.parts?.[k],left=(o,id)=>partsOf(id).filter(k=>!has(o,k)),note=(o,k)=>{if(o.row)G.take(o,1);(o.parts??={})[k]=1;if(o.row)G.told(o)};
   let told=0;const first=()=>{if(D().told.prize||told)return;D().told.prize=told=1;G.tell('That’s one to keep. Back home, you can set it on the floor, hang it on a wall or put it up on a stick.',7000)};
-  const off=(k,o,done,cut)=>({...opt('Take the '+(kindOf(k)==='skull'?nameOf(k):THINGS[k].n),()=>act('Working it loose',cut?3.4:1.4,cut?'cut:cut:knife':'grab:tug:'+k,()=>{if(had.get(o)?.[k]||!give(k,OFF[kindOf(k)]||1))return;note(o,k);done(k);snd('dig');first();refind()}),0,cut?'knife':undefined),now:1,soon:1,top:kindOf(k)==='skull'?1:0,/* claws he sees to himself, until he has a few */auto:kindOf(k)==='claw'&&!!cut&&Object.keys(D().bag).filter(q=>q.startsWith('claw_')).reduce((n,q)=>n+D().bag[q],0)<4});
+  const off=(k,o,done,cut)=>({...opt('Take the '+(kindOf(k)==='skull'?nameOf(k):THINGS[k].n),()=>cut_('Working it loose',cut?3.4:1.4,cut?'cut:cut:knife':'grab:tug:'+k,()=>{if(has(o,k)||!give(k,OFF[kindOf(k)]||1))return;note(o,k);done(k);snd('dig');first();refind()},o.row&&o),0,cut?'knife':undefined),now:1,soon:1,top:kindOf(k)==='skull'?1:0,/* claws he sees to himself, until he has a few */auto:kindOf(k)==='claw'&&!!cut&&Object.keys(D().bag).filter(q=>q.startsWith('claw_')).reduce((n,q)=>n+D().bag[q],0)<4});
   const room=k=>(D().bag[k]||0)<(G.most?.(k)??THINGS[k].cap);
   const carcass=c=>c.dead&&!c.bn&&ROWS[c.id]&&(c.grow||1)>.6&&knife()?left(c,c.id).filter(room).map(k=>off(k,c,q=>{if(kindOf(q)==='skull')G.behead(c)},1)):[];
   const skeleton=o=>{const id=o.userData.of;return id&&ROWS[id]&&(o.userData.grow||1)>.6?left(o,id).filter(k=>!(kindOf(k)==='skull'&&o.userData.bare)&&room(k)).map(k=>off(k,o,q=>{if(kindOf(q)==='skull')G.bareHead(o)})):[]};

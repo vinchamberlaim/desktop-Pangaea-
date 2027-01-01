@@ -81,7 +81,7 @@ export function fishing(G){
   // from: its kind. Returns how many pieces you had room for
   function pocket(id,n=cutsOf(id),f=1,w=ROW[id]?.[2]){const d=D(),r=ROW[id];let k=0;for(;k<n;k++)if(!G.takeFood({from:id,diet:r?G.diet(id):'any',f,c:0,...(k||!(w>0)?{}:{w})}))break;if(k){G.got('+ '+id+(k>1?', '+k+' pieces':''));if(!d.held)d.held='food'}return k}
   // one that is dead at the end of your spear, or lying there. A really big one has to be cut up where it is
-  function land(b){if(!b.P.fishy||!b.dead||b.meat<=0||len(b)>=1)return false;G.take(b,1);const n=max(1,Math.round(cuts(len(b))*b.meat));if(!pocket(b.id,n,clamp(1-(b.dt||0)/480),len(b)))return false;b.meat=0;G.away(b);G.practise(2);return true}
+  function land(b){if(!b.P.fishy||!b.dead||b.meat<=0||len(b)>=1)return false;G.take(b,1);const n=max(1,Math.round(cuts(len(b))*b.meat));if(!pocket(b.id,n,clamp(1-(b.dt||0)/480),len(b)))return false;b.meat=0;G.told(b);G.away(b);G.practise(2);return true}
   // one taken alive
   function grab(b){G.take(b,1);if(!pocket(b.id,cuts(len(b)),1,len(b)))return false;const d=D();d.killed[b.id]=(d.killed[b.id]||0)+1;G.spotted(b.row);G.carried(b);G.practise(3);return true}
   // one of the fish that live round here and could be out of sight in such a hole

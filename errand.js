@@ -23,7 +23,7 @@ export function errands(G){let job=null;const W=G.walker();
     if(!short(j).length&&far(e,j.at)<=ERRAND.arm+.5&&(!G.open||G.open(e,j.at,ERRAND.arm+.5))){job=null;go();return false}
     const S=short(j);next(e);if(S.length)G.look(S);return true}
   const stop=()=>{const was=job;job=null;return!!was};
-  function arrive(e){const j=job;if(j.do==='take'){if(!j.t){G.bend();j.t=1e-6}if(j.t<ERRAND.bend)return;for(const[k,n]of short(j))if(G.has(j.to,k)>0)G.take(j.to,k,min(n,G.has(j.to,k),G.room(k)));return next(e)}
+  function arrive(e){const j=job;if(j.do==='take'){if(!j.t){G.bend();j.t=1e-6}if(j.t<ERRAND.bend||G.turn&&!G.turn(e))return;for(const[k,n]of short(j))if(G.has(j.to,k)>0)G.take(j.to,k,min(n,G.has(j.to,k),G.room(k)));return next(e)}
     if(j.do==='drop'){for(const k in j.need)if(G.heaps(k)&&G.bag(k)>0)G.drop(k);if(j.was===(j.was=JSON.stringify(short(j)))){job=null;return j.go()}return next(e)}
     if(j.t>=ERRAND.still){job=null;j.go()}}
   // once a frame. Back: where he is walking to, or null while he stands
