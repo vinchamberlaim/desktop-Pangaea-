@@ -1,43 +1,43 @@
-import {chooser} from './who.js?v=1896300000';
-import {PIC,cleanLook,person as looksOf,mould,build as framed,FRAMES,HAIRS,BEARDS,SKINS} from './looks.js?v=1896300000';
+import {chooser} from './who.js?v=1897300000';
+import {PIC,cleanLook,person as looksOf,mould,build as framed,FRAMES,HAIRS,BEARDS,SKINS} from './looks.js?v=1897300000';
 import * as T from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
-import {BUGGROUP,RARITY} from './cast.js?v=1896300000';
-import {SCENES} from './scenes.js?v=1896300000';
-import * as LAND from './land.js?v=1896300000';
-import {den,CAVES} from './caves.js?v=1896300000';
-import {caveView,CUTGL,cutUniforms,cutPits} from './cave-view.js?v=1896300000';
-import {ground as makeGround} from './ground.js?v=1896300000';
-import {far as makeFar} from './far.js?v=1896300000';
-import {HUMANS,humanLine} from './humans.js?v=1896300000';
-import {windSeed,wind as W1,TOP,blow,windWord,shed,drift,clearScent,cloud,whiff,scentAt,track,carry} from './scent.js?v=1896300000';
-import {rate,senseLine} from './senses.js?v=1896300000';
-import {camp} from './camp.js?v=1896300000';import {wheel} from './wheel.js?v=1896300000';
-import {hark as makeHark,EAR} from './hark.js?v=1896300000';
-import {tracks as makeTracks,heading} from './tracks.js?v=1896300000';
-import {sheets,TRAITS} from './traits.js?v=1896300000';
-import {feeds} from './bite.js?v=1896300000';
-import {foodweb} from './foodweb.js?v=1896300000';
-import {nearest,HEARD} from './water.js?v=1896300000';
-import {winterOf,turning,snowOf,SNOWGL,SNOW,stormy,sleeps,asleep,bearing,scales,DRINK,bitter} from './winter.js?v=1896300000';
-import {herds} from './herds.js?v=1896300000';
-import {wildfire,FIRE} from './wild.js?v=1896300000';
-import {stalk,WADE,STANCE} from './stalk.js?v=1896300000';
-import {DIVE} from './dive.js?v=1896300000';
-import {mob} from './mob.js?v=1896300000';
-import {buoyed,SPRAIN,spring,knack,slips,catches,rockNeed,trunkNeed,HANDHOLD,LIMBS,BREATH,RESPITE,daring,pull,hang,LIVES,GRAB} from './rules.js?v=1896300000';
-import {sight as makeSight} from './sight.js?v=1896300000';
-import {seen as makeSeen} from './seen.js?v=1896300000';
-import {grab as makeGrab} from './grab.js?v=1896300000';
-import {read as readDeed,at as atDeed,pose as deedPose} from './deeds.js?v=1896300000';
-import {JAWS,told} from './maim.js?v=1896300000';
-import {sky as makeSky,veil} from './sky.js?v=1896300000';
-import {net} from './net.js?v=1896300000';
-import {crew,colour} from './crew.js?v=1896300000';
-import {track as tracking} from './track.js?v=1896300000';
-import {faces,head as faceOf,told as faceTold,MOOD} from './face.js?v=1896300000';
-import {head as madeOf,dress} from './made.js?v=1896300000';
-import {keepSound,soundOn,listen,cry,mood,foley as foley_,hasBank,callReach,smallReach,least} from './sound.js?v=1896300000';
+import {BUGGROUP,RARITY} from './cast.js?v=1897300000';
+import {SCENES} from './scenes.js?v=1897300000';
+import * as LAND from './land.js?v=1897300000';
+import {den,CAVES} from './caves.js?v=1897300000';
+import {caveView,CUTGL,cutUniforms,cutPits} from './cave-view.js?v=1897300000';
+import {ground as makeGround} from './ground.js?v=1897300000';
+import {far as makeFar} from './far.js?v=1897300000';
+import {HUMANS,humanLine} from './humans.js?v=1897300000';
+import {windSeed,wind as W1,TOP,blow,windWord,shed,drift,clearScent,cloud,whiff,scentAt,track,carry} from './scent.js?v=1897300000';
+import {rate,senseLine} from './senses.js?v=1897300000';
+import {camp} from './camp.js?v=1897300000';import {wheel} from './wheel.js?v=1897300000';
+import {hark as makeHark,EAR} from './hark.js?v=1897300000';
+import {tracks as makeTracks,heading} from './tracks.js?v=1897300000';
+import {sheets,TRAITS} from './traits.js?v=1897300000';
+import {feeds} from './bite.js?v=1897300000';
+import {foodweb} from './foodweb.js?v=1897300000';
+import {nearest,HEARD} from './water.js?v=1897300000';
+import {winterOf,turning,snowOf,SNOWGL,SNOW,stormy,sleeps,asleep,bearing,scales,DRINK,bitter} from './winter.js?v=1897300000';
+import {herds} from './herds.js?v=1897300000';
+import {wildfire,FIRE} from './wild.js?v=1897300000';
+import {stalk,WADE,STANCE} from './stalk.js?v=1897300000';
+import {DIVE} from './dive.js?v=1897300000';
+import {mob} from './mob.js?v=1897300000';
+import {buoyed,SPRAIN,spring,knack,slips,catches,rockNeed,trunkNeed,HANDHOLD,LIMBS,BREATH,RESPITE,daring,pull,hang,LIVES,GRAB} from './rules.js?v=1897300000';
+import {sight as makeSight} from './sight.js?v=1897300000';
+import {seen as makeSeen} from './seen.js?v=1897300000';
+import {grab as makeGrab} from './grab.js?v=1897300000';
+import {read as readDeed,at as atDeed,pose as deedPose} from './deeds.js?v=1897300000';
+import {JAWS,told} from './maim.js?v=1897300000';
+import {sky as makeSky,veil} from './sky.js?v=1897300000';
+import {net} from './net.js?v=1897300000';
+import {crew,colour} from './crew.js?v=1897300000';
+import {track as tracking} from './track.js?v=1897300000';
+import {faces,head as faceOf,told as faceTold,MOOD} from './face.js?v=1897300000';
+import {head as madeOf,dress} from './made.js?v=1897300000';
+import {keepSound,soundOn,listen,cry,mood,foley as foley_,hasBank,callReach,smallReach,least} from './sound.js?v=1897300000';
 // which moment to show: the part after # in the address
 const SC=SCENES.find(s=>s.key===decodeURIComponent(location.hash.slice(1)))||SCENES[0],{BIG,BUGS,LOOK}=SC,SENSES=rate([...BIG,...BUGS].filter(r=>HUMANS[r[0]]));
 const $=i=>document.getElementById(i),{sin,cos,PI,hypot,min,max,abs,random,sqrt,floor}=Math;
@@ -803,7 +803,7 @@ class Beast{
     const reach=this.size*.27+p.size*.12;if(d<reach){this.prey_=null;p.chaser=null;call(p,'distress',.75);p.kill(this);this.blood=70;if(!WEB)this.hunger=-.35;this.q=[{pose:'shake',t:2.4,txt:'Making the kill: '+an(p.id)},{pose:'feed',t:24,txt:'Feeding on '+an(p.id),c:p}];return}
     if(d<.16+this.size*.45||this.prey_===p){if(this.prey_!==p){this.prey_=p;if(p.with){p.with.with=null;p.with=null}if(!s.pack||!p.chaser)p.chaser=this;s.c=0;if(!s.pack){this.alarm(p,1);p.stress=1;p.calm=0;call(p,voice(p)||'alarm',.55,'alarm');if(s.lunge)this.v=this.speed*2;else for(const b of beasts)if(b!==this&&b.id===this.id&&!b.dead&&!b.bad&&mine(b)&&!b.prey_&&b.grow>.7&&!b.q[0]?.hunt&&hypot(b.x-this.x,b.z-this.z)<.55){b.with=null;b.q=[{hunt:p,t:0,pack:1}]}}}s.c+=dt;this.stam=max(0,1-s.c/9);this.txt=s.lunge?'Lunging from the water at '+an(p.id):s.pack?'Joining the chase (hunting together is a guess)':'Chasing '+an(p.id);this.pose='';this.steer(p.x,p.z,this.speed*(s.lunge?3.6:2.82)*(.66+.34*this.stam),dt);if(s.c>(amb?3.2:8)||this.stuck>1)return end('Missed. Getting its breath back',amb?.35:.62)}
     else{this.txt='Stalking '+an(p.id);this.pose='stalk';this.steer(p.x,p.z,this.speed*.8,dt);if(d<.34&&random()<dt*.16){this.alarm(p,0);if(random()<.45){if(random()<.4)call(p,voice(p)||'alarm',.5,'alarm');p.bolt(this,'Bolting from a hunter');end('Spotted. Letting it go',.72)}}}}
-  rot(dt,near){this.dt+=dt;const B=this.bones;this.roll=lerp(this.roll,1,min(1,dt*4));if(this.dt>75&&this.meat>0)this.meat-=dt*.02*(WEB?clamp(1.5/this.row[2],.3,1):1);
+  rot(dt,near){this.dt+=dt;const B=this.bones;this.roll=lerp(this.roll,1,min(1,dt*4));if(this.dt>75&&this.meat>0)this.meat-=dt/405;/* what nobody eats is gone when meat cut from it would be too: 480 seconds, as in case'meat' in camp.js */
     if(this.meat<=0&&!this.bn){this.bn=new T.Mesh(this.noHead?bonesG.body:bonesG,goreM);this.bn.userData={of:this.id,grow:this.grow,bare:this.noHead?1:0};this.bn.scale.setScalar(this.size*.36*this.grow);this.bn.position.set(this.x,ht(this.x,this.z)+.001,this.z);this.bn.rotation.y=this.yaw;this.bn.castShadow=true;wor.add(this.bn);this.root.visible=false;this.gone=0;this.txt='Picked clean'}
     if(this.bn){this.gone+=dt;if(!mine(this))this.gone=min(59,this.gone);if(this.gone>60&&(!near||this.gone>80)){if(WEB){relic(this.bn);this.bn=null;WEB.leave(this);return}const s=this.spot();if(s)[this.x,this.z]=s;this.revive();NET?.on&&NET.full(this)}return}
     if(!near)return;const g=ht(this.x,this.z),k=this.k*this.grow,w=this.P.sp[5][2]*k;this.y=g;this.root.position.set(this.x,max(g,wl(this.x,this.z)-.02),this.z);if(!this.dn){const e=this.size*.2;this.dn=V(ht(this.x-e,this.z)-ht(this.x+e,this.z),2*e,ht(this.x,this.z-e)-ht(this.x,this.z+e)).normalize()}this.root.quaternion.setFromUnitVectors(va.set(0,1,0),vb.set(0,1,0).lerp(this.dn,this.roll).normalize()).multiply(qt.setFromAxisAngle(va,this.yaw));this.mesh.scale.setScalar(k);B[0].position.copy(this.rest);B[0].position.y=lerp(this.rest.y,this.P.sp[5][2]*.86,this.roll);B[0].rotation.set(this.roll*1.5*(this.seed>50?1:-1),0,0);
@@ -1189,10 +1189,12 @@ function squabble(A,stand,bite){const F=beasts.filter(b=>b.q[0]?.fd&&!b.dead&&!b
 $('feed').hidden=!SC.BUGS.length;$('feed').onclick=()=>feed(!food?'meat':food.kind==='meat'?'fern':null);
 // each foot as it comes down. On foot yourself you hear the ones close to, one at a time, and whatever is after you always, though one creeping up treads softly.
 // A herd further off is quiet: all its feet together were a tapping that came from nowhere
+// how a foot sounds in water this many metres deep. Past the shin it stays under and only pushes the water along. m: how long the animal is
+const inWet=(d,m)=>d>max(.3,.12*m)?'wade':'splash';
 let footT=0;function footfall(b,l,run,wade){const m=b.row[2]*(b.P.top?1.2:1),after=!!ME&&!!(b.mine||b.trail);if(m<(after?.25:.9))return;const x=l.p.x,z=l.p.z;if(hypot(x-b.x,z-b.z)>b.size*1.2)return; // a foot still where the animal was before it was moved
   if(!ME){if(time<footT)return;footT=time+.3}else if(!after){const d=hypot(x-ME.x,z-ME.z)*U;if(time<footT||d>(4+min(m,9)*1.4)*(run?1.7:1)*(HARK?.gain(b)??1))return;footT=time+.4}
   const h=ht(x,z),L=wl(x,z),soft=b.pose==='stalk'?.6:1,y=max(L,h),wet=h-L<-.002||wade;
-  fol(wet?'splash':SC.snowfall||WIN.value&&snowOn(x,z)>.5?'snow':b.P.man||m<.9?'step':'thud',m,(.7+run)*min(1.3,.35+m*.12)*soft,x,y,z,after,b);
+  fol(wet?inWet((L-h)*U,m):SC.snowfall||WIN.value&&snowOn(x,z)>.5?'snow':b.P.man||m<.9?'step':'thud',m,(.7+run)*min(1.3,.35+m*.12)*soft,x,y,z,after,b);
   if(after&&!wet&&m>1.5&&random()<.05*woodAt(x,z)*soft)fol('twig',m,.8,x,y,z,true,b)}
 const DOES={eat:'munch',high:'munch',feed:'tear',drink:'lap',dig:'dig',sniff:'sniff',wallow:'splash'};let folT=0,crT=2,huffT=0,folP=0;
 function busy(dt){folK=min(8,folK+dt*9);if((folT-=dt)<0){folT=.22;const b=pick(beasts);for(let i=0,c=b;i<14;i++,c=pick(beasts))if(!c.dead&&c.root?.visible&&DOES[c.pose]&&c.v<c.speed*.2){fol(DOES[c.pose],c.row[2],1.5,c.x+cos(c.yaw)*c.size*.35,c.y+c.size*.08,c.z-sin(c.yaw)*c.size*.35,false,c);break}}
@@ -1584,7 +1586,7 @@ function afoot(dt){const m=ME;let hx=0,hz=0;if(m.seek){skyNow(cam.getWorldDirect
   if(m.boat)CAMP.BO.sail(dt,m,mx*c-my*s,-mx*s-my*c,n,my);else if(m.up)shimmy(m,dt,mx,my);else if(m.face)scramble(m,dt,mx,my);
   else if(m.tumble){const T=m.tumble;if((T.t+=dt)>5)m.tumble=null;const x=m.x+T.x*.1*dt,z=m.z+T.z*.1*dt;if(inside(x,z,REACH)&&!stem(x,z,.008)&&!CAMP?.B.blocks(m.x,m.z,x,z,m.y)){m.x=x;m.z=z}}
   else if(hypot(dx,dz)>1e-7&&(run&&n>0&&!m.vr&&!m.vy&&!wet&&leap(m),1)&&!go(dx,dz)&&!(wall&&!way_&&grip(m,dt,dx,dz)))turn:for(const a of[.4,.8,1.2,1.62,2.2])for(const q of[m.side||1,-(m.side||1)]){const k=max(.45,cos(a)),C=cos(a)*k,S=sin(a)*q*k;if(go(dx*C-dz*S,dx*S+dz*C)){m.side=q;break turn}}
-  if(m.leap&&m.vy){m.vx=m.leap.x;m.vz=m.leap.z}if(!wall)m.push=0;const row=!!CAMP?.BO.on,mv=row?abs(CAMP.BO.speed)*dt/U:m.vy?0:hypot(m.x-ox,m.z-oz);if(run&&CAMP&&mv){CAMP.data.ran=(CAMP.data.ran||0)+mv*U;if(CAMP.data.ran>10){CAMP.data.ran=0;CAMP.practise('jump',.15)}}if(CAMP&&mv&&!m.dead&&!pull_&&!row)CAMP.went(mv*U,run?'run':swim?'swim':'');m.v=lerp(m.v,mv/max(dt,.001),min(1,dt*8));const a0=m.step;if(!row)m.step+=mv/(run?.052:.034);if(floor(m.step)!==floor(a0)&&!wet&&mv>0)TRACKS?.you(m.x,m.z,Math.atan2(-(m.z-oz),m.x-ox),floor(m.step)%2?1:-1);if(floor(m.step)!==floor(a0)&&mv>0)STALK?.stride();if(floor(m.step)!==floor(a0)&&soundOn())!(m.under>.01)&&!(swim&&wet&&!m.top)/* his feet are off the bottom, and camp.js sounds each stroke of his arms */&&foley(wet?'splash':snowOn(m.x,m.z)>.5?'snow':'step',1.75,(run?1:.55)*(m.st==='sneak'?.4:1)*(CAMP?.8+.2*CAMP.flesh():1)*clamp(m.noise||1,.5,1.5),()=>toW([m.x,m.y,m.z]));
+  if(m.leap&&m.vy){m.vx=m.leap.x;m.vz=m.leap.z}if(!wall)m.push=0;const row=!!CAMP?.BO.on,mv=row?abs(CAMP.BO.speed)*dt/U:m.vy?0:hypot(m.x-ox,m.z-oz);if(run&&CAMP&&mv){CAMP.data.ran=(CAMP.data.ran||0)+mv*U;if(CAMP.data.ran>10){CAMP.data.ran=0;CAMP.practise('jump',.15)}}if(CAMP&&mv&&!m.dead&&!pull_&&!row)CAMP.went(mv*U,run?'run':swim?'swim':'');m.v=lerp(m.v,mv/max(dt,.001),min(1,dt*8));const a0=m.step;if(!row)m.step+=mv/(run?.052:.034);if(floor(m.step)!==floor(a0)&&!wet&&mv>0)TRACKS?.you(m.x,m.z,Math.atan2(-(m.z-oz),m.x-ox),floor(m.step)%2?1:-1);if(floor(m.step)!==floor(a0)&&mv>0)STALK?.stride();if(floor(m.step)!==floor(a0)&&soundOn())!(m.under>.01)&&!(swim&&wet&&!m.top)/* his feet are off the bottom, and camp.js sounds each stroke of his arms */&&foley(wet?inWet((wl(m.x,m.z)-ht(m.x,m.z))*U,1.75):snowOn(m.x,m.z)>.5?'snow':'step',1.75,(run?1:.55)*(m.st==='sneak'?.4:1)*(CAMP?.8+.2*CAMP.flesh():1)*clamp(m.noise||1,.5,1.5),()=>toW([m.x,m.y,m.z]));
   if(!m.dead)shed(m.x,m.z,(CAMP?CAMP.smell():1)*(1-.7*(WILD?WILD.smoky(m.x,m.z):0)),dt);drift(dt,max(0,gustAt(m.x,m.z)-gusty()),rainLv);airNow(dt);footing(m,dt,run);const bob=row?0:sin(m.step*2*PI)*min(1,m.v*14)*(run?.0016:.0009)+(m.st==='dance'&&!CALM.matches?abs(sin(time*1.9*PI))*.0022:0);if(!m.dead)m.hp=min(1,m.hp+dt*.014*(CAMP?CAMP.heal():1));m.red=max(0,(m.red||0)-dt*.8);$('hurt').style.opacity=m.dead?1:clamp((1-m.hp)*.8+m.red*.6);{const d=m.dunk>.12&&m.dunk<.88,n=m.dead?0:CAMP?.numb||0;$('frost').className=d?'under':'';$('frost').style.opacity=d?.93:n>.04?(n*.9).toFixed(2):0}const wind_=m.under>0||m.breath<.97?m.breath:m.air;$('puff').firstChild.style.transform='scaleX('+wind_.toFixed(2)+')';$('puff').classList.toggle('dive',m.under>0||m.breath<.97);$('puff').style.opacity=wind_>.99&&!(m.under>0)||m.up||m.face?0:1;panting(m,dt);
   if(m.dead){m.dead-=dt;m.fall=min(1,(m.fall||0)+dt*1.6);if(m.dead<=0){const e=m.end;if(VIEW&&CAMP)return passed(e);goUp();fromDesk?say(...e,'Back to my desk',()=>onDesk(true)):say(...e)}if(!ME)return}
   OFF.x=kx(m.x);OFF.z=kz(m.z);m.cr=lerp(m.cr||0,m.lie?1.4-m.lie.top:m.boat?.78:m.under>0?.95*min(1,m.under*U/.6):S_.low,min(1,dt*(m.lie?4:7)));m.hd=lerp(m.hd||0,m.lie&&!m.lie.sit?.6/U:0,min(1,dt*4));const out=m.vr?0:leaning(m,dt);if(m.vr&&m.p0)m.eh=EYEH+(PP.y-m.p0.y)/U;const eh=lerp(m.vr?clamp(EYEH+(PP.y-m.p0.y)/U-(m.lie?m.cr/U:0),.25/U,2.6/U):m.eh=max(min(EYEH-m.cr/U-(1-sqrt(1-out*out))/U,ATOP||!DEN.near.length?9:DEN.roof(m.x,m.z)-m.y-.008,CAMP?lerp(m.eh||EYEH,min(EYEH,CAMP.B.ceil(m.x,m.z,m.y)-m.y-.16/U),min(1,dt*9)):9),.26/U+(m.under>0?0:max(0,wl(m.x,m.z)-m.y))),.018,m.fall||0);{const k=min(1,dt*5);m.off=lerp(m.off||0,m.up?.3/U:0,k);NEARBY.value=m.off*3.2;if(m.up){const p=m.up,A=p.mid(p.h),B=p.mid(p.h+EYEH);m.ox=cos(p.a)+(B[0]-A[0])*U/.3;m.oz=sin(p.a)+(B[1]-A[1])*U/.3}}E3.set(m.x-OFF.x+cos(m.yaw)*out/U,m.y+eh+(m.vr?0:bob),m.z-OFF.z-sin(m.yaw)*out/U);if(m.off>1e-5&&!m.vr){E3.x+=m.ox*m.off;E3.z+=m.oz*m.off}if(m.dunk>0){m.dunk=max(0,m.dunk-dt/1.4);if(!m.vr)E3.y=lerp(E3.y,wl(m.x,m.z)+.004,sin(m.dunk*PI))}if(m.lie)m.hy=m.lie.yaw;if(m.hd>1e-5){E3.x+=sin(m.hy)*m.hd;E3.z+=cos(m.hy)*m.hd}
@@ -1648,12 +1650,12 @@ function headFor(L,seed,base,eyeMat,ready){const p=L.who&&MADE.get(L.who,ready);
   if(p){const mat=dress(new T.MeshStandardMaterial({vertexColors:true,roughness:.72,envMapIntensity:.75,clippingPlanes:base.clippingPlanes}),p.skin,p.bump),f=k=>fract(sin(p.me.seed*12.9898+k*78.233)*43758.5453);h=madeOf({T,C,noise,L:{...L,me:p.me,pic:0,few:Q>1,f},seed:p.me.seed,mat});const was=h.free;h.free=()=>{was();mat.dispose()};t=(1+t)/2;w=(1+w)/2}
   else h=faceOf({T,C,noise,L,seed,mat:picMat(base,L.pic),eyeMat});h.G.scale.set(1.06,1.06*t,1.06*w);return h}
 // The people there are, and the pictures of the last few that were seen close up
-const MADE=(()=>{let list=null,ask=null;const had=new Map,load=(u,c)=>new T.TextureLoader().loadAsync(u).then(t=>{if(c)t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;return t}),crowd=()=>ask??=import('./crowd.js?v=1896300000').then(m=>list=m.CROWD,()=>{ask=null;return[]});
-  return{crowd,has:id=>!!had.get(id)?.skin,get(id,ready){let o=had.get(id);if(o?.skin){had.delete(id);had.set(id,o);return o}if(!o){had.set(id,o={wait:[]});crowd().then(async L=>{const me=L.find(p=>p.id===id);if(!me)return;const u=k=>'people/'+id+'-'+k+'.webp?v=1896300000',[skin,bump]=await Promise.all([load(u('skin'),1),load(u('bump'))]);Object.assign(o,{me,skin,bump});for(const f of o.wait)f();
+const MADE=(()=>{let list=null,ask=null;const had=new Map,load=(u,c)=>new T.TextureLoader().loadAsync(u).then(t=>{if(c)t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;return t}),crowd=()=>ask??=import('./crowd.js?v=1897300000').then(m=>list=m.CROWD,()=>{ask=null;return[]});
+  return{crowd,has:id=>!!had.get(id)?.skin,get(id,ready){let o=had.get(id);if(o?.skin){had.delete(id);had.set(id,o);return o}if(!o){had.set(id,o={wait:[]});crowd().then(async L=>{const me=L.find(p=>p.id===id);if(!me)return;const u=k=>'people/'+id+'-'+k+'.webp?v=1897300000',[skin,bump]=await Promise.all([load(u('skin'),1),load(u('bump'))]);Object.assign(o,{me,skin,bump});for(const f of o.wait)f();
       for(const[k,q]of had)if(had.size>10&&q.skin&&k!==id){q.skin.dispose();q.bump.dispose();had.delete(k)}}).catch(()=>{had.delete(id)})}if(ready)o.wait=[...o.wait.slice(-20),ready];return null}}})();
 // The skin of a face with its picture on it (PIC in looks.js). It is coloured by the skin tone, and fades out behind the ears. Until the picture has come, or if it never does, the face is as it was without one
 const picOf=[],picMats=new Map;function picMat(base,i){if(i===undefined)return base;if(!picMats.has(base))picMats.set(base,[]);const L=picMats.get(base);if(L[i])return L[i];const on={value:0},m=base.clone();m.clippingPlanes=base.clippingPlanes;
-  const t=picOf[i]??=(()=>{const o={t:null,wait:[]};new T.TextureLoader().load(PIC.at(i)+'?v=1896300000',t=>{t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;o.t=t;for(const f of o.wait)f(t);o.wait=[]},undefined,()=>{});return o})(),put=t=>{m.map=t;on.value=1};
+  const t=picOf[i]??=(()=>{const o={t:null,wait:[]};new T.TextureLoader().load(PIC.at(i)+'?v=1897300000',t=>{t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;o.t=t;for(const f of o.wait)f(t);o.wait=[]},undefined,()=>{});return o})(),put=t=>{m.map=t;on.value=1};
   m.onBeforeCompile=q=>{base.onBeforeCompile(q);q.uniforms.picOn=on;q.vertexShader=q.vertexShader.replace('attribute float gl;','attribute float gl;attribute float fr;varying float vF;').replace('vG=gl;','vG=gl;vF=fr;');q.fragmentShader=q.fragmentShader.replace('varying float vG;','varying float vG;varying float vF;uniform float picOn;').replace('mix(mt.rgb*1.32,vec3(1.)','mix(mix(vec3(1.),mt.rgb/'+PIC.grey.toFixed(2)+',vF*picOn),vec3(1.)')};t.t?put(t.t):t.wait.push(put);return L[i]=m}
 // where a friend turns their head: to whatever has shaken them. At the worst of it they can't keep looking, and half turn away
 function groundAt(x,z){return ht(x,z)}

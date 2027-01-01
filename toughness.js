@@ -16,3 +16,6 @@ const BUGWEAK={shell:5,ammo:5,horse:3,cray:3,beetle:2};
 export function toughness(row){const n=row[0],k=row[1];if(row.length===7)return{kg:0,hp:1,hide:BUGWEAK[k]||0,weak:['a good stamp']};
   const L=row[2],kg=HEAVY[n]||KG[k]*L**3*(row[6].bk||1)**2,hp=Math.max(1,Math.round(100*(kg/70)**.6)),big=kg>400?3:kg>12?2:1;
   return{kg,hp,hide:OWNHIDE[n]??Math.max(HIDE[k]??big,kg>400&&k!=='fish'&&k!=='ichthy'?3:0)*1,weak:OWN[n]||(kg<.5&&k!=='turtle'&&k!=='fish'?['anywhere: one hit would do it']:SPOTS[k])}}
+// What a fish that is L metres long weighs, in kilos. A small one is drawn bigger than life so that it can be seen, and it weighs, and feeds you, as the one you see: sizeOf in life.js
+export const seenLong=L=>L>2?L:2*Math.sqrt(L/2);
+export const heft=(row,L=row[2])=>toughness(row).kg*(seenLong(row[6].draw?row[6].draw*L/row[2]:L)/row[2])**3;

@@ -29,10 +29,12 @@ function voice(dst,o){const t=ac.currentTime+(o.at||0)+.01,D=o.dur,g=ac.createGa
   const mix=ac.createGain();osc.connect(mix);const g2=ac.createGain();g2.gain.value=o.sub??.6;o2.connect(g2).connect(mix);if(o.air){const a=nz(t,D+.05),ag=ac.createGain();ag.gain.value=o.air;a.connect(ag).connect(mix)}
   mix.connect(am);for(const[f,q,l]of o.throat){const b=ac.createBiquadFilter();b.type='bandpass';b.frequency.value=f;b.Q.value=q;const bg=ac.createGain();bg.gain.value=l;am.connect(b).connect(bg).connect(g)}
   g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(o.vol,t+D*(o.up||.18));g.gain.setValueAtTime(o.vol,t+D*(o.hold||.55));g.gain.exponentialRampToValueAtTime(.0008,t+D);g.connect(dst);return(o.at||0)+D}
+// water and breath: it swells and dies away with no sharp edge anywhere. hiss() starts hard, and when it comes again and again it sounds like somebody tapping the phone. top: how far through it's loudest
+const swell=(dst,o)=>{const t=ac.currentTime+(o.at||0)+.01,n=33,c=new Float32Array(n),p=Math.log(.5)/Math.log(o.top||.45),s=nz(t,o.dur+.05),f=ac.createBiquadFilter(),g=ac.createGain();for(let i=0;i<n;i++)c[i]=o.vol*Math.sin(Math.PI*Math.pow(i/(n-1),p))**2;f.type='bandpass';f.Q.value=o.q||.5;f.frequency.setValueAtTime(o.f[0],t);f.frequency.linearRampToValueAtTime(o.f[1],t+o.dur);g.gain.setValueAtTime(0,0);g.gain.setValueCurveAtTime(c,t,o.dur);s.connect(f).connect(g).connect(dst);return(o.at||0)+o.dur};
 const hiss=(dst,o)=>{const t=ac.currentTime+(o.at||0)+.01,s=nz(t,o.dur+.05),f=ac.createBiquadFilter(),g=ac.createGain();f.type='bandpass';f.frequency.setValueAtTime(o.f[0],t);f.frequency.linearRampToValueAtTime(o.f[1],t+o.dur);f.Q.value=o.q||1;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(o.vol,t+o.dur*.15);g.gain.exponentialRampToValueAtTime(.0008,t+o.dur);s.connect(f).connect(g).connect(dst);return(o.at||0)+o.dur};
 // real animals underneath the big voices: cattle, pigs, crows, dogs and snoring, slowed to the size of the caller and layered
 let bank=null,loading=false;const CUT={"moo":[[0.1,1.74],[1.96,1.16],[3.24,2.03],[5.39,1.95],[7.46,1.34],[8.92,1.22]],"growl":[[10.26,2.08],[12.46,0.78],[13.36,1.27],[14.75,1.27]],"grunt":[[16.14,0.32],[16.58,0.3],[17.0,0.3],[17.42,0.3]],"squeal":[[17.84,1.06],[19.02,1.73],[20.87,1.4],[22.39,0.52]],"rattle":[[23.03,1.6],[24.75,1.14],[26.01,1.45]],"croak":[[27.58,0.63],[28.33,0.83],[29.28,0.42],[29.82,0.47]],"bark":[[30.41,0.27],[30.8,0.35]]},used={};
-async function loadBank(){loading=true;try{const r=await fetch('voices.mp3?v=1896300000');if(r.ok)bank=await ac.decodeAudioData(await r.arrayBuffer())}catch{}loading=false}
+async function loadBank(){loading=true;try{const r=await fetch('voices.mp3?v=1897300000');if(r.ok)bank=await ac.decodeAudioData(await r.arrayBuffer())}catch{}loading=false}
 function smp(dst,kind,rate,vol,at=0,bend=[1,1,.9],cut=9000){const L=CUT[kind];let i=Math.random()*L.length|0;if(i===used[kind])i=(i+1)%L.length;used[kind]=i;const[o,d]=L[i],D=d/rate/((bend[0]+bend[1]+bend[2])/3),t=ac.currentTime+at+.01,q=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();q.buffer=bank;const R=q.playbackRate;R.setValueAtTime(rate*bend[0],t);R.linearRampToValueAtTime(rate*bend[1],t+D*.35);R.linearRampToValueAtTime(rate*bend[2],t+D);
   f.type='lowpass';f.frequency.value=cut;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol*2.6,t+.02);g.gain.setValueAtTime(vol*2.6,t+D*.8);g.gain.linearRampToValueAtTime(0,t+D);q.connect(f).connect(g).connect(dst);q.start(t,o,d);q.stop(t+D+.05);return at+D}
 function beast(dst,type,m,s){const r=Math.min(m<1.1?2.3:1.5,Math.max(.4,Math.pow(2.4/m,.42)))*s,R=(a,b)=>a+Math.random()*(b-a),sub=(D,v)=>voice(dst,{dur:D,pitch:[62*r,74*r,58*r],rough:.3,rate:13,throat:[[110,.8,1]],sub:1.2,vol:v,up:.3});let e=0;
@@ -76,7 +78,7 @@ const side=w=>{const x=w.x-L.x,y=w.y-L.y,z=w.z-L.z,d=Math.hypot(x,y,z)||1,n=Math
 const LEAN=.6,DULL=.6;
 // how many metres off a sound is still at full strength, on foot. m is the animal's length, loud 0 to 1
 export const callReach=(m,loud)=>(.6+1.1*Math.min(m,8))*(.5+loud);
-const REACH={stroke:[1.6,0],thunder:[60,0],splash:[1.2,3],thud:[.6,3.6],step:[.9,0],snow:[.8,4],crackle:[.7,3.5],sizzle:[.7,3.5],rustle:[2.5,0],ripple:[1.2,0],brook:[3.5,0],twig:[4,0],knock:[4,0],cricket:[2,0],pant:[1.2,3],drum:[14,0],slap:[11,0],tock:[4,0],clap:[3.5,0],sing:[4.5,0],whistle:[16,0],flute:[4.5,0],moan:[10,0]};
+const REACH={stroke:[1.6,0],wade:[1.2,3],thunder:[60,0],splash:[1.2,3],thud:[.6,3.6],step:[.9,0],snow:[.8,4],crackle:[.7,3.5],sizzle:[.7,3.5],rustle:[2.5,0],ripple:[1.2,0],brook:[3.5,0],twig:[4,0],knock:[4,0],cricket:[2,0],pant:[1.2,3],drum:[14,0],slap:[11,0],tock:[4,0],clap:[3.5,0],sing:[4.5,0],whistle:[16,0],flute:[4.5,0],moan:[10,0]};
 // People's music, and caves breathing. It carries, so it's heard down to very faint, gets dull with distance, and has a count of its own so that a band never drowns out a footstep behind you. The number is how many metres take the top off it
 const TUNES={drum:260,slap:150,tock:110,clap:90,sing:130,whistle:330,flute:120,moan:400};let band=0;
 export const smallReach=(type,m)=>{const[a,b]=REACH[type]||[.8,2.5];return a+b*Math.min(1,m/7)};
@@ -108,22 +110,23 @@ let small=0;export function foley(type,m,vol,get,x={}){const tune=TUNES[type];if
   case'step':hiss(g,{dur:.17,f:[800,330],q:.45,vol:.6});break;
   case'snow':for(let i=0;i<3;i++)e=hiss(g,{at:i*.035,dur:.07,f:[rnd(1500,2600),900],q:1.6,vol:.7});if(m>3)thump(60,.2,.6);break;
   case'splash':e=.42;hiss(g,{dur:.4,f:[1000,380],q:.6,vol:.9});hiss(g,{at:.12,dur:.28,f:[1700,900],q:.8,vol:.3});break;
-  // one arm stroke of somebody swimming: one slow wash of water that swells and dies away. Nothing in it starts sharply, and there is only one rise, or stroke after stroke turns into a knocking
-  case'stroke':{const t=ac.currentTime+.01,d=rnd(1.3,2),p=rnd(.4,.55),n=33,c=new Float32Array(n),v=rnd(.3,.5),s=nz(t,d+.05),b=ac.createBiquadFilter(),q=ac.createGain(),f=rnd(480,680);for(let i=0;i<n;i++)c[i]=v*Math.sin(Math.PI*Math.pow(i/(n-1),Math.log(.5)/Math.log(p)))**2;b.type='bandpass';b.Q.value=.5;b.frequency.setValueAtTime(f,t);b.frequency.linearRampToValueAtTime(f*rnd(1.1,1.4),t+d*p);b.frequency.linearRampToValueAtTime(f*.8,t+d);q.gain.setValueAtTime(0,0);q.gain.setValueCurveAtTime(c,t,d);s.connect(b).connect(q).connect(g);e=d;break}
+  // one arm stroke of somebody swimming, and a leg pushed through water too deep to lift a foot out of. One rise each, or one after another turns into a knocking
+  case'stroke':{const f=rnd(480,680);e=swell(g,{dur:rnd(1.3,2),f:[f,f*rnd(.9,1.25)],vol:rnd(.3,.5),top:rnd(.4,.55)});break}
+  case'wade':{const f=rnd(420,620);e=swell(g,{dur:rnd(.75,1.15),f:[f,f*rnd(1.1,1.5)],vol:rnd(.28,.42),top:rnd(.35,.5)});break}
   case'munch':for(let i=0;i<3;i++)e=hiss(g,{at:i*rnd(.34,.46),dur:.2,f:[rnd(1500,2700)-900*big,800],q:1.8,vol:1});break;
   case'tear':e=hiss(g,{dur:.32,f:[700,2100],q:1.5,vol:1.2});hiss(g,{at:.34,dur:.12,f:[1700,500],q:2,vol:1});break;
   case'lap':for(let i=0;i<4;i++)e=hiss(g,{at:i*.19,dur:.07,f:[900,1900],q:3,vol:1});break;
   case'dig':for(let i=0;i<3;i++)e=hiss(g,{at:i*.2,dur:.14,f:[1000,420],q:.9,vol:1});break;
   case'chomp':hiss(g,{dur:.05,f:[2600,900],q:.8,vol:1.6});thump(150-70*big,.09,1.2);e=hiss(g,{at:.07,dur:.16,f:[900,400],q:1.4,vol:.7});break;
   case'sniff':for(let i=0;i<2;i++)e=hiss(g,{at:i*.17,dur:.1,f:[2300,3100],q:1.2,vol:.45});break;
-  case'pant':hiss(g,{dur:.26,f:[900-450*big,1500-800*big],q:1.1,vol:.5});e=hiss(g,{at:.34,dur:.34,f:[1300-650*big,600-300*big],q:.9,vol:.6});break;
+  case'pant':{const b=900-450*big;swell(g,{dur:.42,f:[b,b*1.5],q:.9,vol:.45,top:.6});e=swell(g,{at:.4,dur:.62,f:[b*1.35,b*.7],q:.8,vol:.5,top:.3});break}
   case'sizzle':e=1.3;hiss(g,{dur:.12,f:[1500,3800],q:.8,vol:1.1});hiss(g,{at:.06,dur:1.25,f:[5200,2600],q:.6,vol:.7});break; // something hot in water, or wet meat on the embers
   case'knock':thump(190,.07,1.3);hiss(g,{dur:.04,f:[2600,1200],q:2,vol:.9});break;
   case'twig':hiss(g,{dur:.03,f:[3400,1500],q:2.5,vol:2});thump(240,.05,.9);hiss(g,{at:.05,dur:.03,f:[2600,1300],q:3,vol:.9});break;
   case'knap':hiss(g,{dur:.035,f:[5200,3600],q:5,vol:1.5});hiss(g,{at:.012,dur:.05,f:[2900,1900],q:3,vol:.8});break;
   case'whittle':e=hiss(g,{dur:.2,f:[2400,3800],q:2.2,vol:.7});break;
   case'rustle':e=rnd(.7,1.5);hiss(g,{dur:e,f:[rnd(500,800),rnd(1100,1900)],q:.5,vol:.35});hiss(g,{at:e*.2,dur:e*.6,f:[rnd(2200,3200),1700],q:.8,vol:.14});break;
-  case'brook':case'ripple':for(let i=0,n=1+(Math.random()*3|0);i<n;i++)e=hiss(g,{at:i*rnd(.12,.25),dur:rnd(.25,.5),f:[rnd(420,700),rnd(700,1100)],q:1.2,vol:rnd(.3,.6)});break;
+  case'brook':case'ripple':{const f=rnd(420,760);e=swell(g,{dur:rnd(.8,1.5),f:[f,f*rnd(.8,1.5)],q:.9,vol:rnd(.35,.6),top:rnd(.3,.65)});break}
   case'drum':e=late+.55;thump(86,.5,.22);thump(196,.3,.15);thump(275,.2,.1);hiss(g,{at:late,dur:.05,f:[1100,350],q:.6,vol:.16});break; // the higher two are what a phone's small speaker can play
   case'slap':e=late+.25;thump(330,.12,.2);hiss(g,{at:late,dur:.07,f:[2300,1100],q:.9,vol:.3});break;
   case'tock':e=late+.12;thump(430*(.8+.3*m),.05,.9);hiss(g,{at:late,dur:.025,f:[2900,1700],q:3,vol:.8});break;
