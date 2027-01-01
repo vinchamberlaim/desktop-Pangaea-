@@ -1,8 +1,8 @@
 // Who you are when you start (Vin): a couple of things already up a bit, anything you like taken down to pay for more, and both of them change how fast you learn that thing.
 // There are no classes. All it does is set where a skill, your bones or your weight begin, and everything else follows from the rules those already have.
-import {SKILLS,practiceFor} from './rules.js?v=1876300000';
-import {PARTS,cleanLook,turn,anyLook} from './looks.js?v=1876300000';
-import {describe} from './describe.js?v=1876300000';
+import {SKILLS,practiceFor} from './rules.js?v=1877300000';
+import {PARTS,cleanLook,turn,anyLook} from './looks.js?v=1877300000';
+import {describe} from './describe.js?v=1877300000';
 // free: what everybody has to spend. back: the most that taking things down can add to it. learn: how fast you learn what is up, and what is down. All guesses
 export const WHO={free:4,back:4,learn:{up:1.25,down:.8}};
 // c: what it costs up, and what it gives back down. up, down: the level a skill starts at. No down where being worse at it would cost a beginner nothing
