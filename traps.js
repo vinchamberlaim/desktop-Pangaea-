@@ -216,7 +216,7 @@ export function traps(K){const {G,data,T,wor,mat,M_=M}=K,P=TRAP.pit,look=new Wea
   const stale=(b,t)=>{b.dt=t;b.meat=clamp(1-max(0,t-75)*.004*rnd(.4,1.6),.08,1)};
 
   /* ---- what you can do at one ---- */
-  const there=o=>list().includes(o),need=(k,n)=>(K.kit()[k]||0)>=n,TOOLS=['bigspear','tuskspear','bonespear','javelin','heartspear','hardspear','spear','axe','knife','stone','stick'];
+  const there=o=>list().includes(o),need=(k,n)=>(K.kit()[k]||0)>=n,TOOLS=['bigspear','copperspear','tuskspear','bonespear','javelin','heartspear','hardspear','spear','axe','knife','stone','stick'];
   function options(o){const D=data(),L=[],act=K.act,opt=(n,f,x={})=>({n,f,...x}),b=held(o);
     if(b){const t=TOOLS.find(k=>D.bag[k]&&(o.k<2||/spear|stone/.test(k)));if(t||o.k<2&&kgOf(b)<3)L.push(opt('Finish it off',()=>act('',1.3,'hit:'+(/spear/.test(t||'')?'jab:'+t:'chop:'+(t||'')),()=>{if(!there(o)||held(o)!==b)return;G.take(b,1);o.st=o.k>=2?0:1;free(b);b.trap=null;G.call(b,'distress',.4);b.hpl=null;b.kill({id:'you'});b.txt='Killed by you';won(b,o);changed(o)}),{now:1,w:t}));
       if(o.k<2)L.push(opt('Let it go',()=>act('',1.6,'grab:tie',()=>{if(!there(o)||held(o)!==b)return;G.take(b,1);o.st=1;free(b);away(b,o,'Running free');changed(o)}),{low:1}));return L}

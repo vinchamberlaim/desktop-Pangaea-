@@ -187,6 +187,9 @@ export function shapes({rod,paint,fuse,lump}){const W='#7a5a3c',D='#5f4631',L='#
 
 // stone round a fire: a hearth, and then its chimney one course at a time. g is how far it has got
 export function hearthShape({lump,paint,fuse},g){const O=[],C=['#6b665f','#7a746a','#5c5852'],put=(r,x,y,z,i)=>O.push(lump(r,C[i%3],.8).rotateY(i*1.7).translate(x,y,z));
+  // a kiln: a footing of stones, and clay built up on it ring by ring, drawn in to a hole at the top, with a mouth towards +z
+  if(g===6){for(let y=0;y<8;y++){const r=.5-.018*y-(y>4?.05*(y-4):0),n=13;for(let i=0;i<n;i++){const a=(i+(y%2)*.5)*2*PI/n,f=Math.abs(Math.atan2(cos(a),sin(a)));if(y<4&&f<.55-.08*y)continue;y<1?put(.13,cos(a)*r,.07,sin(a)*r,i):O.push(lump(.125,['#8a6a4c','#936f4f','#7f6146'][(i+y)%3],.25).scale(1.15,.85,1.15).rotateY(i*1.3).translate(cos(a)*r,.1+y*.125,sin(a)*r))}}
+    O.push(paint(new T.CylinderGeometry(.4,.44,.05,12).translate(0,.025,0),'#241f1b',.2));return fuse(O)}
   // three sides, open towards +z
   const rows=g>3?5:4;for(let y=0;y<rows;y++)for(let i=0;i<11;i++){const a=PI*.5+.62+(i+(y%2)*.5)*(2*PI-1.24)/11;if(i===10&&y%2)continue;put(.15,cos(a)*(.52-.02*y),.08+y*.17,sin(a)*(.52-.02*y),i+y*3)}
   O.push(paint(new T.CylinderGeometry(.4,.44,.05,12).translate(0,.025,0),'#241f1b',.2));

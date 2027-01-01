@@ -2,12 +2,12 @@
 // camp.js calls fishing() once with what it needs to know about the world. The numbers are at the top. Nothing in here tells the player which way is best.
 // What rests on something real: straight bone gorges and basket traps are old, and so are stone walls that the falling tide leaves fish behind (one off Alaska is about 11,100 years old).
 // Fish coming to a light at night, and hiding under banks and stones, is how living ones behave. The times, chances and distances are all guesses.
-import {BIG} from './cast.js?v=1893300000';
-import {BARB} from './barbs.js?v=1893300000';
-import {BAITS,biting,manner} from './bite.js?v=1893300000';
-import {fighting} from './fight.js?v=1893300000';
-import {WAYS,ways,wayShapes} from './ways.js?v=1893300000';
-import {ARMS,arms,nextSpear,throwing,hurled} from './rules.js?v=1893300000';
+import {BIG} from './cast.js?v=1894300000';
+import {BARB} from './barbs.js?v=1894300000';
+import {BAITS,biting,manner} from './bite.js?v=1894300000';
+import {fighting} from './fight.js?v=1894300000';
+import {WAYS,ways,wayShapes} from './ways.js?v=1894300000';
+import {ARMS,arms,nextSpear,throwing,hurled} from './rules.js?v=1894300000';
 const {sin,cos,PI,hypot,min,max,abs,random,floor,exp,atan2,ceil}=Math,U=22,M=1/U,clamp=(v,a=0,b=1)=>min(b,max(a,v)),lerp=(a,b,t)=>a+(b-a)*t,rnd=(a,b)=>a+random()*(b-a),wrap=a=>atan2(sin(a),cos(a));
 export const FISHING={
   // your hands. reach in metres, longest: the longest fish you could hold on to. calm, scared: how often you get one that hasn't noticed you, and one that has
@@ -44,7 +44,7 @@ export const FISHING={
   pool:{near:1.3,odds:.05,holds:4,size:[.05,.8],up:.36},weir:{sticks:10,near:2.4,odds:.05,holds:3,size:[.1,.8],steer:2.2,guides:5},
   rob:.035, // how often something hungry comes for what is in one, each time it's asked
   most:60};
-export const SPEARS=['spear','hardspear','bonespear','tuskspear','leister','bigspear','harpoon','heartspear','javelin'],isSpear=k=>SPEARS.includes(k);
+export const SPEARS=['spear','hardspear','bonespear','tuskspear','leister','bigspear','harpoon','heartspear','javelin','copperspear'],isSpear=k=>SPEARS.includes(k);
 const FISH=BIG.filter(r=>r[1]==='fish'),ROW=Object.fromEntries(BIG.map(r=>[r[0],r]));
 // how many pieces of food are in a fish so many metres long
 export const cuts=L=>L<.45?1:L<.8?2:L<1.2?3:5;
