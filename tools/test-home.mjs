@@ -37,4 +37,10 @@ assert(R.tangled(10)>12&&R.tangled(100)>3&&R.tangled(100)<R.tangled(20)&&R.tangl
 assert(R.THINGS.dagger.point>R.THINGS.knife.point&&R.THINGS.dagger.power/R.THINGS.dagger.slow<R.THINGS.toothclub.power&&R.wound('toothclub',1)>2.5*R.wound('dagger',1)&&R.wound('dagger',3)>2*R.wound('toothclub',3));
 // an earth oven does more at once than a fire, and takes longer over it
 assert(R.OVEN.most>R.SPIT.sticks*2&&R.OVEN.secs>3*R.COOK&&R.OVEN.most<=R.BASKETCAP);
+// lighting a fire again. A bow drill is quicker and surer than bare hands, and damp is as bad for both. He lays what will really catch: small stuff under sticks, and kindling in the damp
+{const r=(d,b,lv=2)=>R.rubbing(lv,d,0,0,b);for(const d of[0,.5,1]){assert(r(d,1).secs<r(d).secs*.6&&r(d,1).odds>r(d).odds);assert(Math.abs(r(d,1).odds/r(0,1).odds-r(d).odds/r(0).odds)<1e-9)}assert(r(0,1,1).odds<.95&&r(0,1,9).odds<=.95);
+  const dry={rain:0,damp:0,wind:.2},wet={...dry,damp:.9},K={stick:9,twigs:9,kindling:9};assert(!R.takes({log:3},dry)&&!R.takes({stick:3},{...dry,damp:.5})&&R.takes({twigs:1,stick:2},dry));
+  assert.deepEqual(R.kindled({},K,dry),[['twigs',1],['stick',2]]);assert(R.kindled({},K,wet).some(q=>q[0]==='kindling'));assert.equal(R.kindled({},{stick:9},dry),null);assert.equal(R.kindled({},{stick:9,twigs:9},wet),null);assert.deepEqual(R.kindled({twigs:[1,0],stick:[3,0]},{},dry),[]);
+  assert(!R.kitWants({bowdrill:1},{firesticks:1},{}).length&&R.kitWants({},{firesticks:1,bowdrill:1},{}).map(q=>q[0]).join()==='bowdrill'&&R.kitWants({},{firesticks:1},{}).length===1);
+  const need=R.MAKE.filter(r=>r.k==='bowdrill');assert(need.length===2&&need.every(r=>r.tend>R.RUB.from&&r.tend<R.BANK.from))}
 console.log('Furniture, seats, lamps and big bones are in order');
