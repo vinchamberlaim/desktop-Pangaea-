@@ -7,7 +7,8 @@ import {BARB} from './barbs.js?v=1898300000';
 import {BAITS,biting,manner} from './bite.js?v=1898300000';
 import {fighting} from './fight.js?v=1898300000';
 import {WAYS,ways,wayShapes} from './ways.js?v=1898300000';
-import {ARMS,arms,nextSpear,throwing,hurled} from './rules.js?v=1898300000';
+import {ARMS,arms,nextSpear,throwing,hurled,pieces} from './rules.js?v=1898300000';
+import {heft} from './toughness.js?v=1898300000';
 const {sin,cos,PI,hypot,min,max,abs,random,floor,exp,atan2,ceil}=Math,U=22,M=1/U,clamp=(v,a=0,b=1)=>min(b,max(a,v)),lerp=(a,b,t)=>a+(b-a)*t,rnd=(a,b)=>a+random()*(b-a),wrap=a=>atan2(sin(a),cos(a));
 export const FISHING={
   // your hands. reach in metres, longest: the longest fish you could hold on to. calm, scared: how often you get one that hasn't noticed you, and one that has
@@ -43,12 +44,13 @@ export const FISHING={
   // a pool dug into the bank with a narrow way in, and stakes across the water. Stakes also steer more of the fish that pass into a basket or a pool close by. steer: how many times as many, guides: metres
   pool:{near:1.3,odds:.05,holds:4,size:[.05,.8],up:.36},weir:{sticks:10,near:2.4,odds:.05,holds:3,size:[.1,.8],steer:2.2,guides:5},
   rob:.035, // how often something hungry comes for what is in one, each time it's asked
+  whole:1,  // metres. One shorter than this goes home whole. A longer one is cut up where it lies
+  lift:60,  // kilos. With nothing to cut it up with, he puts one up to this heavy over his shoulder as it is
   most:60};
 export const SPEARS=['spear','hardspear','bonespear','tuskspear','leister','bigspear','harpoon','heartspear','javelin','copperspear'],isSpear=k=>SPEARS.includes(k);
 const FISH=BIG.filter(r=>r[1]==='fish'),ROW=Object.fromEntries(BIG.map(r=>[r[0],r]));
-// how many pieces of food are in a fish so many metres long
-export const cuts=L=>L<.45?1:L<.8?2:L<1.2?3:5;
-export const cutsOf=id=>cuts(ROW[id]?.[2]??.3);
+// how many pieces of food are in a fish so many metres long. It goes by weight, as with everything else there is to eat
+export const cutsOf=(id,L)=>ROW[id]?.[1]==='fish'?pieces(heft(ROW[id],L||ROW[id][2])):1;
 // what you've got on the end, from which step each part is at. w: how much of the hook's life is gone
 export const rig=(kind,g={})=>{const K=FISHING.tackle,B=FISHING[kind],at=(p,q)=>K[p][q][clamp(g[p]||0,0,K[p][q].length-1)],b=FISHING.blunt,rod=kind==='rod';
   return{cast:B.cast+at('weight','cast')+(rod?at('rod','cast'):0),sinks:at('weight','sinks'),window:B.window+at('float','window'),land:B.land+at('hook','land')+(rod?at('rod','land'):0)-b.off*clamp(((g.w||0)-b.from)/(1-b.from)),size:[B.size[0],B.size[1]+at('hook','big')+at('cord','big')],snap:at('cord','snap'),lose:at('hook','snap')}};
@@ -81,9 +83,17 @@ export function fishing(G){
   // from: its kind. Returns how many pieces you had room for
   function pocket(id,n=cutsOf(id),f=1,w=ROW[id]?.[2]){const d=D(),r=ROW[id];let k=0;for(;k<n;k++)if(!G.takeFood({from:id,diet:r?G.diet(id):'any',f,c:0,...(k||!(w>0)?{}:{w})}))break;if(k){G.got('+ '+id+(k>1?', '+k+' pieces':''));if(!d.held)d.held='food'}return k}
   // one that is dead at the end of your spear, or lying there. A really big one has to be cut up where it is
-  function land(b){if(!b.P.fishy||!b.dead||b.meat<=0||len(b)>=1)return false;G.take(b,1);const n=max(1,Math.round(cuts(len(b))*b.meat));if(!pocket(b.id,n,clamp(1-(b.dt||0)/480),len(b)))return false;b.meat=0;G.told(b);G.away(b);G.practise(2);return true}
+  const lifts=b=>len(b)<F.whole||!G.kit().knife&&heft(b.row,len(b))<=F.lift;
+  function land(b){if(!b.P.fishy||!b.dead||b.meat<=0||!lifts(b))return false;G.take(b,1);return share(b,clamp(1-(b.dt||0)/480))}
+  // he takes what he can carry of it, and the rest stays where it lies
+  function share(b,f){const all=cutsOf(b.id,len(b)),n=max(1,Math.round(all*b.meat)),k=pocket(b.id,n,f,len(b));if(!k){G.got('You can’t carry any more food');return false}if(k<n){b.meat=max(.01,b.meat-k/all);G.told(b);G.got('That’s all you can carry. The rest is still there')}else{b.meat=0;G.told(b);G.away(b)}G.practise(2);G.touch();return true}
   // one taken alive
-  function grab(b){G.take(b,1);if(!pocket(b.id,cuts(len(b)),1,len(b)))return false;const d=D();d.killed[b.id]=(d.killed[b.id]||0)+1;G.spotted(b.row);G.carried(b);G.practise(3);return true}
+  // he drags it out beside him, onto dry ground if there is any there, as what sinks by the bank is soon eaten. As near ahead of him as the land allows
+  function ashore(b){const e=me(),r=.45*M+b.size*.33,a0=Math.atan2(b.x-e.x,b.z-e.z);let at=[e.x+sin(a0)*min(r,hypot(b.x-e.x,b.z-e.z)),e.z+cos(a0)*min(r,hypot(b.x-e.x,b.z-e.z))];
+    for(let i=0;i<16;i++){const a=a0+(i%2?1:-1)*Math.ceil(i/2)*PI/8,x=e.x+sin(a)*r,z=e.z+cos(a)*r;if(hw(x,z)>.1*M){at=[x,z];break}}b.x=at[0];b.z=at[1]}
+  function grab(b){G.take(b,1);const L=len(b),n=cutsOf(b.id,L);if(lifts(b)&&G.foodRoom()>=n){if(!pocket(b.id,n,1,L))return false;const d=D();d.killed[b.id]=(d.killed[b.id]||0)+1;G.spotted(b.row);G.carried(b);G.practise(3);return true}
+    // too big for that, or too much on him already. He knocks it on the head and it lies in front of him, to be cut up like any other animal
+    ashore(b);G.spotted(b.row);G.fell(b);G.practise(3);if(lifts(b))share(b,1);return true}
   // one of the fish that live round here and could be out of sight in such a hole
   function hider(x,z,[lo,hi],far=F.under.near){let g=null,bd=far*M;for(const b of G.beasts)if(live(b)&&!b.away&&!b.sc&&len(b)>=lo&&len(b)<=hi){const d=hypot(b.x-x,b.z-z);if(d<bd){bd=d;g=b}}return g}
   function haul(id){if(!pocket(id))return false;const d=D();d.killed[id]=(d.killed[id]||0)+1;if(ROW[id])G.spotted(ROW[id]);G.practise(3);return true}
@@ -135,7 +145,7 @@ export function fishing(G){
       // the point runs along the path and the shaft follows it
       const u=min(1,f.t/f.T),A=.05*f.T,X=lerp(f.p[0],x,u),Z=lerp(f.p[2],z,u),y=lerp(f.p[1],f.y,u)+A*sin(u*PI);dir_.set(x-f.p[0],f.y-f.p[1]+A*PI*cos(u*PI),z-f.p[2]).normalize();
       f.o.quaternion.setFromUnitVectors(UP_,dir_);f.o.position.set(X,y,Z).addScaledVector(dir_,-SHAFT);if(!f.wet&&hw(X,Z)<0&&y<wl(X,Z)){f.wet=1;G.wash(X,Z,.5)}if(u<1)continue;
-      const g=under(x,z,F.throw.wide*M)||bulk(x,z,f.y),food=[],how=g&&{k:harm(g,f),snap:0};if(g){G.hit(g,f.k,how);G.threwOne(2);if(g.P.fishy&&g.dead&&len(g)<1){const n=cuts(len(g));for(let j=0;j<n;j++)food.push({from:g.id,diet:G.diet(g.id),f:1,c:0,...(j?{}:{w:len(g)})});G.take(g,1);g.meat=0;G.away(g);G.practise(3)}}
+      const g=under(x,z,F.throw.wide*M)||bulk(x,z,f.y),food=[],how=g&&{k:harm(g,f),snap:0};if(g){G.hit(g,f.k,how);G.threwOne(2);if(g.P.fishy&&g.dead&&len(g)<F.whole){const n=cutsOf(g.id,len(g));for(let j=0;j<n;j++)food.push({from:g.id,diet:G.diet(g.id),f:1,c:0,...(j?{}:{w:len(g)})});G.take(g,1);g.meat=0;G.away(g);G.practise(3)}}
       if(how?.stuck||how?.snap&&!food.length){if(!how.stuck)G.drop('stick',x,z);wor.remove(f.o);air.splice(i,1);continue}
       if(hw(x,z)<0)G.disturb(x,z,.35,.8,1);else G.sound('knock',1,.7,[x,ht(x,z),z]);
       const y0=f.o.position.y,drop=max(0,f.y-ht(x,z));f.hit={y:y0,to:y0-drop,T:.05+drop*U/5,food}}} // through the fish, or past it, and into the bed
@@ -167,7 +177,7 @@ export function fishing(G){
     const L=len(b);if(!c.lu){d.baited=max(0,d.baited-1);d.dull=''}G.wash(c.x,c.z,.6);BT.hooked(b,c);b.sc=null;c.bite=0;c.f=FT.start(b,{R:c.R,rod:c.kind_==='rod',L,m:manner(G.sheet(b.id),L),keeps:clamp(c.R.land+.04*lv(),.15,.98)});G.touch()}
   // how it ended
   function ends(c,b,how){const d=D(),L=len(b),hook=()=>!c.lu&&dulled(L);BT.leave(b,90);stop();spent=hauling;
-    if(how==='in'){const got=grab(b);if(got)G.gest?.('reel>prize:fish',2);else G.spook(b,c.x,c.z,.6);if(hook())G.got((got?'+ '+b.id+'. ':'')+'That was the end of the hook')}
+    if(how==='in'){const got=grab(b);if(got)G.gest?.(b.dead?'reel':'reel>prize:fish',2);else G.spook(b,c.x,c.z,.6);if(hook())G.got((got?'+ '+b.id+'. ':'')+'That was the end of the hook')}
     else{G.spook(b,me().x,me().z,1);G.practise(1);if(how==='off'){hook();G.got('The line went loose and it got off')}
       else if(how==='out'){lost(c);G.got('It has pulled the line out of your hands')}
       else if(c.lu){G.use('lure');G.got('The line has snapped. It has gone off with the lure')}
@@ -217,7 +227,7 @@ export function fishing(G){
     const k=SPEARS[o.s]||'spear';if(G.room(k)){const h=d.held;lift(o);G.give(k,1,!!id);if(!h||h==='food')d.held=k}else if(id)show(o);G.touch()}
   function unload(dt){const S=D().speared;if(!S?.length)return;for(const p of[...S]){G.age(p,dt);if(G.foodRoom()>0?G.takeFood(p):G.lay(p)){S.splice(S.indexOf(p),1);G.touch()}}}
   // the fish out of a trap. Each is whole
-  function empty(o){let n=0;while(o.food.length){const p=o.food[0],k=cutsOf(p.from),room=G.foodRoom();if(room<1||n&&room<k)break;o.food.shift();{pocket(p.from,min(k,room),p.f);const d=D();d.killed[p.from]=(d.killed[p.from]||0)+1;if(ROW[p.from])G.spotted(ROW[p.from]);G.practise(2)}n++}if(o.food.length)G.got('You can’t carry any more food');show(o);G.touch();return n}
+  function empty(o){let n=0;while(o.food.length){const p=o.food[0],k=cutsOf(p.from,p.w),room=G.foodRoom();if(room<k)break;o.food.shift();{pocket(p.from,k,p.f,p.w||ROW[p.from]?.[2]);const d=D();d.killed[p.from]=(d.killed[p.from]||0)+1;if(ROW[p.from])G.spotted(ROW[p.from]);G.practise(2)}n++}if(o.food.length)G.got('You can’t carry any more food');show(o);G.touch();return n}
   let sec=0,robT=0,BTon=0;
   // one that only happens to swim by the way into a trap may go in
   function passing(s){for(const o of TR()){if(o.k!==0&&o.k!==4&&o.k!==5||!G.tends(o.x,o.z)||o.food.length>=room(o))continue;const X=sort(o),[x,z]=o.k===4?mouth(o):[o.x,o.z];if(hw(x,z)>-.004||G.iced(x,z))continue;const p=1-exp(-s*X.odds*apt(o)*steered(o));for(const b of[...G.beasts])if(live(b)&&!b.away&&!b.bait&&hypot(b.x-x,b.z-z)*U<X.near&&len(b)>=X.size[0]&&len(b)<=X.size[1]&&random()<p&&o.food.length<room(o))goesIn(o,b)}}
@@ -262,7 +272,7 @@ export function fishing(G){
   // what draws a calm fish: bait thrown in, or a light over the water at night
   function lure(b){const e=me();if(e&&!e.dead&&G.night()>.4&&D().held==='torch'&&G.flaming()>0){const d=hypot(e.x-b.x,e.z-b.z);if(d<7*M&&d>1.7*M)return{x:e.x+(b.x-e.x)/d*1.6*M,z:e.z+(b.z-e.z)/d*1.6*M}}return WY.draw(b)}
   const WY=ways(G,{TR,put,lift,show,act,grab,haul,spot,mid,since,spend,fwd,wade,salt,lv,ahead,live,len,water,bait,baitOf,lead,gear,pickUp,goesIn,sort,room,most:F.most});
-  return{bites:BT,haul:tugs,/* the press that ended a fight isn't the start of something else */spent:()=>{const s=spent;spent=0;return!!s},get fight(){return FT.on},barbed,runs:b=>b.P.fishy&&len(b)<F.throw.small,/* a spear goes straight through one this small, and it stays on it */lay:(k,x,z)=>put({x,z,a:random()*6,k:3,s:max(0,SPEARS.indexOf(k)),food:[]}),fit,fitted,plain,about,gear,options,at,use,mark,struck,lands:F.jab.lands,step,world,stop:()=>{stop();WY.stop()},fenced:WY.fenced,ways:WY,buoy:()=>{const B=F.tackle.buoy,n=gear().buoy||0;return{n,tires:B.tires[n],rest:B.rest[n],bleed:B.bleed[n]}},land,show,lure,find:go=>{for(const o of TR())if(o.k!==3)go('trap',o,o.x,o.z,o.k===1?3.2:2.4,o.k===2?.03:0,-.5)},get out(){return!!cast},get cast(){return cast},get air(){return air.length}}}
+  return{lifts,bites:BT,haul:tugs,/* the press that ended a fight isn't the start of something else */spent:()=>{const s=spent;spent=0;return!!s},get fight(){return FT.on},barbed,runs:b=>b.P.fishy&&len(b)<F.throw.small,/* a spear goes straight through one this small, and it stays on it */lay:(k,x,z)=>put({x,z,a:random()*6,k:3,s:max(0,SPEARS.indexOf(k)),food:[]}),fit,fitted,plain,about,gear,options,at,use,mark,struck,lands:F.jab.lands,step,world,stop:()=>{stop();WY.stop()},fenced:WY.fenced,ways:WY,buoy:()=>{const B=F.tackle.buoy,n=gear().buoy||0;return{n,tires:B.tires[n],rest:B.rest[n],bleed:B.bleed[n]}},land,show,lure,find:go=>{for(const o of TR())if(o.k!==3)go('trap',o,o.x,o.z,o.k===1?3.2:2.4,o.k===2?.03:0,-.5)},get out(){return!!cast},get cast(){return cast},get air(){return air.length}}}
 
 // what each thing looks like, in metres. s: the ways of making shapes in camp.js
 export const shapes=({T,paint,fuse,rod,lump,wrapOf,GREY,PALE})=>{const CORD='#b39a5a',WEAVE='#94803f',hoop=(r,x,c)=>paint(new T.TorusGeometry(r,.014,5,14).rotateY(PI/2).translate(x,r*.95,0),c,.2),coil=(r,n,c)=>Array.from({length:n},(_,i)=>paint(new T.TorusGeometry(r+.004*i,.005,4,14).rotateX(PI/2+.12*(i-1)).translate(0,.01*i,0),c,.2));

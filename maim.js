@@ -98,7 +98,7 @@ export function maims(G){
 
   /* ---------------- things to do about it ----------------
      nh: can be done by somebody with no use of their hands */
-  const F=()=>D().bag.fibre||0,water=()=>{const o=D().bag.bowl?D().bowl:null;return o?.w>.2&&o.h<.45?o:null},down=p=>['crawl','limp','lame'].includes(p.st),by=r=>{const e=G.me();return G.crew().filter(p=>hypot(p.x-e.x,p.z-e.z)<r*M).sort((p,q)=>hypot(p.x-e.x,p.z-e.z)-hypot(q.x-e.x,q.z-e.z))};
+  const F=()=>D().bag.fibre||0,water=()=>{const o=D().bag.bowl?D().bowl:null;return o?.w>.2&&!o.br&&o.h<.45?o:null},down=p=>['crawl','limp','lame'].includes(p.st),by=r=>{const e=G.me();return G.crew().filter(p=>hypot(p.x-e.x,p.z-e.z)<r*M).sort((p,q)=>hypot(p.x-e.x,p.z-e.z)-hypot(q.x-e.x,q.z-e.z))};
   const near=n=>by(2.6).find(p=>p.n===n),slow=()=>12/(1+lv()/20);
   function scoop(){const o=water();if(!o)return null;o.w=max(0,o.w-.4);return o}
   function own(){const d=D(),L=[],e=G.me();if(!e)return L;
