@@ -1,8 +1,8 @@
 // Drawing a cave: the hole in the hillside, the rock inside, the dark, and what is lying and crawling about in there. Where the caves are and their shape is in caves.js.
 // Only one is ever drawn: they are far enough apart that you can't see two.
 import * as T from 'three';
-import {shut} from './caves.js?v=1911300000';
-import {TRAP} from './traps.js?v=1911300000';
+import {shut} from './caves.js?v=1912300000';
+import {TRAP} from './traps.js?v=1912300000';
 const {hypot,min,max,abs,sqrt,sin,cos,PI,floor,random}=Math,M=1/22,SZ=96;
 const lerp=(a,b,t)=>a+(b-a)*t,clamp=(v,a=0,b=1)=>min(b,max(a,v)),smooth=t=>{t=clamp(t);return t*t*(3-2*t)};
 
