@@ -99,7 +99,7 @@ export const wayShapes=({T,paint,fuse,rod,lump,wrapOf,GREY,PALE,CORD})=>{const c
   return{castnet:()=>fuse(bundle()),gillnet:()=>fuse([paint(new T.CapsuleGeometry(.07,.4,4,8).rotateZ(PI/2),CORD,.25),wrapOf(0,.075).rotateZ(PI/2)]),
     // thrown open: a round net with stones about its edge
     castnet1:()=>{const L=[],R=WAYS.cast.wide;for(let i=0;i<10;i++){const a=i*PI/5;L.push(cord(R,.012,.012,R/2,0,0).rotateY(a),lump(.05,GREY).translate(R*cos(a),-.03,-R*sin(a)))}for(const r of[.25,.5,.75,1])L.push(paint(new T.TorusGeometry(R*r,.008,3,22).rotateX(PI/2),CORD,.1));return fuse(L)},
-    setnet:()=>{const w=WAYS.gill.long;return fuse([...mesh(w,1,.1),...[-1,1].map(s=>rod(1.8,.024).translate(0,.75,s*w/2)),...sticks(6,i=>paint(new T.BoxGeometry(.05,.03,.09),'#8a5f3a',.2).translate(0,1.12,-w/2+.25+i*.5))])},
+    setnet:()=>{const w=WAYS.gill.long;return fuse([...mesh(w,1,.1),...[-1,1].map(s=>rod(1.8,.024).translate(0,.75,s*w/2)),...sticks(6,i=>paint(new T.BoxGeometry(.05,.03,.09),'#8a5f3a',.2).translate(0,1.12,-w/2+.25+i*.5)),...sticks(5,i=>lump(.06,GREY).translate(0,.06,-w/2+.4+i*.55))])},
     brush:()=>fuse(sticks(16,i=>rod(1.1+.3*sin(i*3),.014+.004*(i%3)).rotateZ(1.2+.5*sin(i*2.3)).rotateY(i*1.9).translate(.18*sin(i*4),.12+.045*i,.18*cos(i*5)))),
     fence:()=>{const w=WAYS.fence.long;return fuse([...sticks(17,i=>rod(1.55+.12*sin(i*5),.017).rotateX(.07*sin(i*3.1)).translate(.03*(i%2?1:-1),.62,-w/2+i*w/16)),...[.45,1.05].map(y=>paint(new T.CylinderGeometry(.016,.016,w,5).rotateX(PI/2).translate(0,y,0),'#7a6433',.2))])},
     noose:()=>fuse([rod(1.6,.013),paint(new T.TorusGeometry(.1,.006,4,16).translate(0,.9,0),CORD,.1)]),
