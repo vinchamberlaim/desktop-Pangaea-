@@ -1,6 +1,6 @@
 // What is wrong with you, as a picture and a word or two on the screen in Walk, and in a few more words when you tap it. Only what you could see or feel: camp.js says how things are, and this picks the words.
 // Vin's rule: you can always tell what's wrong. What it doesn't give away is what you couldn't know yet: that a bite was venomous, that the water was bad, or that a wound is going to turn before it has.
-import {pics} from './wheel.js?v=1878300000';
+import {pics} from './wheel.js?v=1879300000';
 Object.assign(pics,{
   a_leg:'M9 2v7l-2 4M7 13l-1 3M6 16l1 4h7M14 2v8M10 12l5 2M9 15l5 1',a_arm:'M4 5l7 3 1 3M13 13l1 3 6 1M4 9l5 2M14 19l6 2M11 14l3-4',a_neck:'M12 2.500a4 4 0 1 0 .1 0M10.500 10l-1 4M13.500 10l1 4M4 21c0-4 2-6 5-7M20 21c0-4-2-6-5-7M9 12l6 1',
   a_wound:'M4 15L20 8M7 10l3 7M11 8.500l3 7M15 6.500l3 7',a_burn:'M12 2v3M4.500 5l2 2M19.500 5l-2 2M12 8a5 5 0 1 0 .1 0M10 12v.1M14 12v.1M5 21c2-2 4 1 7-.5s5 1 7-.5',

@@ -44,3 +44,8 @@ assert.deepEqual(run([[0,1],[1,.2],[0,1],[1,.2],[0,1]].map(q=>[!!q[0],q[1]])),[f
 {const C=R.CHORES;assert(C.late>R.COOK&&C.late<R.BURN-10);assert(R.scorch(0)>.05&&R.scorch(0)<.2&&R.scorch(10)<R.scorch(0)/2&&R.scorch(30)<.01);for(const n of['Eat from the stash','Eat from the basket'])assert(A.deedOf(n)?.length,n)}
 // whatever goes in a store can be got out of it from as far off, or the cooking stops when the stash isn't beside the fire
 {const s=read('camp.js');assert(/pantry=\(e,ok,far=CHORES\.reach\)/.test(s)&&!/by\(stashes\(\)\)/.test(s)&&/pantry\(e,k=>k\.food\.some\(can\)\)/.test(s));assert(R.CHORES.plenty>R.CHORES.scoop.stick)}
+// one in the stash is his as well, or he makes another each time he has put one away (Vin: "infinite paddle obsession")
+{const s=read('camp.js');assert(/kit\(\)\[r\.k\]>=plenty\(r\.k\)/.test(s)&&R.plenty('paddle')===2&&R.plenty('axe')===1&&R.plenty('stick')===Infinity);assert(R.STASH.toHand.includes('paddle')&&R.SPARE.paddle===2)}
+// old camps: two paddles stay, and the rest go back to sticks, bark and fibre
+{const was={stick:1,bark:1,fibre:2},D={bag:{paddle:1},baskets:[{g:1,bag:{paddle:6,stick:3}},{food:[]}],boats:[{}],ground:[{food:[{k:'paddle'}]},{food:[{k:'stick'}],n:4}]};assert.equal(R.unmake(D,'paddle',2,was),6);assert.deepEqual(D.baskets[0].bag,{paddle:1,stick:9,bark:6,fibre:12});assert.equal(D.bag.paddle,1);assert.equal(D.ground.length,1);assert.equal(R.unmake(D,'paddle',2,was),0);
+const E={bag:{paddle:3},baskets:[],boats:[],ground:[]};assert.equal(R.unmake(E,'paddle',2,was),1);assert.deepEqual(E.bag,{paddle:2,stick:1,bark:1,fibre:2})}
