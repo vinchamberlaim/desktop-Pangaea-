@@ -70,11 +70,11 @@ export function net(G){
   /* ---------------- whose is it ---------------- */
   const mine=b=>!on||b.own===n;
   // in the middle of something with another animal or a person: not the moment to change hands
-  const busy=b=>!!(b.mine||b.trail||b.prey_||b.chaser||b.with||b.fall||b.air||b.panic>G.time()||b.sc||b.q[0]&&(b.q[0].hunt||b.q[0].soc||b.q[0].c||b.q[0].raid||b.q[0].lie||b.q[0].fd||b.q[0].cur));
+  const busy=b=>!!(b.mine||b.tied>0||b.trail||b.prey_||b.chaser||b.with||b.fall||b.air||b.panic>G.time()||b.sc||b.q[0]&&(b.q[0].hunt||b.q[0].soc||b.q[0].c||b.q[0].raid||b.q[0].lie||b.q[0].fd||b.q[0].cur));
   // someone else runs it from now on: let go of everything that ties it to the animals and people here
-  function shed(b){b.keep=secs()+5;if(b.with?.with===b)b.with.with=null;if(b.prey_?.chaser===b)b.prey_.chaser=null;b.with=b.prey_=b.chaser=b.mine=b.trail=b.met=b.sc=b.fall=b.quarry=null;b.panic=0;b.q=[];b.nt=0;b.lock=0;b.was=''}
+  function shed(b){b.keep=secs()+5;if(b.with?.with===b)b.with.with=null;if(b.prey_?.chaser===b)b.prey_.chaser=null;b.with=b.prey_=b.chaser=b.mine=b.trail=b.met=b.sc=b.fall=b.quarry=null;b.tied=0;b.panic=0;b.q=[];b.nt=0;b.lock=0;b.was=''}
   // it is run here from now on, starting from what was last seen of it
-  function adopt(b){b.own=n;b.with=b.prey_=b.chaser=b.mine=b.trail=null;b.q=b.next?[b.next]:[];b.next=null;b.to=null;b.lk=0;b.stuck=0;b.lock=0;b.sent='';b.hold=secs()+4;if(b.dom==='tree')b.t=2}
+  function adopt(b){b.own=n;b.tied=G.cords?.(b)||0;/* still tangled, whoever has it now */b.with=b.prey_=b.chaser=b.mine=b.trail=null;b.q=b.next?[b.next]:[];b.next=null;b.to=null;b.lk=0;b.stuck=0;b.lock=0;b.sent='';b.hold=secs()+4;if(b.dom==='tree')b.t=2}
   // take an animal over because something here has just happened to it. force: even if it is busy with somebody else
   function take(b,force){if(!on||b.own===n)return true;if(!ready||!force&&(b.lock||secs()<(b.keep||0)))return false;b.ep++;adopt(b);b.hold=secs()+7;full(b);return true}
   const at=p=>p.walk?[p.x,p.z]:[p.ox,p.oz],me=()=>{const m=G.me(),o=G.view();return m?[m.x,m.z,1]:[o.x,o.z,0]};
