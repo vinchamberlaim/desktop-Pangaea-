@@ -79,6 +79,23 @@ export const SNOW={high:1.45,north:48,all:76,late:1.2,edge:.3,
   // a hole somebody has chopped. pit: half its width. again: seconds until it has frozen over. chop: seconds to get through with an axe, to begin with and for thick ice. stone: how much longer a stone takes. deep: how much water there must be under it
   // lure: how far off fish come to it from, for the light and the air. A guess
   pit:.018,again:420,chop:[2.5,5],stone:2.4,deep:.006,lure:.55};
+// How thick ice must be to carry something: one sum for everybody, whatever they are. What ice can take goes up with the square of how thick it is, which is known. load: kilos, on one pair of feet or two.
+// Somebody of ordinary build with nothing on them needs bear. Past about 200 kg there is no ice here that will do
+export const bearing=load=>max(SNOW.crack,SNOW.bear*Math.sqrt(load/60));
+
+/* ---------------- what animals need ---------------- */
+// Water. dry: 0 has drunk its fill, 1 is thirsty, 2 is parched. Small animals get most of what they need from their food, as living ones do, so it is the big ones that have to go and drink. Every number is a guess
+// days: from full to thirsty for the biggest, in days of play. seek: when one starts to think of water. drink: seconds from thirsty to full. rain: how much faster than it dries out an animal can drink from puddles and leaves. waste: how much faster a parched one goes hungry
+// snow: seconds from thirsty to full, eating snow, and the hunger that costs: it has to be melted. lean: the share of its weight a big one puts on the edge to break it. breaks: seconds of that
+export const DRINK={days:1,seek:.5,drink:6,rain:3,waste:.7,snow:[16,.12],lean:.5,breaks:3.5,
+  desperate:1.5,       // this hungry or this thirsty, one will walk out on ice it doesn't trust
+  cold:.15,wade:.95,swim:[3,8],drown:75,
+  bank:.014,tread:.02,toil:.003}; // how far above the water the ground is still wet, how fast a struggling animal treads a steep bank down, and the hunger that costs each second. // how much more food the worst cold burns, for a small one. How deep it can walk, next to the height of its hips. How many of its own lengths it will swim, and when desperate. Seconds a one-tonne animal lasts in water with ice on it
+export const thirst=(kg,winter)=>clamp(.25+.25*Math.log10(max(.1,kg)),.1,1)*(1-.4*winter)/DRINK.days;
+// the steepest wet bank something this heavy can haul itself up: a one-kilo animal about 50 degrees, nine tonnes about 30
+export const scales=kg=>clamp(1.25-.165*Math.log10(max(1,kg)),.3,1.25);
+// how much faster food goes in the cold. Big bodies keep their warmth, small ones lose it
+export const chill=(kg,cold)=>1+DRINK.cold*clamp(cold)*clamp(1.15-.3*Math.log10(max(.5,kg)),.05,1);
 // how much snow lies at a spot, 0 to 1. The same sum is in the ground's shader, as SNOWGL
 export const snowOf=(winter,z,h)=>winter<=0?0:smooth((h/SNOW.high+1.35*smooth((-z-SNOW.north)/(SNOW.all-SNOW.north))-1-SNOW.late*(1-winter)+SNOW.edge/2)/SNOW.edge);
 export const SNOWGL=`float snowOf(float w,float z,float h){return w<=0.?0.:smoothstep(0.,1.,(h/${SNOW.high.toFixed(3)}+1.35*smoothstep(0.,1.,(-z-${SNOW.north.toFixed(1)})/${(SNOW.all-SNOW.north).toFixed(1)})-1.-${SNOW.late.toFixed(2)}*(1.-w)+${(SNOW.edge/2).toFixed(3)})/${SNOW.edge.toFixed(3)});}`;
