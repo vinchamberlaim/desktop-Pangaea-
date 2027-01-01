@@ -1,43 +1,44 @@
-import {chooser} from './who.js?v=1903300000';
-import {PIC,cleanLook,person as looksOf,mould,build as framed,FRAMES,HAIRS,BEARDS,SKINS} from './looks.js?v=1903300000';
+import {chooser} from './who.js?v=1904300000';
+import {PIC,cleanLook,person as looksOf,mould,build as framed,FRAMES,HAIRS,BEARDS,SKINS} from './looks.js?v=1904300000';
 import * as T from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
-import {BUGGROUP,RARITY} from './cast.js?v=1903300000';
-import {SCENES} from './scenes.js?v=1903300000';
-import * as LAND from './land.js?v=1903300000';
-import {den,CAVES} from './caves.js?v=1903300000';
-import {caveView,CUTGL,cutUniforms,cutPits} from './cave-view.js?v=1903300000';
-import {ground as makeGround} from './ground.js?v=1903300000';
-import {far as makeFar} from './far.js?v=1903300000';
-import {HUMANS,humanLine} from './humans.js?v=1903300000';
-import {windSeed,wind as W1,TOP,blow,windWord,shed,drift,clearScent,cloud,whiff,scentAt,track,carry} from './scent.js?v=1903300000';
-import {rate,senseLine} from './senses.js?v=1903300000';
-import {camp} from './camp.js?v=1903300000';import {wheel} from './wheel.js?v=1903300000';
-import {hark as makeHark,EAR} from './hark.js?v=1903300000';
-import {tracks as makeTracks,heading} from './tracks.js?v=1903300000';
-import {sheets,TRAITS} from './traits.js?v=1903300000';
-import {feeds} from './bite.js?v=1903300000';
-import {foodweb} from './foodweb.js?v=1903300000';
-import {nearest,HEARD} from './water.js?v=1903300000';
-import {winterOf,turning,snowOf,SNOWGL,SNOW,stormy,sleeps,asleep,bearing,scales,DRINK,bitter} from './winter.js?v=1903300000';
-import {herds} from './herds.js?v=1903300000';
-import {wildfire,FIRE} from './wild.js?v=1903300000';
-import {stalk,WADE,STANCE} from './stalk.js?v=1903300000';
-import {DIVE} from './dive.js?v=1903300000';
-import {mob} from './mob.js?v=1903300000';
-import {buoyed,SPRAIN,spring,knack,slips,catches,rockNeed,trunkNeed,HANDHOLD,LIMBS,BREATH,RESPITE,daring,TEMPER,wants,doubt,pull,hang,LIVES,GRAB} from './rules.js?v=1903300000';
-import {sight as makeSight} from './sight.js?v=1903300000';
-import {seen as makeSeen} from './seen.js?v=1903300000';
-import {grab as makeGrab} from './grab.js?v=1903300000';
-import {read as readDeed,at as atDeed,pose as deedPose} from './deeds.js?v=1903300000';
-import {JAWS,told} from './maim.js?v=1903300000';
-import {sky as makeSky,veil} from './sky.js?v=1903300000';
-import {net} from './net.js?v=1903300000';
-import {crew,colour} from './crew.js?v=1903300000';
-import {track as tracking} from './track.js?v=1903300000';
-import {faces,head as faceOf,told as faceTold,MOOD} from './face.js?v=1903300000';
-import {head as madeOf,dress} from './made.js?v=1903300000';
-import {keepSound,soundOn,listen,cry,mood,foley as foley_,hasBank,callReach,smallReach,least} from './sound.js?v=1903300000';
+import {BUGGROUP,RARITY} from './cast.js?v=1904300000';
+import {SCENES} from './scenes.js?v=1904300000';
+import * as LAND from './land.js?v=1904300000';
+import {den,CAVES} from './caves.js?v=1904300000';
+import {caveView,CUTGL,cutUniforms,cutPits} from './cave-view.js?v=1904300000';
+import {ground as makeGround} from './ground.js?v=1904300000';
+import {far as makeFar} from './far.js?v=1904300000';
+import {HUMANS,humanLine} from './humans.js?v=1904300000';
+import {skirt} from './route.js?v=1904300000';
+import {windSeed,wind as W1,TOP,blow,windWord,shed,drift,clearScent,cloud,whiff,scentAt,track,carry} from './scent.js?v=1904300000';
+import {rate,senseLine} from './senses.js?v=1904300000';
+import {camp} from './camp.js?v=1904300000';import {wheel} from './wheel.js?v=1904300000';
+import {hark as makeHark,EAR} from './hark.js?v=1904300000';
+import {tracks as makeTracks,heading} from './tracks.js?v=1904300000';
+import {sheets,TRAITS} from './traits.js?v=1904300000';
+import {feeds} from './bite.js?v=1904300000';
+import {foodweb} from './foodweb.js?v=1904300000';
+import {nearest,HEARD} from './water.js?v=1904300000';
+import {winterOf,turning,snowOf,SNOWGL,SNOW,stormy,sleeps,asleep,bearing,scales,DRINK,bitter} from './winter.js?v=1904300000';
+import {herds} from './herds.js?v=1904300000';
+import {wildfire,FIRE} from './wild.js?v=1904300000';
+import {stalk,WADE,STANCE} from './stalk.js?v=1904300000';
+import {DIVE} from './dive.js?v=1904300000';
+import {mob} from './mob.js?v=1904300000';
+import {buoyed,SPRAIN,spring,knack,slips,catches,rockNeed,trunkNeed,HANDHOLD,LIMBS,BREATH,RESPITE,daring,TEMPER,wants,doubt,pull,hang,LIVES,GRAB} from './rules.js?v=1904300000';
+import {sight as makeSight} from './sight.js?v=1904300000';
+import {seen as makeSeen} from './seen.js?v=1904300000';
+import {grab as makeGrab} from './grab.js?v=1904300000';
+import {read as readDeed,at as atDeed,pose as deedPose} from './deeds.js?v=1904300000';
+import {JAWS,told} from './maim.js?v=1904300000';
+import {sky as makeSky,veil} from './sky.js?v=1904300000';
+import {net} from './net.js?v=1904300000';
+import {crew,colour} from './crew.js?v=1904300000';
+import {track as tracking} from './track.js?v=1904300000';
+import {faces,head as faceOf,told as faceTold,MOOD} from './face.js?v=1904300000';
+import {head as madeOf,dress} from './made.js?v=1904300000';
+import {keepSound,soundOn,listen,cry,mood,foley as foley_,hasBank,callReach,smallReach,least} from './sound.js?v=1904300000';
 // which moment to show: the part after # in the address
 const SC=SCENES.find(s=>s.key===decodeURIComponent(location.hash.slice(1)))||SCENES[0],{BIG,BUGS,LOOK}=SC,SENSES=rate([...BIG,...BUGS].filter(r=>HUMANS[r[0]]));
 const $=i=>document.getElementById(i),{sin,cos,PI,hypot,min,max,abs,random,sqrt,floor}=Math;
@@ -585,6 +586,7 @@ const ev=new T.Vector3,ed=new T.Vector3,ew=new T.Vector3,eq=new T.Quaternion,eye
 // an eyeball looking along x: dark rim, streaked iris, and a pupil that is round, or a slit in the croc line
 function eyeGeo(t){if(EG[t])return EG[t];const g=new T.SphereGeometry(1,36,26);g.rotateZ(-PI/2);const P=g.attributes.position,K=[],c=C('#000'),a=C(['#8a5a22','#c98a1e','#b7a13a'][t]),b=C(['#3a220d','#7a3d0c','#5c5a1c'][t]);for(let i=0;i<P.count;i++){const x=P.getX(i),y=P.getY(i),z=P.getZ(i),r=hypot(y,z),th=Math.atan2(z,y),pu=t===2?hypot(y*.42,z*2.1):r;if(x>0&&pu<.3)c.set('#020202');else if(x>0&&r<.74){c.copy(a).lerp(b,smooth((r-.4)/.34)).multiplyScalar(.75+.45*noise(th*6,r*3))}else c.set('#15100c');K.push(c.r,c.g,c.b)}g.setAttribute('color',new T.Float32BufferAttribute(K,3));return EG[t]=g}
 const TAME=(()=>{try{return JSON.parse(localStorage.getItem('tame'+SC.key))||{}}catch{return{}}})();
+let looks=2; // looks: how many animals may look for a way round in one go, so a phone never has to do them all at once
 class Beast{
   // take in a call. What follows depends on who is listening, what it means, and whether they can also see the caller
   hear(b,mean,k,gen=0){if(this.dead||!mine(this)||this.prey_||this.chaser||this.q[0]?.cur&&k<.6)return;const kin=b.id===this.id,T=this.kind(),meat=T==='hunter'||T==='bighunter',busy=this.q[0]?.hunt||this.pose==='sleep'&&k<.45;
@@ -765,8 +767,21 @@ class Beast{
   bolt(from,txt,run=2.1,r=.5){if(!take(this))return;const a=Math.atan2(this.z-from.z,this.x-from.x);let g=null,L=[0,.5,-.5,1,-1,1.6,-1.6];if(WEB&&from.row)L=L.map(o=>[WEB.flight(this,a,o),o]).sort((p,q)=>p[0]-q[0]).map(p=>p[1]);for(const o of L){const x=this.x+cos(a+o)*r,z=this.z+sin(a+o)*r;if(this.ok(x,z)){g=[x,z];break}}if(this.with){this.with=null}this.q=g?[{go:g,txt,run},{pose:'look',t:rnd(2.5,5),txt:run>1.9?'Checking the danger has gone':'Watching from a distance'}]:[{pose:'look',t:3,txt:'Frozen, watching'}];this.lk=0}
   // word gets round when a hunter is close
   alarm(p,seen){for(const b of beasts){if(b===this||b===p||b.dead||b.chaser||b.prey_||b.dom==='march'||b.id===this.id||b.P.o.watch)continue;const d=hypot(b.x-this.x,b.z-this.z);if(d>(b.id===p.id?.55:.3))continue;if(seen){b.stress=min(1,(b.stress||0)+.5);if(time>(b.calm||0)||b.kind()==='herd'&&d<.25)b.react(this,'seen')}else if(mine(b)&&b.dom==='land'&&b.pose!=='look'&&!b.q[0]?.hunt)b.q=[{pose:'look',t:rnd(2,4),txt:b.kind()==='giant'?'Keeping an eye on a hunter':'Alarmed, watching a hunter',face:[this.x,this.z]}]}}
-  steer(tx,tz,sp,dt){if(DEN.near.length){const w=DEN.way(this.x,this.z,tx,tz);if(w)[tx,tz]=w}if(this.lame>time)sp*=.55;if(this.dom==='land'){const w=-hw(this.x,this.z);if(w>0&&!(WIN.value&&firm(this.x,this.z)))sp*=1-.6*min(1,w/this.legs_())}if(this.panic>time&&this.dom==='land'&&STALK?.brink(this,tx,tz,sp))return 1;let want=Math.atan2(-(tz-this.z),tx-this.x);const far=hypot(tx-this.x,tz-this.z);
-    if((this.lk=(this.lk||0)-dt)<0){this.lk=.14;const l=min(this.size*.42+sp*.25,max(far,this.size*.3)),land=this.dom==='land',free=a=>{for(const q of[.45,1]){const x=this.x+cos(a)*l*q,z=this.z-sin(a)*l*q;if(!this.ok(x,z)||land&&solid(x,z,this.size*.09,this.size))return 0}return 1},sd=this.dv?Math.sign(this.dv):this.seed>50?1:-1;let g=0;for(const o of[0,.4,-.4,.8,-.8,1.3,-1.3,1.9,-1.9,2.6])if(free(want+o*sd)){g=o*sd;break}this.dv=g}want+=this.dv||0;
+  // a way round. Feeling along an edge only gets an animal so far: in a bend of the shore it goes left, is stopped, goes right, is stopped, and turns on the spot for ever.
+  // So once it has gone a second without getting any nearer it looks round properly, about as far as it could see from there, for ground it can walk that leads nearer (skirt() in route.js). If there is none it stops and waits, and doesn't try the same place again for a while
+  wayRound(tx,tz){const step=clamp(this.size*.35,.022,.07),x0=this.x,z0=this.z,land=this.dom==='land',
+      can=(ax,az,bx,bz)=>{this.x=ax;this.z=az;const l=hypot(bx-ax,bz-az)||1e-6,n=Math.ceil(l/(step*.5)),e=this.size*.3/l;let ok=this.ok(bx+(bx-ax)*e,bz+(bz-az)*e)&&!(DEN.near.length&&DEN.wall(ax,az,bx,bz));for(let i=1;ok&&i<=n;i++){const x=ax+(bx-ax)*i/n,z=az+(bz-az)*i/n;ok=this.ok(x,z)&&!(land&&solid(x,z,this.size*.09,this.size))}this.x=x0;this.z=z0;return ok};
+    return skirt(can,x0,z0,tx,tz,step,max(.14,this.size*1.2))}
+  // whether it is getting anywhere. 1: carry on. 0: no way through from here
+  nearer(tx,tz,dt,wait=1){const d=hypot(tx-this.x,tz-this.z),w=this.goal_,m=w?hypot(w.x-tx,w.z-tz):9;if(m>.5){this.goal_={x:tx,z:tz,d,t:0,P:null,n:0};return 1}
+    if(m>.12)Object.assign(w,{x:tx,z:tz,d,P:null,n:0,no:0}); // it is after something that moves: think again, but keep count of how long it has been held up
+    
+    if(w.no){if(time<w.no)return 0;w.no=0;w.d=d;w.t=w.n=0}if(d<w.d-max(.006,this.size*.08)){w.d=d;w.t=0;if(!w.P)w.n=0}
+    if(w.P){const p=w.P[0],q=hypot(p[0]-this.x,p[1]-this.z);if(q<max(.014,this.size*.16)){w.P.shift();w.pt=0;w.q=9;if(!w.P.length){w.P=null;w.d=min(w.d,d);w.t=0}}else if(q<(w.q??9)-.004){w.q=q;w.pt=0}else if((w.pt=(w.pt||0)+dt)>1.6){w.P=null;w.t=wait;w.n++}return 1}
+    if(!this.dv&&!(this.stuck>.1)&&!w.t)return 1;w.t+=dt;if(w.t<wait||looks<1)return 1;looks--;w.t=w.pt=0;const P=w.n++<2?this.wayRound(tx,tz):null;if(P?.length){w.P=P;w.q=9;this.dv=0;return 1}w.no=time+rnd(18,35);w.P=null;return 0}
+  steer(tx,tz,sp,dt){const X=tx,Z=tz;let door=null;if(DEN.near.length){door=DEN.way(this.x,this.z,tx,tz);if(door)this.door={p:door,t:time+2.5};else if(this.door&&time<this.door.t&&hypot(this.door.p[0]-this.x,this.door.p[1]-this.z)>.03+this.size*.2)door=this.door.p;if(door)[tx,tz]=door} // in the mouth of a cave it is neither in nor out from one step to the next, so it finishes the stretch it was on
+    if((this.dom==='land'||this.dom==='amph')&&!(this.panic>time)&&!this.chaser&&!this.prey_){if(!this.nearer(X,Z,dt,door?4:1)){const s=this.q[0];if(s?.go){const wet=hw(this.x+(tx-this.x)*.1,this.z+(tz-this.z)*.1)<.004;this.balk=time+6;this.q.splice(1,0,{pose:'look',t:rnd(3,7),txt:wet?'Stopped at the water, no way across here':'No way through here, looking about',...(s.me?{cur:1,fd:1,face:EYE}:{})})}return 0}const p=this.goal_.P?.[0];if(p)[tx,tz]=p}if(this.lame>time)sp*=.55;if(this.dom==='land'){const w=-hw(this.x,this.z);if(w>0&&!(WIN.value&&firm(this.x,this.z)))sp*=1-.6*min(1,w/this.legs_())}if(this.panic>time&&this.dom==='land'&&STALK?.brink(this,tx,tz,sp))return 1;let want=Math.atan2(-(tz-this.z),tx-this.x);const far=hypot(tx-this.x,tz-this.z);
+    if((this.lk=(this.lk||0)-dt)<0){this.lk=.14;const l=min(this.size*.42+sp*.25,max(far,this.size*.3)),land=this.dom==='land',free=a=>{for(const q of[this.size*.28/l,.45,1]){const x=this.x+cos(a)*l*q,z=this.z-sin(a)*l*q;if(!this.ok(x,z)||land&&solid(x,z,this.size*.09,this.size))return 0}return 1},sd=this.dv?Math.sign(this.dv):this.seed>50?1:-1;let g=0;for(const o of[0,.4,-.4,.8,-.8,1.3,-1.3,1.9,-1.9,2.6])if(free(want+o*sd)){g=o*sd;break}this.dv=g}want+=this.dv||0;
     const d=wrap(want-this.yaw),big=clamp(this.size/.3,.3,2.2),tr=min(4.2,(this.P.swim?1:2.4)/big**.45*(sp>this.speed*1.6?1.5:1));this.wz=lerp(this.wz||0,clamp(d/max(dt,.18),-tr,tr),min(1,dt*9));this.yaw+=this.wz*dt;const goal=sp*(abs(d)>1?.3:abs(d)>.5?.7:1)*(1-.45*clamp((this.pi||0)*1.6,-.3,1)),ac=this.speed*1.6/big**.5;this.v+=clamp(goal-this.v,-ac*2.4*dt,ac*dt);
     const t=a=>{const x=this.x+cos(a)*this.v*dt,z=this.z-sin(a)*this.v*dt,l=this.size*.28;if(DEN.near.length&&DEN.wall(this.x,this.z,x,z))return 0;if(this.ok(x,z)&&this.ok(this.x+cos(a)*l,this.z-sin(a)*l)||!this.ok(this.x,this.z)&&(this.P.swim?hw(x,z)<=max(hw(this.x,this.z),-.03):this.dom!=='land'||!this.toosteep(x,z)&&(hw(x,z)>.004||hw(this.x,this.z)<=.004))){this.x=x;this.z=z;return 1}};if(t(this.yaw)){this.stuck=0;return 1}this.v*=.92;this.stuck=(this.stuck||0)+dt;this.lk=min(this.lk,.05);if(abs(d)<.3)this.yaw+=(this.seed>50?1:-1)*dt*1.6;return this.stuck<1.4}
   sep(dt){for(const b of nearL)if(b!==this&&!b.dead&&b.dom===this.dom&&this.prey_!==b&&b.prey_!==this){const dx=this.x-b.x,dz=this.z-b.z;if(abs(dx)>.4||abs(dz)>.4)continue;const d=hypot(dx,dz),r=(this.size+b.size)*.24;if(d<r&&d>1e-5&&(!this.P.swim||abs(b.y-this.y)<(this.size+b.size)*.1)){const k=(r-d)/d*dt*2.4*clamp(b.size/this.size,.1,1),x=this.x+dx*k,z=this.z+dz*k;if(this.ok(x,z)){this.x=x;this.z=z}}}}
@@ -1112,7 +1127,7 @@ let sniffed=null,breathT=0,gloom=0;function inCave(dt){const x=ME?ME.x:OFF.x,z=M
   if(big&&d<.4&&(breathT-=dt)<0){breathT=big.pose==='sleep'?rnd(3.4,4.2):rnd(7,12);fol('sniff',big.row[2],big.pose==='sleep'?.9:.6,big.x,big.y+.02,big.z,false,big)}}
 // between lives you see animals right across the view, not only round where you stand
 // on a server nobody is looking at the middle of the ground, so relay/keeper says which animals are near somebody
-const KEEP=globalThis.PANGAEA_KEEPER;let nearL=[];function sim(dt){const rg=ME?.seek?1.9:1.05,rv=ME?.seek?VIEW.world?2.95:0:ME&&!VIEW?.on?VISTA:0; /* rg: how near an animal has to be to have dealings with you. rv: how near to be drawn */nearL=beasts.filter(b=>b.near);time+=dt;TIME.value=time;day=(day+dt*(day>.8||day<.22?.42/48:.58/DAY))%1;fr++;weather(dt);tide(dt);for(let i=0;i<beasts.length;i++){const b=beasts[i];if(b.away){if(b.near||b.root.parent===wor){b.near=false;b.root.visible=false;wor.remove(b.root)}continue}if(BIGLAND&&!inside(b.x,b.z,2.95)&&(!NET?.on||NET.mine(b))){b.near=false;b.root.visible=false;if(b.root.parent===wor)wor.remove(b.root);continue}const nr=KEEP?KEEP(b):abs(b.x-OFF.x)<rg+b.size*.5&&abs(b.z-OFF.z)<rg+b.size*.5;b.near=nr;const vis=nr||rv&&!b.away&&abs(b.x-OFF.x)<rv+b.size*.5&&abs(b.z-OFF.z)<rv+b.size*.5||VIEW?.on&&NET?.on&&byPal(b);try{if(NET?.on&&!NET.mine(b)){const ox=b.x,oz=b.z;if(vis||(fr+i)%12===0){puppet(b,vis?dt:min(.5,dt*12),vis);if(!nr)TRACKS?.far(b,ox,oz)}}else if(vis){if((b.px??99)<(inAR?26:nr?16:44)&&b!==focus){b.owed=(b.owed||0)+dt;if((fr+i)%3===0){b.step(min(.1,b.owed),true);b.owed=0}}else{b.step(dt+(b.owed||0),true);b.owed=0}}else if((fr+i)%12===0){const ox=b.x,oz=b.z;b.step(min(.5,dt*12),false);TRACKS?.far(b,ox,oz)}}catch(e){slip(b,e)}{const v=vis&&!b.bn&&!b.bad;b.root.visible=v;if(v!==(b.root.parent===wor))v?wor.add(b.root):wor.remove(b.root)}}stepBugs(dt);if(CAVE)inCave(dt);if(SC.BUGS.length)omens(dt);CAMP?.step(dt);STALK?.remember(dt);TRACKS?.step(dt);HERDS?.step(dt);WEB?.step(dt);WILD?.step(dt);wildNow(dt);together(dt);
+const KEEP=globalThis.PANGAEA_KEEPER;let nearL=[];function sim(dt){const rg=ME?.seek?1.9:1.05,rv=ME?.seek?VIEW.world?2.95:0:ME&&!VIEW?.on?VISTA:0; /* rg: how near an animal has to be to have dealings with you. rv: how near to be drawn */nearL=beasts.filter(b=>b.near);looks=2;time+=dt;TIME.value=time;day=(day+dt*(day>.8||day<.22?.42/48:.58/DAY))%1;fr++;weather(dt);tide(dt);for(let i=0;i<beasts.length;i++){const b=beasts[i];if(b.away){if(b.near||b.root.parent===wor){b.near=false;b.root.visible=false;wor.remove(b.root)}continue}if(BIGLAND&&!inside(b.x,b.z,2.95)&&(!NET?.on||NET.mine(b))){b.near=false;b.root.visible=false;if(b.root.parent===wor)wor.remove(b.root);continue}const nr=KEEP?KEEP(b):abs(b.x-OFF.x)<rg+b.size*.5&&abs(b.z-OFF.z)<rg+b.size*.5;b.near=nr;const vis=nr||rv&&!b.away&&abs(b.x-OFF.x)<rv+b.size*.5&&abs(b.z-OFF.z)<rv+b.size*.5||VIEW?.on&&NET?.on&&byPal(b);try{if(NET?.on&&!NET.mine(b)){const ox=b.x,oz=b.z;if(vis||(fr+i)%12===0){puppet(b,vis?dt:min(.5,dt*12),vis);if(!nr)TRACKS?.far(b,ox,oz)}}else if(vis){if((b.px??99)<(inAR?26:nr?16:44)&&b!==focus){b.owed=(b.owed||0)+dt;if((fr+i)%3===0){b.step(min(.1,b.owed),true);b.owed=0}}else{b.step(dt+(b.owed||0),true);b.owed=0}}else if((fr+i)%12===0){const ox=b.x,oz=b.z;b.step(min(.5,dt*12),false);TRACKS?.far(b,ox,oz)}}catch(e){slip(b,e)}{const v=vis&&!b.bn&&!b.bad;b.root.visible=v;if(v!==(b.root.parent===wor))v?wor.add(b.root):wor.remove(b.root)}}stepBugs(dt);if(CAVE)inCave(dt);if(SC.BUGS.length)omens(dt);CAMP?.step(dt);STALK?.remember(dt);TRACKS?.step(dt);HERDS?.step(dt);WEB?.step(dt);WILD?.step(dt);wildNow(dt);together(dt);
   for(const p of pools){p.t+=dt;p.m.alphaTest=max(.16,.95-p.t*.05);if(p.t>150)p.m.opacity=max(0,1-(p.t-150)/60)}let q=spray.geometry.attributes.position;drops.forEach((d,i)=>{if(d.t>0){d.t-=dt;d.vy-=.95*dt;d.x+=d.vx*dt;d.y+=d.vy*dt;d.z+=d.vz*dt;const g=ht(d.x,d.z);if(d.w&&d.vy<0&&d.y<wl(d.x,d.z))d.t=0;if(d.y<g+.001){d.y=g+.001;d.vx=d.vz=0;d.vy=0}q.setXYZ(i,d.x,d.y,d.z)}else q.setXYZ(i,0,-9,0)});q.needsUpdate=true}
 const lF=new T.Vector3;function lods(cp){const s=W.scale.x,all=PALS.length?[...PALS,...beasts]:beasts;W.updateWorldMatrix(true,false);(inAR?R.xr.getCamera():cam).getWorldDirection(lF);let made=0;for(const b of all){if(!b.root.visible)continue;va.set(b.x-OFF.x,b.y,b.z-OFF.z).applyMatrix4(W.matrixWorld);const d=max(.02,va.distanceTo(cp)),px=b.size*s/d*(inAR?1500*[1,.75,.55,.4][Q]:innerHeight*1.3);let l=px>200?0:px>44?1:2;if(b.lod===0&&px>165)l=0;if(l!==b.lod){if(!geoCache[b.id+l]){if(made||inAR&&time<lodT)continue;made=1;lodT=time+.35}b.mesh.geometry=bodyGeo(b.row,l,b.vr);b.lod=l;if(b.pal)faceOn(b)}b.px=px;b.mesh.castShadow=px>(VIEW?.world?40:[14,24,40,60][Q]);b.mesh.visible=px>(inAR?5:4)*[1,1.6,2.6,4][Q]*(b.near||b.pal||VIEW?.on?1:1.8)&&(d<b.size*s*1.6+.05||va.sub(cp).dot(lF)>d*.5)}
   for(const w of swarms){const d=max(.05,inAR?vb.setFromMatrixPosition(W.matrixWorld).distanceTo(cp)-.5*s:cp.distanceTo(ctl.target));w.im.visible=w.nests>0||w.size*s/d*innerHeight>1.1}}
@@ -1482,7 +1497,7 @@ function prowl(dt){if(ME.dead||ME.held)return;for(const b of beasts){const M=b.m
     // near enough to go for it. It has one good look at you first
     if(!M.on&&!M.sure&&!croc&&d<.5){M.sure=1;const a=Math.atan2(b.x-ME.x,b.z-ME.z),held=CAMP?.data.held||'',mates=STALK?STALK.crew().filter(p=>p!==ME&&hypot(p.x-ME.x,p.z-ME.z)<.3).length:0,p=doubt({kg:CAMP?CAMP.tuf(b).kg*max(.2,(b.grow||1)**3):200,hunger:b.hunger,faced:see&&cos(a)*-cos(ME.yaw)+sin(a)*-sin(ME.yaw)>.5?1:0,armed:/spear|javelin|harpoon|leister|axe|club|dagger|knife/.test(held)?1:0,fire:CAMP&&CAMP.flaming()>.2?1:0,mates,ran:M.ran>1||ME.v>.08?1:0,hp:ME.hp});if(random()<p){quit('Thinking better of it',rnd(...RESPITE.same));if(b.met)b.met.w='run';b.bolt(ME,'Thinking better of it',1.3,.5);continue}}
     if(!M.on&&d<.42){M.on=1;b.hush=0;callTok=max(callTok,2);call(b,'roar',.8)}
-    const far=M.on||ME.v>.08,g=[ME.x,ME.z],txt=M.def?'Charging at you':far?'Coming for you':'Stalking you',run=M.def?2.2:far?2.6:1.15;if(s0?.go&&s0.me){s0.go=g;s0.run=run;s0.txt=txt}else b.q=[{go:g,me:1,txt,run,cur:1,fd:1}]}}
+    const far=M.on||ME.v>.08,g=[ME.x,ME.z],txt=M.def?'Charging at you':far?'Coming for you':'Stalking you',run=M.def?2.2:far?2.6:1.15;if(time<b.balk&&ME.v<.02&&s0?.pose==='look'){s0.t=max(s0.t,.5);s0.txt='Waiting for you to come out';continue}if(s0?.go&&s0.me){s0.go=g;s0.run=run;s0.txt=txt}else b.q=[{go:g,me:1,txt,run,cur:1,fd:1}]}}
 // seeing the wind on foot: bits of plant fluff going past you, carried by the same wind that carries your smell, and a pointer turned to match the way you face
 let fluff=null;const DR={value:new T.Vector3},EY={value:new T.Vector3};
 function airNow(dt){const v=W1.v+max(0,gustAt(ME.x,ME.z)-gusty())*.4,u=.004+.32*v,B=.6;
@@ -1658,12 +1673,12 @@ function headFor(L,seed,base,eyeMat,ready){const p=L.who&&MADE.get(L.who,ready);
   if(p){const mat=dress(new T.MeshStandardMaterial({vertexColors:true,roughness:.72,envMapIntensity:.75,clippingPlanes:base.clippingPlanes}),p.skin,p.bump),f=k=>fract(sin(p.me.seed*12.9898+k*78.233)*43758.5453);h=madeOf({T,C,noise,L:{...L,me:p.me,pic:0,few:Q>1,f},seed:p.me.seed,mat});const was=h.free;h.free=()=>{was();mat.dispose()};t=(1+t)/2;w=(1+w)/2}
   else h=faceOf({T,C,noise,L,seed,mat:picMat(base,L.pic),eyeMat});h.G.scale.set(1.06,1.06*t,1.06*w);return h}
 // The people there are, and the pictures of the last few that were seen close up
-const MADE=(()=>{let list=null,ask=null;const had=new Map,load=(u,c)=>new T.TextureLoader().loadAsync(u).then(t=>{if(c)t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;return t}),crowd=()=>ask??=import('./crowd.js?v=1903300000').then(m=>list=m.CROWD,()=>{ask=null;return[]});
-  return{crowd,has:id=>!!had.get(id)?.skin,get(id,ready){let o=had.get(id);if(o?.skin){had.delete(id);had.set(id,o);return o}if(!o){had.set(id,o={wait:[]});crowd().then(async L=>{const me=L.find(p=>p.id===id);if(!me)return;const u=k=>'people/'+id+'-'+k+'.webp?v=1903300000',[skin,bump]=await Promise.all([load(u('skin'),1),load(u('bump'))]);Object.assign(o,{me,skin,bump});for(const f of o.wait)f();
+const MADE=(()=>{let list=null,ask=null;const had=new Map,load=(u,c)=>new T.TextureLoader().loadAsync(u).then(t=>{if(c)t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;return t}),crowd=()=>ask??=import('./crowd.js?v=1904300000').then(m=>list=m.CROWD,()=>{ask=null;return[]});
+  return{crowd,has:id=>!!had.get(id)?.skin,get(id,ready){let o=had.get(id);if(o?.skin){had.delete(id);had.set(id,o);return o}if(!o){had.set(id,o={wait:[]});crowd().then(async L=>{const me=L.find(p=>p.id===id);if(!me)return;const u=k=>'people/'+id+'-'+k+'.webp?v=1904300000',[skin,bump]=await Promise.all([load(u('skin'),1),load(u('bump'))]);Object.assign(o,{me,skin,bump});for(const f of o.wait)f();
       for(const[k,q]of had)if(had.size>10&&q.skin&&k!==id){q.skin.dispose();q.bump.dispose();had.delete(k)}}).catch(()=>{had.delete(id)})}if(ready)o.wait=[...o.wait.slice(-20),ready];return null}}})();
 // The skin of a face with its picture on it (PIC in looks.js). It is coloured by the skin tone, and fades out behind the ears. Until the picture has come, or if it never does, the face is as it was without one
 const picOf=[],picMats=new Map;function picMat(base,i){if(i===undefined)return base;if(!picMats.has(base))picMats.set(base,[]);const L=picMats.get(base);if(L[i])return L[i];const on={value:0},m=base.clone();m.clippingPlanes=base.clippingPlanes;
-  const t=picOf[i]??=(()=>{const o={t:null,wait:[]};new T.TextureLoader().load(PIC.at(i)+'?v=1903300000',t=>{t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;o.t=t;for(const f of o.wait)f(t);o.wait=[]},undefined,()=>{});return o})(),put=t=>{m.map=t;on.value=1};
+  const t=picOf[i]??=(()=>{const o={t:null,wait:[]};new T.TextureLoader().load(PIC.at(i)+'?v=1904300000',t=>{t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;o.t=t;for(const f of o.wait)f(t);o.wait=[]},undefined,()=>{});return o})(),put=t=>{m.map=t;on.value=1};
   m.onBeforeCompile=q=>{base.onBeforeCompile(q);q.uniforms.picOn=on;q.vertexShader=q.vertexShader.replace('attribute float gl;','attribute float gl;attribute float fr;varying float vF;').replace('vG=gl;','vG=gl;vF=fr;');q.fragmentShader=q.fragmentShader.replace('varying float vG;','varying float vG;varying float vF;uniform float picOn;').replace('mix(mt.rgb*1.32,vec3(1.)','mix(mix(vec3(1.),mt.rgb/'+PIC.grey.toFixed(2)+',vF*picOn),vec3(1.)')};t.t?put(t.t):t.wait.push(put);return L[i]=m}
 // where a friend turns their head: to whatever has shaken them. At the worst of it they can't keep looking, and half turn away
 function groundAt(x,z){return ht(x,z)}
@@ -1779,4 +1794,4 @@ const bar=v=>$('load').querySelector('b').style.width=v*100+'%',tick=()=>new Pro
     WILD=wildfire({tell,tough:()=>CAMP?CAMP.tough():1,mine,friends,tends,GR,ht,hw,veg,salt:(x,z)=>coast(x,z)<.05,wetAt:(x,z)=>at(FR,x,z),worn:(x,z)=>TRF[GR.cell(TN,x,z)*2+1],wetness:()=>WX.value.w,wetSeason:()=>wetSeason(today()),rising:()=>wetSeason(today()+1)>wetSeason(today()),daySecs:TIDE.daySecs,rain:()=>rainLv,night:()=>night,wind:W1,carry,beasts,me:()=>ME,OFF,wor,PX,TIME,WD,WX,uO,uS,light:mistCol,scale:()=>W.scale.x,die,
       land:(x,z)=>LAND.height(x,z),camp:()=>CAMP.data,dry:(x,z)=>hw(x,z)>-.025&&slope(x,z)<1,hadFire:()=>{const D=CAMP.data;return!!(D.hadFire||D.fires.some(f=>f.fuel>0&&!CAMP.unknown(f.x,f.z))||D.bag.embers||D.bag.torch)},strikeTree:(x,z,s)=>CAMP.strike(x,z,s),
       fires:()=>CAMP.data.fires,walls:()=>CAMP.data.walls.filter(w=>!CAMP.proof(w)),charred:()=>{charT=1},thunder:p=>{thunder(p);NET?.tell('bolt',...p)},sound:(k,m,v,p)=>{if(hearOn()&&onT(p,1.05))foley(k,m,v,()=>toW(p))}});uF.value=WILD.tex;CAMP.sources.push(WILD.sources);if(CAMP.data.felled.some(o=>o.dn))stockPlants();CAMP.clock=false;connect()}
-  window.P={underTap,onScreen,FINDS,get MOB(){return MOB},GRABS,LOOKED,horror,pal,faceOn,WIN,AUT,snowOn,iceOn,holes,breakIce,CRACKS,pits,winterDay:v=>{const y=TIDE.year,now=today()%y;tideShift+=((TIDE.wettest+v)*y-now+2*y)%y;weather(0)},walkT:dt=>walk(dt),DEN,CAVES,get CAVE(){return CAVE},R,holds,lean,climbTree,trees,plants,stem,get bolt(){return bolt},__bolt:p=>thunder(p),stand,LAND,GR,travel,SIGHT,VIEW,SEEN,get NET(){return NET},PALS,CREW,WEB,shift:d=>{tideShift+=d},today,TRAITS:WEB&&sheets(BIG,BUGS),quick(dt){time+=dt;tideShift+=dt/TIDE.daySecs;day=(day+dt*(day>.8||day<.22?.42/48:.58/DAY))%1;light();nearL=[];for(const b of beasts){b.near=false;if(b.away)continue;try{b.step(dt,false)}catch(e){slip(b,e)}}HERDS?.step(dt);WEB?.step(dt)},CAMP,get HARK(){return HARK},STALK,stance,quietAt,omens,get prowlers(){return PROWLERS},danger,landing,tell,get day(){return day},get ME(){return ME},TIDE,TM,tideAt,tideTxt,today,wl,hw,get sea(){return SEA*U},get surge(){return surge},set tideShift(d){tideShift=d},get tideShift(){return tideShift},goDown,goUp,prowl,meets,noticed,HUMANS,SENSES,clear,solid,BOOK,spot,openList,haunt,TRF,carpet,relics,TRACKS,HERDS,WILD,wetSeason,setQ,wor,holdFood,get food(){return food},feed,get time(){return time},voiceOf,gustAt,eyes,noses,tracks,noseOf,wind:W1,cloud,whiff,scentAt,WD,hasBank,call,setOnCall,WX,beasts,swarms,OFF,cam,ctl,goTo,look,sim,BIG,BUGS,ht,set day(v){day=v},W,R,S,frame,bodyGeo,get focus(){return focus}};$('load').hidden=true;GR.onMove=groundMoved;{resume=wasAt();const b=cutShort();if(b&&CAMP&&!CAMP.data.dead){day=b[3];light();resume=b.slice(0,3);say('Welcome back','Carry on where you left off, with everything you had.','Carry on',()=>$('down').click())}}{let d=0;try{d=sessionStorage.getItem('desk');sessionStorage.removeItem('desk')}catch{}if(d)say(SC.title+' is ready','Point the phone at your desk again.','Put it on my desk',()=>onDesk())}R.setAnimationLoop(frame)})().catch(e=>{$('load').firstElementChild.textContent='Something went wrong: '+e.message;console.error(e.stack||e)});
+  window.P={underTap,onScreen,FINDS,get MOB(){return MOB},GRABS,LOOKED,horror,pal,faceOn,WIN,AUT,snowOn,iceOn,holes,breakIce,CRACKS,pits,winterDay:v=>{const y=TIDE.year,now=today()%y;tideShift+=((TIDE.wettest+v)*y-now+2*y)%y;weather(0)},walkT:dt=>walk(dt),DEN,CAVES,get CAVE(){return CAVE},R,holds,lean,climbTree,trees,plants,stem,get bolt(){return bolt},__bolt:p=>thunder(p),stand,LAND,GR,travel,SIGHT,VIEW,SEEN,get NET(){return NET},PALS,CREW,WEB,shift:d=>{tideShift+=d},today,TRAITS:WEB&&sheets(BIG,BUGS),quick(dt){looks=2;time+=dt;tideShift+=dt/TIDE.daySecs;day=(day+dt*(day>.8||day<.22?.42/48:.58/DAY))%1;light();nearL=[];for(const b of beasts){b.near=false;if(b.away)continue;try{b.step(dt,false)}catch(e){slip(b,e)}}HERDS?.step(dt);WEB?.step(dt)},CAMP,get HARK(){return HARK},STALK,stance,quietAt,omens,get prowlers(){return PROWLERS},danger,landing,tell,get day(){return day},get ME(){return ME},TIDE,TM,tideAt,tideTxt,today,wl,hw,get sea(){return SEA*U},get surge(){return surge},set tideShift(d){tideShift=d},get tideShift(){return tideShift},goDown,goUp,prowl,meets,noticed,HUMANS,SENSES,clear,solid,BOOK,spot,openList,haunt,TRF,carpet,relics,TRACKS,HERDS,WILD,wetSeason,setQ,wor,holdFood,get food(){return food},feed,get time(){return time},voiceOf,gustAt,eyes,noses,tracks,noseOf,wind:W1,cloud,whiff,scentAt,WD,hasBank,call,setOnCall,WX,beasts,swarms,OFF,cam,ctl,goTo,look,sim,BIG,BUGS,ht,set day(v){day=v},W,R,S,frame,bodyGeo,get focus(){return focus}};$('load').hidden=true;GR.onMove=groundMoved;{resume=wasAt();const b=cutShort();if(b&&CAMP&&!CAMP.data.dead){day=b[3];light();resume=b.slice(0,3);say('Welcome back','Carry on where you left off, with everything you had.','Carry on',()=>$('down').click())}}{let d=0;try{d=sessionStorage.getItem('desk');sessionStorage.removeItem('desk')}catch{}if(d)say(SC.title+' is ready','Point the phone at your desk again.','Put it on my desk',()=>onDesk())}R.setAnimationLoop(frame)})().catch(e=>{$('load').firstElementChild.textContent='Something went wrong: '+e.message;console.error(e.stack||e)});

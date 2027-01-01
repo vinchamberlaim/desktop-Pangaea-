@@ -1,7 +1,7 @@
 // Run with: node tools/test-route.mjs
 // He finds his own way: round a wall, through the doorway, round a fire and water, after something that moves, and as near as he can where there is no way
 import assert from 'node:assert/strict';
-import {routes,ROUTE} from '../route.js';
+import {routes,ROUTE,skirt} from '../route.js';
 const M=1/22,{hypot}=Math;
 // walls: [x0,z0,x1,z1] along x or z, in metres. pools: [x,z,r]
 function world({walls=[],pools=[],round=[],ghosts=[]}={}){const cross=(ax,az,bx,bz,r=0)=>walls.some(([x0,z0,x1,z1])=>{const off=(x,z)=>hypot(x-Math.max(x0,Math.min(x1,x)),z-Math.max(z0,Math.min(z1,z)));if(off(bx,bz)<r&&off(bx,bz)<off(ax,az))return true;
@@ -26,4 +26,8 @@ function world({walls=[],pools=[],round=[],ghosts=[]}={}){const cross=(ax,az,bx,
 {const w=world(),r=w.go({x:8,z:0},60,(t,s)=>{if(s>1&&!w.walls.length)w.walls.push([4,-2,4,2])});assert(r.there);assert(r.way>6.5)}
 // it moves, and he goes after it
 {const r=world().go({x:4,z:0},60,(t,s)=>{t.z=Math.min(6,s*.5)*M});assert(r.there)}
+// an animal at the water: round the end of a bend in the shore, each stretch on dry ground and nearer at the end. With water right across, or all round it, there is no way
+{const dry=f=>(ax,az,bx,bz)=>{for(let i=1;i<=8;i++)if(f(ax+(bx-ax)*i/8,az+(bz-az)*i/8))return false;return true},bend=(x,z)=>x>.1&&x<.2&&z>-.3&&z<.3||x>-.1&&x<.2&&(z>.1&&z<.3||z<-.1&&z>-.25),can=dry(bend),P=skirt(can,0,0,1,0,.03,.14);
+  assert(P,'no way out of the bend');let a=[0,0];for(const p of P){assert(can(...a,...p),'it would walk into the water');a=p}assert(hypot(1-a[0],a[1])<.87);
+  assert.equal(skirt(dry(x=>x>.1&&x<.2),0,0,1,0,.03,.14),null);assert.equal(skirt(dry((x,z)=>hypot(x,z)>.1),0,0,1,0,.03,.14),null)}
 console.log('He finds his way round walls, fire and water, and through doorways')
