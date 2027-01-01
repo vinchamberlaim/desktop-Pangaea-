@@ -9,7 +9,7 @@
 //    So a hunter here isn't given a cat's eyes just for being a hunter.
 //  Moving things catch the eye anywhere in view, and still ones mostly don't: true of living lizards, frogs and birds.
 // The distances, times and shares below are guesses made to fit that.
-import {TILE,TILES,HALF} from './land.js?v=1910300000';
+import {TILE,TILES,HALF} from './land.js?v=1911300000';
 const {sin,cos,PI,hypot,min,max,abs,random,floor,ceil,atan2,exp}=Math,U=22,M=1/U,clamp=(v,a=0,b=1)=>min(b,max(a,v)),lerp=(a,b,t)=>a+(b-a)*t,rnd=(a,b)=>a+random()*(b-a),wrap=a=>atan2(sin(a),cos(a));
 // the parts of a person: how high up (as a share of the height), how far to the side in metres, how much of the whole it is, and how much of a lean it takes
 const BODY=[[.93,0,.14,1],[.74,-.2,.14,.6],[.74,.2,.14,.6],[.5,-.14,.14,.25],[.5,.14,.14,.25],[.22,-.11,.15,0],[.22,.11,.15,0]];

@@ -7,7 +7,7 @@ const M=1/22,{hypot,sin,cos,min,max,floor,ceil,PI}=Math;
 export const QUARRY={far:40,deep:[.08,.32],go:4,secs:4.2,stick:.7,load:80,arms:60,by:12,least:12,tries:3};
 // the nearest place in a ring of places, or null. good(x,z) says whether it will do: 0 no, 1 yes, 2 too far in, so the place is somewhere on the way there, as a steep bank has only a thin strip of shallows
 export function nearest(x,z,good,far=QUARRY.far){for(let d=0;d<=far;d+=d<8?.5:1){const n=d?ceil(2*PI*d/1.4):1;for(let i=0;i<n;i++){const a=i/n*2*PI,X=x+sin(a)*d*M,Z=z+cos(a)*d*M;const g=good(X,Z);if(g===2){let a=0,b=1;for(let k=0;k<12;k++){const m=(a+b)/2,px=x+(X-x)*m,pz=z+(Z-z)*m,h=good(px,pz);if(h===1||h===true)return{x:px,z:pz,d:d*m};if(h)b=m;else a=m}}else if(g)return{x:X,z:Z,d}}}return null}
-// G: me, can(e) whether he is free to go, hands, rocky(x,z) whether that is a river's bed, depth(x,z) metres of water, iced, homes() where things are kept, sleds(), spare(o) kilos it still takes, haul() what he pulls, take(o), drop(), load(o,n) puts stones on a sled, room() how many more he can carry at a steady walk, give(n), bag() stones on him, keep how many stay on him, stow(o,x,z) puts all of it away and says how many, walk(at,then), dig(secs,stick,then), stick(), busy(), got(text)
+// G: me, can(e) whether he is free to go, hands, rocky(x,z) whether that is a river's bed, depth(x,z) metres of water, iced, homes() where things are kept, sleds(), spare(o) kilos it still takes, haul() what he pulls, take(o), drop(), load(o,n) puts stones on a sled, room() how many more he can carry at a steady walk, give(n), bag() stones on him, kept() stones in reach with his own, keep how many stay on him, stow(o,x,z) puts all of it away and says how many, walk(at,then), dig(secs,stick,then), stick(), busy(), got(text)
 export function quarry(G){let job=null,spot=null,sx=9e9,sz=0,st=-9;
   const gap=(a,b)=>hypot(a.x-b.x,a.z-b.z)/M,good=(x,z)=>{const d=G.depth(x,z);return d<QUARRY.deep[0]||G.iced(x,z)||!G.rocky(x,z)?0:d>QUARRY.deep[1]?2:1};
   // looked for again only once he has moved a bit, or after a while, as the water goes up and down
@@ -31,5 +31,5 @@ export function quarry(G){let job=null,spot=null,sx=9e9,sz=0,st=-9;
       if(j.sled)G.drop();j.n+=j.on;j.on=0;G.stow(j.sled,j.home.x,j.home.z);if(j.sled||j.n>=QUARRY.arms){G.got(j.n+' stones brought home');return end()}out()})}
   const end=()=>{job=null};
   return{begin,step(){if(job&&!G.busy())job=null},get on(){return!!job},get job(){return job},bed,
-    // by the river it is what the place is for. At home it is one of the things he could do
-    options(e){if(job||!G.can(e,1))return[];const b=bed(e,G.now());if(!b)return[];const by=b.d<4,h=home(e);if(!by&&!(h&&gap(h,e)<8))return[];return[{n:'Get rocks',...(by?{now:1}:{low:1}),f:begin}]}}}
+    // by the river it is what the place is for. At home it is one of the things he could do, and sooner when he is short of stones
+    options(e){if(job||!G.can(e,1))return[];const b=bed(e,G.now());if(!b)return[];const by=b.d<4,h=home(e);if(!by&&!(h&&gap(h,e)<8))return[];return[{n:'Get rocks',...(by?{now:1}:G.kept()<QUARRY.arms?{}:{low:1}),f:begin}]}}}
