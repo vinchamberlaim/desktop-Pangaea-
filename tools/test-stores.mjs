@@ -39,4 +39,6 @@ assert(R.STRIPS.rows*R.STRIPS.holds>R.CHORES.cooks*2&&R.STRIPS.sticks*R.STRIPS.r
 {const f=.5,n=k=>Array.from({length:k},()=>meat({f}));assert(R.inTime(n(3))&&!R.inTime(n(30)));assert(!R.inTime(n(3),R.RESCUE.slack+300))}
 // left till the last moment he can still cook every piece before it goes off
 {for(const n of[3,12,24]){const L=Array.from({length:n},()=>meat());let s=0;while(R.inTime(L)&&s<1e4){for(const p of L)R.age(p,1);s++}let done=0;while(L.length){for(let i=0;i<R.RESCUE.batch;i++)for(const p of L)R.age(p,1);assert(L.every(p=>p.f>0),n+' pieces');R.soonest(L).slice(0,R.RESCUE.lot).forEach(p=>L.splice(L.indexOf(p),1));done++}}}
+// a storage pit is the biggest store, and with its logs on food lasts longest there. It takes the second idea of Food keeping
+{const S=R.STASH;assert(S.holds[3]>S.holds[2]&&S.food[3]>S.food[2]&&S.shut<S.rots[3]&&S.rots[3]<S.rots[2]);assert.equal(R.roomIn({g:3,bag:{stone:10}}),S.holds[3]-10);assert.equal(R.MAKE.find(r=>r.k==='pitstore').skill.keep,2)}
 console.log('Food keeps as it should');

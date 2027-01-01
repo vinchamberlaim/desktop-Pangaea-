@@ -2,8 +2,8 @@
 // It only watches the page, so nothing else has to know about it. Whatever turns up in #msg, #got and #say is read when Read aloud is on, and gets a picture whether it's on or not.
 // A new way to die or a new warning needs a line in SIGNS, and a new thing to do needs one in DEEDS: node tools/test-aloud.mjs says which have none.
 // It reads out what is on the screen and never more, so it gives nothing away that the game keeps to itself.
-import {pics} from './wheel.js?v=1914300000';
-import {THINGS,CRITTERS,SKILLS} from './rules.js?v=1914300000';
+import {pics} from './wheel.js?v=1915300000';
+import {THINGS,CRITTERS,SKILLS} from './rules.js?v=1915300000';
 
 export const DRAW={
   jaws:'M3 5c5-2 12-2 18 1l-1 4-2.500-1.500L16 11l-2.500-2.500L11 11 8.500 8.500 6 11 3.500 9zM4 19c5 1.500 11 1 16-2l-1.500-3-2.500 1.500-2-2-2.500 2.500-2.500-2.500L6.500 16 4 14.500z',
@@ -34,7 +34,7 @@ export const DRAW={
   read:'M3 20c0-3 1-4 1-6-1-5 2-10 7-10 4 0 6 3 6 6l1.500 2.500-1.500.8V16c0 1-1 1.500-3 1.300V20M19.500 6.500a5 5 0 0 1 0 6M21.500 5a7.500 7.500 0 0 1 0 9'};
 
 // what killed you, and what the game warns you about. The first that fits wins
-export const SIGNS=[[/out of the sky|where it came down/,'star'],[/^That’s one corner|side you want the door/,'build'],[/where does the fire go/,'flame'],[/in the way\. (Go and stand|You’ll need an axe)/,'cut'],[/^Something has .* your (pit|trench)$/,'pit'],[/^Something is caught/,'loop'],[/ soup| broth/i,'soup'],[/^Dinner|dried meat/,'eat'],[RegExp('^('+Object.values(SKILLS).map(s=>s.n).join('|')+') \\d+$'),'rise'],[/pack of/,'pack'],[/^(Eaten|Killed) by an? (?!fall)|in its jaws/,'jaws'],[/on sharp stakes/,'wound'],[/^Killed by a fall|hard landing/,'fall'],[/^Crushed/,'crushed'],[/^Burnt|burning|^The embers/,'flame'],[/^Starved/,'hungry'],[/^Died of thirst/,'thirst'],
+export const SIGNS=[[/out of the sky|where it came down/,'star'],[/^That’s one corner|side you want the door/,'build'],[/where does the fire go/,'flame'],[/in the way\. (Go and stand|You’ll need an axe)/,'cut'],[/^Something has .* your (pit|storage pit|trench)$/,'pit'],[/^Something is caught/,'loop'],[/ soup| broth/i,'soup'],[/^Dinner|dried meat/,'eat'],[RegExp('^('+Object.values(SKILLS).map(s=>s.n).join('|')+') \\d+$'),'rise'],[/pack of/,'pack'],[/^(Eaten|Killed) by an? (?!fall)|in its jaws/,'jaws'],[/on sharp stakes/,'wound'],[/^Killed by a fall|hard landing/,'fall'],[/^Crushed/,'crushed'],[/^Burnt|burning|^The embers/,'flame'],[/^Starved/,'hungry'],[/^Died of thirst/,'thirst'],
   [/^Bled|bleeding/i,'blood'],[/maggots/,'bug'],[/^Died of a wound|torn your|closed|healed over/,'wound'],[/^Died of a bite/,'fangs'],[/knife$|It’s off/,'cut'],[/^Their story/,'end'],
   [/lightning/,'bolt'],[/ankle| leg /,'leg'],[/stomach|chest is tight|Bitter/,'ill'],[/shivering|^Your fingers won|^You feel warm|^Froze/,'cold'],[/smelt the meat|still after you|is after you/,'jaws'],[/gone quiet/,'quiet'],[/close to you/,'near'],[/^The ice|through the ice/,'ice'],[/^Bones|old body/,'bones'],[/in your book|lives round here/,'book'],[/one to keep/,'skull'],[/^The ground is hard/,'lie'],[/^Your fire is out|^An ember|^It smoked/,'flame'],[/Somebody new/,'person'],
   [/^Look round|haven’t seen one|No room to stand/,'eye'],[/out of breath/,'ill'],[/You killed/,'yes'],[/got away/,'no'],[/can’t carry|were carrying/,'bag'],[/mark stone|painting/,'paint'],[/smells of animal|long was here/,'near'],[/calling out|can’t get up/,'shout'],[/cleaned it and bound|on your wound|shows you/,'wound'],[/your weight again|hand again/,'yes'],[/^(Drag to look|W A S D or)| was .* to the | was here/,'eye'],[/as a friend|[Ff]riend|[Tt]eam|online|offline|Connected|can’t right now|on the way|is here|has gone/,'people'],[/hisses|won’t catch|too wet/,'thirst'],[/mud|riverbank/,'mud'],[/have gone green|The pot has burst/,'flame']];
