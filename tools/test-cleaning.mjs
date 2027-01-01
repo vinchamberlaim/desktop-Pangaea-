@@ -1,3 +1,4 @@
+import {readFileSync} from 'node:fs';
 // What comes out of a catch when he cleans it: node tools/test-cleaning.mjs
 import assert from 'node:assert/strict';
 import {fineBones,stoutBones,gutsOf,GRISTLE,GUTTING,isGuts,thinned,age,risk,eats,reach,foodName,threads,isBug,CHORES,MAKE,THINGS,lacking} from '../rules.js';
@@ -13,3 +14,7 @@ assert(gutsOf(1)>=1&&gutsOf(5000)<=4&&CHORES.guts>0);
 // a fine bone makes what a splinter does, and a needle with less work than a whole bone
 {const N=MAKE.filter(r=>r.k==='needle');assert(N.length===2&&N.some(r=>r.need.gorge&&!lacking(r,{gorge:1,knife:1,rawhide:1}))&&N.find(r=>r.need.gorge).t<N.find(r=>r.need.bone).t);assert(THINGS.gorge)}
 console.log('Bones, meat and guts');
+// what has been had off a body is counted on the animal itself and goes to every phone, so that two people get no more than one would
+{const f=n=>readFileSync(new URL('../'+n,import.meta.url),'utf8'),c=f('camp.js'),n=f('net.js');for(const k of['hide','fat','sinew','big','guts','bone'])if(!c.includes("offIt('"+k+"')"))throw Error(k+' is counted by each phone for itself');
+  if(!/if\(b\.parts\)o\.had=b\.parts/.test(n)||!/heard\(b,o\.had\)/.test(n))throw Error('the other phones are not told');const bare=c.match(/[^\n]{0,80}[^_]act\('[^']*',(GUTTING\.cut|SINEW\.secs|HIDE\.secs|MARROW\.secs)/);if(bare)throw Error('nobody takes turns: '+bare[0])}
+console.log('A body gives the same however many are at it');
