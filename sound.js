@@ -81,13 +81,13 @@ const side=w=>{const x=w.x-L.x,y=w.y-L.y,z=w.z-L.z,d=Math.hypot(x,y,z)||1,n=Math
 const LEAN=.6,DULL=.6;
 // how many metres off a sound is still at full strength, on foot. m is the animal's length, loud 0 to 1
 export const callReach=(m,loud)=>(.6+1.1*Math.min(m,8))*(.5+loud);
-const REACH={stroke:[1.6,0],wade:[1.2,3],thunder:[60,0],splash:[1.2,3],thud:[.6,3.6],step:[.9,0],snow:[.8,4],crackle:[.7,3.5],sizzle:[.7,3.5],rustle:[2.5,0],ripple:[1.2,0],brook:[3.5,0],twig:[4,0],knock:[4,0],cricket:[2,0],pant:[1.2,3],drum:[14,0],slap:[11,0],tock:[4,0],clap:[3.5,0],sing:[4.5,0],whistle:[16,0],flute:[4.5,0],moan:[10,0]};
+const REACH={boom:[22,0],stroke:[1.6,0],wade:[1.2,3],thunder:[60,0],splash:[1.2,3],thud:[.6,3.6],step:[.9,0],snow:[.8,4],crackle:[.7,3.5],sizzle:[.7,3.5],rustle:[2.5,0],ripple:[1.2,0],brook:[3.5,0],twig:[4,0],knock:[4,0],cricket:[2,0],pant:[1.2,3],drum:[14,0],slap:[11,0],tock:[4,0],clap:[3.5,0],sing:[4.5,0],whistle:[16,0],flute:[4.5,0],moan:[10,0]};
 // People's music, and caves breathing. It carries, so it's heard down to very faint, gets dull with distance, and has a count of its own so that a band never drowns out a footstep behind you. The number is how many metres take the top off it
 const TUNES={drum:260,slap:150,tock:110,clap:90,sing:130,whistle:330,flute:120,moan:400};let band=0;
 export const smallReach=(type,m)=>{const[a,b]=REACH[type]||[.8,2.5];return a+b*Math.min(1,m/7)};
 const FAINT=.025;
 // the least of a sound that is still worth playing, by the time it gets to you
-export const least=type=>type==='thunder'||type==='crackle'||type==='pant'||TUNES[type]?FAINT:.07;
+export const least=type=>type==='thunder'||type==='boom'||type==='crackle'||type==='pant'||TUNES[type]?FAINT:.07;
 const off=w=>Math.hypot(w.x-L.x,w.y-L.y,w.z-L.z)/L.k;
 export function listen(m,k,foot=false){if(!on||!ac)return;L.foot=foot;const e=m.elements,l=ac.listener,t=ac.currentTime;L.x=e[12];L.y=e[13];L.z=e[14];L.k=k;const u=Math.hypot(e[0],e[1],e[2])||1,v=Math.hypot(e[8],e[9],e[10])||1;L.r=[e[0]/u,e[1]/u,e[2]/u];L.f=[-e[8]/v,-e[9]/v,-e[10]/v];const S=(p,v)=>p.setTargetAtTime(v,t,.04);
   if(l.positionX){S(l.positionX,e[12]/k);S(l.positionY,e[13]/k);S(l.positionZ,e[14]/k);S(l.forwardX,-e[8]);S(l.forwardY,-e[9]);S(l.forwardZ,-e[10]);S(l.upX,e[4]);S(l.upY,e[5]);S(l.upZ,e[6])}else{l.setPosition(e[12]/k,e[13]/k,e[14]/k);l.setOrientation(-e[8],-e[9],-e[10],e[4],e[5],e[6])}
@@ -143,6 +143,8 @@ let small=0;export function foley(type,m,vol,get,x={}){const tune=TUNES[type];if
   case'moan':{const f=x.hz||90;e=voice(g,{at:late,wave:'triangle',dur:x.secs||3,pitch:[f*.95,f,f*1.02,f*.93],vib:.7,vibd:.02,sub:.2,air:.22,throat:[[f,4,.6],[f*3,6,1.6]],vol:.3,up:.35,hold:.6});break}
   case'whoosh':e=hiss(g,{dur:.18,f:[500,1500],q:1.2,vol:.6});break;
   case'thunder':e=3.6;hiss(g,{dur:.12,f:[2600,500],q:.6,vol:1});for(let i=0;i<7;i++)hiss(g,{at:.05+i*.38+rnd(0,.2),dur:rnd(.5,1.1),f:[rnd(120,260),60],q:.7,vol:1.5*(1-i/8)});break;
+  // a stone coming through the air faster than sound: two bangs on top of each other, and then the hills handing it on
+  case'boom':e=5;thump(58,.5,2);thump(120,.3,1.2);hiss(g,{dur:.22,f:[900,140],q:.5,vol:2});hiss(g,{at:.16,dur:.3,f:[600,110],q:.5,vol:1.6});for(let i=0;i<8;i++)swell(g,{at:.3+i*.5+rnd(0,.25),dur:rnd(.9,1.6),f:[rnd(110,240),70],q:.6,vol:1.5*(1-i/9),top:.3});break;
   case'crackle':for(let i=0;i<4;i++)e=hiss(g,{at:rnd(0,.5),dur:.03,f:[rnd(1800,4200),1500],q:3,vol:rnd(.3,1)});e=.6;hiss(g,{dur:.6,f:[420,360],q:.7,vol:.25});break;
   case'cricket':{const f=rnd(3100,5200),n=4+(Math.random()*9|0),r=rnd(.045,.075);const t=ac.currentTime+.01,o=ac.createOscillator(),q=ac.createGain();o.frequency.value=f;q.gain.setValueAtTime(0,t);for(let i=0;i<n;i++){q.gain.setValueAtTime(0,t+i*r);q.gain.linearRampToValueAtTime(.3,t+i*r+r*.25);q.gain.linearRampToValueAtTime(0,t+i*r+r*.7)}o.connect(q).connect(g);o.start(t);o.stop(t+n*r+.02);e=n*r}}
   setTimeout(()=>{if(tune)band--;else small--;g.disconnect();p.disconnect();dl?.disconnect();ln?.disconnect()},(e||.5)*1000+500)}

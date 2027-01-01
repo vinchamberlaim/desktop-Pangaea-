@@ -21,7 +21,7 @@ export function ground({moving,beach,HM,FR,TM,CM}){
   /* ---------------- getting tiles worked out ---------------- */
   const done=new Map,want=new Map,key=(a,b)=>a*4096+b,KEEP=TILES*TILES+260;let crew=null,queue=[],free=[];
   const known=t=>{t.trees=t.trees.map(([x,z,y,h,r,k],i)=>({x,z,y,h,r,k,id:treeId(t.a,t.b,i)}));return t};
-  const arrive=t=>{const k=key(t.a,t.b),w=want.get(k);done.set(k,known(t));want.delete(k);w?.forEach(f=>f(done.get(k)))};
+  const arrive=t=>{const k=key(t.a,t.b),w=want.get(k);done.set(k,known(t));G.arrived?.(t);want.delete(k);w?.forEach(f=>f(done.get(k)))};
   function hire(){crew=[];try{const n=min(3,max(1,(navigator.hardwareConcurrency||4)-2));for(let i=0;i<n;i++){const w=new Worker(new URL('./land-worker.js?v=1912300000',import.meta.url),{type:'module'});w.job=null;w.onmessage=e=>{const j=w.job;w.job=null;free.push(w);arrive(e.data);hand()};w.onerror=e=>{console.error('land-worker',e.message);dismiss()};crew.push(w);free.push(w)}}catch(e){console.error(e);dismiss()}}
   // no background help on this phone: do it here, a tile at a time
   let alone=false;function dismiss(){for(const w of crew||[]){if(w.job)queue.unshift(w.job);w.terminate()}crew=[];free=[];if(!alone){alone=true;slog()}}
@@ -48,6 +48,8 @@ export function ground({moving,beach,HM,FR,TM,CM}){
   // the whole piece at once, for the start and for going somewhere far off
   G.load=async(x,z,bar=()=>{})=>{G.busy=true;const A=aim(x),B=aim(z),L=[];queue=[];want.clear();let n=0;const all=[];for(let b=0;b<TILES;b++)for(let a=0;a<TILES;a++)all.push([A+a,B+b]);const mid=TILES/2-.5;all.sort((p,q)=>Math.hypot(p[0]-A-mid,p[1]-B-mid)-Math.hypot(q[0]-A-mid,q[1]-B-mid));
     for(const[a,b]of all){const t=get(a,b);L.push(t.then?t.then(t=>{bar(++n/400);return t}):(++n,t))}hand();const got=await Promise.all(L);G.A=A;G.B=B;middle();for(const t of got)lay(t);for(const[t]of SETS)t.needsUpdate=true;stock();forget();G.moves++;G.busy=false;G.onMove?.(null)};
+  // arrived(t): somebody wants to change each tile as it comes in, before it is used. dent(f): change those that are here already. f says whether it did anything to a tile
+  G.arrived=null;G.dent=f=>{let any=false;for(const t of done.values())if(f(t)&&G.held.includes(t)){lay(t);any=true}if(any)for(const[t]of SETS)t.needsUpdate=true;return any};
   // called every frame with where the middle should be. Moves one strip at most
   G.follow=(R,x,z)=>{if(!moving)return;check();if(G.busy)return;const da=(x-G.x)/TILE,db=(z-G.z)/TILE;for(const[d,col]of abs(da)>abs(db)?[[da,true],[db,false]]:[[db,false],[da,true]]){if(abs(d)<.35)continue;const s=d>0?1:-1,first=col?G.A:G.B;if(first+s<-floor((WORLD-HALF)/TILE)||first+s>LIM)continue;
       // the next strip, and the one after it, so it is ready before it's needed

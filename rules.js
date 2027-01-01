@@ -95,6 +95,8 @@ export const MAKE=[
   {k:'shirt',n:'Hide shirt',do:'Sew a hide shirt',skill:{clothes:1},need:{rawhide:3,sinew:3},have:{knife:1,needle:1},t:16,how:'whittle',say:'Closed all the way round, and laced up the front.'},
   {k:'plated',n:'Hides with plates',do:'Sew bony plates onto the thick hides',skill:{clothes:2},need:{coat:1,plates:8,sinew:4},have:{knife:1,needle:1},t:22,how:'whittle',say:'Rows of plates off an animal’s back, on top of the hide.'},
   {k:'clawneck',n:'Claw necklace',do:'String the claws together',need:{claws:4,sinew:1},have:{knife:1},t:7,how:'whittle',say:'They knock together as you walk.'},
+  // beads like this, beaten out of meteorites, were made in Egypt over 5,000 years ago, long before anybody smelted iron
+  {k:'skybead',n:'Bright bead',do:'Beat the heavy black stone thin',txt:'Beating it thin',need:{skyiron:1},have:{stone:2},t:18,how:'hit',say:'It doesn’t break like a stone. It flattens, and under the black it shines. Rolled up, it makes a bead.'},
   {k:'beadneck',n:'Shell necklace',do:'String the shells together',need:{beads:5,sinew:1},have:{flint:1},t:8,how:'whittle',say:'Shells, and any pearls you have.'},
   {k:'toothband',n:'Toothed headband',do:'Make a headband of claws and teeth',skill:{clothes:1},need:{claws:3,rawhide:1,sinew:1},have:{knife:1,needle:1},t:10,how:'whittle',say:'A strip of hide, with the points standing up.'},
   {k:'skullhat',n:'Skull headdress',do:'Make a skull into a headdress',skill:{clothes:2},need:{skulls:1,rawhide:1,sinew:2},have:{knife:1,needle:1},t:16,how:'whittle',say:'An animal’s face above your own, with its hide down your back.'},
@@ -205,7 +207,7 @@ export const MAKE=[
   {k:'plum',n:'Seed purple',art:3,need:{seed:3},have:{stone:1},t:4,how:'knap',say:'The flesh of the seeds, squeezed out.'}];
 
 // Things that count as one sort when something is made of them: any claw or tooth will do for a necklace
-export const GROUPS={clay:k=>['grey','red','yellow','white'].includes(k),claws:k=>/^(claw_|sharktooth$|curvedtooth$)/.test(k),plates:k=>k.startsWith('plate_'),beads:k=>/^(snailshell|clamshell|wingcase|pearl|darkpearl)$/.test(k),skulls:k=>k.startsWith('skull_')&&KILOS[k]>=.1&&KILOS[k]<=3};
+export const GROUPS={clay:k=>['grey','red','yellow','white'].includes(k),claws:k=>/^(claw_|sharktooth$|curvedtooth$)/.test(k),plates:k=>k.startsWith('plate_'),beads:k=>/^(snailshell|clamshell|wingcase|pearl|darkpearl|skybead)$/.test(k),skulls:k=>k.startsWith('skull_')&&KILOS[k]>=.1&&KILOS[k]<=3};
 // how many there are of each sort in a bag, put in with the rest
 export function grouped(A){const G={};for(const k in A)if(A[k]>0)for(const g in GROUPS)if(GROUPS[g](k))G[g]=(G[g]||0)+A[k];return Object.assign(A,G)}
 // which of them get used: those there are most of first
@@ -755,6 +757,7 @@ export const LIVES={camp:10,people:6,hunter:1.6,table:4,found:.7,out:[12,24],hom
   bodies:40,      // how many are kept
   marks:40,       // how many old fires, and how many of your bodies, there can be to find again
   wild:6,smoke:6, // how many wild fires are remembered, and how far off you notice one, in map units of 22 m
+  stars:4,star:10*DAY, // how many stones you saw come down are pointed out, and for how long
   plume:20,       // the same for one with a tall column of smoke over it
   reach:5};       // metres you have to get to a body of yours before it counts as found
 // what doesn't last on a body: soft food, fat and anything wet. Stone, bone, clay and wood are still there when the rest has gone

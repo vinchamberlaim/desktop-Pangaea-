@@ -274,7 +274,7 @@ export function foodweb(G){
     if((nT-=dt)<=0){nature(3-nT);nT=3}
     if((aT-=dt)<=0){aT=5;if(!G.keeps(...G.middle()))return;recount();for(const r of BIG){const id=r[0],u=hope[id]||0;if(count[id]>=u-.4)continue;if(r[1]==='fish'){const p=land(...G.middle());if(random()<5/DAY/RULES.spawn*(u-count[id])*clamp(r[3]==='W'?p.salt:p.fry,.1,1.5))arrive(id)}else if(random()<5/DAY/RULES.comeback*(u-count[id])*clamp(living(id)*1.3-.3,.03,1.5))arrive(id)}}}
   // call when something was killed: by is who or what did it
-  function killed(b,by){note(by.id==='you'?'you':by.id==='rival'?'rival':by.id==='fall'?'other':'eaten',b.id)}
+  function killed(b,by){note(by.id==='you'?'you':by.id==='rival'?'rival':by.id==='fall'||by.id==='stone from the sky'?'other':'eaten',b.id)}
 
   /* ---------------- keeping it between visits ---------------- */
   const KEY='foodweb'+(G.world||''),f2=v=>+v.toFixed(2),levels=p=>[p.k,f3(p.t),p.done?1:0,f2(p.green),f2(p.fry),f2(p.salt),[...p.bugs].every(v=>abs(v-1)<.03)?0:[...p.bugs].map(f2)];
