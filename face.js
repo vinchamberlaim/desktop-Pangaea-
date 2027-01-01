@@ -6,7 +6,7 @@
 // Every face is made up from a number, like the rest of the body. None of them is meant to be anybody.
 const {sin,cos,abs,min,max,hypot,PI,sqrt,random}=Math,clamp=(v,a=0,b=1)=>min(b,max(a,v)),lerp=(a,b,t)=>a+(b-a)*t,smooth=t=>{t=clamp(t);return t*t*(3-2*t)},ss=(a,b,v)=>smooth((v-a)/(b-a)),gs=(v,s)=>Math.exp(-v*v/(s*s));
 
-import {mould,HAIRS,BEARDS,PIC} from './looks.js?v=1891300000';
+import {mould,HAIRS,BEARDS,PIC} from './looks.js?v=1892300000';
 /* ---------------- what a face can do ----------------
    in: inner brows up. down: brows down and together. out: outer brows up. cheek: cheeks up, as in a squint. nose: nose wrinkled, top lip up.
    jaw: mouth open. wide: corners pulled out and down, as in terror. part: lips drawn back off shut teeth. smile, frown: corners up or down. round: lips pushed forward */

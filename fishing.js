@@ -2,12 +2,12 @@
 // camp.js calls fishing() once with what it needs to know about the world. The numbers are at the top. Nothing in here tells the player which way is best.
 // What rests on something real: straight bone gorges and basket traps are old, and so are stone walls that the falling tide leaves fish behind (one off Alaska is about 11,100 years old).
 // Fish coming to a light at night, and hiding under banks and stones, is how living ones behave. The times, chances and distances are all guesses.
-import {BIG} from './cast.js?v=1891300000';
-import {BARB} from './barbs.js?v=1891300000';
-import {BAITS,biting,manner} from './bite.js?v=1891300000';
-import {fighting} from './fight.js?v=1891300000';
-import {WAYS,ways,wayShapes} from './ways.js?v=1891300000';
-import {ARMS,arms,nextSpear,throwing} from './rules.js?v=1891300000';
+import {BIG} from './cast.js?v=1892300000';
+import {BARB} from './barbs.js?v=1892300000';
+import {BAITS,biting,manner} from './bite.js?v=1892300000';
+import {fighting} from './fight.js?v=1892300000';
+import {WAYS,ways,wayShapes} from './ways.js?v=1892300000';
+import {ARMS,arms,nextSpear,throwing,hurled} from './rules.js?v=1892300000';
 const {sin,cos,PI,hypot,min,max,abs,random,floor,exp,atan2,ceil}=Math,U=22,M=1/U,clamp=(v,a=0,b=1)=>min(b,max(a,v)),lerp=(a,b,t)=>a+(b-a)*t,rnd=(a,b)=>a+random()*(b-a),wrap=a=>atan2(sin(a),cos(a));
 export const FISHING={
   // your hands. reach in metres, longest: the longest fish you could hold on to. calm, scared: how often you get one that hasn't noticed you, and one that has
@@ -44,7 +44,7 @@ export const FISHING={
   pool:{near:1.3,odds:.05,holds:4,size:[.05,.8],up:.36},weir:{sticks:10,near:2.4,odds:.05,holds:3,size:[.1,.8],steer:2.2,guides:5},
   rob:.035, // how often something hungry comes for what is in one, each time it's asked
   most:60};
-export const SPEARS=['spear','hardspear','bonespear','tuskspear','leister','bigspear','harpoon','heartspear'],isSpear=k=>SPEARS.includes(k);
+export const SPEARS=['spear','hardspear','bonespear','tuskspear','leister','bigspear','harpoon','heartspear','javelin'],isSpear=k=>SPEARS.includes(k);
 const FISH=BIG.filter(r=>r[1]==='fish'),ROW=Object.fromEntries(BIG.map(r=>[r[0],r]));
 // how many pieces of food are in a fish so many metres long
 export const cuts=L=>L<.45?1:L<.8?2:L<1.2?3:5;
@@ -117,16 +117,16 @@ export function fishing(G){
   function mark(e,k){const J=F.jab,b=ahead(e,G.reachOf(k),J.cone);if(!b||G.iced(b.x,b.z))return null;const[x,z]=off_(lead(b,J.lands),J.stray/(1+.6*lv()));return{x,z,y:b.y}}
   const struck=(q,k)=>under(q.x,q.z,spread(k,F.jab.wide));
   const air=[];
-  const arm=()=>throwing(G.throwing()),harm=b=>{const h=arm().harm;return b.P.fishy&&len(b)<F.throw.small?max(1,h):h};
+  const arm=k=>{const A=throwing(G.throwing()),q=hurled(k,k!=='harpoon'&&D().bag.thrower>0);/* a harpoon has its line to drag */return{speed:A.speed*q.fast,far:A.far*q.far,harm:A.harm*q.harm,stray:A.stray}},harm=(b,f)=>{const h=f.harm;return b.P.fishy&&len(b)<F.throw.small?max(1,h):h};
   // an animal in front of you that isn't a fish. at: how far off you are looking from it, to set against a fish. When something is after you it is that or nothing
   function game(e,far,cone,after){const v=G.look(),a=atan2(v.x,v.z);let g=null,bs=9;for(const b of G.nearL()){if(b.dead||b.bad||b.P.fishy||after&&!b.mine||b.y-e.y>.13||b.dom==='air'&&b.y-ht(b.x,b.z)>.05)continue;const dx=b.x-e.x,dz=b.z-e.z,d=max(.001,hypot(dx,dz)-b.size*.34),off=max(0,abs(wrap(atan2(dx,dz)-a))-atan2(b.size*F.throw.body,d));if(d*U>far||off>cone||G.barred(e,b))continue;const s=off+d*U*.02;if(s<bs){bs=s;g={b,s,d:d*U}}}return g}
   const lookedAt=(e,b)=>{const v=G.look(),dx=b.x-e.x,dz=b.z-e.z;return abs(wrap(atan2(dx,dz)-atan2(v.x,v.z)))+hypot(dx,dz)*U*.02};
-  function hurl(e,held){const k=ARMS.of.includes(held)||held==='harpoon'?held:nextSpear(D().bag),S=F.throw,A=arm(),near=G.reachOf(held),far=k==='harpoon'?min(WAYS.harpoon.far,A.far):A.far,after=G.hunted();if(!k||G.under?.())return false;
+  function hurl(e,held){const k=ARMS.of.includes(held)||held==='harpoon'?held:nextSpear(D().bag),S=F.throw,A=arm(k),near=G.reachOf(held),far=k==='harpoon'?min(WAYS.harpoon.far,A.far):A.far,after=G.hunted();if(!k||G.under?.())return false;
     // what is within reach is stabbed, and with something after him he keeps the last spear in his hand
     if(game(e,near,.55)||ahead(e,near,F.jab.cone)||after&&arms(D().bag)<2&&ARMS.of.includes(held))return false;
     const f=after||G.iced(e.x,e.z)?null:ahead(e,far,S.cone,9,near,1),w=game(e,far,S.game,after),b=f&&!G.iced(f.x,f.z)&&!(w&&w.s<lookedAt(e,f))?f:w?.b;if(!b)return false;
     const d=hypot(b.x-e.x,b.z-e.z)*U,T_=.15+d/A.speed,q=off_(lead(b,T_),d*A.stray),o=G.mesh(k,e.x,e.z);G.use(k);G.threw(k===held?D().bag[k]?k:nextSpear(D().bag):held);if(b.P.fishy)G.practise(.6);G.threwOne(1);
-    air.push({o,k,t:0,T:T_,p:[e.x,e.y+1.6*M,e.z],q,y:b.P.fishy?max(ht(...q)+.03*M,min(b.y,wl(...q)-.05*M)):b.y+b.size*.16});return true}
+    air.push({o,k,harm:A.harm,t:0,T:T_,p:[e.x,e.y+1.6*M,e.z],q,y:b.P.fishy?max(ht(...q)+.03*M,min(b.y,wl(...q)-.05*M)):b.y+b.size*.16});return true}
   // what isn't a fish and is where the point has come
   function bulk(x,z,y){let g=null,bd=F.throw.wide*M;for(const b of G.nearL()){if(b.dead||b.bad||b.P.fishy||abs(b.y+b.size*.16-y)>b.size*.35+.03)continue;const d=hypot(b.x-x,b.z-z)-b.size*F.throw.body;if(d<bd){bd=d;g=b}}return g}
   const dir_=new T.Vector3,UP_=new T.Vector3(0,1,0),SHAFT=.95*M; // from the middle of a spear to its point
@@ -135,7 +135,7 @@ export function fishing(G){
       // the point runs along the path and the shaft follows it
       const u=min(1,f.t/f.T),A=.05*f.T,X=lerp(f.p[0],x,u),Z=lerp(f.p[2],z,u),y=lerp(f.p[1],f.y,u)+A*sin(u*PI);dir_.set(x-f.p[0],f.y-f.p[1]+A*PI*cos(u*PI),z-f.p[2]).normalize();
       f.o.quaternion.setFromUnitVectors(UP_,dir_);f.o.position.set(X,y,Z).addScaledVector(dir_,-SHAFT);if(!f.wet&&hw(X,Z)<0&&y<wl(X,Z)){f.wet=1;G.wash(X,Z,.5)}if(u<1)continue;
-      const g=under(x,z,F.throw.wide*M)||bulk(x,z,f.y),food=[],how=g&&{k:harm(g),snap:0};if(g){G.hit(g,f.k,how);G.threwOne(2);if(g.P.fishy&&g.dead&&len(g)<1){const n=cuts(len(g));for(let j=0;j<n;j++)food.push({from:g.id,diet:G.diet(g.id),f:1,c:0,...(j?{}:{w:len(g)})});G.take(g,1);g.meat=0;G.away(g);G.practise(3)}}
+      const g=under(x,z,F.throw.wide*M)||bulk(x,z,f.y),food=[],how=g&&{k:harm(g,f),snap:0};if(g){G.hit(g,f.k,how);G.threwOne(2);if(g.P.fishy&&g.dead&&len(g)<1){const n=cuts(len(g));for(let j=0;j<n;j++)food.push({from:g.id,diet:G.diet(g.id),f:1,c:0,...(j?{}:{w:len(g)})});G.take(g,1);g.meat=0;G.away(g);G.practise(3)}}
       if(how?.stuck||how?.snap&&!food.length){if(!how.stuck)G.drop('stick',x,z);wor.remove(f.o);air.splice(i,1);continue}
       if(hw(x,z)<0)G.disturb(x,z,.35,.8,1);else G.sound('knock',1,.7,[x,ht(x,z),z]);
       const y0=f.o.position.y,drop=max(0,f.y-ht(x,z));f.hit={y:y0,to:y0-drop,T:.05+drop*U/5,food}}} // through the fish, or past it, and into the bed
