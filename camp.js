@@ -29,7 +29,7 @@ import {traps,trapShapes} from './traps.js?v=1879300000';
 import {MOVES,making,raising,read,usual,at,pose} from './deeds.js?v=1879300000';
 import {WADE} from './stalk.js?v=1879300000';
 import {toughness} from './toughness.js?v=1879300000';
-import {scorch,bigBones,MARROW,rank,ROAM,away,OUTDOES,CHORES,TOOLS,DRAWN,temptation,drawnBy,fold,front,SORTED,builds,kitWants,ARMS,arms,nextSpear,armsOver,myTurn,both_,sameBag,foodKey,bothFood} from './rules.js?v=1879300000';
+import {unmake,plenty,scorch,bigBones,MARROW,rank,ROAM,away,OUTDOES,CHORES,TOOLS,DRAWN,temptation,drawnBy,fold,front,SORTED,builds,kitWants,ARMS,arms,nextSpear,armsOver,myTurn,both_,sameBag,foodKey,bothFood} from './rules.js?v=1879300000';
 import {GROUPS,grouped,picks,SEWS,TAILOR,HOIST,STRIPS,airing,thinned,PEST,storedSeeds,edible,crawl,found as finds,brought,washedAt} from './rules.js?v=1879300000';
 const {sin,cos,PI,sqrt,hypot,min,max,abs,random,floor,exp}=Math,U=22,M=1/U,clamp=(v,a=0,b=1)=>min(b,max(a,v)),rnd=(a,b)=>a+random()*(b-a),lerp=(a,b,t)=>a+(b-a)*t,$=i=>document.getElementById(i);
 const wrap=a=>Math.atan2(sin(a),cos(a)),el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e};
@@ -177,6 +177,8 @@ export function camp(G){
   let api=null,D=fresh();if(G.world)try{const s=JSON.parse(localStorage.getItem('camp1'));D.skill={...s?.skill};D.flesh=s?.flesh??1;D.self=s?.self??null;D.look=s?.look??null;D.bone=s?.bone??1}catch{}try{const raw=localStorage.getItem(KEY);let s=null;try{s=JSON.parse(raw)}catch{/* never write over what can't be read */localStorage.setItem(KEY+'-unread',raw)}if(s&&s.bag){D={...D,...s};if(!Array.isArray(s.marks))D.marks=null;if(!Array.isArray(s.hearths)&&!G.world)D.hearths=null;D.felled=(D.felled||[]).map(resize);/* legs broke far more easily before there were sprains */if(D.leg>0&&!D.splint&&D.sprain===undefined){D.sprain=min(D.leg,SPRAIN.secs);D.leg=0}D.sprain??=0}}catch{}if(!(D.flesh>=0&&D.flesh<=FLESH.most))D.flesh=1;if(!(D.bone>=.5&&D.bone<=2))D.bone=1;if(D.self)D.self=clean(D.self);D.look=cleanLook(D.look);D.wear={body:'',head:'',...D.wear};/* cooking was a part of keeping a fire, before it was a skill of its own */D.skill={...D.skill};if(D.skill.fire>0)D.skill.cook??=D.skill.fire/2;D.sog={...D.sog};D.fat={...D.fat};if(!(D.numb>=0&&D.numb<1))D.numb=0;if(!(D.surplus>=0))D.surplus=0;D.skin=dye(D.skin?.c+''+D.skin?.p)&&D.skin.t>0?D.skin:null;D.limb=sound(D.limb);D.ways=ways(D.ways);if(![0,1,2].includes(D.neck))D.neck=0;
   // food from an animal that is no longer in the game
   for(const L of[[D],D.baskets,D.boats,D.ground,D.hung,D.traps,D.snares])for(const o of L)o.food?.forEach(brought);
+  // he once carved paddles without end (Vin). All but two go back to what they were made of, once
+  if(!D.oars_){D.oars_=1;unmake(D,'paddle',plenty('paddle'),{stick:1,bark:1,fibre:2})}
   // what this person has made or done with their own hands. A camp from before that was kept: go by what is there
   if(!D.known_){D.known_=1;for(const k in D.bag)if(D.bag[k])D.done[k]=1;if(D.fires.length)D.done.fire=1;if(D.baskets.length)D.done.basket=1;if(D.beds.length)D.done.bed=1}
   // a camp from before fires were made of anything
@@ -501,6 +503,7 @@ export function camp(G){
   let afield=false;function stoke(e){const F=D.fires.filter(f=>f.fuel>0||f.coal>8),d=D.fires.reduce((m,f)=>min(m,hypot(f.x-e.x,f.z-e.z)),9)*U;if(d>15){afield=true;return}if(!afield||d>2.5||doing||placing||laying||e.up||e.face||e.lie||MA.hands()<=0)return;
     afield=false;const f=F.find(f=>hypot(f.x-e.x,f.z-e.z)*U<=2.5);if(!f)return;bedOf(f);/* one that was covered with ash is raked open first, if there is wood for it */if(f.bank){const L=lying(NEARBY);if(!['split','stick','log'].some(k=>L[k]>1))return;wake(f)}const size=()=>Object.values(f.bed).reduce((s,q)=>s+q[0]+q[1],0),put=(k,leave=1)=>{if(size()>=STOKE.most||!(lying(NEARBY)[k]>leave))return 0;/* the last one stays, to show where the pile is */fetch_(k,1);(f.bed[k]??=[0,0])[0]++;return 1};let n=0;
     if(flame(f)<1){n+=put('twigs')||put('bark');n+=put('stick');n+=put('stick')}const secs=()=>lasts(f)/GRATE[grade(f)].slow;while(secs()<STOKE.secs&&(put('split')||put('stick',leaves('stick'))||put('log',leaves('log'))))n++;/* the wood kept for building goes on only if the fire would soon be out without it */while(secs()<STOKE.low&&(put('log')||put('stick')))n++
+    /* paddles he has no use for burn as the sticks they weigh as much as */while(secs()<STOKE.secs&&size()<STOKE.most-1&&lying(NEARBY).paddle>max(0,plenty('paddle')-(D.bag.paddle||0))){fetch_('paddle',1);(f.bed.stick??=[0,0])[0]+=2;n++}
     if(!n)return;f.cold=0;if(!(f.fuel>0))f.blow=4;gest('feed:split>feed:stick',1.8);snd('knock',.6);got('You stoke up the fire');bump(f);save()}
   // Coming back to camp with wood, you put it on the wood pile without being asked. Only on the way in: once you have been to the pile, what you pick up again stays with you until you have been well away
   let out=false,stackT=0;function comeHome(dt,e){if((stackT-=dt)>0)return;stackT=.3;hoard(e);store_(e);stoke(e)}
@@ -789,7 +792,7 @@ export function camp(G){
     return[{n:'Drag the '+THINGS[k].many,...(D.bag[k]>0||free_kg()<lies*KILOS[k]?{now:1}:{low:1}),f:()=>act('',1.6,'grab:tug:'+k,()=>{const q=heap(k),mine=D.bag[k]||0,n=min(mine+(q?count(q):0),floor((free_kg()+mine*KILOS[k])/(DRAG.bare*KILOS[k])));if(n<1)return got('It won’t budge');
       const a=min(mine,n),b=n-a;if(a)use(k,a);if(b){q.n=count(q)-b;if(q.n>0||q.s)restack(q);else lift(q)}BO.drag({[k]:n})})}]}
   // once there is a boat about he sees to a paddle himself
-  const oars=e=>{if(D.bag.paddle||inWater(e)||!BO.on&&!D.boats.some(o=>o.g>=1&&!o.bag&&hypot(o.x-e.x,o.z-e.z)<10*M))return[];const r=MAKE.find(q=>q.k==='paddle'&&able(q));return r?[{n:r.do,now:1,auto:1,f:()=>make(r,1)}]:[]};
+  const oars=e=>{if(inWater(e)||!BO.on&&!D.boats.some(o=>o.g>=1&&!o.bag&&hypot(o.x-e.x,o.z-e.z)<10*M))return[];const q=!D.bag.paddle&&pantry(e,q=>q.g&&q.bag.paddle>0);if(q)return[{n:'Take the paddle',now:1,auto:1,f:()=>{if(stashes().includes(q)&&q.bag.paddle>0&&give('paddle',1,0,1)){if(--q.bag.paddle<=0)delete q.bag.paddle;showStore(q);findT=0;gest('gather',1.1);touch();save()}}}];/* not with the last of his sticks and fibre, which a fire needs more, unless he is adrift without one */const K=kit(),r=MAKE.find(q=>q.k==='paddle'&&able(q)&&(BO.on&&!K.paddle||['stick','fibre'].every(k=>(K[k]||0)-(q.need[k]||0)>=CHORES.aside[k])));return r?[{n:r.do,now:1,auto:1,f:()=>make(r,1)}]:[]};
   // what there is to do afloat: what fishes, eats and drinks on the bank does so here as well
   const afloat_=(e,o)=>[...BO.options(e),...FI.options(e),...DV.options(e).map(q=>({...q,f:()=>{BO.out();q.f()}})),...rehook(),...oars(e),...(o&&['meat','trap','loose'].includes(o.what)?options(o):[]),...handy(),...eating()];
 
@@ -1307,7 +1310,7 @@ export function camp(G){
   const helpers=()=>[D.skill],know=k=>max(...helpers().map(q=>learnt(k,q[k]))),knowhow=k=>+max(...helpers().map(q=>mastery(k,q[k]))).toFixed(2);
   // a hook that has gone is put right wherever you are, if you have what it takes
   const rehook=()=>{if(D.held!=='line'&&D.held!=='rod'||FI.gear().hook>=0)return[];const r=MAKE.find(q=>q.up==='hook'&&able(q));return r?[{n:r.do,w:D.held,now:1,auto:1,f:()=>make(r)}]:[]};
-  const able=r=>MA.hands()>0&&(!r.up||FI.fit(r))&&!(r.k==='spear'&&!r.without?arms(kit())>=ARMS.most:OUTDOES[r.k]?.some(k=>kit()[k]))&&!lacking(r,kit())&&Object.entries({art:r.art||0,fire:r.tend||0,...r.skill}).every(([k,n])=>knowhow(k)>=n)&&!(r.meat&&rawMeat().length<r.meat)&&!(r.without&&D.bag[r.without])&&!(r.with&&!D.bag[r.with])&&!(r.k==='spear'?arms(D.bag)>=ARMS.most:THINGS[r.k]?.cap===1&&D.bag[r.k]>0)&&!(r.dry&&rainOn()>.35)&&!(r.fire&&!byFire());
+  const able=r=>MA.hands()>0&&(!r.up||FI.fit(r))&&!(r.k==='spear'&&!r.without?arms(kit())>=ARMS.most:OUTDOES[r.k]?.some(k=>kit()[k]))&&!lacking(r,kit())&&Object.entries({art:r.art||0,fire:r.tend||0,...r.skill}).every(([k,n])=>knowhow(k)>=n)&&!(r.meat&&rawMeat().length<r.meat)&&!(r.without&&D.bag[r.without])&&!(r.with&&!D.bag[r.with])&&!(r.k==='spear'?arms(D.bag)>=ARMS.most:kit()[r.k]>=plenty(r.k))/* one in the stash is his as well */&&!(r.dry&&rainOn()>.35)&&!(r.fire&&!byFire());
   // stand still with something in your hand, and what it could become comes to mind. Never a fire beside a fire, or a bed beside a bed
   // Once you've seen it, you don't have to stand there turning things over: it's on your mind until you've done it
   // Standing at a pile or a stash is as good as having some of it in your hand
