@@ -1,7 +1,7 @@
 // Picking somebody from the people in crowd.js. There is one of each, and once picked they are gone (Vin). Until there is a server to keep count for everybody, all a phone knows of is
 // whoever was picked on it, and the friends who are there. So each phone goes through them in an order of its own, which makes it less likely that two players pick the same one, and no more than that.
-import {PARTS} from './looks.js?v=1919300000';
-import {describe} from './describe.js?v=1919300000';
+import {PARTS} from './looks.js?v=1920300000';
+import {describe} from './describe.js?v=1920300000';
 // words that say something about a face, and what they mean in crowd.js
 const SCAR=['scarred cheek','scarred forehead','scarred lip'],SAME={old:['old','very old'],elderly:['old','very old'],ancient:['very old'],young:['young'],big:['heavy','strong'],fat:['heavy'],chubby:['heavy'],heavy:['heavy'],strong:['strong'],muscular:['strong'],thin:['lean'],skinny:['lean'],slim:['lean'],lean:['lean'],
   scar:SCAR,scars:SCAR,scarred:SCAR,rugged:['rugged'],rough:['rugged'],weathered:['weathered','rugged'],clean:['clean'],freckles:['freckles'],freckled:['freckles'],pockmarked:['pockmarks'],broken:['broken nose'],hooked:['hooked nose'],square:['square face','strong jaw'],bony:['bony face'],round:['round face']};
