@@ -12,10 +12,10 @@
 // Plants, bugs and small water life are only numbers, one of each for every patch, where 1 is the usual amount. The animals nobody is near:
 // each is looked at about once a second, and a hunter's search for prey happens only when it's hungry.
 // Hunger: 0 is full, 1 is hungry and looking, 2 is dead. All times are in days of this world, and a day is about five minutes.
-import {sleeps,asleep,SLEEP,thirst,chill,DRINK} from './winter.js?v=1901300000';
-import {RESPITE} from './rules.js?v=1901300000';
-import {tenant} from './caves.js?v=1901300000';
-import {TRAITS,COUNTRY,fits} from './traits.js?v=1901300000';
+import {sleeps,asleep,SLEEP,thirst,chill,DRINK} from './winter.js?v=1904300000';
+import {RESPITE} from './rules.js?v=1904300000';
+import {tenant} from './caves.js?v=1904300000';
+import {TRAITS,COUNTRY,fits} from './traits.js?v=1904300000';
 const {hypot,min,max,abs,random,floor,sin,cos,round,ceil,sqrt,exp,PI}=Math,rnd=(a,b)=>a+random()*(b-a),clamp=(v,a=0,b=1)=>min(b,max(a,v)),M=1/22;
 export const RULES={
   scale:1,          // every territory times this. They are far smaller than in life, so that a place with its own animals is never far off
@@ -155,7 +155,7 @@ export function foodweb(G){
   const fill=(b,kg)=>max(RULES.gorge,b.hunger-kg/(mass(b)*RULES.meal));
   function chew(b,c,dt){const w=worth(b,c),n=min(.09*dt,w*c.meat,w*dt*.25,max(0,b.hunger-RULES.gorge));b.hunger-=n;c.meat-=n/w;return n>0&&b.hunger>RULES.gorge+.01}
   // fish and flyers: pick one out, go after it, and take it. Out of sight it is over at once
-  function fishing(b,el){const s=sheet(b);if(b.quarry){const o=b.quarry,d=hypot(o.x-b.x,o.z-b.z);b.tries=(b.tries||0)+el;if(!alive(o)||b.tries>14){b.quarry=null;b.again=G.now()+rnd(20,50);return}
+  function fishing(b,el){if(b.trap||b.down){b.quarry=null;return}const s=sheet(b);if(b.quarry){const o=b.quarry,d=hypot(o.x-b.x,o.z-b.z);b.tries=(b.tries||0)+el;if(!alive(o)||b.tries>14){b.quarry=null;b.again=G.now()+rnd(20,50);return}
       const near=b.near||o.near;if(!near||d<.03+b.size*.5+o.size*.3){if(near)G.splash(o.x,o.y+o.size*.1,o.z,.4,8);if(random()>RULES.catch){b.quarry=null;b.again=G.now()+rnd(50,130)*(1.6-.6*want(b));return}b.hunger=max(RULES.gorge,b.hunger-worth(b,o));b.quarry=null;note('eaten',o.id);if(!G.mine||G.mine(o))leave(o);else G.took?.(o);return}
       if(b.dom!=='amph'){b.to=[o.x,o.z];b.dash=true;b.dip=true;b.txt='Going after a fish'}return}
     if(b.hunger<=1||!s.eatsFish||G.now()<(b.again||0)||b.pose==='sleep')return;const R=max(.35,reach(b)*1.25);let g=null,d=R;for(const o of beasts){if(o===b||!alive(o)||!WATER.test(sheet(o).realm)||abs(o.x-b.x)>R||abs(o.z-b.z)>R||!takes(b,o)||worth(b,o)<.1*(1-want(b)))continue;const e=hypot(o.x-b.x,o.z-b.z);if(e<d&&random()<.7){d=e;g=o}}

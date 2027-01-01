@@ -32,3 +32,13 @@ export function routes(G){
       if(!was||hypot(e.x-was.x,e.z-was.z)>.3*M){was={x:e.x,z:e.z};stuck=0}else if((stuck+=dt)>1.7){const d=hypot(W[at].x-e.x,W[at].z-e.z)||1;shun.push({x:e.x+(W[at].x-e.x)/d*.45*M,z:e.z+(W[at].z-e.z)/d*.45*M,r:.5+.25*tries,c:12});if(++tries>4)return{none:1};plan_(e);return{wait:1}}
       return{to:W[at]}},get plan(){return P}}}
   return{plan,walker,reach}}
+
+// For an animal that is stopped by water, a bank or a wall: a short look round for a way that leads nearer to where it was going, not all the way there. can(ax,az,bx,bz) says whether it can walk that stretch.
+// step: how far apart the spots are that it looks at. gain: how much nearer the way has to bring it. Gives the corners of the way, or null if there is none
+const WAYS=[[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]];
+export function skirt(can,x0,z0,tx,tz,step,gain,most=420){const aim=max(hypot(tx-x0,tz-z0)-gain,step*1.5),seen=new Map,open=[],key=(i,j)=>i*4096+j;
+  const put=(i,j,g,from)=>{const x=x0+i*step,z=z0+j*step,d=hypot(tx-x,tz-z),n={i,j,x,z,g,d,f:g+d,from};seen.set(key(i,j),n);open.push(n)};put(0,0,0,null);
+  let end=null;for(let n=0;n<most&&open.length;n++){let m=0;for(let i=1;i<open.length;i++)if(open[i].f<open[m].f)m=i;const c=open[m],l=open.pop();if(l!==c)open[m]=l;if(seen.get(key(c.i,c.j))!==c)continue;if(c.d<aim&&c.from){end=c;break}
+    for(const[u,v]of WAYS){const i=c.i+u,j=c.j+v,g=c.g+hypot(u,v)*step;if((seen.get(key(i,j))?.g??Infinity)<=g+1e-9)continue;if(can(c.x,c.z,x0+i*step,z0+j*step))put(i,j,g,c)}}
+  if(!end)return null;let L=[];for(let c=end;c.from;c=c.from)L.unshift([c.x,c.z]);
+  const P=[];let at=[x0,z0];while(L.length){let k=min(L.length,9)-1;while(k>0&&!can(...at,...L[k]))k--;at=L[k];P.push(at);L=L.slice(k+1)}return P}
