@@ -6,7 +6,7 @@
 // the one the game had before the world grew. That land is still here, unchanged, as a headland on the coast of the Tethys.
 // The country follows what is thought of the Late Triassic: monsoon rain off the Tethys to the east, wetter to the north, dry to the south,
 // and a rain shadow behind the mountains. How far apart things are is not real: a few kilometres stand for a continent.
-import {RIVERS,LAKES} from './map.js?v=1905300000';
+import {RIVERS,LAKES} from './map.js?v=1906300000';
 const {hypot,min,max,abs,sqrt,floor,exp,sin,round}=Math;
 const lerp=(a,b,t)=>a+(b-a)*t,clamp=(v,a=0,b=1)=>min(b,max(a,v)),smooth=t=>{t=clamp(t);return t*t*(3-2*t)};
 
@@ -80,6 +80,7 @@ export function country(x,z,fr=fresh(x,z),d=coast(x,z)){
   let left=1;const take=(k,s)=>{s=clamp(s)*left;c[k]+=s;left-=s},m=rainy(x,z),u=climb(uplift(x,z)*smooth(d/5),fr)*beyond(x,z);
   take(isLake(x,z)?'lake':'river',smooth((.04-fr)/.08));take('coast',1-smooth((d-.15)/.8));take('wetland',(1-smooth((fr-.08)/(.25+1.1*m*m)))*(.45+.55*m));
   take('alpine',smooth((u-1.55)/.8));take('upland',smooth((u-.45)/.9));take('dry',1-smooth((m-.3)/.17));take('forest',smooth((m-.58+1.3*(fbm(x*.13+20,z*.13+44,3)-.5))/.2));c.fern+=left;return c}
+const ROCKS=4; // how many places in a tile are tried for a rock under the water
 export const NAMED=[['alpine','High rock','bare mountain, above the last of the trees'],['upland','Wooded hills','the foothills of the mountains'],['coast','Tethys shore','the edge of the warm sea to the east'],['wetland','River swamp','wet ground along a river or a lake'],['dry','Red badlands','dry country, a long way from the rain'],['forest','Conifer forest','tall woods of conifers and their kin'],['fern','Fern plains','open country of ferns and low plants, long before there was any grass'],['lake','Lake','still, fresh water'],['river','River','running water'],['sea','Tethys sea','the warm sea that later became the Alps']];
 // the name to put to a place: the first map's own places near there, and the sort of country elsewhere
 export function region(x,z){let b='U',d=9e9;for(const k in REG){const q=hypot(x-REG[k].at[0],z-REG[k].at[1]);if(q<d){d=q;b=k}}return first(x,z)<-.05&&coast(x,z)<-.05?'W':b}
@@ -129,6 +130,8 @@ export function tile(a,b,beach){
     if(q<.07*thick*wd&&fr>.02&&h<tl){if(wet||min(u,v,1-u,1-v)<.045||trees.some(t=>hypot(t.x-x,t.z-z)<.036))continue;const dryish=g?g==='S':r()<ct.dry+.3*ct.fern,green=g?g==='G':r()<ct.wetland+.4*ct.forest,sz=(.17+r()**1.7*.33)*(1-.68*high),t1=green?(r()<.45?'ginkgo':'conifer'):dryish?(r()<.5?'ginkgo':'conifer'):'conifer',t2=t1==='conifer'&&sz>.24&&fbm(x*1.7+70,z*1.7,2)>.47?'araucaria':t1,snag=r()<.045+.2*high&&sz>.1;put(snag?'snag':t2,sz);trees.push([x,z,h,snag?sz*.55:sz,sz*.03,snag?'snag':t2]);continue}
     if(wd>.6&&q>.962&&q<.968&&lush>.3&&h<tl)put('conifer',.03+r()*.06);else if(wd>.5&&q>.952&&q<.962&&lush>.2&&h<tl)put('log',.03+r()*.07);else if(q<.03*(lush+.2)&&h<tl)put('cycad',.055+r()*.06);else if(q<.045*lush&&fr<.35)put('treefern',.1+r()*.11);else if(q<.55*lush*(1-.7*high))put('fern',.016+r()*.026);else if(q<.62*lush&&fr<.09)put('horsetail',.035+r()*.05);else if(q>.985-.03*high)put('rock',.008+r()**4*.07);else if(q>.983&&lush>.2&&h<tl)put('log',.12+r()*.22)}
   for(let k=0;k<32;k++){const x=X(0)+r()*TW,z=Z(0)+r()*TW,h=ht(x,z),d=at(Q,x,z),t=lies(x,z,d);if(h>-.012&&h<.006&&at(F,x,z)<.06&&d>.05&&!(t>=.02&&h<beach*t)&&fbm(x*6,z*6,2)>.45)(plants.horsetail??=[]).push([x,h,z,.05+r()*.05,r()*6.3,1])}
+  // rocks under the shallows, which a fishing line can go round. Their chance numbers are their own too, so that nothing else moves
+  for(let k=0;k<ROCKS;k++){const n=i=>hash(a*97+k,b,20+i)%9973/9973,x=X(0)+n(0)*TW,z=Z(0)+n(1)*TW,h=ht(x,z);if(h<-.02&&h>-.075&&slope(x,z)<.7)(plants.rock??=[]).push([x,h,z,.045+.05*n(2),n(3)*6.3,1])}
   return{a,b,h:h_,fr:fr_,co,tm,tm8,half,cd,veg,plants,trees}}
 // every tree has a number of its own, the same on every phone, and the number says which tile it stands in
 export const treeId=(a,b,i)=>((a+1024)*2048+b+1024)*64+i,treeAt=id=>{const t=Math.floor(id/64);return[(Math.floor(t/2048)-1024+.5)*TILE-HALF,(t%2048-1024+.5)*TILE-HALF]};
