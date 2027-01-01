@@ -66,6 +66,10 @@ function world(at=[0,0]){const D={t:0,snares:[],walls:[],fires:[],baskets:[],bed
 // a catch is heard: loud at first, weaker as it tires, and told to you only if you are near enough to hear it. A big one carries further
 {const go=d=>{const w=world([.5,.5]),o=w.trap('pit',0,0,{g:4,c:1}),b=w.beast('Fell',40,2.5,0,0);w.me.x=d*M;w.W._.through(o,b);return{w,b}};let a=go(40);assert(a.w.log.includes('distress1'));assert(a.w.log.some(t=>/fallen in your pit/.test(t)),'told');a=go(400);assert(!a.w.log.some(t=>/your pit/.test(t)),'too far to hear');assert(X.bellows(8)>X.bellows(3)*1.8);
   for(let i=0;i<20;i++){a=go(40);if(!a.b.dead)break}a.w.log.length=0;a.w.run(40);const n=a.w.log.filter(t=>/^distress/.test(t)).length;assert(n>=5&&n<16,n+' cries');console.log('heard from '+[1,3,4.5,8].map(l=>l+' m long: '+X.bellows(l).toFixed(0)+' m').join(', '))}
+// one that a friend's phone runs: you are told as well, and once. Not about one that was there when you came
+{const w=world([.5,.5]),o=w.trap('pit',0,0,{g:4,c:1}),b=w.beast('Theirs',40,2.5,.3,0),n=()=>w.log.filter(t=>/your pit/.test(t)).length;w.G.mine=x=>x!==b;w.run(3);b.x=0;o.c=0;o.st=2;o.kd='Theirs';w.run(5);assert.equal(n(),1);
+  o.st=0;b.x=.05;b.txt='Pulling its leg out of a hole';w.run(20);b.txt='Limping away from a hole';w.run(3);assert.equal(n(),2);
+  const v=world([.5,.5]),q=v.trap('pit',0,0,{g:4,st:2,kd:'Theirs'}),c=v.beast('Theirs',40,2.5,0,0);v.G.mine=()=>false;v.run(5);assert(!v.log.some(t=>/your pit/.test(t)))}
 // taken apart, you have back what went into it
 {const w=world([.5,.5]),o=w.trap('snare',0,0);w.W.options(o).find(q=>/down/.test(q.n)).f();assert.deepEqual(w.D.bag,{stick:1,cord:1});assert.equal(w.D.snares.length,0)}
 // a loop on a bent sapling holds more, and what it lifts is out of reach of whatever hears it
