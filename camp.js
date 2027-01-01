@@ -343,7 +343,7 @@ export function camp(G){
   // the few that nothing on land frightens will come through if they are hungry enough
   // and so, for a while, will one that has smelt meat lying by the fire
   const brave=b=>b.lured>D.t||b.hunger>.9&&HUMANS[b.id]?.awake[3]>=55;
-  function shuns(b,x,z){for(const f of D.fires)if(f.fuel>0&&hypot(x-f.x,z-f.z)<heat(f)&&!brave(b))return true;return false}
+  function shuns(b,x,z){for(const f of D.fires)if(f.fuel>0&&hypot(x-f.x,z-f.z)<heat(f)&&!brave(b))return true;return TRAPS.shy(b,x,z)}
   function scare(){for(const f of D.fires){if(f.fuel<=0)continue;const r=heat(f);for(const b of beasts)if(b.near&&!b.dead&&!b.bad&&G.mine(b)&&!b.chaser&&!b.prey_&&(b.dom==='land'||b.dom==='amph')&&hypot(b.x-f.x,b.z-f.z)<r&&!brave(b)&&!b.q[0]?.hot){b.mine=null;b.trail=null;for(const k of[.12,.35,.6,-.1]){b.bolt(f,'Keeping away from the fire',1.6,r+k);if(b.q[0]?.go)break}if(b.q[0])b.q[0].hot=1}}}
   // the air round a fire. A ring of stones keeps some of the wind off, and a small fire on open ground feels all of it
   const airs=new WeakMap,mine=new Map,airAt=f=>{let a=airs.get(f);if(!a||a.t<D.t){const r=B.room(f.x,f.z,lev(f)),dry=clamp(r.cover*1.25);a={t:D.t+1,wind:windAt(f)*GRATE[grade(f)].wind*(1-.8*r.cover*r.shut),dry};airs.set(f,a)}const cv=covered(f);a.rain=cv?0:G.rain()*(1-a.dry);a.damp=cv?D.damp*.5:D.damp*(1-.5*a.dry);return a};
