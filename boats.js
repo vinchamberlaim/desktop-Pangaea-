@@ -61,8 +61,8 @@ export function boating(G){
       else{const s=hypot(p.vx||0,p.vz||0),h=atan2(-(p.vx||0),-(p.vz||0));if(s>.012&&abs(wrap(h-o.a))<1.9)a=h;x+=sin(m.rotation.y)*aft(K)*-M;z+=cos(m.rotation.y)*aft(K)*-M}
       const k=dt?min(1,dt*8):1;if(hypot(x-m.position.x,z-m.position.z)<.3){x=lerp(m.position.x,x,k);z=lerp(m.position.z,z,k);a=m.rotation.y+wrap(a-m.rotation.y)*min(1,dt*3)}}
     else if(haul===o&&K.back&&me)return carried(m,K,me.x,me.y,me.z,me.yaw);
-    const wet=deep(x,z)>deepOf(o)&&o.g>=1,ice=G.iced(x,z),[by,bp,br]=wet&&!ice?bob(o):[0,0,0],y=ice?wl(x,z):wet?wl(x,z)-(o.u?K.floor*.55:deepOf(o))*M+by*M:ht(x,z)+(o.u?0:.01*M);
-    m.position.set(x,y+(o.u?K.floor*1.1*M:0),z);m.rotation.set(wet?bp*.6:slant(o,K),a,br+(o.u?PI:mine(o)&&me?.boat===o?roll():0))}
+    const wet=deep(x,z)>deepOf(o)&&o.g>=1,ice=G.iced(x,z),deck=K.land?G.deck?.(x,z):undefined,[by,bp,br]=wet&&!ice?bob(o):[0,0,0],y=ice?wl(x,z):wet?wl(x,z)-(o.u?K.floor*.55:deepOf(o))*M+by*M:(deck??ht(x,z))+(o.u?0:.01*M);
+    m.position.set(x,y+(o.u?K.floor*1.1*M:0),z);m.rotation.set(wet?bp*.6:deck!==undefined?0:slant(o,K),a,br+(o.u?PI:mine(o)&&me?.boat===o?roll():0))}
   function carried(m,K,x,y,z,yaw){m.position.set(x+sin(yaw)*.32*M,y+.95*M,z+cos(yaw)*.32*M);m.rotation.set(-PI/2+.15,yaw,0)}
   const roll=()=>tip*.42*(sin(clock*2.1)>-.2?1:.6)*(w<0?-1:1);
   // you sit towards the back of a long one, so that you see it in front of you
