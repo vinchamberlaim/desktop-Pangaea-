@@ -34,3 +34,5 @@ export function ails(s){
   for(const[k,o]of limbs)if(o.s===3||o.s===1&&s.part(k))add(k,k[0]==='l'?'a_leg':'a_arm',o.s===3?(o.peg?'Wooden leg':'Lost '+LIMB[k][1]):'Weak '+LIMB[k][1],o.s===3?'Your '+LIMB[k][0]+' is gone. It has healed over.':'Your '+LIMB[k][0]+' has some use in it again.',0);
   if(s.bent>0&&!(s.leg>0))add('bent','a_leg','Crooked leg','It knit, but not straight.',0);
   return L.sort((a,b)=>b.bad-a.bad)}
+// Where a box may stand so that it covers nothing in L: as near its own place as it can be, and further down if it must. box and L: {x,y,w,h}. end: no lower than this. Null if there is no room, and then it is the one to go, never the message
+export function clearOf(box,L,end,gap=6){let y=box.y;const over=o=>o.w>0&&o.h>0&&o.x<box.x+box.w+gap&&o.x+o.w+gap>box.x&&o.y<y+box.h+gap&&o.y+o.h+gap>y;for(let i=0;i<=L.length;i++){const o=L.find(over);if(!o)return y+box.h<=end?y:null;y=o.y+o.h+gap}return null}
