@@ -19,7 +19,7 @@ import {plans} from './plans.js?v=1884300000';
 import {moving} from './move.js?v=1884300000';
 import {errands} from './errand.js?v=1884300000';
 import {CAVES} from './caves.js?v=1884300000';
-import {THIRST,settling,drying,slowed,germs,ROT,reaches,BOIL,heated,cool as settle,DIRT,WOUND,MAGGOTS,newWound,HARMS,harmOf,BLEED,bleeding,wash as treat,fester,cleanEnough,worst,VENOM,strength as sting,sicken} from './water.js?v=1884300000';
+import {THIRST,settling,drying,slowed,germs,ROT,reaches,BOIL,heated,cool as settle,waits,DIRT,WOUND,MAGGOTS,newWound,HARMS,harmOf,BLEED,bleeding,wash as treat,fester,cleanEnough,worst,VENOM,strength as sting,sicken} from './water.js?v=1884300000';
 import {maims,sound,ways} from './maim.js?v=1884300000';
 import {ails,FELT} from './ails.js?v=1884300000';
 import {remedies,pictureOf,CURES} from './remedy.js?v=1884300000';
@@ -919,20 +919,22 @@ export function camp(G){
   function maggoty(){const bad=()=>[...D.cuts,...MA.stumps()].filter(c=>c.q>MAGGOTS.from&&!(c.mg>0)),p=D.food.find(maggoted);if(!p||!bad().length||!MA.hands()||G.winter()>MAGGOTS.cold)return[];
     return[{n:'Put maggots in the wound',w:'*',down:1,first:D.done.maggots?2:1,...(D.done.maggots&&{auto:1}),f:()=>act('',3.5,'mud:pick:grub>smear:grub',()=>{const i=D.food.indexOf(p),B=bad();if(i<0||!B.length)return;D.food.splice(i,1);emptied();for(const c of B)c.mg=MAGGOTS.secs;D.done.maggots=1;practise('mend',2);G.tell('The maggots eat what has gone bad, and leave the rest of you alone.',5000);touch()})}]}
   // He sees to his own water (Vin): at the edge he drinks and fills his bowl, and at a fire he boils it. Finding water is the player's, he leaves the sea and fouled water alone, and nothing is ever said about which water is safe
-  const raw=o=>o?.w>.1&&!o.salt&&o.h<1&&o.g>BOIL.still,boils=e=>D.fires.some(f=>(f.fuel>0||f.coal>60)&&hypot(f.x-e.x,f.z-e.z)<3.5*M&&((f.rocks?.n||0)>=BOIL.stones||(kit().stone||0)>=BOIL.stones-(f.rocks?.n||0)));
+  const raw=o=>o?.w>.1&&!o.salt&&o.h<1&&o.g>BOIL.still,boils=e=>kit().bowl>0&&D.fires.some(f=>(f.fuel>0||f.coal>60)&&!f.bank&&hypot(f.x-e.x,f.z-e.z)<CHORES.reach*M&&((f.rocks?.n||0)>=BOIL.stones||(kit().stone||0)>=BOIL.stones-(f.rocks?.n||0))),
+    /* q: a bowl, a skin, or what lies in front of him. Is he dry enough to drink it himself? What is better comes first, in his bowl or his skin, and then what he could boil at a fire a few steps away */
+    drinks=(q,e)=>!q.salt&&D.water<waits(q.g,[D.bag.bowl&&!D.bowl?.br&&D.bowl,D.bag.waterskin&&D.wskin].some(o=>o&&o!==q&&o.w>.1&&!o.salt&&(o.g<=BOIL.still?q.g>BOIL.still:SAFE(o)&&!SAFE(q)))?2:e&&boils(e)?1:0);
   // A water skin holds SKIN bowls. He fills it where the water runs, pours in what he has boiled, and drinks from it on the way
   const SKIN=3,SAFE=q=>q&&!q.salt&&q.g<=BOIL.running;
   function skinful(s){const k=D.bag.waterskin?D.wskin||{w:0,g:0,h:0}:null,o=D.bag.bowl?D.bowl:null,L=[];if(!k)return L;
-    if(k.w>0&&D.water<.97)L.push({n:'Drink from the water skin',w:'waterskin',low:1,...(q=>({top:q,auto:q}))(D.water<(SAFE(k)?THIRST.want:THIRST.low)),f:()=>{if(!doing)act('Drinking',1.5,'sip:sip:waterskin',()=>{if(D.wskin!==k||!(k.w>0))return;k.w=max(0,k.w-.5);gulp(k,THIRST.drink)})}});
+    if(k.w>0&&D.water<.97)L.push({n:'Drink from the water skin',w:'waterskin',low:1,...(q=>({top:q,auto:q}))(drinks(k,G.me())),f:()=>{if(!doing)act('Drinking',1.5,'sip:sip:waterskin',()=>{if(D.wskin!==k||!(k.w>0))return;k.w=max(0,k.w-.5);gulp(k,THIRST.drink)})}});
     if(o?.w>.2&&!o.salt&&!o.br&&o.g<=BOIL.still&&o.h<BOIL.scald&&k.w<SKIN-.4&&!dirty_())L.push({n:'Pour it into the water skin',w:'waterskin',now:1,auto:k.w<=0||k.g<=BOIL.running,f:()=>act('',1.6,'grab:fill:waterskin',()=>{if(!D.bag.waterskin||D.bowl!==o||!(o.w>0))return;const w=min(o.w,SKIN-k.w);k.g=(k.g*k.w+o.g*w)/(k.w+w);k.w+=w;o.w-=w;D.wskin=k;snd('splash',.35);touch()})});
     if(s&&k.w<SKIN-.4){const at=waterAt(...s);if(!at.salt)L.push({n:'Fill the water skin',w:'waterskin',...(SAFE(at)&&(k.w<=0||k.g<=BOIL.running||k.g>=at.g)?{now:1,auto:1}:{low:1}),f:()=>act('',2,'grab:fill:waterskin',()=>{if(!D.bag.waterskin)return;const q=waterAt(...s);if(q.salt)return;D.wskin={w:SKIN,h:0,...q,g:k.w>0?max(q.g,k.g*k.w/SKIN):q.g};snd('splash',.5);touch()})})}
     return L}
   function watery(){const e=G.me(),L=[],o=D.bag.bowl?D.bowl:null,s=e&&!e.up&&!e.face?shore(e):null;L.push(...skinful(s));
-    if(o?.w>0&&o.h<BOIL.scald){if(D.water<.97||o.br&&D.belly<.95)L.push({n:o.br?'Drink the broth':'Drink from the bowl',w:'bowl',low:1,...(q=>({top:q,auto:q}))(o.br&&D.belly<BROTH.want||!o.salt&&D.water<(dirty_()?BOIL.parched:o.g<=BOIL.still?THIRST.want:o.g>BOIL.clear?0:e&&boils(e)?BOIL.parched:THIRST.low)),f:()=>sip(o)});if(open_()&&!o.br)L.push({n:'Wash the wound from the bowl',w:'bowl',...(clear_()&&dirty_()?{first:2,auto:1,down:1}:{}),f:()=>act('Washing it',3,'mud:wash',()=>{if(D.bowl!==o||!(o.w>0))return;o.w=max(0,o.w-.5);bathe(o);practise('mend',1)})})}
+    if(o?.w>0&&o.h<BOIL.scald){if(D.water<.97||o.br&&D.belly<.95)L.push({n:o.br?'Drink the broth':'Drink from the bowl',w:'bowl',low:1,...(q=>({top:q,auto:q}))(o.br&&D.belly<BROTH.want||(dirty_()?!o.salt&&o.g<=BOIL.clear&&D.water<BOIL.parched:drinks(o,e))),f:()=>sip(o)});if(open_()&&!o.br)L.push({n:'Wash the wound from the bowl',w:'bowl',...(clear_()&&dirty_()?{first:2,auto:1,down:1}:{}),f:()=>act('Washing it',3,'mud:wash',()=>{if(D.bowl!==o||!(o.w>0))return;o.w=max(0,o.w-.5);bathe(o);practise('mend',1)})})}
     if(!s){const q=e&&!e.up&&!e.face&&!e.lie&&(D.bag.axe||D.bag.stone)?icy(e):null;if(q)L.push({n:'Chop through the ice',w:D.bag.axe?'axe':'stone',top:D.water<THIRST.want,auto:D.water<THIRST.low&&quiet(),f:()=>chopIce(...q)});return L}
     const at=waterAt(...s),fit=!at.salt&&at.g<BOIL.clear;
     if(D.bag.bowl&&!(o?.w>.95&&o.h>0))L.push({n:o?.w>0?'Fill the bowl afresh':'Fill the bowl',w:'bowl',low:o?.w>0,...(fit&&(!(o?.w>.1)||dirty_()&&(!(o.w>.2)||o.salt))&&{now:1,auto:1}),f:()=>act('',1.2,'grab:fill:bowl',()=>{if(!D.bag.bowl)return;const q=waterAt(...s);D.bowl={w:1,h:0,...q,m:q.g};D.held||='bowl';snd('splash',.5);touch()})});
-    if(D.water<.95&&!(D.brine&&G.salt(...s)))L.push({n:'Drink',nh:1,low:1,top:D.water<THIRST.want,auto:fit&&D.water<(at.g<BOIL.running?THIRST.want:THIRST.low),f:()=>{snd('splash',.35);act('Drinking',1.5,'grab:drink',()=>gulp(waterAt(...s),THIRST.drink))}});
+    if(D.water<.95&&!(D.brine&&G.salt(...s)))L.push({n:'Drink',nh:1,low:1,top:D.water<THIRST.want,auto:fit&&drinks(at,e),f:()=>{snd('splash',.35);act('Drinking',1.5,'grab:drink',()=>gulp(waterAt(...s),THIRST.drink))}});
     if(open_())L.push({n:'Wash the wound',f:()=>act('Washing it',3,'mud:wash',()=>bathe(waterAt(...s)))});return L}
   // something has broken your skin. Deep wounds and shallow ones go bad alike: it is what gets in that matters
   function cut(d,g,k,l){if(D.cuts.length>=WOUND.most){const c=D.cuts.reduce((a,b)=>b.d<a.d?b:a);c.d=min(1,max(c.d,d)+min(c.d,d)*.25);c.g=max(c.g,g);c.w=-1e9;c.on=c.had='';c.was=0;c.b=min(BLEED.most,(c.b||0)+bleeding(k,d));if(k)c.k=k;if(l)c.l=l;c.r=0}else D.cuts.push({...newWound(d,g),k:k||'graze',b:bleeding(k,d),...(l?{l}:{})});dirty=1}
