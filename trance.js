@@ -10,8 +10,8 @@
 // How sure is this? The patterns are real: dots, zigzags, nested curves and spirals are what people see in trance, and Lewis-Williams and Dowson (1988) argued that much cave art began with them. That is still disputed.
 // That any fungus of the time did this to a person is a guess: none is known. It is a little cup and not a mushroom, because the oldest known mushrooms are about 100 million years too young.
 // chance(), outcome() and inspire() can be run with no page: tools/test-trance.mjs
-import {echoes} from './echoes.js?v=1889300000';
-import {MAKE,OILS,WICKS,RUB,THINGS,spotLuck,lacking} from './rules.js?v=1889300000';
+import {echoes} from './echoes.js?v=1890300000';
+import {MAKE,OILS,WICKS,RUB,THINGS,spotLuck,lacking} from './rules.js?v=1890300000';
 const {sin,cos,PI,hypot,min,max,abs,floor,random,exp}=Math,clamp=(v,a=0,b=1)=>min(b,max(a,v)),smooth=t=>{t=clamp(t);return t*t*(3-2*t)},lerp=(a,b,t)=>a+(b-a)*t;
 
 /* ---------------- the numbers, all of them guesses and easy to change ---------------- */
