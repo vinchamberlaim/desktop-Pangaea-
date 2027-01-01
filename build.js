@@ -39,10 +39,13 @@ export const PIECES=[
   // hides over a ridge pole, with a flap at one end. It goes up in one go and comes down whole, to be put up somewhere else
   {k:'tent',n:'Hide tent',sort:'tent',tent:1,door:1,hp:6,skill:0,t:9,need:{rawhide:4,stick:6,fibre:4}},
   // logs split down the middle and laid side by side with the flat side up (Vin). It does what a level base does. deck: it counts as one
-  {k:'halves',n:'Split-log floor',sort:'base',deck:1,hp:12,skill:1,t:7,need:{log:4},have:{axe:1}}];
+  {k:'halves',n:'Split-log floor',sort:'base',deck:1,hp:12,skill:1,t:7,need:{log:4},have:{axe:1}},
+  // a roof with a hole left in the thatch for the smoke (Vin: a smoke hole, and no windows). The fire goes right under it, and a chimney goes up through it later
+  {k:'vent',n:'Roof with a smoke hole',sort:'roof',vent:1,hp:2.8,skill:0,t:5,need:{stick:5,fibre:3}}];
+export const VENT={w:.42,from:-.1,to:.72,mid:.31}; // half its width, and how far up the slope it starts and ends, in metres from the middle of the square
 export const P=Object.fromEntries(PIECES.map((p,i)=>[p.k,i]));
 // a camp may hold a piece from a newer version of the game than this one: that counts as a fence
-const kind=o=>PIECES[o.p||0]||PIECES[0],as=K=>K.deck?'base':K.k,EDGE=new Set(['edge','ladder']);
+const kind=o=>PIECES[o.p||0]||PIECES[0],as=K=>K.deck?'base':K.vent?'roof':K.k,EDGE=new Set(['edge','ladder']);
 // how high a course of stones is, in metres, how many courses make a whole wall, and how good a builder you must be to lay each
 export const COURSE=H/3,COURSES=3,LAY=[2,2,3],HANG=[2,3,3];
 // how far out from the foot of a wall the row stands, and how far its points reach beyond that, in metres
@@ -91,8 +94,10 @@ export function shapes({rod,paint,fuse,lump}){const W='#7a5a3c',D='#5f4631',L='#
     const wall=(h=H)=>{const O=stakes(-1.1,1.1,h);for(const y of[.45,1.2,1.95])O.push(bar(2.24,.03,0,y+j(.05),.065),bar(2.24,.026,0,y+.05+j(.04),-.065));for(let i=0;i<4;i++)for(const y of[.47,1.97])O.push(tie(-.9+i*.6,y,0,.075));return O};
     const deck=()=>{const O=[];for(let i=0;i<14;i++)O.push(rod(2.2+j(.05),.062,i%4?W:'#6a4d33').rotateX(PI/2).translate(-1.03+i*.158,-.06,j(.03)));return O};
     // a panel of poles with fern laid over it like tiles. It lies flat here, high towards +z, and is tilted afterwards
-    const thatch=(l)=>{const O=[];for(let i=0;i<5;i++)O.push(rod(l+.2,.035,L).rotateX(PI/2).translate(-1+i*.5+j(.03),0,0));for(let i=0;i<4;i++)O.push(bar(2.24,.025,0,.04,-l/2+.2+i*(l-.4)/3));
-      const rows=8,m=r?10:13;for(let k=0;k<rows;k++)for(let i=0;i<m;i++){const g=new T.ConeGeometry(.17,.8,4,1).scale(1,1,.13).rotateX(-PI/2+.1).rotateY(j(.35)).translate(-1.05+(i+.5)*2.2/m+j(.05),.1+j(.015),-l/2+.12+(k+.5)*l/rows);O.push(paint(g,LEAF[(k*3+i*7)%4],.3))}return O};
+    const thatch=(l,hole)=>{const O=[],h0=VENT.from*l/S,h1=VENT.to*l/S,w=VENT.w;for(let i=0;i<5;i++)if(hole&&i===2)for(const[a,b]of[[-l/2-.1,h0],[h1,l/2+.1]])O.push(rod(b-a,.035,L).rotateX(PI/2).translate(0,0,(a+b)/2));else O.push(rod(l+.2,.035,L).rotateX(PI/2).translate(-1+i*.5+j(.03),0,0));
+      for(let i=0;i<4;i++){const z=-l/2+.2+i*(l-.4)/3;if(hole&&z>h0&&z<h1)for(const s of[-1,1])O.push(bar(1.12-w,.025,s*(1.12+w)/2,.04,z));else O.push(bar(2.24,.025,0,.04,z))}
+      if(hole){for(const x of[-w,w])O.push(rod(h1-h0+.3,.03,D).rotateX(PI/2).translate(x,.12,(h0+h1)/2));for(const z of[h0,h1])O.push(bar(w*2+.3,.03,0,.15,z,D))}
+      const rows=8,m=r?10:13;for(let k=0;k<rows;k++)for(let i=0;i<m;i++){if(hole){const x=-1.05+(i+.5)*2.2/m,z=-l/2+.12+(k+.5)*l/rows;if(abs(x)<w+.08&&z>h0-.3&&z<h1+.3)continue}const g=new T.ConeGeometry(.17,.8,4,1).scale(1,1,.13).rotateX(-PI/2+.1).rotateY(j(.35)).translate(-1.05+(i+.5)*2.2/m+j(.05),.1+j(.015),-l/2+.12+(k+.5)*l/rows);O.push(paint(g,LEAF[(k*3+i*7)%4],.3))}return O};
     const tilt=(O,run,rise)=>O.map(g=>g.rotateX(-Math.atan2(rise,run)).translate(0,rise/2,0));
     const len=hypot(S,RISE),steep=1.8,run=sqrt(len*len-steep*steep);
     // logs lying on their sides. f: how far they have been worked, 0 round with the bark on, 1 rough slabs with bark left along the edges. No two are at quite the same stage
@@ -161,6 +166,7 @@ export function shapes({rod,paint,fuse,lump}){const W='#7a5a3c',D='#5f4631',L='#
       lean:()=>fuse([...wall(2.4).map(g=>g.rotateX(-Math.atan2(1.1,H))),rod(1.9,.045,D).rotateX(.75).translate(.8,.72,-1.15),rod(1.9,.045,D).rotateX(.75).translate(-.8,.72,-1.15)]),
       floor:()=>{const O=deck();for(const z of[-.8,0,.8])O.push(bar(2.24,.055,0,-.165,z,D));return fuse(O)},
       roof:()=>fuse(tilt(thatch(len),S,RISE)),
+      vent:()=>fuse(tilt(thatch(len,1),S,RISE)),
       door:()=>fuse([...stakes(-1.1,-.5,H),...stakes(.5,1.1,H),rod(H+.5,.06,D).translate(-.5,H/2-.2,0),rod(H+.5,.06,D).translate(.5,H/2-.2,0),bar(2.24,.045,0,2.02,.06),bar(2.24,.04,0,2.14,-.05),...[-.8,.8].flatMap(x=>[bar(.62,.028,x,.5,.065),bar(.62,.028,x,1.25,.065)]),tie(-.5,2.05,0,.09),tie(.5,2.05,0,.09)]),
       hurdle:()=>fuse([...stakes(-.46,.46,1.75,-.06),bar(.96,.026,0,.45,.05),bar(.96,.026,0,1.45,.05),rod(1.35,.024,L).rotateZ(.62).translate(0,.95,.06)]),
       leanto:()=>fuse([...tilt(thatch(len),run,steep),...[-.95,.95].map(x=>rod(steep+.55,.05,D).translate(x,steep/2-.24,run/2-.06)),bar(2.2,.035,0,steep-.12,run/2-.06)]),
@@ -215,7 +221,7 @@ export function build(G){
   function top(x,z,y){let t=-9;for(const o of by(x,z)){const k=as(kind(o));const low=isLaid(o)&&(o.g||1)<2;if(k!=='base'&&k!=='floor'&&k!=='ladder'&&!low)continue;const[a,b]=local(o,x,z),Y=bottom(o);let h=-9;if(low){if(abs(a)<S/2&&abs(b)<.3&&!(isDoor(o)&&abs(a)<.46))h=Y+COURSE*M}else if(k==='ladder'){const g=ht(o.x,o.z),l=(Y-g)*U,f=l*.42;if(abs(a)<.35&&b>-.05&&b<f)h=Y-(b/f)*l*M}else if(abs(a)<S/2+.04&&abs(b)<S/2+.04)h=Y;if(h>t&&h<=y+(k==='ladder'?.55:TREAD)*M)t=h}return t}
   // the underside of whatever is over your head
   function ceil(x,z,y){let t=9;for(const o of by(x,z)){const k=as(kind(o)),Y=bottom(o),[a,b]=local(o,x,z);let h=9;
-      if(k==='floor'&&abs(a)<S/2&&abs(b)<S/2)h=Y-.22*M;else if(k==='roof'&&abs(a)<S/2+.05&&abs(b)<S/2+.05)h=Y+(RISE*(b/S+.5)-.05)*M;else if(k==='leanto'&&abs(a)<S/2&&abs(b)<LRUN/2)h=Y+(1.8*(b/LRUN+.5)-.05)*M;else if(k==='lean'&&abs(a)<S/2&&b<0&&b>-1.15)h=Y+(-b/1.1*H-.06)*M;else if(k==='hut'&&whole(o)){const r=hypot(a,b);if(r<HUT.r)h=Y+((b>0&&abs(a)<.6?max(HUT.way,domed(r)):domed(r))-.05)*M}
+      if(k==='floor'&&abs(a)<S/2&&abs(b)<S/2)h=Y-.22*M;else if(k==='roof'&&abs(a)<S/2+.05&&abs(b)<S/2+.05)h=kind(o).vent&&abs(a)<VENT.w&&b>VENT.from&&b<VENT.to?9:Y+(RISE*(b/S+.5)-.05)*M;else if(k==='leanto'&&abs(a)<S/2&&abs(b)<LRUN/2)h=Y+(1.8*(b/LRUN+.5)-.05)*M;else if(k==='lean'&&abs(a)<S/2&&b<0&&b>-1.15)h=Y+(-b/1.1*H-.06)*M;else if(k==='hut'&&whole(o)){const r=hypot(a,b);if(r<HUT.r)h=Y+((b>0&&abs(a)<.6?max(HUT.way,domed(r)):domed(r))-.05)*M}
       else if(k==='tent'&&abs(a)<TENT.w&&abs(b)<TENT.l)h=Y+(TENT.h*(1-abs(a)/TENT.w)-.05)*M;
       if(h>y+.3*M&&h<t)t=h}return t}
   // the solid stretches of a piece that someone with their feet at y would walk into: [x0,z0,x1,z1]
@@ -300,8 +306,8 @@ export function build(G){
       // no wall across the middle of a base that has nothing to do with it
       if((K.sort==='edge'||K.sort==='corner')&&qk==='base'&&mine.some(a=>{const[u,v]=local(o,a[0],a[1]);return abs(u)<S/2-.35&&abs(v)<S/2-.35}))return false}
     if(k==='floor'||k==='roof'||k==='ladder'){if(G.wet(s.x,s.z)>.5*M+Y)return false}
-    else if(k==='base'){const[l,h]=low(s.x,s.z,s.a);if(h>Y-.04*M||(Y-l)*U>LEVEL+.16)return false;if(G.wet(s.x,s.z)-l>1*M)return false;for(let i=-2;i<3;i++)for(let j=-2;j<3;j++)if(G.stone(s.x+(cos(s.a)*i+sin(s.a)*j)*.5*M,s.z+(cos(s.a)*j-sin(s.a)*i)*.5*M)>Y+.3*M)return false;for(const t of trees)if(hypot(t.x-s.x,t.z-s.z)<S*.62*M+t.r)return false}
-    else{if(Y-g<.55*M){for(const[x,z,a]of k==='leanto'||k==='stakes'?[[s.x,s.z,s.a]]:wallsOf(s)){const[u,v]=ALONG(a);if(G.wet(x,z)>ht(x,z)-.002)return false;let l=9,h=-9;const I=[-1,-.75,-.5,-.25,0,.25,.5,.75,1],cave=I.some(i=>clear(x+u*i*S/2*M,z+v*i*S/2*M));for(const i of I){const X=x+u*i*S/2*M,Z=z+v*i*S/2*M,e=ht(X,Z);if(cave&&!clear(X,Z)&&e>Y+.3*M)continue;l=min(l,e);h=max(h,e);for(const t of trees)if(hypot(t.x-X,t.z-Z)<t.r+.06*M)return false}
+    else if(k==='base'){const[l,h]=low(s.x,s.z,s.a);if(h>Y-.04*M||(Y-l)*U>LEVEL+.16)return false;if(G.wet(s.x,s.z)-l>1*M)return false;for(let i=-2;i<3;i++)for(let j=-2;j<3;j++)if(G.stone(s.x+(cos(s.a)*i+sin(s.a)*j)*.5*M,s.z+(cos(s.a)*j-sin(s.a)*i)*.5*M)>Y+.3*M)return false;for(const t of s.free?[]:trees)if(hypot(t.x-s.x,t.z-s.z)<S*.62*M+t.r)return false}
+    else{if(Y-g<.55*M){for(const[x,z,a]of k==='leanto'||k==='stakes'?[[s.x,s.z,s.a]]:wallsOf(s)){const[u,v]=ALONG(a);if(G.wet(x,z)>ht(x,z)-.002)return false;let l=9,h=-9;const I=[-1,-.75,-.5,-.25,0,.25,.5,.75,1],cave=I.some(i=>clear(x+u*i*S/2*M,z+v*i*S/2*M));for(const i of I){const X=x+u*i*S/2*M,Z=z+v*i*S/2*M,e=ht(X,Z);if(cave&&!clear(X,Z)&&e>Y+.3*M)continue;l=min(l,e);h=max(h,e);for(const t of s.free?[]:trees)if(hypot(t.x-X,t.z-Z)<t.r+.06*M)return false/* free: the trees will be felled first */}
           // it needs ground it can stand on: about 1 up in 2 along. Anything steeper wants a base first
           if((s.y===null||abs(Y-g)<.02*M)&&(h-l)*U>1.15||(Y-l)*U>1.05)return false}}}
     if(G.bears&&!G.bears(s))return false;
