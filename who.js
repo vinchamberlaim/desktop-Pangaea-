@@ -1,9 +1,9 @@
 // Who you are when you start (Vin): a couple of things already up a bit, anything you like taken down to pay for more, and both of them change how fast you learn that thing.
 // There are no classes. All it does is set where a skill, your bones or your weight begin, and everything else follows from the rules those already have.
-import {SKILLS,practiceFor} from './rules.js?v=1909300000';
-import {PARTS,cleanLook,turn,anyLook} from './looks.js?v=1909300000';
-import {describe} from './describe.js?v=1909300000';
-import {nearest,free,wearing,knows} from './people.js?v=1909300000';
+import {SKILLS,practiceFor} from './rules.js?v=1910300000';
+import {PARTS,cleanLook,turn,anyLook} from './looks.js?v=1910300000';
+import {describe} from './describe.js?v=1910300000';
+import {nearest,free,wearing,knows} from './people.js?v=1910300000';
 // free: what everybody has to spend. back: the most that taking things down can add to it. learn: how fast you learn what is up, and what is down. All guesses
 export const WHO={free:4,back:4,learn:{up:1.25,down:.8}};
 // c: what it costs up, and what it gives back down. up, down: the level a skill starts at. No down where being worse at it would cost a beginner nothing
@@ -52,7 +52,7 @@ export function chooser(o){
     looks.forEach((s,i)=>{const c=PARTS[i][1][L[i]];s.textContent=c.n;s.style.setProperty('--c',c.c||'transparent');s.classList.toggle('hue',!!c.c)});for(const b of strip?.children||[])b.setAttribute('aria-pressed',b.dataset.id===L[6])}
   // the people to pick from, a dozen at a time
   const pick=p=>{L=wearing(p,said);draw()};
-  function show(from=0){strip.hidden=!row.length;strip.replaceChildren();strip.scrollLeft=0;for(const p of row.slice(from,from+12)){const b=el('button'),i=el('img');i.src='people/'+p.id+'-face.webp?v=1909300000';i.alt='';i.width=i.height=92;b.dataset.id=p.id;b.setAttribute('aria-label',p.words.join(', '));b.append(i);b.onclick=()=>{mine=near=true;pick(p)};strip.append(b)}
+  function show(from=0){strip.hidden=!row.length;strip.replaceChildren();strip.scrollLeft=0;for(const p of row.slice(from,from+12)){const b=el('button'),i=el('img');i.src='people/'+p.id+'-face.webp?v=1910300000';i.alt='';i.width=i.height=92;b.dataset.id=p.id;b.setAttribute('aria-label',p.words.join(', '));b.append(i);b.onclick=()=>{mine=near=true;pick(p)};strip.append(b)}
     if(row.length>12){const b=el('button','','More');b.onclick=()=>show(from+12<row.length?from+12:0);strip.append(b)}draw()}
   function fill(){const b=$('whoB'),l=$('whoL');b.replaceChildren();l.replaceChildren();rows={};looks=PARTS.map(([n],i)=>{const e=el('div','stat'),w=el('div'),s=el('small'),back=el('button','','‹'),on=el('button','','›');s.setAttribute('aria-live','polite');w.append(el('b','',n),s);
       for(const[q,k,t]of[[back,-1,'the one before'],[on,1,'the next one']]){q.setAttribute('aria-label',n+', '+t);q.onclick=()=>{mine=true;L=turn(L,i,k);near=i>0;draw()}}e.append(back,w,on);l.append(e);return s});
