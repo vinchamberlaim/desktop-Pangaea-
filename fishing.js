@@ -5,6 +5,7 @@
 import {BIG} from './cast.js?v=1891300000';
 import {BARB} from './barbs.js?v=1891300000';
 import {BAITS,biting,manner} from './bite.js?v=1891300000';
+import {fighting} from './fight.js?v=1891300000';
 import {WAYS,ways,wayShapes} from './ways.js?v=1891300000';
 import {ARMS,arms,nextSpear,throwing} from './rules.js?v=1891300000';
 const {sin,cos,PI,hypot,min,max,abs,random,floor,exp,atan2,ceil}=Math,U=22,M=1/U,clamp=(v,a=0,b=1)=>min(b,max(a,v)),lerp=(a,b,t)=>a+(b-a)*t,rnd=(a,b)=>a+random()*(b-a),wrap=a=>atan2(sin(a),cos(a));
@@ -26,7 +27,7 @@ export const FISHING={
   // the same for a stab at one within reach, but stray is for the whole of it, in metres. lands: seconds before the point is there
   jab:{wide:.2,stray:.28,cone:.6,lands:.15},
   net:{skill:.08},
-  // cast: metres. window: seconds before it lets go. land: how often you get it out. size: the lengths it holds: a smaller one can't get it in its mouth, and a bigger one mostly breaks away. What comes to it, and when, is in bite.js. A bone gorge has to be swallowed, so it holds on longer but fails more
+  // cast: metres. window: seconds before it lets go. land: how well the hook stays in when the line goes loose. size: the lengths it is for: a smaller one can't get it in its mouth, and one longer than that can break the line. What happens once one is on is in fight.js. What comes to it, and when, is in bite.js. A bone gorge has to be swallowed, so it holds on longer but fails more
   line:{cast:3.2,window:4,land:.76,size:[.15,.8]},rod:{cast:6,window:3.4,land:.82,size:[.15,1.1]},
   // What each part of the gear is worth, a step at a time. The recipes with up: in rules.js are how you get from one to the next. All guesses
   // float: seconds more to pull. weight: metres further, and how much faster it takes the bait down. hook: how much oftener it holds, how much longer a fish it holds, how many small fish it lasts, and how often one of the big ones that get away takes it
@@ -54,7 +55,6 @@ export const rig=(kind,g={})=>{const K=FISHING.tackle,B=FISHING[kind],at=(p,q)=>
 export const wear=(hook,L)=>(1+FISHING.blunt.big*max(0,L-.4))/FISHING.tackle.hook.life[max(0,hook)];
 // whether a step on MAKE is the next one for you. A hook that has gone, or nearly, can be any he has learnt to make
 export function fits(r,g,have){if(!r.for.some(have))return false;const now=g[r.up]??0,top=g.best?.[r.up]??0;if(r.up!=='hook')return r.to===now+1;return r.to<=max(top,now)+1&&(r.to>now||r.to===now&&(g.w||0)>=FISHING.blunt.tired)}
-export const landing=(R,L,lv)=>clamp(R.land+.04*lv-.35*max(0,L-.4),.15,.97)*min(1,(R.size[1]+.15)/L)**4;
 
 export function fishing(G){
   const {T,ht,hw,wl,wor,mat}=G,me=()=>G.me(),D=()=>G.data(),lv=()=>G.level(),F=FISHING;
@@ -155,23 +155,43 @@ export function fishing(G){
       // he puts it on first, a bug if he has one, and then throws
       return G.act('Baiting the hook',1.1,'mud:tie:'+(G.isBug(p)?'bug0':p.from==='guts'?'guts':'food0')+':gorge',()=>{const d=D();if(cast||d.held!==k||!(d.baited>0)&&!onHook())return;throwIn(k);if(cast)G.gest?.('cast:=',.9)})}
     cast={k,lu,kind:'',kind_:kind,R,x:at[0],z:at[1],t:0,bite:0,on:null,tw:0,line:1,up:9,take:took,peck:pecked,o:G.mesh(lu?'lure':'float'+(gear().float||0),at[0],at[1]),l:new T.Line(lineG(),lineM)};cast.l.frustumCulled=false;wor.add(cast.l);hang(cast);G.sound('splash',2.2,.4,[at[0],wl(...at),at[1]]);G.ripple(at[0],at[1],.5);G.touch()}
-  function stop(){if(!cast)return;BT.off(cast);wor.remove(cast.o,cast.l);cast.l.geometry.dispose();cast=null}
+  function stop(){if(!cast)return;BT.off(cast);wor.remove(cast.o,cast.l);cast.l.geometry.dispose();cast=null;FT.stop()}
   // where what is on the end hangs, in metres off the bed: it sinks to the bottom, or a float holds it halfway. A lure runs nearer the top
   function hang(c){const deep=max(0,-hw(c.x,c.z)*U),d=D();c.kind=c.lu?'lure':d.baited>0?d.baitk||'bug':'';c.up=c.lu?deep*.7:max(gear().float?deep*.5:.08,deep-.1-c.t*c.R.sinks);const e=me();c.lit=d.held==='torch'&&G.flaming()>0&&e?.6:0}
   // a fish is trying it: you see it on the float, and feel it
   function pecked(b,hard){const c=cast,d=D();if(!c)return;c.tw=max(c.tw,hard);G.ripple(c.x,c.z,.25+.3*hard);G.buzz(15);if(!c.lu&&random()<.13){d.baited=max(0,d.baited-1);if(!(d.baited>0)){stop();G.got('Something has had what was on it');G.touch()}}}
   // a fish has it in its mouth. One too small can't
   function took(b){const c=cast;if(!c||c.bite>0||len(b)<c.R.size[0])return false;c.bite=(c.lu?WAYS.lure.window:c.R.window)*manner(G.sheet(b.id),len(b)).holds;G.sound('splash',2,.8,[c.x,wl(c.x,c.z),c.z]);G.ripple(c.x,c.z,1);G.buzz();G.touch();return true}
-  function pull(){const c=cast;if(!c)return;const d=D(),b=c.on;G.sound('splash',2,.5,[c.x,wl(c.x,c.z),c.z]);if(!(c.bite>0)||!b||!live(b)){if(!c.lu&&!c.seen&&c.t>25)d.dull=c.kind;BT.off(c,.3);stop();return G.got('Nothing on it')}
-    const L=len(b);if(!c.lu){d.baited=max(0,d.baited-1);d.dull=''}G.wash(c.x,c.z,.6);BT.leave(b,90);stop();
-    if(random()<landing(c.R,L,lv())){const got=grab(b);if(got)G.gest?.('reel>prize:fish',2);else G.spook(b,c.x,c.z,.6);if(!c.lu&&dulled(L))G.got((got?'+ '+b.id+'. ':'')+'That was the end of the hook')}
-    else{G.spook(b,me().x,me().z,1);G.practise(1);const big=L>.7&&random()<c.R.snap*(L>c.R.size[1]?2:1);if(c.lu){if(big){G.use('lure');G.got('Something big. It has gone off with the lure')}else G.got('It got away')}else if(big){G.use(c.k);if(c.k==='rod')G.give('stick');plain();G.got('Something big. The line has snapped')}else if(L>.5&&random()<c.R.lose||dulled(L)){gear().hook=-1;gear().w=0;G.got('It got away, and the hook has snapped')}else G.got('It got away')}G.touch()}
-  function fish(dt,e){const c=cast;if(!c)return;const d=D();if(d.held!==c.k||!d.bag[c.k]||e.lie||e.up||e.face||e.held||hypot(c.x-e.x,c.z-e.z)*U>c.R.cast+4||!G.hands())return stop();c.t+=dt;hang(c);
+  function pull(){const c=cast;if(!c||c.f)return;const d=D(),b=c.on;G.sound('splash',2,.5,[c.x,wl(c.x,c.z),c.z]);if(!(c.bite>0)||!b||!live(b)){if(!c.lu&&!c.seen&&c.t>25)d.dull=c.kind;BT.off(c,.3);stop();return G.got('Nothing on it')}
+    // the hook goes in, and the rest is between the two of you: see fight.js
+    const L=len(b);if(!c.lu){d.baited=max(0,d.baited-1);d.dull=''}G.wash(c.x,c.z,.6);BT.hooked(b,c);b.sc=null;c.bite=0;c.f=FT.start(b,{R:c.R,rod:c.kind_==='rod',L,m:manner(G.sheet(b.id),L),keeps:clamp(c.R.land+.04*lv(),.15,.98)});G.touch()}
+  // how it ended
+  function ends(c,b,how){const d=D(),L=len(b),hook=()=>!c.lu&&dulled(L);BT.leave(b,90);stop();spent=hauling;
+    if(how==='in'){const got=grab(b);if(got)G.gest?.('reel>prize:fish',2);else G.spook(b,c.x,c.z,.6);if(hook())G.got((got?'+ '+b.id+'. ':'')+'That was the end of the hook')}
+    else{G.spook(b,me().x,me().z,1);G.practise(1);if(how==='off'){hook();G.got('The line went loose and it got off')}
+      else if(how==='out'){lost(c);G.got('It has pulled the line out of your hands')}
+      else if(c.lu){G.use('lure');G.got('The line has snapped. It has gone off with the lure')}
+      // what goes first is the hook or the line, whichever is the worse
+      else if(random()<c.R.lose/(c.R.lose+c.R.snap)){gear().hook=-1;gear().w=0;G.got('It got away, and the hook has snapped')}else{lost(c);G.got('The line has snapped')}}G.touch()}
+  function lost(c){const k=c.lu?D().bag.rod?'rod':'line':c.k;if(c.lu)G.use('lure');G.use(k);if(k==='rod')G.give('stick');plain()}
+  const FT=fighting({me,brawn:()=>G.brawn?.()||1,felt:(what,b,q)=>{if(what==='run'){G.buzz(50);G.wash(b.x,b.z,.3+.5*q);G.sound('splash',1.4+.8*q,.3+.5*q,[b.x,wl(b.x,b.z),b.z])}else{G.buzz(Math.round(8+30*q));const e=me();if(q>.8&&e)G.sound('tock',.5+.5*q,.5,[e.x,e.y+1.2*M,e.z])}}});
+  let hauling=0,spent=0;
+  // a finger is down, or up again. Down while one has the bait in its mouth, he pulls
+  function tugs(v){hauling=v?1:0;if(v)spent=0;if(v&&cast&&!cast.f&&cast.bite>0)pull()}
+  function fish(dt,e){const c=cast;if(!c)return;const d=D();if(d.held!==c.k||!d.bag[c.k]||e.lie||e.up||e.face||e.held||!c.f&&hypot(c.x-e.x,c.z-e.z)*U>c.R.cast+4||!G.hands())return stop();c.t+=dt;if(c.f)return tussle(c,dt,e);hang(c);
     if(c.lu&&!c.on&&WY.drawn(c,dt,e)<0){stop();G.got('Nothing took it');G.touch();return}
     // it has had it in its mouth long enough, or something frightened it
     if(c.bite>0&&((c.bite-=dt)<=0||!c.on)){const b=c.on;c.bite=0;if(b){b.hunger=max(0,(b.hunger||0)-.1);BT.leave(b)}c.on=null;if(!c.lu&&random()<.6)d.baited=max(0,d.baited-1);if(!c.lu&&!(d.baited>0)&&!onHook()){stop();G.got('Something has had what was on it');G.touch();return}G.touch()}
     c.tw=max(0,c.tw-dt*2.2);
     const y=wl(c.x,c.z)+(c.bite>0?-(gear().float?.014:.006)-.008*sin(c.t*17):.002*sin(c.t*2.1)-.007*c.tw*abs(sin(c.t*23))),p=c.l.geometry.attributes.position,rod=c.kind_==='rod',[hx,hz]=fwd(e,rod?1.7:.5),hy=e.y+(rod?2:1.15)*M;c.o.position.set(c.x,y-(c.lu?.12*M:0),c.z);p.setXYZ(0,hx,hy,hz);p.setXYZ(1,(hx+c.x)/2,(hy+y)/2-(c.bite>0?0:.012),(hz+c.z)/2);p.setXYZ(2,c.x,y+.002,c.z);p.needsUpdate=true}
+
+  // one is on. The line is straight when it is tight, and goes pale and shivers, then red, as it nears breaking
+  const PALE=[.73,.67,.5],RED=[1,.22,.1];
+  function tussle(c,dt,e){const f=c.f,b=f.b;if(b.dead||b.away||b.bait?.st!=='fight'){stop();G.got('It’s gone');return G.touch()}
+    b.sc=null;f.deep=max(0,-hw(b.x,b.z)*U);const how=FT.step(dt,hauling);if(how)return ends(c,b,how);
+    c.x=b.x+cos(b.yaw)*b.size*.4;c.z=b.z-sin(b.yaw)*b.size*.4;const rod=c.kind_==='rod',bend=clamp(f.ratio),[hx,hz]=fwd(e,rod?1.7-.35*bend:.5),hy=e.y+(rod?2-.7*bend:1.15)*M,y=min(wl(c.x,c.z),b.y+b.size*.1),sag=f.T>.05?0:.006+clamp((f.out-hypot(b.x-e.x,b.z-e.z)*U)*.5,0,.9)*M,sh=bend>.55?(bend-.55)*.003*sin(c.t*55):0,p=c.l.geometry.attributes.position,hot=clamp((f.ratio-.75)/.45);
+    lineM.color?.setRGB(lerp(PALE[0],RED[0],hot),lerp(PALE[1],RED[1],hot),lerp(PALE[2],RED[2],hot));c.o.position.set(c.x,y-(c.lu?.05*M:0),c.z);p.setXYZ(0,hx,hy,hz);p.setXYZ(1,(hx+c.x)/2+sh,(hy+y)/2-sag+sh,(hz+c.z)/2);p.setXYZ(2,c.x,y+.002,c.z);p.needsUpdate=true;
+    if(f.going&&(c.sp=(c.sp||0)-dt)<=0){c.sp=.35;if(f.deep<2.5||f.vig<.5)G.ripple(b.x,b.z,.4+.5*bend)}}
 
   /* ---------------- things left in the water ----------------
      D.traps: k 0 a basket, 1 a line tied to a stone, 2 a curve of stones on the beach, 3 a spear you threw, 4 a pool in the bank, 5 stakes, 6 a standing net, 7 a brush pile, 8 a length of fence. n: bait left. h: 1 once the tide has been over the stones. food: the fish in it, whole.
@@ -221,7 +241,7 @@ export function fishing(G){
     // built better where it stands
     if(!o.u&&(o.k===2||o.k===4||o.k===5)&&lv()>=2){const Q=[0,0,F.better.wall,0,F.better.pool,F.better.weir][o.k],q=Q.stone?'stone':'fibre',n=Q[q];if((G.kit()[q]||0)>=n)L.push(act(o.k===2?'Pile it higher':o.k===4?'Line the pool':'Weave the stakes',q,8,'mud:'+(q==='stone'?'lay:stone':'weave:fibre:stick'),()=>{if(!there()||o.u||(G.kit()[q]||0)<n)return;G.use(q,n);o.u=1;show(o);G.practise(2);G.touch()},{now:1}))}
     if(!o.food.length&&o.k!==6&&G.still()>1)L.push(o.k===4?act('Fill the pool in','-',5,'mud:scoop',()=>{if(there()&&!o.food.length)lift(o)},{low:1}):o.k===5?act('Pull the stakes out','-',4,'mud:tug:stick',()=>{if(!there()||o.food.length)return;lift(o);G.give('stick',F.weir.sticks);if(o.u)G.give('fibre',F.better.weir.fibre)},{low:1}):o.k?act('Take the stones back','-',4,'mud:lift:stone',()=>{if(!there()||o.food.length)return;lift(o);G.give('stone',F.wall.stones+(o.u?F.better.wall.stone:0))},{low:1}):act('Lift the trap out','-',1.2,'grab:lift:fishtrap',()=>{if(there()&&!o.food.length&&G.give('fishtrap'))lift(o)}));return L}
-  function options(e){if(e.up||e.face||e.lie||e.held)return[];if(cast)return[{n:cast.bite>0?'Pull! It’s biting':'Pull the line in',w:'*',first:1,now:1,f:pull}];
+  function options(e){if(e.up||e.face||e.lie||e.held)return[];if(cast)return[cast.f?{n:'Hold to pull',w:'*',first:1,now:1,f(){}}:{n:cast.bite>0?'Pull! It’s biting':'Pull the line in',w:'*',first:1,now:1,f:pull}];
     const L=[],d=D(),k=d.held,B=d.bag,K=G.kit(),wet=wade(e);
     if(k==='lure'&&(B.line||B.rod)&&water(e,myRig(B.rod?'rod':'line').cast))L.push({n:'Throw the lure in',w:k,now:1,f:()=>throwIn(k)});
     if(k==='line'||k==='rod'){const p=gear().hook<0?null:water(e,myRig(k).cast);if(p){L.push({n:'Throw the line in',w:k,now:1,f:()=>throwIn(k)});if(k==='line'&&K.stone&&(d.baited>0||baitOf())&&!G.iced(...p)&&clear(...p))L.push(act('Leave the line in',k,2.5,'mud:tie:line:stone>cast:stone',()=>{const q=water(me(),myRig('line').cast);if(!q||!D().bag.line||!G.kit().stone||!clear(...q))return;const n=D().baited>0?D().baited:onHook(),b=BAITS.indexOf(D().baitk||'bug');if(!n)return;D().baited=0;G.use('line');G.use('stone');put({x:q[0],z:q[1],a:e.yaw,k:1,n,b})}))}}
@@ -242,7 +262,7 @@ export function fishing(G){
   // what draws a calm fish: bait thrown in, or a light over the water at night
   function lure(b){const e=me();if(e&&!e.dead&&G.night()>.4&&D().held==='torch'&&G.flaming()>0){const d=hypot(e.x-b.x,e.z-b.z);if(d<7*M&&d>1.7*M)return{x:e.x+(b.x-e.x)/d*1.6*M,z:e.z+(b.z-e.z)/d*1.6*M}}return WY.draw(b)}
   const WY=ways(G,{TR,put,lift,show,act,grab,haul,spot,mid,since,spend,fwd,wade,salt,lv,ahead,live,len,water,bait,baitOf,lead,gear,pickUp,goesIn,sort,room,most:F.most});
-  return{bites:BT,barbed,runs:b=>b.P.fishy&&len(b)<F.throw.small,/* a spear goes straight through one this small, and it stays on it */lay:(k,x,z)=>put({x,z,a:random()*6,k:3,s:max(0,SPEARS.indexOf(k)),food:[]}),fit,fitted,plain,about,gear,options,at,use,mark,struck,lands:F.jab.lands,step,world,stop:()=>{stop();WY.stop()},fenced:WY.fenced,ways:WY,buoy:()=>{const B=F.tackle.buoy,n=gear().buoy||0;return{n,tires:B.tires[n],rest:B.rest[n],bleed:B.bleed[n]}},land,show,lure,find:go=>{for(const o of TR())if(o.k!==3)go('trap',o,o.x,o.z,o.k===1?3.2:2.4,o.k===2?.03:0,-.5)},get out(){return!!cast},get cast(){return cast},get air(){return air.length}}}
+  return{bites:BT,haul:tugs,/* the press that ended a fight isn't the start of something else */spent:()=>{const s=spent;spent=0;return!!s},get fight(){return FT.on},barbed,runs:b=>b.P.fishy&&len(b)<F.throw.small,/* a spear goes straight through one this small, and it stays on it */lay:(k,x,z)=>put({x,z,a:random()*6,k:3,s:max(0,SPEARS.indexOf(k)),food:[]}),fit,fitted,plain,about,gear,options,at,use,mark,struck,lands:F.jab.lands,step,world,stop:()=>{stop();WY.stop()},fenced:WY.fenced,ways:WY,buoy:()=>{const B=F.tackle.buoy,n=gear().buoy||0;return{n,tires:B.tires[n],rest:B.rest[n],bleed:B.bleed[n]}},land,show,lure,find:go=>{for(const o of TR())if(o.k!==3)go('trap',o,o.x,o.z,o.k===1?3.2:2.4,o.k===2?.03:0,-.5)},get out(){return!!cast},get cast(){return cast},get air(){return air.length}}}
 
 // what each thing looks like, in metres. s: the ways of making shapes in camp.js
 export const shapes=({T,paint,fuse,rod,lump,wrapOf,GREY,PALE})=>{const CORD='#b39a5a',WEAVE='#94803f',hoop=(r,x,c)=>paint(new T.TorusGeometry(r,.014,5,14).rotateY(PI/2).translate(x,r*.95,0),c,.2),coil=(r,n,c)=>Array.from({length:n},(_,i)=>paint(new T.TorusGeometry(r+.004*i,.005,4,14).rotateX(PI/2+.12*(i-1)).translate(0,.01*i,0),c,.2));
