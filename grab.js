@@ -2,7 +2,7 @@
 // Whoever is watching sees your body thrown about. Every phone works it out from the animal's pose, so nothing more has to be sent.
 // The animal's own movement is the 'lift' pose in life.js. The numbers are GRAB in rules.js. life.js calls grab() once with what it needs.
 import * as T from 'three';
-import {GRAB,heave} from './rules.js?v=1917300000';
+import {GRAB,heave} from './rules.js?v=1918300000';
 const {sin,cos,PI,min,max,abs,hypot}=Math,U=22,M=1/U,clamp=(v,a=0,b=1)=>min(b,max(a,v)),smooth=t=>(t=clamp(t))*t*(3-2*t),V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),Y=V(0,1,0);
 export function grab(G){
   const still=matchMedia('(prefers-reduced-motion: reduce)'),mx=new T.Matrix4,q=new T.Quaternion,qb=new T.Quaternion,a=V(),b1=V(),c1=V(),f=V(),s=V();let me=null;const held=new Map;

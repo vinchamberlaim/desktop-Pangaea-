@@ -3,7 +3,7 @@
 //
 // How much each one holds is a guess. It is set beside what the same traps do today: a hand-twisted loop takes a hare or a small deer and is broken by anything bigger,
 // a propped log or stone kills what is well under its own weight, and a pit holds whatever can't reach the rim.
-import {scoopOf,SOIL,KILOS} from './rules.js?v=1917300000';
+import {scoopOf,SOIL,KILOS} from './rules.js?v=1918300000';
 const {hypot,min,max,abs,random,sin,cos,exp,sqrt,PI}=Math,U=22,M=1/U,DAY=288,clamp=(v,a=0,b=1)=>min(b,max(a,v)),rnd=(a,b)=>a+random()*(b-a);
 
 /* ---------------- the numbers ---------------- */
@@ -309,7 +309,7 @@ export function traps(K){const {G,data,T,wor,mat,M_=M}=K,P=TRAP.pit,look=new Wea
     d.beat=S.beat;d.bar=()=>(o.g||0)/goes(o);d.w=K.kit().bone?'bone':'stick';
     // hands() reads the stroke from how long he has been at it
     const at_=k=>{d.t=d.T-(n%500+k)*S.beat};
-    /* with a roof over him he stays down there until you want him up */d.quit=()=>{if(below!==o)out(o,1.3)};
+    /* with a roof over him he stays down there until you want him up */d.quit=()=>{if(below!==o)out(o,1.3)};/* and back to it after a drink (camp.js) */d.again=()=>{if(there(o))K.back(o,()=>dig(o))};
     // true when there is no more to do
     d.each=dt=>{if(!there(o)||o.c||G.beasts.some(b=>b.trap===o))return true;const kit=K.kit();if(!kit.stick)return true;
       const dx=X-e.x,dz=Z-e.z,l=hypot(dx,dz);if(l>.002){const k=min(1,1.3*M*dt/l);e.x+=dx*k;e.z+=dz*k;if(!e.vr&&!e.tq&&pit!==undefined)e.pit+=(-.62-e.pit)*min(1,dt*2);at_(0);if(l>.02)return false}
