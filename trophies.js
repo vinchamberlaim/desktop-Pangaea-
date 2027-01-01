@@ -1,9 +1,9 @@
 // Things worth having for their own sake: skulls and claws off the animals, what the sea and the rivers wash out, and a few things to furnish a home with.
 // They do nothing but look good. Every kind is an ordinary thing in THINGS, so bags, stashes, bodies and friends' phones know what to do with them.
 // A skull is drawn from the same outline as the animal it came off (planOf in life.js), so no two kinds look the same.
-import {THINGS,KILOS,STUFF,spotLuck} from './rules.js?v=1917300000';
-import {BIG} from './cast.js?v=1917300000';
-import {HOME,joinery,living} from './home.js?v=1917300000';
+import {THINGS,KILOS,STUFF,spotLuck} from './rules.js?v=1918300000';
+import {BIG} from './cast.js?v=1918300000';
+import {HOME,joinery,living} from './home.js?v=1918300000';
 const {sin,cos,PI,hypot,min,max,abs,floor,round}=Math,M=1/22,lerp=(a,b,t)=>a+(b-a)*t,clamp=(v,a=0,b=1)=>min(b,max(a,v));
 
 /* ---------------- what there is ---------------- */

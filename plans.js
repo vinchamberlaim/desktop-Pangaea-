@@ -3,8 +3,8 @@
 // camp.js calls plans() once. A plan is {x,z,y,a,n,m,d,h,k,f,c}: its middle, how high the feet of its walls are, which way it faces, how many squares long and deep, which stretch of wall has the door (counted round from the front), h: which square has the fire and the smoke hole over it, and 3 in k if the walls are to be of stone. f: 1 once it is up but still has walls of sticks in it, 2 when there is nothing left to better. c: the old wood that lay there has been cleared off.
 // Nothing is remembered about what has been done: he looks at what stands there. So friends can help, you can put pieces up yourself, and what falls down is put back.
 // A long trunk is worth what it weighs, as logs are. One that reaches from end to end of a wall does the whole of it at once, a few rows at a time
-import {THINGS} from './rules.js?v=1917300000';
-import {PIECES,P,S,H,COURSES,LAY,HANG,LINTEL,VENT,strength} from './build.js?v=1917300000';
+import {THINGS} from './rules.js?v=1918300000';
+import {PIECES,P,S,H,COURSES,LAY,HANG,LINTEL,VENT,strength} from './build.js?v=1918300000';
 const {sin,cos,PI,hypot,min,max,abs,round,floor}=Math,U=22,M=1/U,clamp=(v,a=0,b=1)=>min(b,max(a,v)),wrap=a=>Math.atan2(sin(a),cos(a));
 export const SORTS=[{wall:'wall',door:'door',floor:'base',n:'Stick walls'},{wall:'logwall',door:'logdoor',floor:'halves',n:'Log walls'},{wall:'cabin',door:'cabindoor',floor:'halves',n:'Notched logs'},{wall:'stone',door:'stonedoor',n:'Stone walls'}];
 // long: the most squares it can be one way, and deep: the other way, which is as far as a roof reaches. near: how close he has to be to work on a piece, by: how close the wood has to lie, in metres. pegs: sticks it takes to mark out. sizes: what it can be, from one corner to the other. least, far: how far apart the corners can be. clear: trees this near to it come down too
@@ -182,4 +182,4 @@ export function plans(G){const {T,B}=G,ht=G.floor,D=()=>G.data(),L_=()=>D().plan
   const keeps=['a','y','n','m','d','h','k','f','c','wk','wi'],sig=o=>[o.n,o.m,o.d,o.h||0,o.k,o.f||0,o.c||0,o.wk||0,o.wk?o.wi:0].join('.');
   const sane=d=>{for(const q of['n','m','d','h','k','f','c','wk','wi'])d[q]=max(0,floor(d[q]||0));d.n=clamp(d.n,1,PLAN.long);d.m=clamp(d.m,1,PLAN.long);if(min(d.n,d.m)>PLAN.deep||!(d.y>=-1&&d.y<=9))return false;d.a=wrap(d.a||0);d.k=min(d.k,SORTS.length-1);d.f=min(d.f,2);d.c=min(d.c,1);d.d=min(d.d,2*(d.n+d.m)-1);d.h=min(d.h,d.n*d.m-1);return true};
   /* old wood that has been cleared off is gone for everybody */let swept='';const cleared=l=>L_()?.some(o=>o.c&&across(o,l)),heard=o=>{const c=L_().filter(o=>o.c).map(o=>o.x+','+o.z).join();if(c!==swept){swept=c;G.restock()}if(o.wk)seen.set(o,D().t)};
-  return{keeps,sig,sane,heard,show,hide,options,offered,start,stop,frame,hearth:nook,second,third,wants,step,build,done,judge,even,cleared,inWay,leave,left,list,get marking(){return mk}}}
+  return{keeps,sig,sane,heard,show,hide,options,offered,start,stop,frame,hearth:nook,second,third,wants,step,build,done,judge,even,cleared,inWay,leave,left,list,get marking(){return mk},get busy(){return!!on_}}}
