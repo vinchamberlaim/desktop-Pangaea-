@@ -190,7 +190,8 @@ export function traps(K){const {G,data,T,wor,mat,M_=M}=K,P=TRAP.pit,look=new Wea
   function through(o,b){o.c=0;o.food=[];changed(o);if(longOf(b)<=P.long)return into(o,b);legIn(o,b)}
   function legIn(o,b){
     // the big ones don't fit, but a leg goes down to the hip, and with sharp sticks at the bottom that is the end of most chases
-    const s=rnd(.04,.1)+(o.s?spiked(b,1.3):0),hunted=!!b.mine;if(K.harm(b,s)){b.txt=o.s?'Killed on sharp stakes':'Broke its leg in a pit';won(b,o);return}feel(b,o);G.learn(b,'hurt',{x:o.x,z:o.z});free(b);b.lame=max(b.lame||0,G.now()+60+120*min(1,s));if(hunted)b.full=G.now()+rnd(30,60);racket(o,b,LEG(o),1);const l=b.legs?.find(l=>!l.arm&&l.p&&inPit(o,l.p.x,l.p.z));b.down={o,l,y:raw(o.x,o.z)-depth(o),t:rnd(...TRAP.hole.leg),hunted}}
+    const s=rnd(.04,.1)+(o.s?spiked(b,1.3):0),hunted=!!b.mine;if(K.harm(b,s)){b.txt=o.s?'Killed on sharp stakes':'Broke its leg in a pit';won(b,o);return}feel(b,o);G.learn(b,'hurt',{x:o.x,z:o.z});free(b);b.lame=max(b.lame||0,G.now()+60+120*min(1,s));if(hunted)b.full=G.now()+rnd(30,60);racket(o,b,LEG(o),1);stuck(o,b,hunted)}
+  const stuck=(o,b,hunted)=>{b.down={o,l:b.legs?.find(l=>!l.arm&&l.p&&inPit(o,l.p.x,l.p.z)),y:raw(o.x,o.z)-depth(o),t:rnd(...TRAP.hole.leg),hunted}};
   // it stands there with a leg down, heaves it out, and is off
   function heave(b,dt){const d=b.down;b.q=[];b.v=0;b.mine=b.met=null;b.pose='mired';b.txt=LEGGED;if((d.t-=dt)>0)return true;b.down=null;b.pose='';if(d.hunted)b.met={w:'run',t:0,off:0,nx:G.now()+4};crossed.set(b,G.now()+6);away(b,d.o,'Limping away from a hole',1.2,.7);return true}
   // what the points do, as a share of all it can take. The same sum as for the stakes you put up in a row: impale() in camp.js
@@ -212,7 +213,10 @@ export function traps(K){const {G,data,T,wor,mat,M_=M}=K,P=TRAP.pit,look=new Wea
       if(q.back===undefined){q.back=D.t-(o.t??D.t);q.wait=2.5}if(q.wait>0&&(q.wait-=el)<=0&&G.tends(o.x,o.z))while_(o,q.back);if(D.t-(o.t??D.t)>TRAP.least&&!(q.wait>0)){q.back=D.t-o.t;q.wait=2.5}if(!(q.wait>0))o.t=D.t;
       if(e&&!e.dead&&!e.vr){if(o.k>=2)person(o,q,e);/* you know where the cord is, and step over it, but not at a run */else if(o.k===1&&o.g===2&&!o.st&&e.v>.08&&!e.up&&!e.face&&hypot(e.x-o.x,e.z-o.z)*U<TRAP.swing.near&&e.y<G.ht(o.x,o.z)+.5*M){o.st=1;say(o,'thud',3,1.8);changed(o);K.staked(e)}}
       if(o.st&&o.k<2||o.k>=2&&!o.c&&(o.g||0)<3)continue;
-      for(const b of G.beasts){if(abs(b.x-o.x)>.3||abs(b.z-o.z)>.3||!can(b))continue;const d=hypot(b.x-o.x,b.z-o.z)*U,len=longOf(b);
+      for(const b of G.beasts){if(abs(b.x-o.x)>.3||abs(b.z-o.z)>.3||!can(b))continue;
+        // it had a leg down here on a friend's phone, and is run by this one now
+        if(o.k>=2&&b.txt===LEGGED&&now>=(crossed.get(b)||0)){stuck(o,b,false);continue}
+       const d=hypot(b.x-o.x,b.z-o.z)*U,len=longOf(b);
         if(o.k===3){ditch(o,b,now);continue}if(o.k===2){if(treads(o,b,P.long)){/* open: in it goes, if nothing else is in there, or a leg does */if(!o.c){if(now<(crossed.get(b)||0))continue;if(busy(o)||len>P.long&&(felt(b,o)||!rush(b))){crossed.set(b,now+4);if(inPit(o,b.x,b.z))away(b,o,'Stepping back from a pit',1,.4)}else if(len<=P.long)into(o,b);else legIn(o,b)}else if(kgOf(b)>=P.tread)through(o,b);/* what is too light for the cover has the bait and is off */else if(o.food[0]&&b.q[0]?.trap===o&&b.q[0].pose){o.food=[];changed(o)}}continue}
         if(o.k===1&&o.g===2){if(len<TRAP.swing.low||d>TRAP.swing.near+len*.25||b.v<b.speed*.15||now<(seen.get(b)||0))continue;seen.set(b,now+4);if(random()<TRAP.swing.trip+.05*lv()){swings(o,b);break}continue}
         const mind=b.q[0]?.trap===o;if(o.k===1&&mind&&d<TRAP.fall.near+len*.4){drop(o,b);break}
