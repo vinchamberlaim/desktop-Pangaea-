@@ -591,17 +591,17 @@ export function camp(G){
   // how far a spot is from the walls round it, in metres, and how far from a doorway
   const wallsBy=(x,z,y)=>{const L=[];for(const w of B.near(x,z,6*M)){const K=B.kind(w);if(K.sort!=='edge'&&K.sort!=='corner'||K.k==='ladder'||abs(B.bottom(w)-y)>1.2*M)continue;for(const[X,Z,a]of B.wallsOf(w))L.push([X,Z,cos(a),-sin(a),K.door?1:0])}return L},
     offWall=(L,x,z,door)=>{let d=9;for(const[X,Z,u,v,D_]of L){if(door&&!D_)continue;const p=((x-X)*u+(z-Z)*v)*U,q=((x-X)*v-(z-Z)*u)*U;d=min(d,hypot(max(0,abs(p)-(door?.5:1.1)),q))}return d};
-  const stuck=new WeakMap;let builds=0;
-  function aside(k,o){if(stuck.get(o)===builds)return;const y=lev(o),L=wallsBy(o.x,o.z,y);if(!L.length)return;const r=wide_(k,o),hit=k==='finds'?.12:k==='beds'?.2:r*.6;if(k==='finds'&&abs(max(ht(o.x,o.z),over_(o.x,o.z,y+.05*M))-y)>.06*M)return;if(!parts(k,o).some(([x,z])=>offWall(L,x,z)<hit))return;
+  const stuck=new WeakMap;let wallsN=0;
+  function aside(k,o){if(stuck.get(o)===wallsN)return;const y=lev(o),L=wallsBy(o.x,o.z,y);if(!L.length)return;const r=wide_(k,o),hit=k==='finds'?.12:k==='beds'?.2:r*.6;if(k==='finds'&&abs(max(ht(o.x,o.z),over_(o.x,o.z,y+.05*M))-y)>.06*M)return;if(!parts(k,o).some(([x,z])=>offWall(L,x,z)<hit))return;
     const others=[...LIE,'finds'].flatMap(l=>D[l].filter(q=>q!==o&&!(l==='finds'&&(q.m===1||abs(lev(q)-y)>.2*M))&&abs(lev(q)-y)<M&&hypot(q.x-o.x,q.z-o.z)<6*M).flatMap(q=>parts(l,q).map(c=>[...c,wide_(l,q)]))),rim=[[0,0],[r,0],[-r,0],[0,r],[0,-r]],bare=(x,z)=>rim.reduce((n,[i,j])=>n+(deckOver(x+i*M,z+j*M)===undefined),0)*.15,crossed=(x,z)=>L.some(([X,Z,u,v])=>{const s=(x,z)=>(x-X)*v-(z-Z)*u,a=s(o.x,o.z),b=s(x,z);if(a*b>=0||abs(a)<.03*M)return false;const t=a/(a-b);return abs((o.x+(x-o.x)*t-X)*u+(o.z+(z-o.z)*t-Z)*v)<1.1*M});
     for(const gap of k==='fires'?[.9,r+.1]:[r+.1,hit+.06]){let b=null,bs=9;for(let d=.1;d<3.3;d+=.1)for(let i=0;i<24;i++){const a=i*PI/12,x=o.x+sin(a)*d*M,z=o.z+cos(a)*d*M,s=d+(crossed(x,z)?1.2:0)+bare(x,z);if(s>=bs||!G.inside(x,z,2.9))continue;const top=max(ht(x,z),over_(x,z,y+.3*M));if(abs(top-y)>.45*M||hw(x,z)<.002||G.slope(x,z)>.7)continue;
         if(parts(k,o,x,z).some(([X,Z])=>offWall(L,X,Z)<gap||offWall(L,X,Z,1)<r+.45||solid(X,Z,.012,.3)||others.some(q=>hypot(q[0]-X,q[1]-Z)*U<r+q[2]-.05)))continue;bs=s;b=[x,z,top]}
       if(b){shift(k,o,b[0],b[1],b[2]>ht(b[0],b[1])+.02*M?b[2]:undefined);if(k==='fires')ours(o);save();return}}
-    stuck.set(o,builds)}
+    stuck.set(o,wallsN)}
   // A fire on a floor that lies on the ground has a bed of earth under it with flat stones round the edge, as hearths in timber houses had, and the floor doesn't catch from below
   const bedded=f=>f.y!==undefined&&B.by(f.x,f.z).some(w=>{if(w.p===undefined||PIECES[w.p].sort!=='base'||abs(B.bottom(w)-f.y)>.1*M)return false;const[u,v]=B.before(w,f.x,f.z);return abs(u)<1.12&&abs(v)<1.12});
   // everything that has to know when something is built, changed or gone
-  const rebuilt=()=>{B.changed();G.blocked();dirty=1;findT=riseT=0;builds++};
+  const rebuilt=()=>{B.changed();G.blocked();dirty=1;findT=riseT=0;wallsN++};
   // a piece goes, and so does whatever it was holding up. neat: someone took it apart, so it doesn't come down on anybody
   function gone(w,neat){const fell=w?[w]:[];if(w)D.walls.splice(D.walls.indexOf(w),1);B.changed();for(let n=0;n<9;n++){const F=B.falling();if(!F.length)break;for(const o of F){D.walls.splice(D.walls.indexOf(o),1);fell.push(o)}B.changed()}
     const e=G.me();for(const o of fell){const m=B.mid(o);G.sound('tear',4,2,m);if(rock(o)){if(!(neat&&o===w)&&LINTEL[o.w]&&!o.f)spill(LINTEL[o.w],o.x,o.z);if(!(neat&&o===w))for(let i=0;i<2*(o.g||1);i++)drop('stone',o.x+rnd(-.05,.05),o.z+rnd(-.05,.05))}else if(B.kind(o).hut){if(!(neat&&o===w)){spill('bigbone',o.x,o.z,min(6,3*(o.g||1)))}}else if(B.kind(o).tent){if(!(neat&&o===w)&&!o.f){spill('rawhide',o.x,o.z,2);spill('stick',o.x,o.z,3)}}else if(B.kind(o).log||B.kind(o).wood){if(!(neat&&o===w)&&!o.f)spill('log',o.x,o.z,o.g||1)}else if(!(neat&&o===w)&&!o.f){drop('stick',o.x+rnd(-.02,.02),o.z+rnd(-.02,.02));if(random()<.6)drop('stick',o.x+rnd(-.03,.03),o.z+rnd(-.03,.03))}
