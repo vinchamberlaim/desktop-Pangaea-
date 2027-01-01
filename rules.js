@@ -546,6 +546,10 @@ export const curesAt=g=>STRIPS.holds*(g.n||1);
 export const joinRacks=(a,b)=>{const n=a.food.length+b.food.length;if((a.n||1)+(b.n||1)>STRIPS.rows)return false;a.d=n?((a.d||0)*a.food.length+(b.d||0)*b.food.length)/n:0;a.n=(a.n||1)+(b.n||1);a.food.push(...b.food);return true};
 // what high water does to one: over the rails it is carried off, and up to the meat that gets wet. up: metres of water over the foot of it
 export const swept=up=>up>STRIPS.top?2:up>STRIPS.meat?1:0;
+// and to a store: once it is over the top the food floats away, and before that what is in there is wet and goes off sooner. What isn't food stays. tops: how high a basket, a heaped stash and the stone over a hole keep it out, in metres. soaked: how much sooner
+export const STOREWET={tops:[.35,.6,.45],soaked:3},flooded=(q,up)=>up>STOREWET.tops[q.g||0]?2:up>0?1:0;
+// what he says of it when he comes back to where it happened
+export const waterTook=L=>'High water has been here. It took '+(L.length>1?L.slice(0,-1).join(', ')+' and ':'')+L.at(-1)+'.';
 // one moment of a frame of meat. o.d: how dry, 0 to 1. sun, rain, damp and fire: 0 to 1
 export function airing(o,dt,{sun=1,rain=0,damp=0,fire=0}){const wet=rain>.1&&!fire;o.d=Math.min(1,Math.max(0,(o.d||0)+dt/STRIPS.secs*(wet?-rain*STRIPS.wet:(STRIPS.night+(1-STRIPS.night)*sun)*(1-STRIPS.damp*damp)*(1+(STRIPS.fire-1)*fire)*(o.c?STRIPS.thin:1))));for(const p of o.food)age(p,dt,o.d>=1?1/STRIPS.keeps:wet?STRIPS.rained:STRIPS.raw)}
 export const thinned=p=>!p.c&&!p.s&&p.f>0&&!isBug(p)&&!isNut(p)&&!isGuts(p);
