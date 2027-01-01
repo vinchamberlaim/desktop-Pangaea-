@@ -163,7 +163,7 @@ export const MAKE=[
   {k:'net',n:'Hand net',do:'Knot a hand net',skill:{fish:2},need:{cord:4,stick:1},have:{},t:16,how:'whittle',say:'Hung on a bent stick.'},
   {k:'noose',n:'Loop on a stick',do:'Tie a loop to a stick',skill:{fish:1},need:{stick:1,cord:1},have:{},t:5,how:'whittle',say:'For something big that is lying still.'},
   {k:'lure',n:'Carved lure',do:'Carve a lure',skill:{fish:2},need:{bone:1,gorge:1},have:{knife:1},t:8,how:'whittle',say:'From a little way off it could be a small fish.'},
-  {k:'gillnet',n:'Standing net',do:'Knot a standing net',skill:{fish:2},need:{cord:5},have:{},t:18,how:'whittle',say:'Long, thin, and hard to see under the water.'},
+  {k:'gillnet',n:'Standing net',do:'Knot a standing net',skill:{fish:2},need:{cord:5,stone:3},have:{},t:18,how:'whittle',say:'Bark floats along the top, and stones along the foot.'},
   // boats. What each is like on the water is in boats.js, and he only thinks of one where there is water by. The dugout isn't here: it starts from a tree you have felled
   {k:'raft',n:'Log raft',do:'Lash the logs into a raft',need:{log:4,stick:3,fibre:10},have:{},t:20,how:'mud',put:1,say:'Four logs, tied at every crossing. It isn’t going anywhere fast.'},
   {k:'float',n:'Stem float',do:'Tie the stems into a float',need:{fibre:14},have:{},t:14,how:'mud',put:1,say:'Tight bundles, turned up at the ends. It’ll drink up water in the end.'},
