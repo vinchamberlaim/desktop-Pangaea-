@@ -20,6 +20,8 @@ export const TRAP={
   pit:{half:1,deep:.475,goes:4,tread:8,long:3.6,secs:[320,620],stick:4,fibre:4,stakes:4},
   // A storage pit: the same hole, wider and not so deep, for keeping things in. It is dug like any other, and there is this much more earth to shift. long: an animal this long still fits in. logs: split in two, they lie across all of it, and then it is a floor to walk on and nothing gets in
   store:{half:1.5,deep:.35,goes:4,work:1.66,long:4,secs:[320,620],logs:6},
+  // A cellar: a storage pit with a roof or a house floor over it, dug on down from inside until he can stand up in it. The ladder, and the hatch over it, are at hatch, in metres from the middle
+  cellar:{half:1.5,deep:.35,goes:6,work:1.66,long:4,secs:[320,620],logs:6,hatch:[.62,.95]},
   // A trench, dug in lengths that join end to end. half and len: half its width and half its length, without the round ends. work: how much of a pit's digging each go is.
   // long: metres of animal that ends up in it. over: longer than this, it steps across. logs: to walk over on, and wide: half the width of that. secs: how long until what is in it has got out
   trench:{half:.45,len:1.5,deep:.3,goes:4,work:.28,long:2.6,over:5,stakes:3,logs:3,wide:.4,secs:[25,60]},
@@ -48,7 +50,7 @@ export const lucky=(secs,n,bait,k)=>secs<TRAP.least||!n?0:1-exp(-secs/DAY*TRAP.a
 // seconds for one go. hard 0 to 1, g: how deep it is already, tools: what you have on you
 export const goSecs=(hard,g,tools={},lv=0)=>{const S=TRAP.dig;return S.go*(1+S.hard*clamp(hard)*(tools.axe?S.axe:1))*(1+S.down*g)/(tools.bone?S.bone:1)/(1+.08*lv)};
 const lit=(o,x,z)=>{const c=cos(o.a||0),s=sin(o.a||0),X=(x-o.x)*U,Z=(z-o.z)*U;return[X*c-Z*s,X*s+Z*c]};
-const kd=o=>o.k===3?TRAP.trench:o.w?TRAP.store:TRAP.pit;
+const kd=o=>o.k===3?TRAP.trench:o.w>1?TRAP.cellar:o.w?TRAP.store:TRAP.pit,goes=o=>kd(o).goes;
 // metres outside the edge of a hole, or less than nothing inside it
 const off=(o,x,z)=>{const[u,v]=lit(o,x,z),R=TRAP.trench;return o.k===3?hypot(u,max(0,abs(v)-R.len))-R.half:max(abs(u),abs(v))-kd(o).half};
 export const inPit=(o,x,z,m=TRAP.pit.half)=>abs(x-o.x)<=.12&&abs(z-o.z)<=.12&&off(o,x,z)<m-TRAP.pit.half;
@@ -78,15 +80,19 @@ export function trapShapes({T,rod,lump,paint,fuse}){const CORD='#b39a5a',loop=(r
 export function traps(K){const {G,data,T,wor,mat,M_=M}=K,P=TRAP.pit,look=new WeakMap,seen=new WeakMap;
   // the pits that are open, for ht() in life.js, and the ones the ground is cut away over
   const HEAP=2.15,holes=[],own=o=>{let q=look.get(o);if(!q)look.set(o,q={t:0,lost:0});return q},list=()=>data().snares;
+  // What keeps a storage pit shut: logs laid over it, or the floor of a house that covers all of it. A floor is taken up while the pit under it is dug, and goes back down when it is deep enough
+  let below=null;const floored=o=>{if((o.g||0)<P.goes)return false;const q=own(o),t=G.now();if(!(t<q.ft&&t>q.ft-2)){q.ft=t+1;const h=kd(o).half*.97,on=[-1,0,1].every(i=>[-1,0,1].every(j=>K.deck(...spot(o,i*h,j*h))));if(on&&!q.fl&&!o.b)caught_(o);q.fl=on}return!!q.fl},
+    roofed=o=>!!o.w&&(!!o.b||floored(o)),lidOn=(o,x,z)=>o.w?roofed(o):onLogs(o,x,z),caught_=o=>{const e=G.me();if(e&&inPit(o,e.x,e.z)&&e.y<raw(o.x,o.z)-.5*depth(o))below=o},
+    upFloor=(x,z)=>holes.some(o=>o.w&&(o.g||0)<P.goes&&abs(o.x-x)<.2&&abs(o.z-z)<.2&&off(o,x,z)<1.05);
   // the box round all of them, as most of the world is nowhere near one
   let bx=9e9,bz=9e9,bX=-9e9,bZ=-9e9;
-  const at=(x,z)=>{if(x<bx||x>bX||z<bz||z>bZ)return null;let b=null;for(const o of holes)if(!o.c&&inPit(o,x,z)){if(onLogs(o,x,z))return null;if(!b||depth(o)>depth(b))b=o}return b},dug=(x,z)=>{const o=at(x,z);return o?depth(o):0},raw=(x,z)=>G.ht(x,z)+dug(x,z);
+  const at=(x,z)=>{if(x<bx||x>bX||z<bz||z>bZ)return null;let b=null;for(const o of holes)if(!o.c&&inPit(o,x,z)){if(lidOn(o,x,z))return null;if(!b||depth(o)>depth(b))b=o}return b},/* the one he is down in, under its lid. For him it is a hole like any other, and for everything else it is ground to walk on */mine=(x,z)=>below&&inPit(below,x,z)?below:at(x,z),dug=(x,z)=>{const o=mine(x,z);return o?depth(o):0},raw=(x,z)=>G.ht(x,z)+dug(x,z);
   const again=()=>{holes.length=0;for(const o of list())if(o.k>=2)holes.push(o);bx=bz=9e9;bX=bZ=-9e9;for(const o of holes){bx=min(bx,o.x-.16);bX=max(bX,o.x+.16);bz=min(bz,o.z-.16);bZ=max(bZ,o.z+.16)}cuts()};
   let cutT=0;function cuts(){const e=G.OFF,L=holes.filter(o=>!o.c).sort((a,b)=>hypot(a.x-e.x,a.z-e.z)-hypot(b.x-e.x,b.z-e.z));G.cutPits?.(L.map(o=>[o.x,o.z,cos(o.a||0),sin(o.a||0),o.k===3?2:kd(o).half]))}
   const kgOf=b=>K.tuf(b).kg*max(.02,(b.grow||1)**3),longOf=b=>b.size*U*(b.grow||1),lv=()=>K.grade('trap');
   const changed=o=>{K.dirty();show(o);if(o.w)K.restore(o)};
   // the storage pit this place is in, and how low its floor is
-  const storeAt=(x,z)=>holes.find(o=>o.w&&inPit(o,x,z)),floorOf=o=>raw(o.x,o.z)-depth(o);
+  const storeAt=(x,z)=>holes.find(o=>o.w&&inPit(o,x,z)),floorOf=o=>raw(o.x,o.z)-depth(o),brim=()=>raw(below.x,below.z);
 
   /* ---- what it looks like ---- */
   // a pit is made to fit the ground it is in, so that its edge lies on the slope
@@ -109,13 +115,18 @@ export function traps(K){const {G,data,T,wor,mat,M_=M}=K,P=TRAP.pit,look=new Wea
     if(o.c)return cover(0,34);
     for(const[ax,az,bx,bz]of[[-1,-1,1,-1],[1,-1,1,1],[1,1,-1,1],[-1,1,-1,-1]])for(let i=0;i<n;i++){const t=i/n,t2=(i+1)/n,A=[(ax+(bx-ax)*t)*h,(az+(bz-az)*t)*h],B=[(ax+(bx-ax)*t2)*h,(az+(bz-az)*t2)*h],ya=Y(...A),yb=Y(...B);
       // the side, darker the further down, and a thin skirt of loose earth round the top that hides where the ground was cut
-      for(let j=0;j<3;j++){const f=j/3,g=(j+1)/3,y=(a,w)=>a+(-d-a)*w;q([A[0],y(ya,f),A[1]],[A[0],y(ya,g),A[1]],[B[0],y(yb,g),B[1]],[B[0],y(yb,f),B[1]]);col('#6d5238',[.72,.42,.24][j])}
+      for(let j=0;j<3;j++){const f=j/3,g=(j+1)/3,y=(a,w)=>a+(-d-a)*w;q([A[0],y(ya,f),A[1]],[A[0],y(ya,g),A[1]],[B[0],y(yb,g),B[1]],[B[0],y(yb,f),B[1]]);col('#6d5238',(o.w>1?[.8,.58,.42]:[.72,.42,.24])[j])}
       const r=.018*full;for(const[m1,h1,k1,m2,h2,k2]of[[1,.004,0,1.05,r,.12],[1.05,r,.12,1.12,-.02,.34]]){const a1=edge(A,m1,k1),b1=edge(B,m1,k1),a2=edge(A,m2,k2),b2=edge(B,m2,k2),z=(p,k)=>Y(...p)+k;q([a1[0],z(a1,h1),a1[1]],[b1[0],z(b1,h1),b1[1]],[b2[0],z(b2,h2),b2[1]],[a2[0],z(a2,h2),a2[1]]);col('#6b543a',.95)}}
-    q([-h,-d,-h],[-h,-d,h],[h,-d,h],[h,-d,-h]);col('#5a4430',.3);
+    q([-h,-d,-h],[-h,-d,h],[h,-d,h],[h,-d,-h]);col('#5a4430',o.w>1?.6:.3);
     // the heap it all goes on, to one side: low and round, growing as you go down, and used up again as the cover goes on
-    {const k=Math.cbrt((o.g||1)/P.goes),R=(.35+.85*k)*(o.w?1.2:1),H=(.04+.24*k)*(1-.35*(o.l||0)/P.stick-.35*(o.f||0)/P.fibre),cu=HEAP+(h-P.half)*1.35,ring=[1,.86,.66,.42,.18,0],top=[-.06,.2,.55,.85,.98,1],N=18,pt=(j,i)=>{const a=(i%N)/N*2*PI,r=R*ring[j]*(1+.1*sin(a*3+sd*9)+.07*sin(a*7+sd*30)),u=cu+r*cos(a)*.78,v=r*sin(a)*1.3;return[u,Y(u,v)+H*top[j]*(1+(j?.14*sin(a*2+j*2+sd*5):0)),v]};for(let j=0;j<5;j++)for(let i=0;i<N;i++){q(pt(j,i+1),pt(j,i),pt(j+1,i),pt(j+1,i+1));col('#6b543a',.92+.03*j)}}
+    {const k=Math.cbrt((o.g||1)/P.goes),R=(.35+.85*k)*(o.w?1.2:1),H=(.04+.24*k)*(1-.35*(o.l||0)/P.stick-.35*(o.f||0)/P.fibre),cu=(()=>{let u=HEAP+(h-P.half)*1.35;/* outside the house, if there is one over it */if(o.w)while(u<9&&[-1,0,1].some(i=>K.built(...spot(o,u-R*.8,i))||K.built(...spot(o,u+R*.5,i))))u+=.3;return u})(),ring=[1,.86,.66,.42,.18,0],top=[-.06,.2,.55,.85,.98,1],N=18,pt=(j,i)=>{const a=(i%N)/N*2*PI,r=R*ring[j]*(1+.1*sin(a*3+sd*9)+.07*sin(a*7+sd*30)),u=cu+r*cos(a)*.78,v=r*sin(a)*1.3;return[u,Y(u,v)+H*top[j]*(1+(j?.14*sin(a*2+j*2+sd*5):0)),v]};for(let j=0;j<5;j++)for(let i=0;i<N;i++){q(pt(j,i+1),pt(j,i),pt(j+1,i),pt(j+1,i+1));col('#6b543a',.92+.03*j)}}
     const g=new T.BufferGeometry;g.setAttribute('position',new T.BufferAttribute(new Float32Array(L),3));g.setAttribute('color',new T.BufferAttribute(new Float32Array(C),3));g.computeVertexNormals();
-    if(!o.s&&!o.l&&!o.b)return g;const S=[g];/* halves of logs side by side, flat side up, lying on the ground at both ends */if(o.b){const N=TRAP.store.logs*2,w=2*h/N;for(let i=0;i<N;i++){const u=-h+w*(i+.5),l=2*h+.35+.3*rn(),a=Y(u,-h),b=Y(u,h),y=max((a+b)/2,Y(u,0));S.push(K.paint(new T.CylinderGeometry(w*.47,w*.54,l,8).scale(1,1,.5).rotateX((i%2?-1:1)*PI/2-Math.atan2(b-a,2*h)).translate(u,y+.05,0),['#7a5c3e','#6a4d33','#84664a'][i%3],.14))}}if(o.l)S.push(cover(Math.ceil(9*o.l/P.stick),Math.ceil(52*(o.f||0)/P.fibre)));if(o.s)for(let i=0;i<12;i++)S.push(K.paint(new T.CylinderGeometry(.004,.026,.62,6).rotateX((rn()-.5)*.24).rotateZ((rn()-.5)*.24).translate(-.6+.4*(i%4)+(rn()-.5)*.12,-d+.27,-.55+.55*Math.floor(i/4)+(rn()-.5)*.12),i%2?'#c9a878':'#a98a5e',.15));return K.fuse(S)}
+    const lid=roofed(o);if(!o.s&&!o.l&&!o.b&&!lid)return g;const S=[g];if(lid)S.push(...inside(o,h,d,Y));/* halves of logs side by side, flat side up, lying on the ground at both ends */if(o.b){const N=TRAP.store.logs*2,w=2*h/N;for(let i=0;i<N;i++){const u=-h+w*(i+.5),l=2*h+.35+.3*rn(),a=Y(u,-h),b=Y(u,h),y=max((a+b)/2,Y(u,0));S.push(K.paint(new T.CylinderGeometry(w*.47,w*.54,l,8).scale(1,1,.5).rotateX((i%2?-1:1)*PI/2-Math.atan2(b-a,2*h)).translate(u,y+.05,0),['#7a5c3e','#6a4d33','#84664a'][i%3],.14))}}if(o.l)S.push(cover(Math.ceil(9*o.l/P.stick),Math.ceil(52*(o.f||0)/P.fibre)));if(o.s)for(let i=0;i<12;i++)S.push(K.paint(new T.CylinderGeometry(.004,.026,.62,6).rotateX((rn()-.5)*.24).rotateZ((rn()-.5)*.24).translate(-.6+.4*(i%4)+(rn()-.5)*.12,-d+.27,-.55+.55*Math.floor(i/4)+(rn()-.5)*.12),i%2?'#c9a878':'#a98a5e',.15));return K.fuse(S)}
+  // the way down into one that is shut: a ladder, and boards over the top of it if it is logs you walk on. In a cellar there are posts in the corners and beams under the roof
+  function inside(o,h,d,Y){const[u,w]=TRAP.cellar.hatch,L=[],bar=(a,b,r,c)=>{const v=new T.Vector3(b[0]-a[0],b[1]-a[1],b[2]-a[2]),l=v.length();L.push(K.paint(new T.CylinderGeometry(r,r*1.1,l,7).applyQuaternion(new T.Quaternion().setFromUnitVectors(new T.Vector3(0,1,0),v.normalize())).translate((a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2),c,.14))},foot=w+.05,head=h-.08,up=floored(o)?(K.deckAt(o.x,o.z)-raw(o.x,o.z))*U-.1:-9,top=max(Y(u,h)-.02,up);/* earth banked up to the floor of the house, where it stands clear of the ground */if(up>-9)for(const[a,b]of[[0,-1],[1,0],[0,1],[-1,0]]){const lo=min(...[-1,0,1].map(i=>Y((a||i)*h,(b||i)*h)))-.12,H=up+.06-lo;if(H>.14)L.push(K.paint(new T.BoxGeometry(a?.12:2*h+.24,H,a?2*h:.12).translate(a*(h+.06),lo+H/2,b*(h+.06)),'#5a4430',.1))}
+    for(const e of[-.2,.2])bar([u+e,-d,foot],[u+e,top,head],.03,'#7a5c3e');for(let y=.25;y<d-.08;y+=.28){const t=y/d;bar([u-.27,y-d,foot+(head-foot)*t],[u+.27,y-d,foot+(head-foot)*t],.022,'#a98a5e')}
+    if(o.w>1&&(o.g||0)>=goes(o)){for(const a of[-1,1])for(const b of[-1,1])bar([a*(h-.08),-d,b*(h-.08)],[a*(h-.08),Y(a*h,b*h)-.05,b*(h-.08)],.075,'#5f4631');for(const a of[-.55,.15])bar([a,Y(a,-h)-.1,-h+.02],[a,Y(a,h)-.1,h-.02],.07,'#6a4d33')}
+    if(o.b&&!floored(o)){const y=Y(u,w)+.17;for(let i=0;i<5;i++)L.push(K.paint(new T.BoxGeometry(.95,.035,.18).translate(u,y,w-.4+i*.2),i%2?'#a98658':'#c9a878',.14));for(const e of[-.34,.34])L.push(K.paint(new T.BoxGeometry(.09,.03,1).translate(u+e,y+.03,w),'#6a4d33',.14))}return L}
   // a length of trench. Where another one runs into it there is no wall and no bank. The earth from it lies along one side
   function trenchMesh(o){const R=TRAP.trench,d=depth(o)*U,L=[],C=[],y0=raw(o.x,o.z),c=cos(o.a||0),s=sin(o.a||0),W=(u,v)=>[o.x+(u*c+v*s)*M,o.z+(-u*s+v*c)*M],Y=(u,v)=>(raw(...W(u,v))-y0)*U,sd=(o.x*977+o.z*613)%1,rn=(()=>{let i=0;return()=>{const v=sin((++i+sd)*127.1)*43758.5;return v-Math.floor(v)}})();
     const N=holes.filter(q=>q!==o&&!q.c&&hypot(q.x-o.x,q.z-o.z)<.24),other=(u,v)=>{const[x,z]=W(u,v);let k=0;for(const q of N)if(inPit(q,x,z,P.half-.02))k=max(k,depth(q)*U);return k};
@@ -154,7 +165,7 @@ export function traps(K){const {G,data,T,wor,mat,M_=M}=K,P=TRAP.pit,look=new Wea
   function hold(b,o,left){free(b);b.trap=o;b.tug=3;o.st=2;o.kd=b.id;if(o.k===2)o.l=o.f=0;[b.x,b.z]=o.k>=2?within(o,b.x,b.z,.45):[o.x+rnd(-.35,.35)*M,o.z+rnd(-.35,.35)*M];o.left=left??rnd(...(o.k>=2?kd(o).secs:o.g?TRAP.spring.secs:TRAP.snare.secs));own(o).lost=0;changed(o)}
   const within=(o,x,z,m)=>{const[u,v]=lit(o,x,z),c=cos(o.a||0),s=sin(o.a||0),l=o.k===3?1.2:m,p=clamp(u,-(m=o.k===3?.1:m),m)*M,q=clamp(v,-l,l)*M;return[o.x+p*c+q*s,o.z-p*s+q*c]};
   const away=(b,o,txt,run=1.6,r=.6)=>{b.trap=null;b.q=[];b.lk=0;seen.set(b,G.now()+TRAP.wary);b.bolt({x:o.x,z:o.z},txt,run,r)};
-  const hole=o=>o.k===3?'trench':o.w?'storage pit':'pit',spot=(o,u,v)=>{const c=cos(o.a||0),s=sin(o.a||0);return[o.x+(u*c+v*s)*M,o.z+(-u*s+v*c)*M]};
+  const hole=o=>o.k===3?'trench':o.w>1?'cellar':o.w?'storage pit':'pit',spot=(o,u,v)=>{const c=cos(o.a||0),s=sin(o.a||0);return[o.x+(u*c+v*s)*M,o.z+(-u*s+v*c)*M]};
   // It has found a way up. It has had enough of whatever it was after
   function scramble(o,b){o.st=0;const a=random()*6.3,w=o.k===3?spot(o,random()<.5?-1.2:1.2,lit(o,b.x,b.z)[1]):[o.x+cos(a)*(kd(o).half*1.45+.25)*M,o.z+sin(a)*(kd(o).half*1.45+.25)*M];b.full=max(b.full||0,G.now()+rnd(30,60));away(b,o,'Scrambling out of a '+hole(o));[b.x,b.z]=w;changed(o)}
   // life.js hands over an animal that is held, in place of everything else it might do. False: it isn't any more
@@ -184,12 +195,12 @@ export function traps(K){const {G,data,T,wor,mat,M_=M}=K,P=TRAP.pit,look=new Wea
   const rush=b=>!!(b.mine||b.prey_||b.chaser||b.q[0]?.hunt||b.panic>G.now()||b.v>b.speed*1.4),busy=o=>o.st===2||G.beasts.some(b=>b.down?.o===o&&!b.dead);
   const look_=new WeakMap,misses=(b,o)=>{let q=look_.get(b);if(!q||q.o!==o||G.now()>q.t)look_.set(b,q={o,v:random()<TRAP.hole.blind});q.t=G.now()+10;return q.v};
   // will it not set foot here?
-  function shy(b,x,z){if(!holes.length||x<bx||x>bX||z<bz||z>bZ||b.P.man||b.trap||b.down)return false;const len=longOf(b),/* it plans its way wide of the edge, but may cut the corner a little as it goes, or it would catch on it */room=(TRAP.hole.room[0]+TRAP.hole.room[1]*len)*(hypot(x-b.x,z-b.z)<.012?TRAP.hole.slack:1);for(const o of holes){if(abs(x-o.x)>.16||abs(z-o.z)>.16||(o.g||0)<1||o.b||o.k===3&&len>TRAP.trench.over)continue;
+  function shy(b,x,z){if(!holes.length||x<bx||x>bX||z<bz||z>bZ||b.P.man||b.trap||b.down)return false;const len=longOf(b),/* it plans its way wide of the edge, but may cut the corner a little as it goes, or it would catch on it */room=(TRAP.hole.room[0]+TRAP.hole.room[1]*len)*(hypot(x-b.x,z-b.z)<.012?TRAP.hole.slack:1);for(const o of holes){if(abs(x-o.x)>.16||abs(z-o.z)>.16||(o.g||0)<1||o.b||o.w&&roofed(o)||o.k===3&&len>TRAP.trench.over)continue;
       const d=off(o,x,z);if(d>=room||d>off(o,b.x,b.z)+.01)continue;if(felt(b,o)||!o.c&&(busy(o)||!rush(b)||!misses(b,o)))return true}return false}
   // The ground under one that is down a hole, as a function of x and z: nothing if it isn't, or is too long to be
   function under(b){const o=at(b.x,b.z);if(!o||longOf(b)>kd(o).long&&b.trap!==o||!b.dead&&!b.P.man&&o.st===2&&held(o)!==b)return null;if(o.k===3)return(x,z)=>raw(x,z)-depth(o);const y=raw(o.x,o.z)-depth(o);return()=>y}
   // what steps in it: the middle of a small one, any foot of one that is too long to go down whole
-  const treads=(o,b,long)=>inPit(o,b.x,b.z)&&!onLogs(o,b.x,b.z)||longOf(b)>long&&!!b.legs?.some(l=>!l.arm&&l.p&&inPit(o,l.p.x,l.p.z)&&!onLogs(o,l.p.x,l.p.z));
+  const treads=(o,b,long)=>inPit(o,b.x,b.z)&&!lidOn(o,b.x,b.z)||longOf(b)>long&&!!b.legs?.some(l=>!l.arm&&l.p&&inPit(o,l.p.x,l.p.z)&&!lidOn(o,l.p.x,l.p.z));
   // through the cover. Too long for the hole, and it only gets a leg in
   function through(o,b){o.c=0;o.food=[];changed(o);if(longOf(b)<=P.long)return into(o,b);legIn(o,b)}
   function legIn(o,b){
@@ -207,7 +218,9 @@ export function traps(K){const {G,data,T,wor,mat,M_=M}=K,P=TRAP.pit,look=new Wea
     if(!(b.mine||b.prey_||b.chaser||b.q[0]?.hunt||b.v>b.speed*1.4)){const[u,v]=lit(o,b.x,b.z);[b.x,b.z]=spot(o,(u<0?-1:1)*(R.half+.15+len*.12),v);b.q=[];b.lk=0;b.v=0;b.txt='Stopping at the edge of a trench';return}
     if(len<=R.long)return into(o,b);crossed.set(b,now+8);if(random()<.55)legIn(o,b)}
   const PERIOD=.1;let tick=0,slow=0;
-  function step(dt){const L=list();if(!L.length)return;if((cutT-=dt)<0){cutT=1;if(holes.length)cuts()}if((tick-=dt)>0)return;const el=PERIOD-tick;tick=PERIOD;const S=slow-el<=0;slow=S?1:slow-el;const e=G.me(),now=G.now(),D=data();
+  // a floor that has come or gone over one changes how it looks, and where he is if he was in it
+  function lids(){const e=G.me();/* word from a friend's phone may have put another in its place */if(below&&!list().includes(below))below=holes.find(o=>o.w&&list().includes(o)&&hypot(o.x-below.x,o.z-below.z)<.1*M)||below;if(below&&(!e||!list().includes(below)||!inPit(below,e.x,e.z)||!roofed(below))){const o=below;below=null;if(list().includes(o))K.restore(o)}let up='';for(const o of holes)if(o.w){const q=own(o);q.ft=0;const f=floored(o);if(q.was!==undefined&&q.was!==f)changed(o);q.was=f;if((o.g||0)<P.goes)up+=o.x+','+o.z+';'}if(up!==(lids.up||'')){lids.up=up;K.boards()}}
+  function step(dt){const L=list();if(!L.length)return;if((cutT-=dt)<0){cutT=1;if(holes.length){cuts();lids()}}if((tick-=dt)>0)return;const el=PERIOD-tick;tick=PERIOD;const S=slow-el<=0;slow=S?1:slow-el;const e=G.me(),now=G.now(),D=data();
     for(const o of[...L]){if(!G.inside(o.x,o.z,2.9))continue;const q=own(o);if(S&&o.w&&(o.g||0)>=P.goes&&G.tends(o.x,o.z))K.instore(o);
       if(o.food[0]){K.age(o.food[0],el);if(o.food[0].from&&o.food[0].f<=0&&random()<el/60){o.food=[];changed(o)}}
       if(o.st===2)keep(o,q,el);else q.caught=0;
@@ -260,17 +273,19 @@ export function traps(K){const {G,data,T,wor,mat,M_=M}=K,P=TRAP.pit,look=new Wea
     L.push(opt(o.k?'Take it apart':'Take the snare down',()=>act('',1.6,'grab:'+(o.k?'lift:'+(o.g===1?'slab':'log'):'tug:cord'),()=>{if(!there(o)||o.st===2)return;gone(o);if(o.k){K.spill('stick',o.x,o.z,o.g===2?6:3);K.spill(o.g===1?'slab':'log',o.x,o.z);if(o.g===2)K.give('rope')}else{K.give('stick',o.g?2:1);const n=(o.g?2:1)-(o.st===3?1:0);if(n)K.give('cord',n)}if(o.food[0]&&!o.food[0].k)K.takeFood(o.food[0]);K.touch()}),{low:1}));return L}
   // Something to draw them. On a pit it is always for you to choose, since what comes for meat may be what you dug it to keep away
   function bait(o,L,opt){const D=data(),act=K.act;if(!o.st&&!o.food.length&&(o.k===1||o.c)){const g=D.bag[D.held]>0&&K.greens(D.held)?{k:D.held}:null,p=D.food.find(p=>p.from==='guts')||o.k===1&&D.food.find(p=>!p.c&&K.threads(p))||D.food.find(p=>!(p.c===1)),bug=p&&o.k===1&&K.threads(p);for(const q of[g,p])if(q)L.push(opt('Put the '+K.nameOf(q)+(o.k===2?' on it':' under it'),()=>act('',1.2,'grab:'+'put:'+(q.k||(K.threads(q)?'bug0':'food0')),()=>{if(!there(o)||o.st||o.food.length||o.k===2&&!o.c)return;if(q.k){if(!(D.bag[q.k]>0))return;K.use(q.k);o.food=[{k:q.k}]}else{const i=D.food.indexOf(q);if(i<0)return;D.food.splice(i,1);if(!D.food.length&&D.held==='food')D.held='';o.food=[q];K.touch()}changed(o)}),{w:q.k||'food',auto:o.k===1&&!q.k&&(q.from==='guts'||D.food.length>K.spareFood||bug&&D.belly>K.starving)}))}}
-  function pitOptions(o,L,opt){const D=data(),act=K.act,e=G.me();if(inPit(o,e.x,e.z)&&!o.c&&steep(o)&&!onLogs(o,e.x,e.z))return L;if((o.g||1)<P.goes){if(need('stick',1))L.push(opt('Keep digging',()=>dig(o),{w:'stick',auto:(own(o).dug||mineToo(o))&&(e.air??1)>.35&&wornNow()<=TRAP.dig.ready&&!G.nearL().some(b=>b.mine&&!b.dead)?1:0}))}
+  function pitOptions(o,L,opt){const D=data(),act=K.act,e=G.me();if(inPit(o,e.x,e.z)&&!o.c&&steep(o)&&!lidOn(o,e.x,e.z))return L;if((o.g||1)<goes(o)){if(need('stick',1))L.push(opt('Keep digging',()=>dig(o),{w:'stick',auto:(own(o).dug||mineToo(o))&&(e.air??1)>.35&&wornNow()<=TRAP.dig.ready&&!G.nearL().some(b=>b.mine&&!b.dead)?1:0}))}
     else if(o.k===3)trenchOptions(o,L,opt);else if(o.w)lid(o,L,opt);
     else if(!o.c){const l=o.l||0,f=o.f||0,clear=()=>there(o)&&!o.c&&!inPit(o,G.me().x,G.me().z)&&!G.beasts.some(b=>b.trap===o);
       if(!o.s&&!l&&need('stick',P.stakes)&&D.bag.knife)L.push(opt('Stand sharp sticks in the bottom',()=>act('',7,'whittle:stake:stick',()=>{if(!there(o)||o.s||o.l||!need('stick',P.stakes))return;K.use('stick',P.stakes);o.s=1;K.practise('trap',1);changed(o)}),{w:'knife'}));
       // The cover goes on with whatever you have, a stick or a bunch at a time. Once it is begun, or there are points under it, he sees to the rest of it himself
       const lay=(k,q,most,n,how)=>L.push(opt(n,()=>act(how,1+1.3*min(most-(o[q]||0),K.kit()[k]||0),'whittle:lay:'+k,()=>{const n=min(most-(o[q]||0),K.kit()[k]||0);if(!clear()||n<1)return;K.use(k,n);o[q]=(o[q]||0)+n;if(q==='f'&&o.f>=P.fibre){o.c=1;o.l=o.f=0;K.practise('trap',1)}changed(o)}),{w:k,auto:o.s||l?1:0}));
       if(l<P.stick){if(need('stick',1))lay('stick','l',P.stick,'Lay sticks across it','Laying sticks')}else if(f<P.fibre&&need('fibre',1))lay('fibre','f',P.fibre,'Lay fern over the sticks','Laying fern')}
-    bait(o,L,opt);/* not while there is anything in it */if(o.w&&(o.b||K.stored(o)))return L;
+    bait(o,L,opt);/* not while there is anything in it */if(o.w&&(roofed(o)||K.stored(o)))return L;
     L.push(opt('Fill it in',()=>act('Filling it in',3+4*(o.g||1),'dig',()=>{const e=G.me();if(!there(o)||inPit(o,e.x,e.z)||G.beasts.some(b=>b.trap===o))return;if(o.w&&K.stored(o))return;if(o.food[0]&&!o.food[0].k)K.takeFood(o.food[0]);if(o.w)K.unstore(o);gone(o);if(o.b)K.spill('log',o.x,o.z,TRAP.trench.logs);K.touch()}),{low:1}));return L}
   // A roof of split logs over a storage pit. What is in it is out of the sun and the rain and nobody else can get at it, and you can walk over it. You lift one to reach in
   function lid(o,L,opt){const act=K.act,n=TRAP.store.logs,clear=()=>there(o)&&!G.beasts.some(b=>b.trap===o)&&!inPit(o,G.me().x,G.me().z);
+    if(roofed(o)&&below!==o)L.push(opt('Climb down',()=>descend(o),{nh:1}));
+    if(o.w===1&&roofed(o)&&K.grade('keep')>=3&&need('stick',1))L.push(opt('Dig it down into a cellar',()=>{if(!there(o)||!roofed(o))return;o.w=2;own(o).dug=1;changed(o);dig(o)},{w:'stick'}));if(inPit(o,G.me().x,G.me().z))return;
     if(o.b)L.push(opt('Take the logs up',()=>act('',4,'grab:lift:log',()=>{if(!clear()||!o.b)return;o.b=0;const e=G.me();K.spill('log',e.x+(e.x-o.x)*.2,e.z+(e.z-o.z)*.2,n);changed(o)}),{w:'log',low:1}));
     else if(need('log',n))L.push(opt('Lay split logs over it',()=>act('Laying logs',8,'hit:hew:axe>lift:log',()=>{if(!clear()||o.b||!need('log',n))return;K.use('log',n);o.b=1;K.practise('keep',3);changed(o)}),{w:'log'}))}
   function trenchOptions(o,L,opt){const D=data(),act=K.act,R=TRAP.trench,clear=()=>there(o)&&!G.beasts.some(b=>b.trap===o);
@@ -288,12 +303,12 @@ export function traps(K){const {G,data,T,wor,mat,M_=M}=K,P=TRAP.pit,look=new Wea
   // how worn out his arms are, 0 to 1
   const wornNow=()=>{const D=data();return clamp((D.worn||0)-max(0,D.t-(D.wornT||0))/TRAP.dig.back)},wear=k=>{const D=data();D.worn=clamp(wornNow()+k);D.wornT=D.t};
   // One press, and he keeps at it until it is deep enough, his arms give out or you move. He gets down in it, throws the earth out on the heap, and stops for breath when he has none left
-  function dig(o){const S=TRAP.dig,e=G.me();if(!there(o)||!e||(o.g||1)>=P.goes||o.c)return;if(wornNow()>S.ready){K.got('Your arms need a rest first');return}const q=own(o),hard=hardAt(o.x,o.z),d=K.act('Digging',1e4,'dig',()=>{}),slow=d.T/1e4;q.dug=1;
+  function dig(o){const S=TRAP.dig,e=G.me();if(!there(o)||!e||(o.g||1)>=goes(o)||o.c)return;if(wornNow()>S.ready){K.got('Your arms need a rest first');return}if(roofed(o)&&below!==o)return descend(o,()=>dig(o));const q=own(o),hard=hardAt(o.x,o.z),d=K.act('Digging',1e4,'dig',()=>{}),slow=d.T/1e4;q.dug=1;
     let[u,v]=lit(o,e.x,e.z);const far=max(.01,hypot(u,v)),c=cos(o.a||0),s=sin(o.a||0);if(o.k===3){u=0;v=clamp(v,-1.1,1.1)}else{const r=o.w?.9:.35;u*=r/far;v*=r/far}const X=o.x+(u*c+v*s)*M,Z=o.z+(-u*s+v*c)*M;let p=0,n=0,stab=0,threw=0,air=e.air??1,rest=0,pit=e.pit;
-    d.beat=S.beat;d.bar=()=>(o.g||0)/P.goes;d.w=K.kit().bone?'bone':'stick';
+    d.beat=S.beat;d.bar=()=>(o.g||0)/goes(o);d.w=K.kit().bone?'bone':'stick';
     // hands() reads the stroke from how long he has been at it
     const at_=k=>{d.t=d.T-(n%500+k)*S.beat};
-    d.quit=()=>out(o,1.3);
+    /* with a roof over him he stays down there until you want him up */d.quit=()=>{if(below!==o)out(o,1.3)};
     // true when there is no more to do
     d.each=dt=>{if(!there(o)||o.c||G.beasts.some(b=>b.trap===o))return true;const kit=K.kit();if(!kit.stick)return true;
       const dx=X-e.x,dz=Z-e.z,l=hypot(dx,dz);if(l>.002){const k=min(1,1.3*M*dt/l);e.x+=dx*k;e.z+=dz*k;if(!e.vr&&!e.tq&&pit!==undefined)e.pit+=(-.62-e.pit)*min(1,dt*2);at_(0);if(l>.02)return false}
@@ -301,34 +316,40 @@ export function traps(K){const {G,data,T,wor,mat,M_=M}=K,P=TRAP.pit,look=new Wea
       air-=dt*S.tire*(K.winded?.()??1);e.air=min(e.air??1,max(0,air));
       p+=dt/(S.beat*slow);at_(p);
       if(!stab&&p>=.3){stab=1;say(o,'dig',1,1.4)}
-      if(!threw&&p>=.8){threw=1;const h=raw(o.x,o.z),w=[o.x+.5*c*M,o.z-.5*s*M];for(let i=0;i<3;i++)G.splash?.(w[0]+(i*.35)*c*M,max(h,e.y)+(.35+.15*i)*M,w[1]-(i*.35)*s*M,.32,4,2)}
+      if(!threw&&p>=.8){threw=1;const h=raw(o.x,o.z),w=[o.x+.5*c*M,o.z-.5*s*M];for(let i=0;i<3;i++)G.splash?.(w[0]+(i*.35)*c*M,(below===o?e.y:max(h,e.y))+(.35+.15*i)*M,w[1]-(i*.35)*s*M,.32,4,2)}
       if(p<1)return false;
-      p-=1;n++;stab=threw=0;const g0=o.g||0,helped=G.now()-(q.help??-99)<14?2:1;o.g=min(P.goes,g0+helped*S.beat/(kd(o).work||1)/goSecs(hard,g0,{bone:kit.bone,axe:kit.axe},lv()));
+      p-=1;n++;stab=threw=0;const g0=o.g||0,helped=G.now()-(q.help??-99)<14?2:1;o.g=min(goes(o),g0+helped*S.beat/(kd(o).work||1)/goSecs(hard,g0,{bone:kit.bone,axe:kit.axe},lv()));
       K.practise('strong',S.beat*.05);K.practise('dig',S.beat/10);/* how fast he goes at it is in act(), as for any work of the hands */if(Math.floor(o.g)>Math.floor(g0))K.practise(o.w?'keep':'trap',1);changed(o);
       // on hard ground the axe breaks it up between one scoop and the next
       d.w=hard>.45&&kit.axe&&d.w!=='axe'?'axe':kit.bone?'bone':'stick';if(d.w==='stick'&&random()<S.snap){K.use('stick');say(o,'twig',1.4,1.4)}
-      wear(S.beat*slow*(1/S.worn+1/S.back)/(1+.06*(K.skilled?.('fit')||0)));if(o.g<P.goes&&wornNow()>=.99){K.got('Your arms can’t do any more for now');return true}
-      if(air<S.low)rest=1;return o.g>=P.goes};
-    d.done=()=>out(o,2)}
+      wear(S.beat*slow*(1/S.worn+1/S.back)/(1+.06*(K.skilled?.('fit')||0)));if(o.g<goes(o)&&wornNow()>=.99){K.got('Your arms can’t do any more for now');return true}
+      if(air<S.low)rest=1;return o.g>=goes(o)};
+    d.done=()=>{if(o.w!==2)out(o,2)}}
+  // down through the hatch, to stand at the foot of the ladder
+  function descend(o,then){const d=K.act('Climbing down',1.8*(data().leg>0?2:1),'mud:clamber',()=>{const e=G.me();if(!e||!there(o)||!roofed(o))return;below=o;[e.x,e.z]=spot(o,TRAP.cellar.hatch[0]-.1,.35);e.y=e.peak=floorOf(o);e.vx=e.vy=e.vz=0;e.face=e.up=null;e.yaw=(o.a||0);moved(o);then?.()});d.firm=1}
+  const moved=o=>{K.restore(o);K.dirty()}
   // up over the edge, the way you are facing, however hard you are pushed. A pit you are digging has a step left in it
   function out(o,secs){const e=G.me();if(!e||!inPit(o,e.x,e.z)||!steep(o))return;const d=K.act('Climbing out',secs*(data().leg>0?2.5:1),'mud:clamber',()=>over(o));d.firm=1}
-  function over(o){const e=G.me();if(!e||!inPit(o,e.x,e.z))return;for(const a of[0,.6,-.6,1.2,-1.2,1.9,-1.9,2.6,-2.6,3.1]){const w=e.yaw+a,r=(o.k===3?1:kd(o).half+.75)*M,x=(o.k===3?e.x:o.x)-sin(w)*r,z=(o.k===3?e.z:o.z)-cos(w)*r;if(at(x,z)||G.solid(x,z,.012,.3)||!G.inside(x,z,2.95))continue;e.x=x;e.z=z;e.y=e.peak=G.ht(x,z);e.vy=e.vx=e.vz=0;e.face=null;K.practiseClimb();return}}
+  function over(o){const e=G.me();if(!e||!inPit(o,e.x,e.z))return;if(below===o){below=null;[e.x,e.z]=spot(o,TRAP.cellar.hatch[0]-.1,-.1);e.y=e.peak=K.stand(e.x,e.z);e.vy=e.vx=e.vz=0;e.face=null;moved(o);return}for(const a of[0,.6,-.6,1.2,-1.2,1.9,-1.9,2.6,-2.6,3.1]){const w=e.yaw+a,r=(o.k===3?1:kd(o).half+.75)*M,x=(o.k===3?e.x:o.x)-sin(w)*r,z=(o.k===3?e.z:o.z)-cos(w)*r;if(at(x,z)||G.solid(x,z,.012,.3)||!G.inside(x,z,2.95))continue;e.x=x;e.z=z;e.y=e.peak=G.ht(x,z);e.vy=e.vx=e.vz=0;e.face=null;K.practiseClimb();return}}
   // Down in a pit there is one thing to do, and nobody needs hands for it to be offered
-  function around(e){const o=at(e.x,e.z);if(!o||!steep(o))return[];return[{n:'Climb out',nh:1,go:1,first:1,f:()=>K.act('Climbing out',max(1.5,2.95*depth(o)*U)*(data().leg>0?2.5:1),'mud:clamber',()=>over(o))}]}
+  function around(e){const o=mine(e.x,e.z);if(!o||!steep(o))return[];return[{n:'Climb out',nh:1,go:1,first:1,f:()=>K.act('Climbing out',(below===o?2:max(1.5,2.95*depth(o)*U))*(data().leg>0?2.5:1),'mud:clamber',()=>over(o))}]}
   // for walking: from inside, the sides stop you a little short of the wall, except in one that is hardly begun
   // Nobody walks onto a cover they can see the marker stones of, but running you may not stop in time
-  const stops=(x,z,X,Z,run)=>{if(!run&&holes.some(o=>o.c&&inPit(o,X,Z,P.half+.15)&&!inPit(o,x,z,P.half+.15)))return true;if(!run&&!at(x,z)){const q=at(X,Z);if((q?.k===3||q?.w)&&steep(q))return true}
+  const stops=(x,z,X,Z,run)=>{if(!run&&holes.some(o=>o.c&&inPit(o,X,Z,P.half+.15)&&!inPit(o,x,z,P.half+.15)))return true;if(!run&&!mine(x,z)){const q=mine(X,Z);if((q?.k===3||q?.w)&&steep(q))return true}
     // from inside, along it is open and the sides are not
-    const o=at(x,z);if(!o||!steep(o))return false;const D=(x,z)=>{let k=9;for(const q of holes)if(!q.c&&steep(q)&&abs(q.x-x)<.14&&abs(q.z-z)<.14)k=min(k,off(q,x,z)+(q.k===3?.2:.28));return k},n=D(X,Z);return n>0&&n>D(x,z)},shallow=(x,z)=>{const o=at(x,z);return!!o&&!steep(o)};
+    const o=mine(x,z);if(!o||!steep(o))return false;const D=(x,z)=>{let k=9;for(const q of holes)if(!q.c&&steep(q)&&abs(q.x-x)<.14&&abs(q.z-z)<.14)k=min(k,off(q,x,z)+(q.k===3?.2:.28));return k},n=D(X,Z);return n>0&&n>D(x,z)},shallow=(x,z)=>{const o=mine(x,z);return!!o&&!steep(o)};
   function fitsTrench(o){const D=data(),R=TRAP.trench;for(let v=-1.5;v<=1.5;v+=.5)for(const u of[-.45,.45]){const[X,Z]=spot(o,u,v);if(!G.inside(X,Z,2.85)||G.DEN.near.length&&G.DEN.at(X,Z)||G.hw(X,Z)+dug(X,Z)<R.goes*R.deep*M+.003||hypot(raw(X+.02,Z)-raw(X-.02,Z),raw(X,Z+.02)-raw(X,Z-.02))>.018||G.solid(X,Z,.012,.3))return false}
     if([-.9,0,.9].some(v=>holes.some(q=>inPit(q,...spot(o,0,v),q.k===3?P.half-.1:P.half+.3))))return false;return![...D.walls,...D.fires,...D.baskets,...D.beds,...D.racks,...D.piles,...list().filter(q=>q.k<2)].some(q=>off(o,q.x,q.z)<.65)}
   // where one may go. The ground under a pit has to be dry all the way down
   function fits(k,x,z,a=0){if(k==='trench')return fitsTrench({k:3,x,z,a});const D=data();if(!G.inside(x,z,2.85)||G.DEN.near.length&&G.DEN.at(x,z))return false;const big=k==='pitstore';if(k!=='pit'&&!big)return G.slope(x,z)<.6&&G.hw(x,z)>.002&&!at(x,z)&&!list().some(o=>hypot(o.x-x,o.z-z)<(o.k===2?1.7:.7)*M);
-    const S=big?TRAP.store:P,deep=S.goes*S.deep*M,c=cos(a),s=sin(a),q_={k:2,w:big?1:0,x,z,a};for(let i=0;i<9;i++){const r=(S.half+.3)*M,u=(i%3-1)*r,v=(Math.floor(i/3)-1)*r,X=x+(big?u*c+v*s:u),Z=z+(big?v*c-u*s:v);if(G.hw(X,Z)<deep+.004||G.slope(X,Z)>.4||G.solid(X,Z,.03,.3))return false}
-    return![...D.walls,...D.fires,...D.baskets,...D.beds,...D.racks,...D.piles,...list()].some(o=>big?/* the store it is to be, which lies in the middle, goes into it */!(o.g&&D.baskets.includes(o)&&hypot(o.x-x,o.z-z)<.1*M)&&(list().includes(o)?hypot(o.x-x,o.z-z)<(o.k>=2?4.6:2.6)*M:off(q_,o.x,o.z)<.6):hypot(o.x-x,o.z-z)<(o.w?3.4:2.6)*M)}
-  function place(r,o){const k=/^deadfall/.test(r.k)?1:r.k==='pit'||r.k==='pitstore'?2:r.k==='trench'?3:0;Object.assign(o,{k,st:0,food:[],by:G.myName(),t:data().t});delete o.y;if(k===1)o.g=+r.k[8];if(!k&&r.k==='snare1')o.g=1;if(k===3){const e=G.me();if(e&&(e.x-o.x)*cos(o.a)-(e.z-o.z)*sin(o.a)<0)o.a+=PI;o.b=0}if(k>=2){o.g=TRAP.dig.first;o.c=o.s=o.l=o.f=0}if(r.k==='pitstore'){o.w=1;o.b=0}list().push(o);show(o);K.practise(o.w?'keep':'trap',1);G.blocked()}
+    const S=big?TRAP.store:P,under_=big&&[-1,0,1].every(i=>[-1,0,1].every(j=>K.deck(...spot({x,z,a},i*1.45,j*1.45)))),deep=S.goes*S.deep*M,c=cos(a),s=sin(a),q_={k:2,w:big?1:0,x,z,a};for(let i=0;i<9;i++){const r=(S.half+.3)*M,u=(i%3-1)*r,v=(Math.floor(i/3)-1)*r,X=x+(big?u*c+v*s:u),Z=z+(big?v*c-u*s:v);if(G.hw(X,Z)<deep+.004||G.slope(X,Z)>.4||(under_?G.solid(X,Z,.003,.3)?.t===1:G.solid(X,Z,.03,.3)))return false}
+    /* one stash may lie where it is to be, and goes into it */const S_=big?D.baskets.filter(q=>q.g&&q.g<3&&off(q_,q.x,q.z)<-.4):[];if(S_.length>1)return false;
+    return![...D.walls.filter(w=>!(under_&&K.offGround(w))),...D.fires,...D.baskets,...D.beds,...D.racks,...D.piles,...list()].some(o=>big?/* the store it is to be, which lies in the middle, goes into it */!S_.includes(o)&&(list().includes(o)?hypot(o.x-x,o.z-z)<(o.k>=2?4.6:2.6)*M:off(q_,o.x,o.z)<.6):hypot(o.x-x,o.z-z)<(o.w?3.4:2.6)*M)}
+  // where one fits under the floor of a house by this spot: in the middle of four squares of it
+  function beneath(x,z){let b=null,bd=2.6*M;for(const w of data().walls)if(K.isDeck(w)&&hypot(w.x-x,w.z-z)<4*M)for(const i of[-1,1])for(const j of[-1,1]){const[X,Z]=spot({x:w.x,z:w.z,a:w.a},i*1.1,j*1.1),d=hypot(X-x,Z-z);if(d<bd&&fits('pitstore',X,Z,w.a)){bd=d;b={x:X,z:Z,a:w.a}}}return b}
+  function place(r,o){const k=/^deadfall/.test(r.k)?1:r.k==='pit'||r.k==='pitstore'?2:r.k==='trench'?3:0;Object.assign(o,{k,st:0,food:[],by:G.myName(),t:data().t});delete o.y;if(k===1)o.g=+r.k[8];if(!k&&r.k==='snare1')o.g=1;if(k===3){const e=G.me();if(e&&(e.x-o.x)*cos(o.a)-(e.z-o.z)*sin(o.a)<0)o.a+=PI;o.b=0}if(k>=2){o.g=TRAP.dig.first;o.c=o.s=o.l=o.f=0}if(r.k==='pitstore'){o.w=1;o.b=0;for(const q of data().baskets)if(q.g&&q.g<3&&off(o,q.x,q.z)<-.4)K.recentre(q,o)}list().push(o);show(o);K.practise(o.w?'keep':'trap',1);G.blocked()}
   // word from a friend's phone about one, put right. False if it makes no sense
-  function sane(d,m){const whole=(v,a,b)=>clamp(Math.floor(+v||0),a,b);d.k=whole(d.k,0,3);d.st=whole(d.st,0,3);d.a||=0;d.g=d.k>=2?clamp(+d.g||0,TRAP.dig.first,P.goes):whole(d.g,0,d.k?2:1);d.left=clamp(+d.left||0,0,P.secs[1]);if(d.k===3){d.b=d.b&&d.g>=P.goes?1:0;d.food=[];delete d.w}else if(d.k===2&&d.w){d.w=1;d.b=d.b&&d.g>=P.goes?1:0;d.s=0}else{delete d.b;delete d.w}if(d.k>=2){d.c=d.k===2&&!d.w&&d.c&&d.g>=P.goes?1:0;d.s=d.s?1:0;if(!d.c)d.food=[];d.l=d.g>=P.goes&&!d.c&&!d.w?whole(d.l,0,P.stick):0;d.f=d.l>=P.stick?whole(d.f,0,P.fibre-1):0;/* a hole never gets shallower. Word of it from someone else while you dig means there are two of you at it */const o=list().find(o=>o.id===d.id);if(o?.k>=2){if(d.g>(own(o).net||0)&&d.g<P.goes)own(o).help=G.now();own(o).net=d.g;d.g=max(d.g,o.g||0)}}else{delete d.c;delete d.s;delete d.l;delete d.f}if(typeof m.by==='string'&&m.by.length<=20)d.by=m.by;if(typeof m.kd==='string'&&Object.hasOwn(G.HUMANS,m.kd))d.kd=m.kd;if(d.st===2&&!d.kd)d.st=0;return d.food.length<2}
-  return{along,storeAt,floorOf,lidded:(x,z)=>!!storeAt(x,z)?.b,edge:(o,x,z,m)=>{const a=Math.atan2(x-o.x,z-o.z),c=cos(a-(o.a||0)),s=sin(a-(o.a||0)),r=(kd(o).half/max(abs(c),abs(s))+m)*M;return[o.x+sin(a)*r,o.z+cos(a)*r]},near:(o,x,z)=>o.k===3?spot(o,0,clamp(lit(o,x,z)[1],-1.8,1.8)):[o.x,o.z],dig,hardAt,on:(x,z)=>holes.some(o=>inPit(o,x,z,P.half+.12)),step,options,around,place,fits,show,hide,gone,again,dug,at,stops,shallow,shy,under,hold:held_,lift,held,sane,sig:o=>[o.k,o.st,o.k>=2?Math.floor((o.g||0)*32):o.g||0,o.b||0,o.w||0,o.l||0,o.f||0,o.c||0,o.s||0,o.kd||'',o.food.map(p=>(p.from||p.k)+p.c).join()].join('.'),holes,
+  function sane(d,m){const whole=(v,a,b)=>clamp(Math.floor(+v||0),a,b);d.k=whole(d.k,0,3);d.st=whole(d.st,0,3);d.a||=0;if(d.k===2&&d.w)d.w=+d.w===2||list().find(o=>o.id===d.id)?.w===2?2:1;d.g=d.k>=2?clamp(+d.g||0,TRAP.dig.first,d.k===2?goes(d):P.goes):whole(d.g,0,d.k?2:1);d.left=clamp(+d.left||0,0,P.secs[1]);if(d.k===3){d.b=d.b&&d.g>=P.goes?1:0;d.food=[];delete d.w}else if(d.k===2&&d.w){d.b=d.b&&d.g>=P.goes?1:0;d.s=0}else{delete d.b;delete d.w}if(d.k>=2){d.c=d.k===2&&!d.w&&d.c&&d.g>=P.goes?1:0;d.s=d.s?1:0;if(!d.c)d.food=[];d.l=d.g>=P.goes&&!d.c&&!d.w?whole(d.l,0,P.stick):0;d.f=d.l>=P.stick?whole(d.f,0,P.fibre-1):0;/* a hole never gets shallower. Word of it from someone else while you dig means there are two of you at it */const o=list().find(o=>o.id===d.id);if(o?.k>=2){if(d.g>(own(o).net||0)&&d.g<goes(d))own(o).help=G.now();own(o).net=d.g;d.g=max(d.g,o.g||0)}}else{delete d.c;delete d.s;delete d.l;delete d.f}if(typeof m.by==='string'&&m.by.length<=20)d.by=m.by;if(typeof m.kd==='string'&&Object.hasOwn(G.HUMANS,m.kd))d.kd=m.kd;if(d.st===2&&!d.kd)d.st=0;return d.food.length<2}
+  return{along,storeAt,floorOf,lidded:(x,z)=>{const o=storeAt(x,z);return!!o&&roofed(o)},beneath,roofed,deep:(x,z)=>{const o=storeAt(x,z);return o?depth(o)*U:0},upFloor,descend,cellar:(x,z)=>storeAt(x,z)?.w===2,hatchOf:o=>spot(o,...TRAP.cellar.hatch),/* he is down in one with its lid on. brim: how high the ground over him is */below:(x,z)=>!!below&&(x===undefined||inPit(below,x,z)),brim,hid:(x,z)=>{const o=below&&inPit(below,x,z)?below:null;return o?depth(o):0},edge:(o,x,z,m)=>{const a=Math.atan2(x-o.x,z-o.z),c=cos(a-(o.a||0)),s=sin(a-(o.a||0)),r=(kd(o).half/max(abs(c),abs(s))+m)*M;return[o.x+sin(a)*r,o.z+cos(a)*r]},near:(o,x,z)=>o.k===3?spot(o,0,clamp(lit(o,x,z)[1],-1.8,1.8)):[o.x,o.z],dig,hardAt,on:(x,z)=>holes.some(o=>inPit(o,x,z,P.half+.12)),step,options,around,place,fits,show,hide,gone,again,dug,at:mine,stops,shallow,shy,under,hold:held_,lift,held,sane,sig:o=>[o.k,o.st,o.k>=2?Math.floor((o.g||0)*32):o.g||0,o.b||0,o.w||0,o.l||0,o.f||0,o.c||0,o.s||0,o.kd||'',o.food.map(p=>(p.from||p.k)+p.c).join()].join('.'),holes,
     // for tests
     _:{hold,catches,drop,swings,through,into,while_}}}

@@ -1605,7 +1605,7 @@ function shimmy(m,dt,mx,my){const p=m.up,t=p.t,l=lv_('climb'),limb=(LIMBS[t.k]??
   const need=trunkNeed(bare,p.loop,p.h*U,l);if(!hold_(m,dt,need,go||abs(mx)>.1?go<0?.7:1:!bare?hang.limb(need):p.loop?hang.loop:hang.bare)){p.slide=1;return}
   if(p.h>=t.h*.8&&go>0)return;p.d+=abs(go)*r*dt;if(p.d*U<HANDHOLD)return;p.d=0;if(hearOn())foley('step',1.75,.4,()=>toW([m.x,m.y,m.z]));const k=reachUp(m,need*(go<0?.7:1),HANDHOLD);/* close to the ground a slip only sets you back */if(!k&&p.h*U>2){m.up=null;m.peak=m.y}else if(k!==1)p.h=max(.001,p.h-.5/U)}
 // out of its reach, up a tree. A bigger animal reaches higher
-const onHigh=()=>CAMP&&!ME.face&&ME.y>ht(ME.x,ME.z)+1/U&&CAMP.B.top(ME.x,ME.z,ME.y)>ME.y-.02,aloft=b=>(ME.up||onHigh())&&ME.y-b.y>b.size*(b.P.biped?.5:.28)+.03;
+const onHigh=()=>CAMP&&!ME.face&&ME.y>ht(ME.x,ME.z)+1/U&&CAMP.B.top(ME.x,ME.z,ME.y)>ME.y-.02,aloft=b=>!!CAMP?.TRAPS.below()||(ME.up||onHigh())&&ME.y-b.y>b.size*(b.P.biped?.5:.28)+.03;
 let aimed=null,aimT=0;function walk(dt){ATOP=ME.top?1:0;try{afoot(dt)}finally{ATOP=0;thumb()}}
 function afoot(dt){const m=ME;let hx=0,hz=0;if(m.seek){skyNow(cam.getWorldDirection(vb));return}
   if(m.vr){if(!m.seen)return;const y=yawOf(PQ);if(!m.p0){m.p0=PP.clone();m.pl=PP.clone();m.wy=y-m.yaw}m.yaw=y-m.wy;
