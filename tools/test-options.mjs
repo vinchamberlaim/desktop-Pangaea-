@@ -46,6 +46,8 @@ assert.deepEqual(run([[0,1],[1,.2],[0,1],[1,.2],[0,1]].map(q=>[!!q[0],q[1]])),[f
 {const s=read('camp.js');assert(/pantry=\(e,ok,far=CHORES\.reach\)/.test(s)&&!/by\(stashes\(\)\)/.test(s)&&/pantry\(e,k=>k\.food\.some\(can\)\)/.test(s));assert(R.CHORES.plenty>R.CHORES.scoop.stick)}
 // one in the stash is his as well, or he makes another each time he has put one away (Vin: "infinite paddle obsession")
 {const s=read('camp.js');assert(/kit\(\)\[r\.k\]>=plenty\(r\.k\)/.test(s)&&R.plenty('paddle')===2&&R.plenty('axe')===1&&R.plenty('stick')===Infinity);assert(R.STASH.toHand.includes('paddle')&&R.SPARE.paddle===2)}
+// a length cut off a felled trunk is kept among the boats, and a sled too, but neither is anything to paddle (Vin had no boat)
+{const s=read('camp.js'),B=await import('../boats.js');assert(/D\.boats\.some\(o=>o\.g>=1&&AFLOAT\.includes\(HULLS\[o\.k\]\)/.test(s));assert.deepEqual(B.AFLOAT,['raft','float','coracle','dugout'])}
 // old camps: two paddles stay, and the rest go back to sticks, bark and fibre
 {const was={stick:1,bark:1,fibre:2},D={bag:{paddle:1},baskets:[{g:1,bag:{paddle:6,stick:3}},{food:[]}],boats:[{}],ground:[{food:[{k:'paddle'}]},{food:[{k:'stick'}],n:4}]};assert.equal(R.unmake(D,'paddle',2,was),6);assert.deepEqual(D.baskets[0].bag,{paddle:1,stick:9,bark:6,fibre:12});assert.equal(D.bag.paddle,1);assert.equal(D.ground.length,1);assert.equal(R.unmake(D,'paddle',2,was),0);
 const E={bag:{paddle:3},baskets:[],boats:[],ground:[]};assert.equal(R.unmake(E,'paddle',2,was),1);assert.deepEqual(E.bag,{paddle:2,stick:1,bark:1,fibre:2})}
