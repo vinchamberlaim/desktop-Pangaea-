@@ -2,12 +2,12 @@
 // camp.js calls fishing() once with what it needs to know about the world. The numbers are at the top. Nothing in here tells the player which way is best.
 // What rests on something real: straight bone gorges and basket traps are old, and so are stone walls that the falling tide leaves fish behind (one off Alaska is about 11,100 years old).
 // Fish coming to a light at night, and hiding under banks and stones, is how living ones behave. The times, chances and distances are all guesses.
-import {BIG} from './cast.js?v=1894300000';
-import {BARB} from './barbs.js?v=1894300000';
-import {BAITS,biting,manner} from './bite.js?v=1894300000';
-import {fighting} from './fight.js?v=1894300000';
-import {WAYS,ways,wayShapes} from './ways.js?v=1894300000';
-import {ARMS,arms,nextSpear,throwing,hurled} from './rules.js?v=1894300000';
+import {BIG} from './cast.js?v=1895300000';
+import {BARB} from './barbs.js?v=1895300000';
+import {BAITS,biting,manner} from './bite.js?v=1895300000';
+import {fighting} from './fight.js?v=1895300000';
+import {WAYS,ways,wayShapes} from './ways.js?v=1895300000';
+import {ARMS,arms,nextSpear,throwing,hurled} from './rules.js?v=1895300000';
 const {sin,cos,PI,hypot,min,max,abs,random,floor,exp,atan2,ceil}=Math,U=22,M=1/U,clamp=(v,a=0,b=1)=>min(b,max(a,v)),lerp=(a,b,t)=>a+(b-a)*t,rnd=(a,b)=>a+random()*(b-a),wrap=a=>atan2(sin(a),cos(a));
 export const FISHING={
   // your hands. reach in metres, longest: the longest fish you could hold on to. calm, scared: how often you get one that hasn't noticed you, and one that has
@@ -81,7 +81,7 @@ export function fishing(G){
   // from: its kind. Returns how many pieces you had room for
   function pocket(id,n=cutsOf(id),f=1,w=ROW[id]?.[2]){const d=D(),r=ROW[id];let k=0;for(;k<n;k++)if(!G.takeFood({from:id,diet:r?G.diet(id):'any',f,c:0,...(k||!(w>0)?{}:{w})}))break;if(k){G.got('+ '+id+(k>1?', '+k+' pieces':''));if(!d.held)d.held='food'}return k}
   // one that is dead at the end of your spear, or lying there. A really big one has to be cut up where it is
-  function land(b){if(!b.P.fishy||!b.dead||b.meat<=0||len(b)>=1)return false;G.take(b,1);const n=max(1,Math.round(cuts(len(b))*b.meat));if(!pocket(b.id,n,clamp(1-(b.dt||0)/480),len(b)))return false;b.meat=0;G.away(b);G.practise(2);return true}
+  function land(b){if(!b.P.fishy||!b.dead||b.meat<=0||len(b)>=1)return false;G.take(b,1);const n=max(1,Math.round(cuts(len(b))*b.meat));if(!pocket(b.id,n,clamp(1-(b.dt||0)/480),len(b)))return false;b.meat=0;G.told(b);G.away(b);G.practise(2);return true}
   // one taken alive
   function grab(b){G.take(b,1);if(!pocket(b.id,cuts(len(b)),1,len(b)))return false;const d=D();d.killed[b.id]=(d.killed[b.id]||0)+1;G.spotted(b.row);G.carried(b);G.practise(3);return true}
   // one of the fish that live round here and could be out of sight in such a hole
