@@ -3,8 +3,8 @@
 // camp.js calls plans() once. A plan is {x,z,y,a,n,m,d,h,k,f,c}: its middle, how high the feet of its walls are, which way it faces, how many squares long and deep, which stretch of wall has the door (counted round from the front), h: which square has the fire and the smoke hole over it, and 3 in k if the walls are to be of stone. f: 1 once it is up but still has walls of sticks in it, 2 when there is nothing left to better. c: the old wood that lay there has been cleared off.
 // Nothing is remembered about what has been done: he looks at what stands there. So friends can help, you can put pieces up yourself, and what falls down is put back.
 // A long trunk is worth what it weighs, as logs are. One that reaches from end to end of a wall does the whole of it at once, a few rows at a time
-import {THINGS} from './rules.js?v=1919300000';
-import {PIECES,P,S,H,COURSES,LAY,HANG,LINTEL,VENT,strength} from './build.js?v=1919300000';
+import {THINGS} from './rules.js?v=1920300000';
+import {PIECES,P,S,H,COURSES,LAY,HANG,LINTEL,VENT,strength} from './build.js?v=1920300000';
 const {sin,cos,PI,hypot,min,max,abs,round,floor}=Math,U=22,M=1/U,clamp=(v,a=0,b=1)=>min(b,max(a,v)),wrap=a=>Math.atan2(sin(a),cos(a));
 export const SORTS=[{wall:'wall',door:'door',floor:'base',n:'Stick walls'},{wall:'logwall',door:'logdoor',floor:'halves',n:'Log walls'},{wall:'cabin',door:'cabindoor',floor:'halves',n:'Notched logs'},{wall:'stone',door:'stonedoor',n:'Stone walls'}];
 // long: the most squares it can be one way, and deep: the other way, which is as far as a roof reaches. near: how close he has to be to work on a piece, by: how close the wood has to lie, in metres. pegs: sticks it takes to mark out. sizes: what it can be, from one corner to the other. least, far: how far apart the corners can be. clear: trees this near to it come down too
@@ -85,17 +85,19 @@ export function plans(G){const {T,B}=G,ht=G.floor,D=()=>G.data(),L_=()=>D().plan
   // friends at the same hut take different bits of it. Whoever is at something says which, for as long as it takes
   const seen=new WeakMap,busy=o=>o.wk&&o.wk!==G.myN()&&D().t-(seen.get(o)??-99)<14;
   const free=o=>{if(o.wk===G.myN())o.wk=0};
+  // one piece after another, but water comes first (waterFirst in camp.js). He comes back to it by himself
+  const next=o=>G.dry()?G.again():build(o);
   function build(o,e=G.me()){if(!e||!L_().includes(o))return;on_=o;const q=step(o,e);if(!q||q.go)return;if(q.fell)return G.chop(q.fell);if(q.limb)return G.limb(q.limb);if(q.cut)return G.cutUp(q.cut,q.most);if(q.old)return clearOld(o,q.old);if(q.old_)return swap(o,q);const lv=know(),k=q.s?.p??q.w?.p??P[q.row[0].k],K=PIECES[k],kg=q.trunk?q.trunk.kg/q.trunk.l*(q.long||S+PLAN.cut):0,t=(q.trunk?6+kg/30:K.t+2*(q.course||0))*(1-.12*min(3,lv));
     o.wk=G.myN();o.wi=q.at;G.touch();G.act(q.trunk?q.s?'Splitting a trunk':'Raising a trunk':q.s&&K.sort==='base'&&K.deck?'Splitting logs':'Building',t,q.trunk?'hit:hew:axe>lift:log>lay:log':K.deck?'hit:hew:axe>lay:split':'hit:'+G.raising(K),()=>{if(!L_().includes(o))return;free(o);const now=G.me(),r=now&&step(o,now,q.at);/* a friend may have been quicker, or the wood gone */if(!r||!!r.trunk!==!!q.trunk||r.w!==q.w||r.course!==q.course){G.touch();return build(o)}
       const over=r.row&&r.trunk?floor((r.trunk.kg/r.trunk.l*min(r.trunk.l,r.long)-r.row.reduce((n,i)=>n+PIECES[P[i.k]].need.log,0)*r.times*LOG)/LOG):0;if(r.trunk&&!G.useTrunk(r.trunk,min(r.trunk.l,r.long||S+PLAN.cut)))return;if(over>0)/* a fat trunk is more than the wall wants, and what is hewn off it is still logs */toss(o,'log',over);for(const i in r.need||{})G.use(i,r.need[i]);
       if(r.row)for(const{q:i,w,k:n}of r.row)w?higher(w,r.times):place(o,spec(o,n,i),r.times);else if(r.w)higher(r.w,1,r.li);else{place(o,r.s);if(r.s.p===P.vent)G.vented();if(r.trunk){/* what is over from a length goes on to the next square */const left=floor((r.trunk.kg/r.trunk.l*min(r.trunk.l,S+PLAN.cut)-r.kg)/LOG);if(left>0)toss(o,'log',left)}}
-      G.practise('build',r.row?1.5*r.row.length:1);D().done.build=1;G.rebuilt();G.touch();if(!o.f&&done(o)){settle(o);G.finished()}G.save();build(o)});G.doing().quit=()=>{free(o);G.touch()}}
+      G.practise('build',r.row?1.5*r.row.length:1);D().done.build=1;G.rebuilt();G.touch();if(!o.f&&done(o)){settle(o);G.finished()}G.save();next(o)});G.doing().quit=()=>{free(o);G.touch()}}
   // old wood has next to no weight left in it, but what there is burns
   function clearOld(o,L){o.wk=G.myN();o.wi=400;G.touch();G.act('Clearing the old wood',3+2*L.length,'grab:tug:log',()=>{free(o);if(!L_().includes(o)||o.c)return;o.c=1;const e=G.me(),n=L.reduce((s,l)=>s+(G.once(l)?max(1,min(3,round(l[3]*U/2))):0),0);if(n&&e)toss(o,'split',n);G.restock();G.touch();G.save();G.again()});G.doing().quit=()=>{free(o);G.touch()}}
   function swap(o,q){const N=PIECES[P[q.k]];o.wk=G.myN();o.wi=q.at;G.touch();G.act('Changing sticks for logs',N.t*1.5+3,['grab:tug:stick',G.raising(N)].join('>'),()=>{if(!L_().includes(o))return;free(o);const e=G.me(),r=e&&step(o,e,q.at);if(!r||r.old_!==q.old_||r.k!==q.k||!!r.trunk!==!!q.trunk){G.touch();return}
       if(r.trunk){const left=floor((r.trunk.kg/r.trunk.l*min(r.trunk.l,S+PLAN.cut)-r.kg)/LOG);if(!G.useTrunk(r.trunk,min(r.trunk.l,S+PLAN.cut)))return;if(left>0)toss(o,'log',left)}else for(const i in r.need)G.use(i,r.need[i]);
       const W=D().walls,w=r.old_;W.splice(W.indexOf(w),1);place(o,spec(o,r.k,r.q),r.times);/* the ties are done for, and a stick or so snaps. The rest goes on the wood pile, and is as good for the fire as any */{const K=PIECES[w.p],k=K.laid?K.wood?'log':'stone':'stick';toss(o,k,K.laid?K.need[k]*(w.g||1):max(1,round((K.need.stick-1)*min(1,w.hp/strength(w)))))}
-      G.practise('build',2);G.rebuilt();/* with the roof still to do it isn't up yet */if(o.f||done(o)){const first=!o.f;settle(o);if(first)G.finished()}G.touch();G.save();if(L_().includes(o))build(o)});G.doing().quit=()=>{free(o);G.touch()}}
+      G.practise('build',2);G.rebuilt();/* with the roof still to do it isn't up yet */if(o.f||done(o)){const first=!o.f;settle(o);if(first)G.finished()}G.touch();G.save();if(L_().includes(o))next(o)});G.doing().quit=()=>{free(o);G.touch()}}
   // a fire put down close to where one belongs goes right there
   const nook=(x,z)=>{let b=[x,z],bd=1.2*M;for(const q of[...G.holes(),...L_().filter(o=>!o.f).map(o=>hearth(o,o.h||0))]){const d=hypot(q[0]-x,q[1]-z);if(d<bd){bd=d;b=q}}return b};
   // logs and sticks near an unfinished plan are for the hut, and not for the fire
