@@ -12,14 +12,16 @@
 // Plants, bugs and small water life are only numbers, one of each for every patch, where 1 is the usual amount. The animals nobody is near:
 // each is looked at about once a second, and a hunter's search for prey happens only when it's hungry.
 // Hunger: 0 is full, 1 is hungry and looking, 2 is dead. All times are in days of this world, and a day is about five minutes.
-import {sleeps,asleep,SLEEP,thirst,chill,DRINK} from './winter.js?v=1889300000';
-import {RESPITE} from './rules.js?v=1889300000';
-import {tenant} from './caves.js?v=1889300000';
-import {TRAITS,COUNTRY,fits} from './traits.js?v=1889300000';
+import {sleeps,asleep,SLEEP,thirst,chill,DRINK} from './winter.js?v=1890300000';
+import {RESPITE} from './rules.js?v=1890300000';
+import {tenant} from './caves.js?v=1890300000';
+import {TRAITS,COUNTRY,fits} from './traits.js?v=1890300000';
 const {hypot,min,max,abs,random,floor,sin,cos,round,ceil,sqrt,exp,PI}=Math,rnd=(a,b)=>a+random()*(b-a),clamp=(v,a=0,b=1)=>min(b,max(a,v)),M=1/22;
 export const RULES={
   scale:1,          // every territory times this. They are far smaller than in life, so that a place with its own animals is never far off
   comeback:6,      // days, on average, before a stranger of a missing kind wanders in
+  shoal:3,          // how many fish under 1.2 m there are in rivers and lakes for each one in the numbers in cast.js, as every one that is caught is one of them
+  spawn:1.5,        // days, on average, before a missing fish has grown up out of the small fry there. More fry, sooner
   top:620,          // most animals the map holds at once
   gorge:-.3,        // how far past full a big meal can take one
   meal:.08,         // the share of its own weight that takes an animal from hungry to full
@@ -75,6 +77,8 @@ export function foodweb(G){
       const n=G.vary(p.x,p.z,q*7.31),e=min(r[4]*1.2,r[4]*W/USUAL[s.realm]*(here(r[3])==='W'||r[3]===reg?1:.45)*(.15+1.9*n));if(e<.03)continue;L.push([id,r,s,on,w,W,e]);all+=e}
     const room=max(0,RULES.crowd-p.homes.length)/max(1,all),k=min(1,room);
     for(const[id,r,s,on,w,W,e]of L){const g=s.groups?max(2,round(r[4]*.7)):1,n=g*floor(e*k/g+R());if(!n)continue;const IN=thin(id,s,n,g);if(IN.some(v=>v))p.hope[id]=(p.hope[id]||0)+IN.filter(v=>v).length;let o=null;for(let m=0;m<n;m++){if(!m||!s.groups){const t=R()*W;o=on[max(0,w.findIndex(v=>v>=t))]}const hx=o.x+(R()-.5)*.25,hz=o.z+(R()-.5)*.25;if(IN[m])p.homes.push([id,hx,hz,.3])}}
+    // more of the smaller fish in fresh water. Last, and with dice of their own, so that everybody else lives where they always did
+    {let n=0;for(const[id,x,z,far]of[...p.homes]){if(row[id][1]!=='fish'||TRAITS[id].realm!=='lake'||row[id][2]>=1.2)continue;for(let m=1;m<RULES.shoal;m++){const k=++n;if((p.hope[id]||0)>=TRAITS[id].most)break;p.hope[id]=(p.hope[id]||0)+1;p.homes.push([id,x+(hash(p.i,p.j,2e5+k)-.5)*.4,z+(hash(p.i,p.j,3e5+k)-.5)*.4,far])}}}
     // and whoever has the caves here, a few of them, if anybody has: see caves.js
     for(const c of G.caves||[]){const at=c.sort_==='small'?c.deep:c.mid;if(ix(at.x)!==p.i||ix(at.z)!==p.j)continue;const w=tenant(c,TRAITS,fits,G.country(c.x,c.z));if(!w||!row[w[0]])continue;p.hope[w[0]]=(p.hope[w[0]]||0)+w[1];for(let m=0;m<w[1];m++)p.homes.push([w[0],at.x,at.z,.05])}
     return p}
@@ -177,8 +181,10 @@ export function foodweb(G){
   function settle(b,first){const s=sheet(b),R=s.range*M*RULES.scale;if(b.season&&!first&&b.season.at==='wet')return 0;let g=null,bs=-9;for(let i=0;i<60;i++){const a=rnd(0,2*PI),d=sqrt(random())*(first?1.3:R*2.2+.25),x=b.home[0]+cos(a)*d,z=b.home[1]+sin(a)*d;if(!b.always(x,z))continue;const q=min(1.05,room(b,x,z))*(.25+.75*fits(b.id,G.country(x,z)))-.1*random();if(q>bs){bs=q;g=[x,z]}}
     if(!g)return 0;if(bs<.8&&s.apart>=.3&&!first)return -1;b.home=[...g,R];if(b.season)b.season.home=[...b.home];return 1}
   function arrive(id){const s=TRAITS[id],r=row[id],probe=kin[id][0],[mx,mz]=G.middle();if(!probe||total()>=RULES.top)return;let p=null;
+    // fish grow up in the water their kind lives in, out of sight
+    if(r[1]==='fish'){const E=RULES.edge,L=HERE.flatMap(q=>(q.homes||[]).filter(h=>h[0]===id&&abs(h[1]-mx)<E&&abs(h[2]-mz)<E)),h=L[random()*L.length|0];if(h)p=hidden(probe,h[1],h[2],.35)}
     // from the edge of the land round you, on the side with the country that suits it best
-    if(s.realm!=='tree'&&s.realm!=='air')for(let i=0,bd=-9;i<80;i++){const E=RULES.edge,e=rnd(-E,E),q=[[mx+e,mz-E],[mx+e,mz+E],[mx-E,mz+e],[mx+E,mz+e]][i%4];if(!probe.always(...q)||G.seen(...q))continue;const d=fits(id,G.country(...q))+rnd(0,.3);if(d>bd){bd=d;p=q}}
+    if(!p&&s.realm!=='tree'&&s.realm!=='air')for(let i=0,bd=-9;i<80;i++){const E=RULES.edge,e=rnd(-E,E),q=[[mx+e,mz-E],[mx+e,mz+E],[mx-E,mz+e],[mx+E,mz+e]][i%4];if(!probe.always(...q)||G.seen(...q))continue;const d=fits(id,G.country(...q))+rnd(0,.3);if(d>bd){bd=d;p=q}}
     p??=hidden(probe,mx+rnd(-2,2),mz+rnd(-2,2),1);if(!p)return;
     // it makes for one of the places its kind lives in here. Settling where they walked in, they would all end up in a ring round the edge
     const E=RULES.edge-.3,L=HERE.flatMap(q=>(q.homes||[]).filter(h=>h[0]===id&&!G.lived?.(h[1],h[2])&&abs(h[1]-mx)<E&&abs(h[2]-mz)<E)),to=L.length?L[random()*L.length|0].slice(1,3):p;
@@ -266,7 +272,7 @@ export function foodweb(G){
     if((hT+=dt)>=2){mark(hT);hT=0}if((cT-=dt)<=0){cT=5;recount()}if((fT-=dt)<=0){fT=.4;flow()}if((sT-=dt)<=0){sT=RULES.save;keep()}
     // what isn't about one animal runs on one phone only for each patch, and the others are told
     if((nT-=dt)<=0){nature(3-nT);nT=3}
-    if((aT-=dt)<=0){aT=5;if(!G.keeps(...G.middle()))return;recount();for(const r of BIG){const id=r[0],u=hope[id]||0;if(count[id]>=u-.4)continue;if(random()<5/DAY/RULES.comeback*(u-count[id])*clamp(living(id)*1.3-.3,.03,1.5))arrive(id)}}}
+    if((aT-=dt)<=0){aT=5;if(!G.keeps(...G.middle()))return;recount();for(const r of BIG){const id=r[0],u=hope[id]||0;if(count[id]>=u-.4)continue;if(r[1]==='fish'){const p=land(...G.middle());if(random()<5/DAY/RULES.spawn*(u-count[id])*clamp(r[3]==='W'?p.salt:p.fry,.1,1.5))arrive(id)}else if(random()<5/DAY/RULES.comeback*(u-count[id])*clamp(living(id)*1.3-.3,.03,1.5))arrive(id)}}}
   // call when something was killed: by is who or what did it
   function killed(b,by){note(by.id==='you'?'you':by.id==='rival'?'rival':by.id==='fall'?'other':'eaten',b.id)}
 

@@ -15,14 +15,14 @@ export const WAYS={
   // sticks sunk in a heap. It catches nothing. Fish gather in it
   pile:{sticks:8,wide:7,longest:1,deep:[.35,1.6]},
   // long: metres. near: metres from it that count as in it. scared, calm: how likely one that close is to be caught, each second, and through: how likely one that swims right through is, scared and calm. tears: metres of fish it won't hold
-  gill:{long:3,near:.3,scared:3,calm:.12,through:[.9,.3],every:[420,0],holds:6,size:[.12,1.1],tears:1.25},
+  gill:{long:3,near:.3,scared:3,calm:.12,through:[.9,.3],holds:6,size:[.12,1.1],tears:1.25},
   // steer: how much better a trap near by does, for each length of it, up to three
   fence:{sticks:6,long:2.4,steer:.7,near:5},
   // a fish that is driven close to a trap's mouth goes in. in metres, and how likely each second
   driven:{near:.6,odds:.9},
   lung:{some:.14,back:4000,odds:.8,of:['Ceratodus','Arganodus','Ptychoceratodus']},
-  // drawn: metres a second towards you. sees: metres. strikes: metres, and how likely each second. window: seconds to pull
-  lure:{drawn:.55,sees:2.6,strikes:.5,odds:1.3,window:2.2},
+  // drawn: metres a second towards you. window: seconds to pull. What comes after it is in bite.js
+  lure:{drawn:.55,window:2.2},
   // far: metres it can be thrown. line: metres from which he draws it back in. What the line does once it is in something is in barbs.js
   harpoon:{far:7,line:9}};
 // whether the way from one place to another crosses a length of fence. o.a is the way it runs
@@ -30,7 +30,7 @@ export function crosses(o,long,x0,z0,x1,z1){const s=sin(o.a),c=cos(o.a),h=long/2
 // how far a place is from it, and how far along
 export const beside=(o,long,x,z)=>{const s=sin(o.a),c=cos(o.a),v=(x-o.x)*s+(z-o.z)*c,h=long/2*M;return hypot((x-o.x)*c-(z-o.z)*s,max(0,abs(v)-h))};
 
-export function ways(G,X){const W=WAYS,{TR,put,lift,show,act,grab,haul,spot,mid,since,spend,fwd,wade,salt,lv,ahead,live,len,water,bait,baitOf,lead,gear,fished}=X,me=()=>G.me(),D=()=>G.data(),{hw,wl,wor}=G;
+export function ways(G,X){const W=WAYS,{TR,put,lift,show,act,grab,haul,spot,mid,since,spend,fwd,wade,salt,lv,ahead,live,len,water,bait,baitOf,lead,gear,goesIn}=X,me=()=>G.me(),D=()=>G.data(),{hw,wl,wor}=G;
   const flat=(k,near)=>TR().filter(o=>o.k===k&&(!near||hypot(o.x-near.x,o.z-near.z)<9*M));
 
   /* ---------------- the net you throw ---------------- */
@@ -38,7 +38,7 @@ export function ways(G,X){const W=WAYS,{TR,put,lift,show,act,grab,haul,spot,mid,
   function toss(e){const C=W.cast,b=ahead(e,C.far,.5,9,0,1),q=b?lead(b,C.T):water(e,3.5,.006);if(!q||G.iced(...q)||hw(...q)>-.004)return G.got('There’s no open water there');G.use('castnet');nets.push({h:D().held,o:G.mesh('castnet1',e.x,e.z),p:[e.x,e.y+1.3*M,e.z],q,t:0,got:null});G.gest?.('hurl:castnet',.8);G.practise(.5)}
   function netting(dt){const C=W.cast;for(let i=nets.length;i--;){const n=nets[i],[x,z]=n.q;n.t+=dt;const u=min(1,n.t/C.T);n.o.position.set(lerp(n.p[0],x,u),lerp(n.p[1],wl(x,z)-(u<1?0:min(.5,n.t-C.T)*.5*M),u)+sin(u*PI)*.9*M,lerp(n.p[2],z,u));n.o.scale.setScalar(.25+.75*u);n.o.rotation.y=u*2;if(u<1)continue;
       if(!n.got){n.got=[];G.wash(x,z,.9);const deep=-hw(x,z)*U>C.deep?.4:1;for(const b of G.nearL())if(n.got.length<C.most&&live(b)&&len(b)<C.longest&&hypot(b.x-x,b.z-z)<C.wide*M&&random()<min(.95,C.odds+C.skill*lv())*(b.sc?C.scared:1)*deep&&G.take(b,1))n.got.push(b);G.disturb(x,z,.3,.9,1)}
-      for(const b of n.got)held(b);if(n.t<C.T+C.sinks)continue;let k=0;for(const b of n.got)if(live(b)&&!b.away&&grab(b))k++;wor.remove(n.o);nets.splice(i,1);G.give('castnet');if(D().held===n.h||D().held==='food')D().held='castnet';G.gest?.(k?'reel>prize:fish':'reel',1.5);if(!k)G.got(n.got.length?'You can’t carry any more food':'Only water in it');if(k)fished(x,z);G.touch()}}
+      for(const b of n.got)held(b);if(n.t<C.T+C.sinks)continue;let k=0;for(const b of n.got)if(live(b)&&!b.away&&grab(b))k++;wor.remove(n.o);nets.splice(i,1);G.give('castnet');if(D().held===n.h||D().held==='food')D().held='castnet';G.gest?.(k?'reel>prize:fish':'reel',1.5);if(!k)G.got(n.got.length?'You can’t carry any more food':'Only water in it');G.touch()}}
   // it can't swim off
   function held(b){b.sc=null;b.to=null;b.v=0;b.brave=G.now()+2;b.stun=G.now()+1}
 
@@ -61,8 +61,8 @@ export function ways(G,X){const W=WAYS,{TR,put,lift,show,act,grab,haul,spot,mid,
   /* ---------------- drawing fish ---------------- */
   // where a calm fish would sooner be
   function draw(b){let g=null,bd=99;for(const c of crumbs){const d=hypot(c.x-b.x,c.z-b.z);if(d<W.chum.wide*M&&d<bd){bd=d;g=c}}if(!g&&len(b)<W.pile.longest)for(const o of TR())if(o.k===7){const d=hypot(o.x-b.x,o.z-b.z);if(d<W.pile.wide*M&&d<bd){bd=d;g=o}}return g}
-  // a lure is on its way in: the ones that see it come after it. True once one has struck
-  function chased(c,dt,e){const Q=W.lure,d=hypot(e.x-c.x,e.z-c.z);if(d*U<1.2)return -1;c.x+=(e.x-c.x)/d*Q.drawn*M*dt;c.z+=(e.z-c.z)/d*Q.drawn*M*dt;if(hw(c.x,c.z)>-.004)return -1;let hit=0;for(const b of G.nearL()){if(!live(b)||b.sc||stunned(b)||len(b)<c.R.size[0]||len(b)>c.R.size[1])continue;const q=hypot(b.x-c.x,b.z-c.z)*U;if(q<Q.sees&&b.ok(c.x,c.z)){b.to=[c.x,c.z];b.dash=1}if(q<Q.strikes+len(b)*.4&&random()<1-exp(-dt*Q.odds))hit=1}return hit}
+  // a lure is on its way in. Below 0 once it has got here
+  function drawn(c,dt,e){const d=hypot(e.x-c.x,e.z-c.z);if(d*U<1.2)return -1;c.x+=(e.x-c.x)/d*W.lure.drawn*M*dt;c.z+=(e.z-c.z)/d*W.lure.drawn*M*dt;return hw(c.x,c.z)>-.004?-1:0}
 
   /* ---------------- nets and fences that stand in the water ---------------- */
   const ends=o=>{const h=W.fence.long/2*M,s=sin(o.a),c=cos(o.a);return[[o.x+s*h,o.z+c*h],[o.x-s*h,o.z-c*h]]};
@@ -74,7 +74,7 @@ export function ways(G,X){const W=WAYS,{TR,put,lift,show,act,grab,haul,spot,mid,
   // real fish that come up against a net, or are driven into the mouth of a trap
   const was=new WeakMap;let sw=0;function sweep(dt){if((sw+=dt)<.15)return;const s=sw,any=TR().some(o=>o.k===6);sw=0;for(const o of[...TR()]){if(o.k!==0&&o.k!==5&&o.k!==6||!G.tends(o.x,o.z)||hw(o.x,o.z)>-.004)continue;const K=W.gill,D_=W.driven,net=o.k===6;for(const b of[...G.nearL()]){if(!live(b)||stunned(b))continue;const L=len(b),p=was.get(b),cut=net&&p&&hypot(p[0]-b.x,p[1]-b.z)<.1&&crosses(o,K.long,p[0],p[1],b.x,b.z);if(net?!cut&&beside(o,K.long,b.x,b.z)*U>K.near+L*.25:!b.sc||hypot(b.x-o.x,b.z-o.z)*U>D_.near)continue;
         if(net&&L>K.tears){if(b.sc&&random()<1-exp(-s*K.scared)){lift(o);G.drop('fibre',o.x,o.z);G.wash(o.x,o.z,1);G.got('Something big has gone through the net');break}continue}
-        const S=X.sort(o).size;if(L<S[0]||L>S[1]||o.food.length>=X.room(o)||random()>(cut?K.through[b.sc?0:1]:1-exp(-s*(net?b.sc?K.scared:K.calm:D_.odds)))||!G.take(b,1))continue;o.food.push({from:b.id,diet:G.diet(b.id),f:1,c:0});G.wash(b.x,b.z,.6);G.carried(b);show(o);G.touch()}}if(any)for(const b of G.nearL())if(b.P.fishy)was.set(b,[b.x,b.z])}
+        const S=X.sort(o).size;if(L<S[0]||L>S[1]||o.food.length>=X.room(o)||random()>(cut?K.through[b.sc?0:1]:1-exp(-s*(net?b.sc?K.scared:K.calm:D_.odds))))continue;goesIn(o,b)}}if(any)for(const b of G.nearL())if(b.P.fishy)was.set(b,[b.x,b.z])}
 
   /* ---------------- what there is to do ---------------- */
   function options(e,k,K){const L=[],wet=wade(e);
@@ -82,7 +82,7 @@ export function ways(G,X){const W=WAYS,{TR,put,lift,show,act,grab,haul,spot,mid,
     if(k==='stick'&&lv()>=1&&G.still()>.6&&(K.stick||0)>=W.fence.sticks){const f=()=>row(me(),8,W.fence.long,1.3);if(f())L.push(act('Fence the river',k,6,'mud:stake:stick',()=>{const q=f(),e=me();if(!q||(G.kit().stick||0)<W.fence.sticks)return;G.use('stick',W.fence.sticks);put({x:q[0],z:q[1],a:+e.yaw.toFixed(3),k:8});G.practise(1.5)},{txt:'Pushing sticks in'}))}
     if(k==='stick'&&lv()>=1&&G.still()>.6&&(K.stick||0)>=W.pile.sticks){const f=()=>{const q=water(me(),2.2,W.pile.deep[0]*M,W.pile.deep[1]*M);return q&&!G.iced(...q)&&TR().length<X.most&&!TR().some(o=>o.k!==3&&hypot(o.x-q[0],o.z-q[1])<2*M)?q:null};if(f())L.push(act('Sink a brush pile',k,5,'mud:lay:stick',()=>{const q=f();if(!q||(G.kit().stick||0)<W.pile.sticks)return;G.use('stick',W.pile.sticks);put({x:q[0],z:q[1],a:random()*6,k:7});G.wash(...q,1);G.practise(1)},{txt:'Sinking sticks'}))}
     if(k==='food'&&baitOf()&&!crumbs.some(c=>hypot(c.x-e.x,c.z-e.z)<6*M)){const f=()=>{const q=water(me(),W.chum.far,.008);return q&&!G.iced(...q)?q:null};if(f())L.push(act('Throw some bait in',k,.8,'grab:cast:food0',()=>{const q=f(),n=q&&bait();if(!n)return;crumbs.push({x:q[0],z:q[1],t:W.chum.secs[0]+W.chum.secs[1]*n});G.ripple(...q,.5);G.touch()}))}
-    if(k==='redseed'&&wet&&!salt(e.x,e.z)&&(K.redseed||0)>=W.stun.seeds&&K.stone&&!milk.length)L.push(act('Crush them into the water',k,4,'grab:grind:stone:seed',()=>{const e=me();if(!wade(e)||(G.kit().redseed||0)<W.stun.seeds)return;G.use('redseed',W.stun.seeds);const[x,z]=fwd(e,1.5);milk.push({x,z,t:0});G.ripple(x,z,.6);fished(x,z);G.practise(2)}));
+    if(k==='redseed'&&wet&&!salt(e.x,e.z)&&(K.redseed||0)>=W.stun.seeds&&K.stone&&!milk.length)L.push(act('Crush them into the water',k,4,'grab:grind:stone:seed',()=>{const e=me();if(!wade(e)||(G.kit().redseed||0)<W.stun.seeds)return;G.use('redseed',W.stun.seeds);const[x,z]=fwd(e,1.5);milk.push({x,z,t:0});G.ripple(x,z,.6);G.practise(2)}));
     if((k==='stick'||k==='bone'||k==='axe')&&G.still()>.6&&!salt(e.x,e.z)){const h=hw(e.x,e.z),key=spot('l',e.x,e.z,2.5);if(h>.002&&h<.035&&G.slope(e.x,e.z)<.4&&since(key)>W.lung.back&&G.luck(...mid(key),77.1)<W.lung.some*(1.4-.8*(G.wetSeason?.()??.5)))L.push(act('Dig at a small hole',k,6,'mud:dig:stick>scoop',()=>{if(!(since(key)>W.lung.back))return;spend(key);if(random()<W.lung.odds)haul(W.lung.of[random()*3|0]);else G.got('Nobody home')},{txt:'Digging in the mud'}))}
     return L}
   function at(o){const there=()=>TR().includes(o)&&!o.food.length;if(o.food.length||G.still()<=1)return[];
@@ -90,7 +90,7 @@ export function ways(G,X){const W=WAYS,{TR,put,lift,show,act,grab,haul,spot,mid,
   function use(k,e){if(k==='castnet'){toss(e);return true}if(k==='noose'){loop(e);return true}return false}
   // a net in the air is his again
   function stop(){for(const n of nets.splice(0)){wor.remove(n.o);G.give('castnet')}milk.length=crumbs.length=backs.length=0}
-  return{options,at,use,stop,draw,chased,fenced,steers,stunned,missed,step(dt,e){netting(dt);reeling(dt,e)},world(dt){stunning(dt);sweep(dt)},get nets(){return nets.length},milk,crumbs}}
+  return{options,at,use,stop,draw,drawn,fenced,steers,stunned,missed,step(dt,e){netting(dt);reeling(dt,e)},world(dt){stunning(dt);sweep(dt)},get nets(){return nets.length},milk,crumbs}}
 
 // what each looks like, in metres
 export const wayShapes=({T,paint,fuse,rod,lump,wrapOf,GREY,PALE,CORD})=>{const cord=(w,h,d,x,y,z,c=CORD)=>paint(new T.BoxGeometry(w,h,d).translate(x,y,z),c,.1),sticks=(n,f)=>Array.from({length:n},(_,i)=>f(i));
