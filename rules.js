@@ -572,8 +572,12 @@ export const CATCH={reach:1.5,slip:1.9,secs:.35,most:.25,still:.92,quick:.25,awa
 export const OUT={Obrienia:'Ademosyne'},brought=p=>{if(p&&Object.hasOwn(OUT,p.from||''))p.from=OUT[p.from];return p};
 export const critter=p=>Object.hasOwn(CRITTERS,p.from||'')?CRITTERS[p.from]:null,isBug=p=>isGrub(p)||!!critter(p);
 // Bugs on a stick (Vin: "one of the first recipes"). He threads what he has on a stick and props it over the fire. holds: how many go on one stick. sticks: how many sticks or pieces of meat there is room for round a fire. secs: how long he takes to put one on. hook: how many he keeps back for bait when he has something to fish with
-// Shells don't go on: they are the ones that never run
-export const SPIT={holds:4,sticks:3,secs:.75,hook:1},threads=p=>isGrub(p)||!!critter(p)&&critter(p).quick<1;
+// Shells don't go on: they are the ones that never run. Ten to a stick (Vin), and he waits until he has ten to spare, unless he is hungry or they are going off
+export const SPIT={holds:10,sticks:3,secs:.5,hook:2,off:.2},threads=p=>isGrub(p)||!!critter(p)&&critter(p).quick<1;
+// the ones that are roasted and go together on one stick with this one, as far as there are any in L
+export const stickOf=(p,L)=>p.c===1&&threads(p)?[p,...L.filter(q=>q!==p&&q.c===1&&threads(q)).slice(0,SPIT.holds-1)]:[p];
+// whether it is time to roast them. n: how many he can spare, oldest: how fresh the worst of them is
+export const skewers=(n,oldest,hungry)=>n>=SPIT.holds||n>0&&(hungry||oldest<SPIT.off);
 // what hangs on each stick over a fire. Meat has one to itself
 export function spits(food){const L=[];let s=null;for(const p of food){if(!threads(p)){L.push([p]);continue}if(!s||s.length>=SPIT.holds)L.push(s=[]);s.push(p)}return L}
 // which of these there is still room for
@@ -618,7 +622,8 @@ export const arms=bag=>ARMS.of.reduce((n,k)=>n+(bag[k]||0),0),
   nextSpear=bag=>[...ARMS.of].reverse().find(k=>bag[k]>0)||'';
 // how many of one kind he would leave behind, keeping the best five of them all
 export function armsOver(bag,k){let left=ARMS.most;for(const q of ARMS.of){const n=bag[q]||0;if(q===k)return Math.max(0,n-left);left=Math.max(0,left-n)}return 0}
-export const foodRoom=q=>q.g?STASH.food[q.g]:BASKETCAP;
+// A bug takes up hardly any room: a stick of ten is as much as one piece of meat
+export const bulky=L=>{const n=L.filter(p=>p&&threads(p)).length;return L.length-n+Math.ceil(n/SPIT.holds)},foodRoom=q=>(q.g?STASH.food[q.g]:BASKETCAP)+(q.food?q.food.length-bulky(q.food):0);
 export const roomIn=q=>STASH.holds[q.g]-Object.values(q.bag).reduce((a,n)=>a+n,0);
 // what you can put down besides that. Nobody eats it, and it lies there until somebody picks it up
 // STOKE: when you come back to a fire that is still alive, you build it up from the wood lying by it until it should last this many seconds, or there are this many pieces on it.
@@ -719,6 +724,8 @@ export const sameBag=(a,b)=>[...new Set([...Object.keys(a),...Object.keys(b)])].
 export const foodKey=p=>typeof p==='string'?p:(p.from||p.k)+'.'+(p.c||0)+(p.s||'');
 export function bothFood(was,now,mine){const left=[...was],add=[],out=[...mine];for(const p of now){const i=left.indexOf(foodKey(p));i<0?add.push(p):left.splice(i,1)}for(const k of left){const i=out.findIndex(p=>foodKey(p)===k);if(i>=0)out.splice(i,1)}return[...out,...add]}
 export const kitTools=['knife','axe','bowdrill','firesticks','bowl','waterskin','needle'];
+/* bugs (Vin: there were many round the camp and he ignored them). far: how near one has to be, to him and to the fire, for him to see it and go after it by himself, in metres, and dark: how much less at night. every: seconds between two hunts, so that there is time to press something. pile: how many he keeps lying by the fire for bait, and roasted: how many cooked ones are enough to have about */
+export const HUNT={far:9,dark:.6,every:8,miss:4,pile:6,roasted:30,ring:[2,2.5,3,3.6]};
 export const CHORES={guts:2,turn:2,gather:{stick:3,stone:4,flint:2,fibre:6,bone:1,tusk:1},aside:{stick:3,fibre:5},bait:3,chilly:.25,ember:.35,scoop:{stick:6,stone:4,flint:2,fibre:6},arm:1,again:90,splits:6,carry:{stick:3,stone:3,fibre:5,flint:1,tinder:1,kindling:1},camp:6,near:4,tidy:6,laid:20,wait:2.5,soon:1.2,next:.7,eat:.5,starving:.25,cooks:3,gets:6,passing:2,late:44,putby:20,reach:15,plenty:30,keeps:3,low:120,swift:.76,hides:2,sinew:6,racks:3,frames:3,waits:.4};
 // the tools he makes for himself at camp when he has what they take, best first
 export const TOOLS=['knife','axe','bowl','tuskspear','bonespear','spear','needle','rod','line','waterskin'];
