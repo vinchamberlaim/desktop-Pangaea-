@@ -23,6 +23,8 @@ for(const n of['Pull the food up into the tree','Pull this up with it','Let the 
 assert(R.STRIPS.rows*R.STRIPS.holds>R.CHORES.cooks*2&&R.STRIPS.sticks*R.STRIPS.rows<12);
 // one rack, which grows. Two old frames become one and nothing on them is lost
 {const a=rack({d:.5}),b=rack({d:0,food:[meat()]});assert.equal(R.curesAt(a),4);assert(R.joinRacks(a,b)&&a.n===2&&a.food.length===3&&R.curesAt(a)===8);assert(Math.abs(a.d-1/3)<1e-9);assert(!R.joinRacks(a,rack({n:2}))&&a.n===2&&a.food.length===3)}
+// a little water in a store spoils food sooner, and only once it is over the top is the food gone
+{const f=(g,up)=>R.flooded({g},up);assert.deepEqual([0,1,2].map(g=>[f(g,-.1),f(g,.1),f(g,.3),f(g,.7)]),[[0,1,1,2],[0,1,1,2],[0,1,1,2]]);assert.equal(f(undefined,.4),2);assert.equal(R.waterTook(['a']),'High water has been here. It took a.');assert.equal(R.waterTook(['a','b','c']),'High water has been here. It took a, b and c.')}
 // it needs no skill, so that somebody new can put one up, and only water right over it takes it away
 {const r=R.MAKE.find(r=>r.k==='strips');assert(!r.skill&&!r.meat&&r.put);assert.deepEqual([.3,.49,.7,1.1].map(R.swept),[0,0,1,2])}
 {const p=meat();R.age(p,R.STRIPS.secs/R.STRIPS.fire*2);assert(p.f>R.CHORES.waits)}
