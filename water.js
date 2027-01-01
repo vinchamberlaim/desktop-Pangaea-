@@ -40,8 +40,8 @@ export const BOIL={stones:3,secs:26,hold:70,crack:.05,ready:.9,still:.03,clear:.
 export const waits=(g,other)=>g>BOIL.clear?0:g<=BOIL.still?THIRST.want:other>1?BOIL.parched:g<BOIL.running?other?THIRST.low:THIRST.want:other?BOIL.parched:THIRST.low;
 // heat of the water once stones as hot as t (0 to 1) have gone into it. 1 is boiling
 export const heated=(h,t)=>min(1.15,h+1.2*t);
-// a bowl: {w: how full, g: germs, salt, h: how hot}
-export function cool(b,dt){b.h=max(0,(b.h||0)-dt/BOIL.hold);if(!(b.h>0))b.g=min(max(b.g,GERMS.lake),b.g+GERMS.lake*dt/BOIL.stale)}
+// a bowl: {w: how full, g: germs, salt, h: how hot}, and br if there is soup in it, which goes on getting worse where water stops, about as fast as cooked meat does
+export function cool(b,dt){b.h=max(0,(b.h||0)-dt/BOIL.hold);if(!(b.h>0))b.g=min(b.br?.9:max(b.g,GERMS.lake),b.g+GERMS.lake*dt/BOIL.stale)}
 
 /* ---------------- wounds ---------------- */
 // How likely a wound is to go bad if you leave it alone. A bite from something that eats meat is by far the worst, and worse still if it isn't fussy how old the meat is

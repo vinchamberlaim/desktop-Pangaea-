@@ -57,6 +57,9 @@ export const MOVES={
   lay:{say:'Laying things in place',beat:1.35,till:.6,low:.6,bow:.55,grip:1,f:s=>{const i=span(s,0,.22),d=span(s,.24,.5),p=.015*blow(clamp((s-.5)/.3)),o=span(s,.66,1);return over_([.12+.05*o+.05*(1-i),-.13-.11*d*(1-o)-.06*(1-i)-p-.06*o,-.4-.2*d*(1-o),.15-.55*d*(1-o),.2,0])}},
   prop:{say:'Propping something up',low:.45,bow:.4,grip:1,f:s=>{const u=span(s,.1,.5),w=s>.5&&s<.9?.008*sin(s*60):0;return over_([.12,-.26+.2*u+w,-.56,-.35+.55*u,.2,0])}},
   /* ---- fire ---- */
+  // something to eat goes into the bowl, and then it is stirred
+  drop:{say:'Putting it in the hot water',beat:1,till:.5,low:.4,bow:.4,fly:['steam',-.03,-.13,-.47],noise:['splash',.3],f:s=>{const o=span(s,0,.3)-span(s,.62,1),d=span(s,.36,.5)-span(s,.62,.9);return[[.17-.15*o,-.27+.25*o-.08*d,-.6+.14*o,-.5+.3*o-.4*d,.3*o,0],[-.05,-.2,-.46,.1,-.35,0]]}},
+  stir:{say:'Stirring the soup',beat:.9,low:.4,bow:.4,grip:[[0,.28,0],[0,0,0]],fly:['steam',-.03,-.13,-.47],f:s=>[[.06+.035*cos(2*PI*s),.03,-.5+.035*turn(s),-.1,.15,.1*cos(2*PI*s)],[-.05,-.2,-.46,.1,-.35,0]]},
   scald:{say:'Dropping hot stones in the water',beat:.95,till:.5,hot:1,low:.4,bow:.4,fly:['steam',-.03,-.13,-.47],noise:['sizzle',.8],f:s=>{const o=span(s,0,.3)-span(s,.62,1),d=span(s,.36,.5)-span(s,.62,.9);return[[.17-.15*o,-.27+.25*o-.08*d,-.6+.14*o,-.5+.3*o-.4*d,.3*o,0],[-.05,-.2-.012*blow(clamp((s-.42)/.4)),-.46,.1,-.35,0]]}},
   prize:{say:'Holding up the catch',low:.1,fly:['drips',.05,-.05,-.45],f:s=>{const u=span(s,0,.3)-span(s,.85,1),w=u*.05*sin(s*42)*(1-s);return[[.12-.06*u,-.32+.29*u,-.55+.1*u,.1+.3*u,.2+w*4,w*3],[-.13+.05*u,-.33+.2*u,-.5+.05*u,.5,-.7,0]]}},
   feed:{fly:['sparks',.07,-.3,-.85],noise:['crackle',.7],say:'Putting wood on the fire',till:.6,low:.4,bow:.4,f:s=>{const t=span(s,.25,.6)-span(s,.65,1),b=span(s,0,.22)*(1-span(s,.25,.45));return[[.18-.1*t,-.2+.04*t-.03*b,-.42-.24*t+.08*b,.1-.65*t+.2*b,.15,0]]}},

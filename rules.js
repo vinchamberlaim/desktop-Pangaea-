@@ -2,8 +2,8 @@
 // Nothing in here draws anything, so it can be run and changed on its own. Distances are in the game's units (1 unit = 22 m), times in seconds.
 // A day in this world is about 288 seconds.
 
-import {SEEDS,isNut,kernelOf} from './grove.js?v=1897300000';
-import {SMOKE} from './winter.js?v=1897300000';
+import {SEEDS,isNut,kernelOf} from './grove.js?v=1898300000';
+import {SMOKE} from './winter.js?v=1898300000';
 /* ---------------- things ---------------- */
 // cap: 1 is a tool or something to wear, and one is all he makes. How much you can carry goes by weight alone (room_). reach in metres. power: hit points a good hit takes off (a person has 100). point: the toughest hide it gets through (see toughness.js)
 export const THINGS={
@@ -339,7 +339,7 @@ export const BIGBONE={from:{sauro:3.5,saurq:4,rauiq:4,raui:4.2,thero:4.5,dicyno:
 export const PACK={feels:.75};
 // A stone from a sling: how much faster and harder than from the hand, the seconds until the next, and how much wider it goes
 export const SLING={fast:1.6,hard:1.8,slow:1.6,wide:1.6};
-// A bone left in boiled water while it's hot: how hot it has to be, what a bowlful is worth, and how hungry he is when he does it by himself
+// What goes in boiled water while it's hot makes soup (soup.js): how hot it has to be, what a bone in it is worth, and how hungry he is when he does it by himself
 export const BROTH={hot:.6,food:.14,want:.75};
 export const MARROW={food:.16,want:.6,secs:3};
 export const bigBones=(plan,long)=>{const f=BIGBONE.from[plan];return!f||!(long>=f)?0:Math.min(BIGBONE.most,2+Math.floor((long-f)*BIGBONE.each))};
