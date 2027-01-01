@@ -4,8 +4,8 @@
 //
 // How sure is this? Resin salves on wounds have been tested in modern trials and do help (see maim.js). The soft flesh of some tree fungi was pressed on cuts to stop bleeding for centuries; that the pale crusts here would do the same is a guess.
 // Fat has been in salves for as long as there have been any, with little to show that fat alone does much. The orange fungus does nothing. Rotten wood in a wound is as bad an idea as it sounds. Every number is a guess.
-import {THINGS} from './rules.js?v=1875300000';
-import {RESIN} from './maim.js?v=1875300000';
+import {THINGS} from './rules.js?v=1876300000';
+import {RESIN} from './maim.js?v=1876300000';
 const {hypot,min,max,random}=Math,M=1/22;
 /* of: what it is made of, in the bag. n: what people call it. how: what you do with it. clean: what it leaves of the chance that a cut goes bad. clot: what it leaves of the bleeding. dirt: what it puts in. art: which old cave painting shows it, if any
    New ones go on the end, as their place in the list goes between phones and into paintings */

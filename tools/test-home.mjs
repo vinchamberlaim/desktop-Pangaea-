@@ -32,4 +32,9 @@ assert(R.PACK.feels<1&&R.SLING.hard>1&&R.SLING.fast>1&&R.BROTH.food<.3&&!R.TOOLS
 for(const c in R.PAINTS)assert.deepEqual(R.dye(c+'1'),{c,p:1});for(const q of[null,3,'red','red3','constructor0','red1 ','1',{}])assert.equal(R.dye(q),null);assert(R.LUMP/R.DYED.use>=3);
 // a line of bones answers to a friend walking through, not to one standing still or a few steps off
 {const o={k:'rattle',x:0,z:0,a:0},e={x:9,y:0,z:9,v:0};for(const[p,hears]of[[{x:0,y:0,z:0,v:.05},1],[{x:0,y:0,z:0,v:0},0],[{x:5*M,y:0,z:5*M,v:.05},0]]){let n=0;const G={me:()=>e,crew:()=>[p],nearL:()=>[],now:()=>50,dark:()=>0,sound:()=>n++,spook:()=>assert(0),TIME:{value:0},W:{scale:{x:1}},OFF:{x:0,z:0}};const V=H.living({G,T:{PointLight:class{constructor(){this.position={set(){}}}}},D:()=>({fires:[]}),list:()=>[o],lev:()=>0,hide(){},redraw(){},flames(){},wor:{add(){}}});V.step(.1,new Map);assert.equal(n>0,!!hears)}}
+// cords hold the legs of what is light, slow down a deer, and do nothing to what is heavy. A dagger gets through more than a stone knife, a club less, but it hurts
+assert(R.tangled(10)>12&&R.tangled(100)>3&&R.tangled(100)<R.tangled(20)&&R.tangled(300)>2&&R.tangled(400)===0&&R.tangled(NaN)===0);
+assert(R.THINGS.dagger.point>R.THINGS.knife.point&&R.THINGS.dagger.power/R.THINGS.dagger.slow<R.THINGS.toothclub.power&&R.wound('toothclub',1)>2.5*R.wound('dagger',1)&&R.wound('dagger',3)>2*R.wound('toothclub',3));
+// an earth oven does more at once than a fire, and takes longer over it
+assert(R.OVEN.most>R.SPIT.sticks*2&&R.OVEN.secs>3*R.COOK&&R.OVEN.most<=R.BASKETCAP);
 console.log('Furniture, seats, lamps and big bones are in order');
