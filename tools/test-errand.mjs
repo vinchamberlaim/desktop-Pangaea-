@@ -5,7 +5,7 @@ const M=1/22,KG={stone:1.1,stick:.6,fibre:.1};
 function camp({most=20,wall=false,wet=false}={}){const e={x:0,z:0},bag={},S=[{x:8*M,z:0,g:1,bag:{stone:60,fibre:10}},{x:0,z:-9*M,g:1,bag:{stick:20}}],heaps=[],log=[];let done=0,free=true;
   const kg=()=>Object.entries(bag).reduce((s,[k,n])=>s+n*KG[k],0),G={me:()=>e,free:()=>free,stores:e=>[...S,...heaps].sort((a,b)=>Math.hypot(a.x-e.x,a.z-e.z)-Math.hypot(b.x-e.x,b.z-e.z)),has:(o,k)=>o.g?o.bag[k]||0:o.k===k?o.n:0,
     take:(o,k,n)=>{if(o.g)o.bag[k]-=n;else o.n-=n;bag[k]=(bag[k]||0)+n;log.push(k+n);return n},bag:k=>bag[k]||0,room:k=>Math.max(0,Math.floor((most-kg())/KG[k]+1e-9)),heap:(at,k)=>heaps.filter(h=>h.k===k&&Math.hypot(h.x-at.x,h.z-at.z)<2.2*M).reduce((s,h)=>s+h.n,0),heaps:k=>k!=='fibre',
-    drop:k=>{heaps.push({x:e.x,z:e.z,k,n:bag[k]});bag[k]=0;log.push('drop')},look(){},dry:()=>!wet,bend(){log.push('bend')}};
+    drop:k=>{heaps.push({x:e.x,z:e.z,k,n:bag[k]});bag[k]=0;log.push('drop')},look(){},walker(){let o;return{go(q){o=q},tick(dt,e,arm){const d=Math.hypot(o.x-e.x,o.z-e.z)/M;return d<=arm?{there:1}:wet||wall?{none:1}:{to:o}}}},bend(){log.push('bend')}};
   const E=errands(G);let way=0;const run=s=>{for(let t=0;t<s&&E.on;t+=.05){const to=E.to;if(to&&!wall){const dx=to.x-e.x,dz=to.z-e.z,d=Math.hypot(dx,dz),v=Math.min(d,1.3*M*.05);e.x+=dx/d*v;e.z+=dz/d*v;way+=v/M}E.step(.05,e)}};
   return{e,bag,S,heaps,log,E,run,kg,get way(){return way},go:()=>done++,get done(){return done},halt(){free=false}}}
 // two stores, one trip: both, then the place

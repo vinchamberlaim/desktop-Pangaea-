@@ -2,8 +2,8 @@
 // Nothing in here draws anything, so it can be run and changed on its own. Distances are in the game's units (1 unit = 22 m), times in seconds.
 // A day in this world is about 288 seconds.
 
-import {SEEDS,isNut,kernelOf} from './grove.js?v=1888300000';
-import {SMOKE} from './winter.js?v=1888300000';
+import {SEEDS,isNut,kernelOf} from './grove.js?v=1889300000';
+import {SMOKE} from './winter.js?v=1889300000';
 /* ---------------- things ---------------- */
 // cap: 1 is a tool or something to wear, and one is all he makes. How much you can carry goes by weight alone (room_). reach in metres. power: hit points a good hit takes off (a person has 100). point: the toughest hide it gets through (see toughness.js)
 export const THINGS={
@@ -599,7 +599,10 @@ export const SHINY={of:['Notocupes','Holcoptera'],odds:.35};
 // meat with maggots in it
 export const maggoted=p=>!p.k&&!p.c&&!p.s&&p.f<=0&&!isNut(p)&&!isBug(p);
 export const catchOdds=(base,sneaking,skill)=>Math.min(.97,base+(sneaking?CATCH.sneak:0)+CATCH.skill*skill);
-export function age(p,dt,k=1){p.f=Math.max(0,p.f-dt*k*(p.w&&!p.c&&!p.s?GUTTING.quick:1)/(isGuts(p)?GUTTING.lasts:isBug(p)&&!p.c?500:isNut(p)?6000:LASTS[p.c]*(p.s===2?STRIPS.keeps:p.s?SMOKE.keeps:1)))}
+const keeping=p=>(isGuts(p)?GUTTING.lasts:isBug(p)&&!p.c?500:isNut(p)?6000:LASTS[p.c]*(p.s===2?STRIPS.keeps:p.s?SMOKE.keeps:1))/(p.w&&!p.c&&!p.s?GUTTING.quick:1);
+export function age(p,dt,k=1){p.f=Math.max(0,p.f-dt*k/keeping(p))}
+// seconds until it has gone off, if it is left as it is
+export const lastsFor=p=>Math.max(0,p.f)*keeping(p);
 export const fill=p=>isNut(p)?kernelOf(p.from).kernel*(p.f>0?1:.5):isGrub(p)?.16*[1,1.15,.5][p.c||0]:critter(p)?critter(p).fill*[1,1.15,.5][p.c]*(p.f>0?1:.5):isGuts(p)?.08:[.28,.42,.16][p.c]*(FRY.includes(p.from)?.55:1)*(p.f>0?1:.5);
 // the chance it makes you ill. Animals that eat other animals pick up their parasites; cooking right through kills most of them, but does little for rotten meat. Fresh grubs are always safe, because you may go days without a fire
 const RISK={plant:.1,root:.12,bug:.12,any:.25,meat:.5};
