@@ -14,7 +14,7 @@ const done=p=>isNut(p)?p:{...p,c:p.c||1};
 // what he would put in by himself: nothing rotten, burnt or foul, no guts, and nobody he might have known
 export const fit=p=>p.f>0&&p.c!==2&&!isGuts(p)&&(isNut(p)||isBug(p)||KNOWN.has(p.from))&&risk(done(p))<=.1;
 // L: the pieces there are. bone: is there one to spare? Gives {L: which go in, bone, fd, rk, n}, or nothing if there is nothing to make it from
-export function soup(L,bone){const A=L.filter(fit).sort((a,b)=>lastsFor(a)-lastsFor(b)),seen=new Set,put=[];let fd=0;
+export function soup(L,bone){const F=L.filter(fit),other=F.filter(p=>sortOf(p)!=='bug'&&sortOf(p)!=='seed'),/* a skewer isn't pulled apart for it while there is meat */A=(other.length?F.filter(p=>sortOf(p)!=='bug'):F).sort((a,b)=>lastsFor(a)-lastsFor(b)),seen=new Set,put=[];let fd=0;
   const add=p=>{put.push(p);seen.add(sortOf(p));fd+=fill(done(p))};
   for(const p of A)if(!seen.has(sortOf(p))&&fd<SOUP.full&&put.length<SOUP.most)add(p);
   for(const p of A)if(!put.includes(p)&&fd<SOUP.full&&put.length<SOUP.most)add(p);
