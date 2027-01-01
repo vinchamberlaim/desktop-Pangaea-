@@ -44,7 +44,7 @@ export const FISHING={
   pool:{near:1.3,odds:.05,holds:4,size:[.05,.8],up:.36},weir:{sticks:10,near:2.4,odds:.05,holds:3,size:[.1,.8],steer:2.2,guides:5},
   rob:.035, // how often something hungry comes for what is in one, each time it's asked
   most:60};
-export const SPEARS=['spear','hardspear','bonespear','tuskspear','leister','bigspear','harpoon','heartspear','javelin'],isSpear=k=>SPEARS.includes(k);
+export const SPEARS=['spear','hardspear','bonespear','tuskspear','leister','bigspear','harpoon','heartspear','javelin','copperspear'],isSpear=k=>SPEARS.includes(k);
 const FISH=BIG.filter(r=>r[1]==='fish'),ROW=Object.fromEntries(BIG.map(r=>[r[0],r]));
 // how many pieces of food are in a fish so many metres long
 export const cuts=L=>L<.45?1:L<.8?2:L<1.2?3:5;
