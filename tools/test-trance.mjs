@@ -8,7 +8,7 @@ let n=0;const kinds={};for(let i=0;i<20000;i++){const k=outcome({dance:1,others:
 for(let i=0;i<5000;i++)assert(!['idea','place'].includes(outcome(full,{idea:false,place:false})));
 // only what you have the things, the tools and the skill for, and have never made
 const ks=L=>L.map(l=>l[0]).sort();assert.deepEqual(ks(inspire({flint:1,stone:1},{},{})),['knife']);assert.deepEqual(inspire({flint:1,stone:1},{},{knife:1}),[]);assert.deepEqual(inspire({flint:1},{},{}),[]);
-assert(!ks(inspire({stick:2,stone:1},{fire:0},{})).includes('firesticks'));assert(ks(inspire({stick:2,stone:1},{fire:9},{})).includes('firesticks'));assert(ks(inspire({firesticks:1,tinder:1},{fire:9},{})).includes('rub'));assert(!ks(inspire({firesticks:1,tinder:1},{fire:9},{rub:1})).includes('rub'));
+assert(!ks(inspire({stick:2,stone:1},{fire:0},{})).includes('firesticks'));assert(ks(inspire({stick:2,stone:1},{fire:9},{})).includes('firesticks'));assert(ks(inspire({firesticks:1,tinder:1},{fire:9},{})).includes('rub'));assert(ks(inspire({bowdrill:1,tinder:1},{fire:9},{})).includes('rub'));assert(!ks(inspire({firesticks:1,tinder:1},{fire:9},{rub:1})).includes('rub'));
 assert(ks(inspire({bark:2,bone:1,fibre:3,knife:1},{},{})).includes('mask'));assert.equal(choose([]),null);assert.equal(choose([['a',[],0]])[0],'a');
 // the fungus: rare, more good than bad, and the same on every phone
 const c={'':0,cup:0,badcup:0};for(let i=0;i<20000;i++)c[cupAt(i*.0371-300,i*.0193+7)]++;assert(c['']/20000>.75&&c['']/20000<.85&&c.cup>c.badcup&&c.badcup>500);assert.equal(cupAt(1.5,2.5),cupAt(1.5,2.5));
