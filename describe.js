@@ -1,6 +1,6 @@
 // A person from a few words, spoken or typed (Vin): "old bloke, white hair, big and slow". It gives a rough one, made only of what can be picked by hand anyway, to put right afterwards.
 // It is a list of words and what they mean, so it works with no signal and nothing leaves the phone. The microphone is the one on the phone's own keyboard.
-import {move} from './who.js?v=1908300000';
+import {move} from './who.js?v=1909300000';
 const W=s=>s.split(' '),map=o=>{const m=new Map;for(const k in o)for(const w of W(o[k]))m.set(w,+k);return m};
 // what a word means beside one of these: hair, beard, skin, face and so on. The numbers are places in the lists in looks.js
 const TINT=map({0:'black jet raven',1:'dark',2:'brown brunette chestnut',3:'red ginger auburn copper',4:'fair blond blonde yellow golden gold sandy',5:'grey gray silver greying graying',6:'white snowy'}),

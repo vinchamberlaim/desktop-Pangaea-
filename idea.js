@@ -1,6 +1,6 @@
 // Tell whoever runs the game about an idea or a problem, by talking, typing or both. It stays on this phone until the
 // person sends it themselves, through whichever app they pick from the phone's own share sheet. The game uploads nothing.
-import {toggleSound,soundOn} from './sound.js?v=1908300000';
+import {toggleSound,soundOn} from './sound.js?v=1909300000';
 const MAX=180,$=id=>document.getElementById(id),D=$('idea'),q=s=>D.querySelector(s),mike=q('.mike'),go=q('.go'),save=q('.save'),who=q('input[maxlength]'),words=q('textarea'),play=q('audio'),more=q('.more'),facts=q('.facts'),add=q('.add'),say=t=>{q('.how').textContent=t};
 let rec=null,mic=null,file=null,url='',t0=0,clock=0,quiet=false,turn=0,state='idle',kind='idea',sent=false,seen='';
 const TO='whoever showed you the game',START={idea:'What would you change or add? Type it, or record up to three minutes.',problem:'What went wrong, and what were you doing? Type it, or record up to three minutes.'};
