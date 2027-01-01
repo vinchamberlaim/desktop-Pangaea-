@@ -121,7 +121,7 @@ export const MAKE=[
   {k:'stonepile',n:'Stone pile',do:'Set out a place for stones',need:{stone:3},have:{},t:2.5,how:'knap',put:1,say:'Your stones go here whenever you come by with some.'},
   {k:'logpile',n:'Log pile',do:'Set out a place for logs',need:{stick:4},have:{},t:4,how:'knap',put:1,say:'Poles to keep logs off the wet ground. Your logs go here whenever you come by with some.'},
   // meat: how many pieces of raw meat go on it, at the least
-  {k:'strips',n:'Dry some meat',do:'Cut the meat thin and lay it out',skill:{keep:1},w:'food',meat:1,dry:1,need:{stick:3},have:{knife:1},t:7,how:'cut',put:1,say:'Thin strips over sticks, where the sun and the wind get at them.'},
+  {k:'strips',n:'Curing rack',do:'Put up a curing rack',need:{stick:3},have:{knife:1},t:5,how:'whittle',put:1,say:'For thin strips of meat, where the sun, the wind and the smoke get at them.'},
   // things for a home: see home.js
   {k:'seat',n:'Log seat',need:{log:1},have:{axe:1},t:5,how:'hit',put:1,say:'A short length of trunk, cut level.'},
   {k:'bench',n:'Bench',need:{split:2,stick:4,fibre:2},have:{axe:1},t:9,how:'hit',put:1,say:'Two rough boards on crossed legs, with room for two.'},
@@ -538,8 +538,14 @@ const LASTS=[600,1500,3000];
    All the numbers are guesses. That dried meat keeps for months is well known; here it is some two weeks of the game, as everything in it goes faster */
 // HOIST. from: the lowest tree with a branch that will do, in metres. high: how far up the food ends up. keeps: how much slower it spoils up in the wind. sniff, swoop: how often, each time it is asked, something on the ground comes to look up at it, and something that flies takes a piece
 export const HOIST={from:5,high:[2.6,4],keeps:1.2,holds:12,sniff:.05,swoop:.07};
-// STRIPS. secs: in full sun on a dry day. night: how fast it goes in the dark. fire: how much faster beside a fire. damp: how much a damp spell takes off. wet: how fast rain undoes it. raw: how fast the meat spoils meanwhile, and rained: in the rain. thin: how much sooner for somebody who has done a lot of it
-export const STRIPS={secs:130,night:.15,fire:2.2,damp:.6,wet:1.6,raw:.5,rained:1.5,keeps:6,holds:4,thin:1.35,sticks:3};
+// STRIPS. secs: in full sun on a dry day. night: how fast it goes in the dark. fire: how much faster beside a fire. damp: how much a damp spell takes off. wet: how fast rain undoes it. raw: how fast the meat spoils meanwhile, and rained: in the rain. thin: how much sooner for somebody who has done a lot of it. rows: how many rows of rails it can have. top and meat: how high the rails are and how low the meat hangs, in metres
+export const STRIPS={secs:130,night:.15,fire:2.2,damp:.6,wet:1.6,raw:.5,rained:1.5,keeps:6,holds:4,rows:3,thin:1.35,sticks:3,top:1,meat:.5};
+// how many pieces there is room for. One rack to a camp (Vin), and it gets another row of rails when there is more meat than that
+export const curesAt=g=>STRIPS.holds*(g.n||1);
+// two of them made into one. Nothing is lost by it, and how dry it all is comes out in between
+export const joinRacks=(a,b)=>{const n=a.food.length+b.food.length;if((a.n||1)+(b.n||1)>STRIPS.rows)return false;a.d=n?((a.d||0)*a.food.length+(b.d||0)*b.food.length)/n:0;a.n=(a.n||1)+(b.n||1);a.food.push(...b.food);return true};
+// what high water does to one: over the rails it is carried off, and up to the meat that gets wet. up: metres of water over the foot of it
+export const swept=up=>up>STRIPS.top?2:up>STRIPS.meat?1:0;
 // one moment of a frame of meat. o.d: how dry, 0 to 1. sun, rain, damp and fire: 0 to 1
 export function airing(o,dt,{sun=1,rain=0,damp=0,fire=0}){const wet=rain>.1&&!fire;o.d=Math.min(1,Math.max(0,(o.d||0)+dt/STRIPS.secs*(wet?-rain*STRIPS.wet:(STRIPS.night+(1-STRIPS.night)*sun)*(1-STRIPS.damp*damp)*(1+(STRIPS.fire-1)*fire)*(o.c?STRIPS.thin:1))));for(const p of o.food)age(p,dt,o.d>=1?1/STRIPS.keeps:wet?STRIPS.rained:STRIPS.raw)}
 export const thinned=p=>!p.c&&!p.s&&p.f>0&&!isBug(p)&&!isNut(p)&&!isGuts(p);
@@ -726,7 +732,7 @@ export function bothFood(was,now,mine){const left=[...was],add=[],out=[...mine];
 export const kitTools=['knife','axe','bowdrill','firesticks','bowl','waterskin','needle'];
 /* bugs (Vin: there were many round the camp and he ignored them). far: how near one has to be, to him and to the fire, for him to see it and go after it by himself, in metres, and dark: how much less at night. every: seconds between two hunts, so that there is time to press something. pile: how many he keeps lying by the fire for bait, and roasted: how many cooked ones are enough to have about */
 export const HUNT={far:9,dark:.6,every:8,miss:4,pile:6,roasted:30,ring:[2,2.5,3,3.6]};
-export const CHORES={guts:2,turn:2,gather:{stick:3,stone:4,flint:2,fibre:6,bone:1,tusk:1},aside:{stick:3,fibre:5},bait:3,chilly:.25,ember:.35,scoop:{stick:6,stone:4,flint:2,fibre:6},arm:1,again:90,splits:6,carry:{stick:3,stone:3,fibre:5,flint:1,tinder:1,kindling:1},camp:6,near:4,tidy:6,laid:20,wait:2.5,soon:1.2,next:.7,eat:.5,starving:.25,cooks:3,gets:6,passing:2,late:44,putby:20,reach:15,plenty:30,keeps:3,low:120,swift:.76,hides:2,sinew:6,racks:3,frames:3,waits:.4};
+export const CHORES={guts:2,turn:2,gather:{stick:3,stone:4,flint:2,fibre:6,bone:1,tusk:1},aside:{stick:3,fibre:5},bait:3,chilly:.25,ember:.35,scoop:{stick:6,stone:4,flint:2,fibre:6},arm:1,again:90,splits:6,carry:{stick:3,stone:3,fibre:5,flint:1,tinder:1,kindling:1},camp:6,near:4,tidy:6,laid:20,wait:2.5,soon:1.2,next:.7,eat:.5,starving:.25,cooks:3,gets:6,passing:2,late:44,putby:20,reach:15,plenty:30,keeps:3,low:120,swift:.76,hides:2,sinew:6,racks:3,waits:.4};
 // the tools he makes for himself at camp when he has what they take, best first
 export const TOOLS=['knife','axe','bowl','tuskspear','bonespear','spear','needle','rod','line','waterskin'];
 // The clothes he sews for himself, one for each part of him that has nothing on it. What slows you down, takes a lot of hide or is only to look at is up to you, and comes up at your fire once you have what it takes
@@ -747,7 +753,7 @@ export const drawnBy=(t,hunger,d,fuel,alive)=>!t||d>=1||hunger<DRAWN.hunger?0:DR
 // The build menu (Vin): everything you could make or put up this minute, as pictures, always in the same place in the round menu. What belongs at a camp comes first, then gear, then odds and ends. names: a word or two under each picture
 // What furnishes a home has a page of its own in the build menu, or it would crowd out the rest
 export const FURNISH='Furniture',ROOM={beds:['bed','logbed','bonebed','hammock'],items:['seat','bench','chair','bonechair','table','bonetable','stonetable','lamp','mat','rug','bigrug','shelf','rattle']};
-export const BUILD='Build or make',BUILDS={order:['plan','move','walls','tent','hut','fire','heap',...ROOM.beds,'basket','sled','raft','coracle','float','stash',...ROOM.items,'stonepile','logpile','strips','rack0','rack1','snare','deadfall0','deadfall1','pit','trench'],last:['split','fibre','stick','twigs','kindling','tinder','cord','gorge'],names:{plan:'Mark out a hut',move:'Move things',walls:'Walls and floors',heap:'Small fire',rack0:'Dry a hide',rack1:'Dry a thick hide',strips:'Dry meat',coat:'Thick hides',plated:'Hides with plates',spear:'Sharp spear'}};
+export const BUILD='Build or make',BUILDS={order:['plan','move','walls','tent','hut','fire','heap',...ROOM.beds,'basket','sled','raft','coracle','float','stash',...ROOM.items,'stonepile','logpile','strips','rack0','rack1','snare','deadfall0','deadfall1','pit','trench'],last:['split','fibre','stick','twigs','kindling','tinder','cord','gorge'],names:{plan:'Mark out a hut',move:'Move things',walls:'Walls and floors',heap:'Small fire',rack0:'Dry a hide',rack1:'Dry a thick hide',strips:'Curing rack',coat:'Thick hides',plated:'Hides with plates',spear:'Sharp spear'}};
 export const builds=L=>{const at=k=>{const i=BUILDS.order.indexOf(k),j=BUILDS.last.indexOf(k);return i>=0?i:j>=0?200+j:100};return[...L].sort((a,b)=>at(a.k)-at(b.k)).map(r=>({...r,n:BUILDS.names[r.k]||r.n}))};
 export const FOLDS=[[BUILD,o=>o.idea||o.mk],['Add to the fire',o=>/^(Put|Add) .* (on the (fire|embers)|to the cold pile)$/.test(o.n)],['Take some fire',o=>/^(Light (a stick|the (bark|fibre))$|Lay the .* in the embers|Wrap some embers|Char a )/.test(o.n)],['Put something on show',o=>/^Set out /.test(o.n)],['Dance or make music',o=>/^(Dance|Sing$|Knock out|Play the flute$)/.test(o.n)],['Paint yourself',o=>/^Paint yourself /.test(o.n)]];
 // what is said of one of them inside the list, where the heading has said the rest

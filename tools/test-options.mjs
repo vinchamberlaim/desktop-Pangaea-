@@ -39,7 +39,7 @@ const f=(from,c=0)=>({from,c}),F=[f('x'),f('x'),f('y',1)],k=F.map(R.foodKey);ass
 {const run=L=>{let off=false,t=0,n=0,at=0;for(const[w,secs]of L)for(let i=0;i<secs*20;i++){at+=.05;t=w===t>0?t+(w?.05:-.05):w?.05:-.05;const o=R.away(off,t);if(o!==off){off=o;n++}}return[off,n]};
 assert.deepEqual(run([[0,1],[1,.2],[0,1],[1,.2],[0,1]].map(q=>[!!q[0],q[1]])),[false,0]);assert.deepEqual(run([[true,2]]),[true,1]);assert.deepEqual(run([[true,2],[false,.15],[true,1],[false,.15],[true,1]]),[true,1]);assert.deepEqual(run([[true,2],[false,.5]]),[false,2])}
 // getting food in, cooking it and drying the rest
-{const C=R.CHORES;assert(C.gets>C.cooks&&C.gets<=R.FOODCAP&&C.keeps<=C.cooks);for(const n of['Get the raw meat out','Put up a frame and dry the meat'])assert(A.deedOf(n).length,n);const S=R.MAKE.find(r=>r.k==='strips');assert(S.need.stick<=C.aside.stick+3&&S.put)}
+{const C=R.CHORES;assert(C.gets>C.cooks&&C.gets<=R.FOODCAP&&C.keeps<=C.cooks);for(const n of['Get the raw meat out','Put up a curing rack','Make the curing rack bigger','Put the two racks together'])assert(A.deedOf(n).length,n);const S=R.MAKE.find(r=>r.k==='strips');assert(S.need.stick<=C.aside.stick+3&&S.put)}
 // food comes off in time: well before it burns, seldom burnt by a beginner and never by a good hand
 {const C=R.CHORES;assert(C.late>R.COOK&&C.late<R.BURN-10);assert(R.scorch(0)>.05&&R.scorch(0)<.2&&R.scorch(10)<R.scorch(0)/2&&R.scorch(30)<.01);for(const n of['Eat from the stash','Eat from the basket'])assert(A.deedOf(n)?.length,n)}
 // whatever goes in a store can be got out of it from as far off, or the cooking stops when the stash isn't beside the fire
