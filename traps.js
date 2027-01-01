@@ -29,8 +29,8 @@ export const TRAP={
     worn:200,back:240,ready:.4},
   // away: how good a day is for one trap with one animal living by it that would go in, when nobody is there to see
   away:.3,wary:500,least:30,
-  // an open hole. blind: how often something at a dead run misses it. room: how far from the edge it keeps, in metres, and per metre of its length. leg: seconds with a leg down one. recall: how long it remembers where
-  hole:{blind:.5,room:[.25,.06],leg:[2,3.5],recall:3000},
+  // an open hole. blind: how often something at a dead run misses it. room: how far from the edge it keeps, in metres, and per metre of its length, and the share of that it keeps to while it walks by. leg: seconds with a leg down one. recall: how long it remembers where
+  hole:{blind:.5,room:[.25,.06],slack:.6,leg:[2,3.5],recall:3000},
   // what is caught bellows: how loud to begin with and once it is worn out, how often, in seconds, and how long before it tires. faint: the least of a call you would know for what it is
   cry:{loud:[1,.45],gap:[3,7],worn:[9,22],tires:40,faint:.1}};
 // how many metres off you would hear one this long bellow in a trap. The same sum as callReach() in sound.js, and half as strong each time the distance doubles
@@ -180,8 +180,8 @@ export function traps(K){const {G,data,T,wor,mat,M_=M}=K,P=TRAP.pit,look=new Wea
   const rush=b=>!!(b.mine||b.prey_||b.chaser||b.q[0]?.hunt||b.panic>G.now()||b.v>b.speed*1.4),busy=o=>o.st===2||G.beasts.some(b=>b.down?.o===o&&!b.dead);
   const look_=new WeakMap,misses=(b,o)=>{let q=look_.get(b);if(!q||q.o!==o||G.now()>q.t)look_.set(b,q={o,v:random()<TRAP.hole.blind});q.t=G.now()+10;return q.v};
   // will it not set foot here?
-  function shy(b,x,z){if(!holes.length||x<bx||x>bX||z<bz||z>bZ||b.P.man||b.trap||b.down)return false;const len=longOf(b);for(const o of holes){if(abs(x-o.x)>.16||abs(z-o.z)>.16||(o.g||0)<1||o.k===3&&(o.b||len>TRAP.trench.over))continue;
-      const d=off(o,x,z);if(d>=TRAP.hole.room[0]+TRAP.hole.room[1]*len||d>off(o,b.x,b.z)+.01)continue;if(felt(b,o)||!o.c&&(busy(o)||!rush(b)||!misses(b,o)))return true}return false}
+  function shy(b,x,z){if(!holes.length||x<bx||x>bX||z<bz||z>bZ||b.P.man||b.trap||b.down)return false;const len=longOf(b),/* it plans its way wide of the edge, but may cut the corner a little as it goes, or it would catch on it */room=(TRAP.hole.room[0]+TRAP.hole.room[1]*len)*(hypot(x-b.x,z-b.z)<.012?TRAP.hole.slack:1);for(const o of holes){if(abs(x-o.x)>.16||abs(z-o.z)>.16||(o.g||0)<1||o.k===3&&(o.b||len>TRAP.trench.over))continue;
+      const d=off(o,x,z);if(d>=room||d>off(o,b.x,b.z)+.01)continue;if(felt(b,o)||!o.c&&(busy(o)||!rush(b)||!misses(b,o)))return true}return false}
   // The ground under one that is down a hole, as a function of x and z: nothing if it isn't, or is too long to be
   function under(b){const o=at(b.x,b.z);if(!o||longOf(b)>kd(o).long&&b.trap!==o||!b.dead&&!b.P.man&&o.st===2&&held(o)!==b)return null;if(o.k===3)return(x,z)=>raw(x,z)-depth(o);const y=raw(o.x,o.z)-depth(o);return()=>y}
   // what steps in it: the middle of a small one, any foot of one that is too long to go down whole

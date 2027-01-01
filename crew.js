@@ -1,11 +1,11 @@
 // Playing with friends, as the page shows it: inviting with a QR code, joining from one, the list of who is here, and the compass strip.
 // Friends, the team and who is online are in friends.js, and take up the other page of the same panel.
 // Who runs which animal is in net.js, and what friends look like in the world is in life.js.
-import {RELAY} from './relay.js?v=1906300000';
-import {drawQR} from './qr.js?v=1906300000';
-import {cleanName,keeper} from './net.js?v=1906300000';
-import {friends,madeUp} from './friends.js?v=1906300000';
-import {draw as mark,name as called,TRACK} from './track.js?v=1906300000';
+import {RELAY} from './relay.js?v=1907300000';
+import {drawQR} from './qr.js?v=1907300000';
+import {cleanName,keeper} from './net.js?v=1907300000';
+import {friends,madeUp} from './friends.js?v=1907300000';
+import {draw as mark,name as called,TRACK} from './track.js?v=1907300000';
 // one colour each, for the name over a friend's head, the dot on the map and the mark on the compass
 export const COLOURS=['#ffb079','#8fd3ff','#c8e87a','#ffd76a','#e3a8ff','#7fe6c4','#ff9db0','#cfd6e6'],colour=n=>COLOURS[(n-1)%8];
 const {PI,atan2,abs,hypot,round,min,max}=Math;
