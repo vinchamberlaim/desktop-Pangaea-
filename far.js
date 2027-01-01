@@ -1,8 +1,8 @@
 // The country beyond the haze: on foot you see 40 m clearly, but the shapes of the hills and mountains stand up behind that, paler the further off they are.
 // Only the big shape of the land is drawn, never animals, trees or smoke, so it helps you find your way and gives nothing else away.
 import * as T from 'three';
-import {snowOf} from './winter.js?v=1906300000';
-import {height,coast,rainy,treeline,beyond} from './land.js?v=1906300000';
+import {snowOf} from './winter.js?v=1907300000';
+import {height,coast,rainy,treeline,beyond} from './land.js?v=1907300000';
 const {sin,cos,PI,hypot,min,max}=Math,clamp=(v,a=0,b=1)=>min(b,max(a,v)),smooth=t=>{t=clamp(t);return t*t*(3-2*t)};
 const AROUND=192,OUT=28,FROM=1.25,TO=112,N=(AROUND+1)*OUT;
 const C=s=>new T.Color(s),TREES=C('#2f4a2c'),OPEN=C('#6d7240'),DRY=C('#a4572f'),ROCK=C('#7d7468'),SEA=C('#5b7f8e'),SNOWY=C('#e6ecf4'),c=new T.Color;
