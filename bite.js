@@ -35,16 +35,16 @@ export const manner=(s,L)=>s.tracks?{pecks:[1,2],every:1.1,hard:.9,holds:1.1}:(s
 
 export function biting(G){const B=BITE,at=new Map,len=b=>b.row[2]*(b.grow||1);let t=0;
   const fit=b=>b.P.fishy&&!b.dead&&!b.bad&&!b.away&&!b.sc&&!b.prey_&&!b.chaser&&!b.quarry&&!(b.gash>0)&&!b.snag&&!(b.stun>G.now());
-  function leave(b,secs=rnd(...B.off)){const n=at.get(b);at.delete(b);b.nose=null;b.to=null;b.off=G.now()+secs;if(n?.c.on===b)n.c.on=null}
+  function leave(b,secs=rnd(...B.off)){const n=at.get(b);at.delete(b);b.bait=null;b.to=null;b.offT=G.now()+secs;if(n?.c.on===b)n.c.on=null}
   const clear=(b,x0,z0,x1,z1)=>{const n=max(3,Math.ceil(hypot(x1-x0,z1-z0)*U/1.2));for(let i=1;i<n;i++)if(!b.ok(x0+(x1-x0)*i/n,z0+(z1-z0)*i/n))return false;return true};
   // the way there through the water: straight, or round one bend. Null if there is none
   function way(b,c){if(clear(b,b.x,b.z,c.x,c.z))return[c.x,c.z];const dx=c.x-b.x,dz=c.z-b.z;for(const k of[.25,-.25,.5,-.5,.9,-.9]){const x=b.x+dx/2-dz*k,z=b.z+dz/2+dx*k;if(b.ok(x,z)&&clear(b,b.x,b.z,x,z)&&clear(b,x,z,c.x,c.z))return[x,z]}return null}
   // L: what there is in the water with bait on it. x, z: where. kind: of bait. up: how high off the bed it hangs, in metres. t: seconds it has been there. peck(b,hard), and take(b), which answers true if the fish has it in its mouth now. line: it can swim off with it
-  function step(dt,L){for(const[b,n]of[...at])if(!fit(b)||!G.mine(b)||!L.includes(n.c)||!n.c.kind||n.c.on&&n.c.on!==b||(n.age+=dt)>70)leave(b,n.c.on?rnd(3,9):undefined);else nose(b,n,dt);
+  function step(dt,L){for(const[b,n]of[...at])if(b.bait!==n)at.delete(b)/* it has died out there, and another lives in its place */;else if(!fit(b)||!G.mine(b)||!L.includes(n.c)||!n.c.kind||n.c.on&&n.c.on!==b||(n.age+=dt)>70)leave(b,n.c.on?rnd(3,9):undefined);else nose(b,n,dt);
     if((t-=dt)>0)return;t=B.look;const now=G.now(),dark=G.night(),dim=G.dim();
-    for(const c of L){if(!c.kind||c.on||c.full)continue;const deep=-G.hw(c.x,c.z)*U;for(const b of G.beasts){if(at.has(b)||now<(b.off||0)||now<(b.calm||0)||!fit(b))continue;const d=hypot(b.x-c.x,b.z-c.z)*U;if(d>B.smell*1.1)continue;const s=G.sheet(b.id),l=len(b);
+    for(const c of L){if(!c.kind||c.on||c.full)continue;const deep=-G.hw(c.x,c.z)*U;for(const b of G.beasts){if(at.has(b)||now<(b.offT||0)||now<(b.calm||0)||!fit(b))continue;const d=hypot(b.x-c.x,b.z-c.z)*U;if(d>B.smell*1.1)continue;const s=G.sheet(b.id),l=len(b);
         if(random()>=notice(s,l,c.kind,{d,dh:feeds(b.id,deep)-c.up,t:c.t,light:max(1-B.dark*dark,c.lit||0),hunger:b.hunger??.6,dim}))continue;const w=way(b,c);if(!w||!G.take(b))continue;
-        const m=manner(s,l);at.set(b,b.nose={c,via:w,st:'come',age:0,t:0,a:random()*6.3,bad:0,m,left:0,v:b.speed,up:c.up});b.to=w;b.txt='On its way to something it has found';c.seen=1}}}
+        const m=manner(s,l);at.set(b,b.bait={c,via:w,st:'come',age:0,t:0,a:random()*6.3,bad:0,m,left:0,v:b.speed,up:c.up});b.to=w;b.txt='On its way to something it has found';c.seen=1}}}
   function nose(b,n,dt){const c=n.c,d=hypot(b.x-c.x,b.z-c.z)*U,by=.25+b.size*U*.45;n.up=c.up;n.t-=dt;
     if(n.st==='on'){// off it goes with it, slowly, and away from whoever is there
       if(!n.to){const e=G.me();let g=null,bs=-9;for(let i=0;i<14;i++){const a=i*.449,x=b.x+cos(a)*.12,z=b.z+sin(a)*.12;if(b.ok(x,z)){const q=(e?hypot(x-e.x,z-e.z):0)+rnd(0,.03);if(q>bs){bs=q;g=[x,z]}}}n.to=g||[b.x,b.z]}b.to=n.to;n.v=b.speed*.75;b.txt='It has the bait in its mouth';if(c.line){c.x=b.x+cos(b.yaw)*b.size*.4;c.z=b.z-sin(b.yaw)*b.size*.4}return}
@@ -55,7 +55,7 @@ export function biting(G){const B=BITE,at=new Map,len=b=>b.row[2]*(b.grow||1);le
       n.st='peck';n.left=Math.round(rnd(...n.m.pecks));n.t=.3;return}
     // trying it, a little at a time
     b.to=[c.x,c.z];n.v=b.speed*.7;if(n.t>0||d>by+.25)return;if(n.left-->0){n.t=n.m.every*rnd(.6,1.5);b.txt='Pecking at it';c.peck?.(b,n.m.hard);return}bite(b,n)}
-  function bite(b,n){if(!n.c.take(b)){if(at.has(b))leave(b);return}if(n.c.line){n.c.on=b;n.st='on';n.to=null}else{at.delete(b);b.nose=null}}
+  function bite(b,n){if(!n.c.take(b)){if(at.has(b))leave(b);return}if(n.c.line){n.c.on=b;n.st='on';n.to=null}else{at.delete(b);b.bait=null}}
   // what was at this leaves it. scare: it got a fright
   function off(c,scare){for(const[b,n]of[...at])if(n.c===c){leave(b);if(scare)G.spook(b,c.x,c.z,scare)}}
   return{step,leave,off,at:c=>[...at].filter(([,n])=>n.c===c).map(([b])=>b)}}
