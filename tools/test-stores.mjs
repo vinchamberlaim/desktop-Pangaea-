@@ -16,9 +16,14 @@ assert(R.risk(meat({s:2}))<R.risk(meat()));assert.equal(R.foodName(meat({s:2})),
 assert(R.thinned(meat())&&!R.thinned(meat({c:1}))&&!R.thinned(meat({s:2}))&&!R.thinned(meat({f:0}))&&!R.thinned({from:'grub',diet:'bug',f:1,c:0}));
 // beetles: they stay as long as there is anything to eat, and starve slowly
 {const k={food:[meat()],w:PEST.first};let s=0;for(;s<20*DAY;s++)assert(!R.crawl(k,1));assert.equal(k.w,1);k.food=[];for(s=0;!R.crawl(k,1);s++);console.log('Left empty, they are gone after '+(s/DAY).toFixed(1)+' days');assert(s>3*DAY&&s<5*DAY);assert.equal(k.w,0);assert(!R.crawl(k,1))}
+// what keeps them down. Smoke or ash on its own turns them back while it lasts, both together are quicker, and a fire close by is enough to keep them from building up
+{const run=(o,keep,most=9)=>{const k={food:[meat({b:1})],w:.4,...o};let s=0;for(;s<most*DAY&&!R.crawl(k,1);s++)keep(k);return[s/DAY,k]},
+  [smoke,k]=run({},k=>{if(!(k.u>.25))k.u=1;R.fades(k,1)}),[ash]=run({},k=>{if(!(k.h>.25))k.h=1;R.fades(k,1)}),[both]=run({},k=>{if(!(k.u>.25))k.u=1;if(!(k.h>.25))k.h=1;R.fades(k,1)}),[fire]=run({},k=>R.fades(k,1,{fire:1})),[none,w]=run({},k=>R.fades(k,1));
+  console.log('Beetles gone after, in days: smoke '+smoke.toFixed(1)+', ash '+ash.toFixed(1)+', both '+both.toFixed(1)+', a fire by it '+fire.toFixed(1));assert(both<smoke&&both<ash&&smoke<4&&ash<7&&fire<6);assert(none>=9&&w.w===1);assert(!k.food[0].b,'and the food is clean')}
+{const f=(o,a)=>R.found({food:[meat()],...o},a);assert(f({u:1})<f()*.25&&f({h:1})<f()*.35&&f({},{mess:3})>f()*2&&f({},{mess:9})===f({},{mess:3}))}
 assert(R.edible({food:[],bag:{seed:2}})&&!R.edible({food:[],bag:{stick:6}})&&!R.edible({food:[]}));
 const F=(o,a)=>R.found({food:[meat(o)]},a);assert(F({f:.1})>F());assert(F({},{close:1})>1);assert(F({},{winter:1})<F()*.3);assert.equal(R.found({food:[]}),0);assert.equal(R.found({food:[meat()],w:.5}),0);
-for(const n of['Pull the food up into the tree','Pull this up with it','Let the food down','Take the rope down','Cut the meat thin and lay it out','Cut some more thin and lay it out','Take the dried meat','Take the raw meat back','Take the half-dry meat back','Smoke the meat','Take the smoked meat off','Take the rack apart','Burn the hole out','Set fire to it'])assert(A.deedOf(n).length,n+' has no picture');
+for(const n of['Pull the food up into the tree','Pull this up with it','Let the food down','Take the rope down','Cut the meat thin and lay it out','Cut some more thin and lay it out','Take the dried meat','Take the raw meat back','Take the half-dry meat back','Smoke the meat','Take the smoked meat off','Take the rack apart','Burn the hole out','Set fire to it','Pick the beetles out','Smoke the beetles out','Rake ash over the food'])assert(A.deedOf(n).length,n+' has no picture');
 // what he can put up at one camp holds more than he keeps cooked, and raw meat is still fit to dry after waiting for one lot
 assert(R.STRIPS.rows*R.STRIPS.holds>R.CHORES.cooks*2&&R.STRIPS.sticks*R.STRIPS.rows<12);
 // one rack, which grows. Two old frames become one and nothing on them is lost

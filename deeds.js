@@ -65,6 +65,8 @@ export const MOVES={
   feed:{fly:['sparks',.07,-.3,-.85],noise:['crackle',.7],say:'Putting wood on the fire',till:.6,low:.4,bow:.4,f:s=>{const t=span(s,.25,.6)-span(s,.65,1),b=span(s,0,.22)*(1-span(s,.25,.45));return[[.18-.1*t,-.2+.04*t-.03*b,-.42-.24*t+.08*b,.1-.65*t+.2*b,.15,0]]}},
   hold:{say:'Holding something to the fire',low:.5,bow:.4,f:(s,p)=>{const i=span(p,0,.3);return[[.13-.04*i,-.2+.006*sin(p*3),-.46-.16*i,-.55*i,.12,.08*sin(p*1.7)]]}},
   blowOn:{fly:['sparks',0,-.32,-.7],say:'Blowing on the embers',beat:1.3,low:1,bow:.75,f:s=>{const b=span(s,.35,.55)-span(s,.75,1);return over_([.055+.02*b,-.15,-.32-.05*b,.35,.9,-.15])}},
+  // a smouldering handful, held low and swung about so that the smoke gets in
+  waft:{fly:['smoke',-.02,-.3,-.65],hot:1,say:'Smoking something out',beat:1.2,low:.6,bow:.5,f:s=>{const w=turn(s);return[[.03+.12*w,-.24-.02*abs(w),-.52,-.5,.35*w,.2]]}},
   sweep:{fly:['ash',.05,-.3,-.75],say:'Raking the ash',beat:.9,low:.75,bow:.6,f:s=>{const w=turn(s);return[[.03+.13*w,-.2+.03*abs(w),-.56,-.4,.35*w,-.2],over([.2,-.27,-.42,-.2,.2,0])]}},
   /* ---- eating, drinking, washing ---- */
   eat:{shrinks:1,say:'Eating',beat:.8,f:s=>{const h=there(s);return[[.08-.05*h,-.21+.1*h,-.36+.13*h,.3+.35*h,.45,0]]}},

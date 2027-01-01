@@ -2,8 +2,8 @@
 // Nothing in here draws anything, so it can be run and changed on its own. Distances are in the game's units (1 unit = 22 m), times in seconds.
 // A day in this world is about 288 seconds.
 
-import {SEEDS,isNut,kernelOf} from './grove.js?v=1908300000';
-import {SMOKE} from './winter.js?v=1908300000';
+import {SEEDS,isNut,kernelOf} from './grove.js?v=1909300000';
+import {SMOKE} from './winter.js?v=1909300000';
 /* ---------------- things ---------------- */
 // cap: 1 is a tool or something to wear, and one is all he makes. How much you can carry goes by weight alone (room_). reach in metres. power: hit points a good hit takes off (a person has 100). point: the toughest hide it gets through (see toughness.js)
 export const THINGS={
@@ -584,14 +584,23 @@ export const thinned=p=>!p.c&&!p.s&&p.f>0&&!isBug(p)&&!isNut(p)&&!isGuts(p);
 // PEST: beetles whose grubs live in stored food. True weevils came later, in the Jurassic, so these are Ademosyne, a beetle of the right age. That it ate stores is a guess: nobody knows what it ate. w on a basket or stash is how bad it is, 0 to 1. Nothing says it is there: you see them on the ground round it, and there is less than you left.
 // start: the chance in a day that they find a store with food in it. old: how much more they like it once it is going off. near: how much sooner if another store within so many metres has them. first: how many come. fills: days until it is as bad as it gets. eats: seconds for each piece at the worst. dies: days without any food until the last of them is gone
 // Whatever comes out of such a store has some in it (b on the piece), and takes them wherever it goes next. Cooking, smoking and drying kills those
-export const PEST={kind:'Ademosyne',start:.16,old:2,near:[12,6],first:.08,fills:3,eats:110,dies:4,least:.05,each:.05,shown:12,fuel:['twigs','fibre','bark','kindling','tinder'],burn:2,secs:9};
+export const PEST={kind:'Ademosyne',start:.16,old:2,near:[12,6],first:.08,fills:3,eats:110,dies:4,least:.05,each:.05,shown:12,fuel:['twigs','fibre','bark','kindling','tinder'],burn:2,secs:9,
+  // What keeps them down (Vin: "he needs methods for reducing them"). Each is how much of it there is on a store, 0 to 1, and it wears off.
+  // u: smoke, which drives them out but never does for all of them. h: wood ash over the food, which dries them up. Both are what farmers still do (FAO, grain storage), and so is that neither gets at the grubs inside. The numbers are guesses
+  smoke:{rids:1,bars:.8,lasts:.3,fire:.5,burn:1},ash:{rids:.6,bars:.7,lasts:4,low:.25},
+  // picking them out by hand: how many at a go, when it is worth it, and how long until more have come out to where he can get at them, in days
+  pick:{n:4,from:.15,again:.25},
+  // flesh lying about within so many metres brings them in: each piece adds this much to the chance
+  mess:{near:6,each:.5,most:3},bite:2};
 const SEEDY=[...Object.keys(SEEDS),'soakseed'];
 export const storedSeeds=q=>q.bag?SEEDY.filter(k=>q.bag[k]>0):[];
 export const edible=q=>q.food.length>0||storedSeeds(q).length>0;
 // one moment of it. True once there is nothing left alive in there
-export function crawl(q,dt){if(!(q.w>0))return false;q.w=edible(q)?Math.min(1,q.w+dt/(PEST.fills*DAY)):q.w-dt/(PEST.dies*DAY);if(q.w>0)return false;q.w=0;return true}
-// the chance in a day that they turn up. close: whether a store that has them stands near. damp: 0 to 1, winter: 0 to 1
-export function found(q,{close=0,damp=0,winter=0}={}){if(q.w>0||!edible(q))return 0;const n=q.food.length,old=n?q.food.reduce((s,p)=>s+1-p.f,0)/n:0;return PEST.start*(1+PEST.old*old)*(close?PEST.near[0]:1)*(.7+.8*damp)*(1-.85*winter)}
+export function crawl(q,dt){if(!(q.w>0))return false;q.w=Math.min(1,q.w+((edible(q)?1/PEST.fills:-1/PEST.dies)-PEST.smoke.rids*(q.u||0)-PEST.ash.rids*(q.h||0))*dt/DAY);if(q.w>0)return false;q.w=0;/* and none are left in the food either */for(const p of q.food)delete p.b;return true}
+// smoke clears, and ash blows away, sooner in the damp. fire: whether a fire is smoking right by it
+export function fades(q,dt,{fire=0,damp=0}={}){const S=PEST.smoke,d=dt/DAY;if(q.u>0)q.u=Math.max(0,q.u-d/S.lasts);if(fire)q.u=Math.max(q.u||0,S.fire);if(q.h>0)q.h=Math.max(0,q.h-d/PEST.ash.lasts*(1+2*damp))}
+// the chance in a day that they turn up. close: whether a store that has them stands near. damp: 0 to 1, winter: 0 to 1. mess: pieces of flesh lying about it
+export function found(q,{close=0,damp=0,winter=0,mess=0}={}){if(q.w>0||!edible(q))return 0;const n=q.food.length,old=n?q.food.reduce((s,p)=>s+1-p.f,0)/n:0;return PEST.start*(1+PEST.old*old)*(close?PEST.near[0]:1)*(.7+.8*damp)*(1-.85*winter)*(1+PEST.mess.each*Math.min(PEST.mess.most,mess))*(1-PEST.smoke.bars*(q.u||0))*(1-PEST.ash.bars*(q.h||0))}
 export const isGrub=p=>p.from==='grub';
 // Small things you can catch with your bare hands. n: what you call it. fill: how much of a stomach it is, where a handful of grubs is .16. bad: the chance that eating it raw makes you ill. quick: how often you get it once it's running
 // All guesses, from their living relatives. Crayfish carry lung flukes and cockroaches live in muck, so those are the risky ones raw. Anything under four millimetres isn't here: you couldn't pick it up. Flying ones aren't either
