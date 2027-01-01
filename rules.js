@@ -2,8 +2,8 @@
 // Nothing in here draws anything, so it can be run and changed on its own. Distances are in the game's units (1 unit = 22 m), times in seconds.
 // A day in this world is about 288 seconds.
 
-import {SEEDS,isNut,kernelOf} from './grove.js?v=1898300000';
-import {SMOKE} from './winter.js?v=1898300000';
+import {SEEDS,isNut,kernelOf} from './grove.js?v=1899300000';
+import {SMOKE} from './winter.js?v=1899300000';
 /* ---------------- things ---------------- */
 // cap: 1 is a tool or something to wear, and one is all he makes. How much you can carry goes by weight alone (room_). reach in metres. power: hit points a good hit takes off (a person has 100). point: the toughest hide it gets through (see toughness.js)
 export const THINGS={
@@ -610,12 +610,12 @@ export const CATCH={reach:1.5,slip:1.9,secs:.35,most:.25,still:.92,quick:.25,awa
 export const OUT={Obrienia:'Ademosyne'},brought=p=>{if(p&&Object.hasOwn(OUT,p.from||''))p.from=OUT[p.from];return p};
 export const critter=p=>Object.hasOwn(CRITTERS,p.from||'')?CRITTERS[p.from]:null,isBug=p=>isGrub(p)||!!critter(p);
 // Bugs on a stick (Vin: "one of the first recipes"). He threads what he has on a stick and props it over the fire. holds: how many go on one stick. sticks: how many sticks or pieces of meat there is room for round a fire. secs: how long he takes to put one on. hook: how many he keeps back for bait when he has something to fish with
-// Shells don't go on: they are the ones that never run. Ten to a stick (Vin), and he waits until he has ten to spare, unless he is hungry or they are going off
-export const SPIT={holds:10,sticks:3,secs:.5,hook:2,off:.2},threads=p=>isGrub(p)||!!critter(p)&&critter(p).quick<1;
+// Shells don't go on: they are the ones that never run. Ten to a stick (Vin), and he waits until he has ten to spare, unless he is starving, or there are a few of them and they are going off. One or two that are going off are no reason to light into a stick: they go on the bait pile
+export const SPIT={holds:10,sticks:3,secs:.5,hook:2,off:.2,few:3},threads=p=>isGrub(p)||!!critter(p)&&critter(p).quick<1;
 // the ones that are roasted and go together on one stick with this one, as far as there are any in L
 export const stickOf=(p,L)=>p.c===1&&threads(p)?[p,...L.filter(q=>q!==p&&q.c===1&&threads(q)).slice(0,SPIT.holds-1)]:[p];
 // whether it is time to roast them. n: how many he can spare, oldest: how fresh the worst of them is
-export const skewers=(n,oldest,hungry)=>n>=SPIT.holds||n>0&&(hungry||oldest<SPIT.off);
+export const skewers=(n,oldest,starving)=>n>=SPIT.holds||n>0&&starving||n>=SPIT.few&&oldest<SPIT.off;
 // what hangs on each stick over a fire. Meat has one to itself
 export function spits(food){const L=[];let s=null;for(const p of food){if(!threads(p)){L.push([p]);continue}if(!s||s.length>=SPIT.holds)L.push(s=[]);s.push(p)}return L}
 // which of these there is still room for
@@ -727,6 +727,18 @@ export const HARDEN=[6,13];
    strange: something new and upright is not on any hunter's menu yet. For so many seconds none sets out after somebody new, then they do so more and more, from a share of the usual to all of it. Living hunters are wary of what they have never seen; how long for is a guess
    gap: seconds after one gives up on you before another starts, and before the same one does. again: seconds a plant eater leaves you be once it has knocked you away. warned: seconds you have to back off in
    water: everybody starts with water they can drink this near, in map units (22 metres each), if there is any to be had, and looking at it */
+/* ---------------- fight, or get away ----------------
+   Vin's rule: not everything needs to be dangerous, and what is hunted should mostly run. An animal that can leave, leaves: being hurt worse is a bad bargain for anything that has to live on afterwards.
+   There is no list of fighters. It comes from how each kind takes to a person (humans.js), what it weighs, and how it is placed:
+   angry(): the chance that one you have hurt turns on you. mood: how often its kind warns or attacks, 0 to 1. kg: its weight. heavy: one of this weight or more thinks nothing of a person, and lighter ones think twice. far: a blow from further off than this, in metres, has nobody beside it to turn on, so it runs from it.
+            young: added for young beside it, or in the mating season. stuck: added for one with no way out. spent: what is left of the chance in one that is nearly done for
+   bluff: most charges by living plant eaters that want to be left alone stop short. hungry: below this a hunter isn't hunting, as a fed lion lies among its prey. peckish: how hungry a small one has to be to join the others in mobbing you (mob.js).
+   doubt(): a hunter that has crept up weighs you once before it commits, and mostly knows nothing about you. Its chance of thinking better of it: base, with its weight against yours, and more if you have turned to face it, hold a weapon or fire, or have company. Less if you run or are hurt, and less the hungrier it is.
+            People who live among lions, tigers and bears are told to face them and not to run, for this reason. The numbers are all guesses */
+export const TEMPER={heavy:400,far:5,thrown:.35,young:.35,stuck:.3,spent:.3,bluff:.65,hungry:.3,peckish:.55,base:.15,light:.25,faced:.28,armed:.15,fire:.3,mates:.15,ran:.3,hurt:.2,starved:.35};
+export const angry=({mood,kg,d=0,touchy=0,stuck=0,left=1})=>{const T=TEMPER,k=Math.min(1,Math.sqrt(Math.max(0,kg)/T.heavy));return mood<=0&&!stuck?0:Math.min(.9,Math.max(0,(mood*k*(d>T.far&&!stuck?T.thrown:1)+(mood>0?T.young*touchy*k:0)+(stuck?T.stuck*k:0))*(left<.45&&!stuck?T.spent:1)))};
+export const wants=hunger=>Math.max(0,Math.min(1,(hunger-TEMPER.hungry)/(1-TEMPER.hungry)));
+export const doubt=({kg,hunger=.6,faced=0,armed=0,fire=0,mates=0,ran=0,hp=1})=>{const T=TEMPER;return Math.min(.85,Math.max(.03,T.base+T.light*(1-Math.min(1,kg/T.heavy))+T.faced*faced+T.armed*armed+T.fire*fire+T.mates*Math.min(2,mates)-T.ran*ran-T.hurt*(1-hp)-T.starved*Math.max(0,hunger-.6)))};
 export const RESPITE={few:{land:.11,shore:.08},some:{land:.35,shore:.3},apart:1,counts:[4,15],strange:{none:90,from:.15,all:3*DAY},gap:[45,90],same:[120,220],again:90,warned:4,water:.5};
 export const daring=alive=>{const s=RESPITE.strange;return alive<s.none?0:s.from+(1-s.from)*Math.min(1,(alive-s.none)/(s.all-s.none))};
 export const LIVES={camp:10,people:6,hunter:1.6,table:4,found:.7,out:[12,24],home:[1.8,5],
@@ -772,7 +784,7 @@ export const foodKey=p=>typeof p==='string'?p:(p.from||p.k)+'.'+(p.c||0)+(p.s||'
 export function bothFood(was,now,mine){const left=[...was],add=[],out=[...mine];for(const p of now){const i=left.indexOf(foodKey(p));i<0?add.push(p):left.splice(i,1)}for(const k of left){const i=out.findIndex(p=>foodKey(p)===k);if(i>=0)out.splice(i,1)}return[...out,...add]}
 export const kitTools=['knife','axe','copperblade','copperhead','thrower','bowdrill','firesticks','bowl','waterskin','needle',/* his fishing things weigh next to nothing (Vin: "the lure I should keep on me") */'rod','line','lure'];
 /* bugs (Vin: there were many round the camp and he ignored them). far: how near one has to be, to him and to the fire, for him to see it and go after it by himself, in metres, and dark: how much less at night. every: seconds between two hunts, so that there is time to press something. pile: how many he keeps lying by the fire for bait, and roasted: how many cooked ones are enough to have about */
-export const HUNT={far:9,dark:.6,every:8,miss:4,pile:6,roasted:30,ring:[2,2.5,3,3.6]};
+export const HUNT={far:9,dark:.6,every:3,miss:2,pile:6,roasted:30,ring:[2,2.5,3,3.6]};
 export const CHORES={guts:2,turn:2,gather:{stick:3,stone:4,flint:2,fibre:6,bone:1,tusk:1},aside:{stick:3,fibre:5},bait:3,chilly:.25,/* how hot before he sheds clothes, how cool before they go back on, and what counts as warm */hot:.8,cooler:.55,sultry:.1,ember:.35,scoop:{stick:6,stone:4,flint:2,fibre:6},arm:1,again:90,splits:6,carry:{stick:3,stone:3,fibre:5,flint:1,tinder:1,kindling:1,hook:1,gorge:2},camp:6,near:4,tidy:6,laid:20,wait:2.5,soon:1.2,next:.7,/* pace: seconds longer he waits for each metre to a job. rest: how long he is left alone, after you took him off them, before he starts again. pause: how soon after the last one that still counts as taking him off */pace:.4,rest:60,pause:4,eat:.5,starving:.25,cooks:3,gets:6,passing:2,late:44,putby:20,reach:15,plenty:30,keeps:3,low:120,swift:.76,hides:2,sinew:6,racks:3};
 // the tools he makes for himself at camp when he has what they take, best first
 export const TOOLS=['knife','axe','bowl','tuskspear','bonespear','spear','needle','rod','line','waterskin'];

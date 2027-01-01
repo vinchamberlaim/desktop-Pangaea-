@@ -10,7 +10,7 @@ assert.equal(fits([meat(),meat(),bug()],[meat(),...n(20)]).length,SPIT.holds-1,'
 // ten to a stick, and a stick of them takes the room of one piece in a store
 {const L=n(23,()=>bug('Notocupes',{c:1}));assert.equal(SPIT.holds,10);assert.equal(R.stickOf(L[3],L).length,10);assert.equal(new Set(R.stickOf(L[3],L)).size,10);assert.deepEqual(R.stickOf(meat({c:1}),L).length,1);assert.equal(R.bulky([...L,meat()]),4);assert.equal(R.foodRoom({g:1,food:L})-L.length,R.STASH.food[1]-3);assert.equal(R.foodRoom({g:1}),R.STASH.food[1])}
 // he waits for ten, unless he is hungry or they are going off
-assert(!R.skewers(9,1,false)&&R.skewers(10,1,false)&&R.skewers(2,1,true)&&R.skewers(2,.1,false)&&!R.skewers(0,0,true));
+assert(!R.skewers(9,1,false)&&R.skewers(10,1,false)&&R.skewers(2,1,true)&&R.skewers(3,.1,false)&&!R.skewers(1,.1,false)&&!R.skewers(9,.5,false)&&!R.skewers(0,0,true));
 assert(threads(bug('grub'))&&threads(bug('Triassaraneus'))&&!threads(bug('Antediplodon'))&&!threads(bug('Rhaetavicula'))&&!threads(meat())&&!threads({k:'stick'}));
 // cooked is better, and nothing cooked is ever more likely to make you ill
 for(const k of['grub',...Object.keys(CRITTERS)]){const a=bug(k),b=bug(k,{c:1}),z=bug(k,{c:2});assert(R.fill(b)>R.fill(a)&&R.fill(z)<R.fill(a),k);assert(R.risk(b)<=R.risk(a),k);assert(R.foodName(b)!==R.foodName(a),k)}
