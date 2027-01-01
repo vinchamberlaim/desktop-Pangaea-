@@ -5,8 +5,8 @@
 // What is real: people did this very early. Somebody on Borneo had a lower leg taken off about 31,000 years ago and lived for years afterwards (Maloney and others, Nature 2022),
 // which took stone tools, a way to stop the bleeding, and somebody nursing them for a long time. Healed stumps are the ones we find. How many died of it nobody knows.
 // Guesses: every number, how these animals would take hold of a person, and that one can be shouted off what it has in its jaws. People have shouted big cats and bears off a friend.
-import {knack} from './rules.js?v=1897300000';
-import {nibbled} from './water.js?v=1897300000';
+import {knack} from './rules.js?v=1898300000';
+import {nibbled} from './water.js?v=1898300000';
 const {min,max,random,hypot,sin}=Math,DAY=288,U=22,M=1/U,clamp=(v,a=0,b=1)=>min(b,max(a,v));
 
 export const LIMB=['armL','armR','legL','legR'],WORD={armL:'left arm',armR:'right arm',legL:'left leg',legR:'right leg'};
@@ -98,7 +98,7 @@ export function maims(G){
 
   /* ---------------- things to do about it ----------------
      nh: can be done by somebody with no use of their hands */
-  const F=()=>D().bag.fibre||0,water=()=>{const o=D().bag.bowl?D().bowl:null;return o?.w>.2&&o.h<.45?o:null},down=p=>['crawl','limp','lame'].includes(p.st),by=r=>{const e=G.me();return G.crew().filter(p=>hypot(p.x-e.x,p.z-e.z)<r*M).sort((p,q)=>hypot(p.x-e.x,p.z-e.z)-hypot(q.x-e.x,q.z-e.z))};
+  const F=()=>D().bag.fibre||0,water=()=>{const o=D().bag.bowl?D().bowl:null;return o?.w>.2&&!o.br&&o.h<.45?o:null},down=p=>['crawl','limp','lame'].includes(p.st),by=r=>{const e=G.me();return G.crew().filter(p=>hypot(p.x-e.x,p.z-e.z)<r*M).sort((p,q)=>hypot(p.x-e.x,p.z-e.z)-hypot(q.x-e.x,q.z-e.z))};
   const near=n=>by(2.6).find(p=>p.n===n),slow=()=>12/(1+lv()/20);
   function scoop(){const o=water();if(!o)return null;o.w=max(0,o.w-.4);return o}
   function own(){const d=D(),L=[],e=G.me();if(!e)return L;

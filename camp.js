@@ -1,41 +1,42 @@
 // Living off the land on foot: gathering, making, fire, food, walls and weapons. The numbers are in rules.js; this puts them in the world.
 // life.js calls camp() once with what it needs to know about the world, and then the functions at the bottom.
 import * as T from 'three';
-import {swelter,felt,exposure,soaking,numbing,bitter,NUMB,burning,missing,SMOKE,SNOW,WINTER} from './winter.js?v=1897300000';
-import {clean,pace,become} from './who.js?v=1897300000';
-import {cleanLook,SKINS} from './looks.js?v=1897300000';
-import {skilled,learnt,mastery,practiceFor,deft,brawn,HANDS,HANDSECS,throwing,THROW,savour,knack,shin,LIMBS,ROPE_AT,TREETOP,BREAK,buoyed,SPRAIN,THINGS,HOLD,some,MAKE,lacking,HUNGER,STARVE,FOODCAP,BASKETCAP,COOK,BURN,isGrub,critter,isBug,SPIT,threads,spits,stickOf,skewers,HUNT,fits,SHINY,maggoted,CATCH,CRITTERS,catchOdds,age,fill,risk,stateOf,foodName,pieces,wound,CELL,looseAt,EMBERS,BURNS,FUELS,burnStep,lasts,BANK,bankable,bank,unbank,flame,coalHeat,unlit,HAND,OILS,WICKS,torchOf,fatOf,HARDEN,MUD,daunt,masked,boneYards,YARDR,BONEBACK,PAINTS,LUMP,DYED,dye,WHISTLE,DAGGER,BOLAS,tangled,OVEN,SKILLS,DAB,level,RUB,rubbing,SOAK,DRY,TEND,kindled,LIGHTNING,DAY,CHILL,GREENS,STUFF,HOARD,STOKE,STASH,SPARE,ONLY,spareKg,steadyKg,foodKg,tread as treadOf,easeOf,DRAG,tugOf,PACK,SLING,BROTH,foodRoom as foodRoom_,roomIn as roomIn_,eats,reach,emberSecs,fungusAt,spotLuck,spotId,GRATE,FLESH,fleshStep,tough as hardy,wane,bones,total,KILOS,laden,strain,winded,tank,swift,padded,stifled,FELL,fellSecs,TREE,span,coreIn,HEART,takeOff as cutFrom,sized,cross,boughKg,logsIn,barkOn,limbing,resize,BED,restful,LIVES,SOFT,remains} from './rules.js?v=1897300000';
-import {grove,SEEDS,SOAKED,SOAKING,SINK,FEED as RICHER,DIG,GROW,AGAIN,bears,isNut} from './grove.js?v=1897300000';
-import {build,shapes,trunkHold,hearthShape,PIECES,P as PC,strength,COURSES,LAY,HANG,STAKES,HEWN,HEW,LINTEL,HUT} from './build.js?v=1897300000';
-import {easel,redraw,swatches,cost,PW,PH} from './paint.js?v=1897300000';
-import {icon,pics} from './wheel.js?v=1897300000';
-import {trance,cupAt,ROUND as RING,round_} from './trance.js?v=1897300000';
-import {music,MUSIC,PLAIN} from './music.js?v=1897300000';
-import {barbs} from './barbs.js?v=1897300000';
-import {fishing,shapes as tackle,isSpear} from './fishing.js?v=1897300000';
-import {TRAITS} from './traits.js?v=1897300000';
-import {diving,shapes as seabed,pearls,SHELLS} from './dive.js?v=1897300000';
-import {boating,shapes as hulls,HULLS,AFLOAT} from './boats.js?v=1897300000';
-import {plans} from './plans.js?v=1897300000';
-import {moving} from './move.js?v=1897300000';
-import {errands} from './errand.js?v=1897300000';
-import {routes} from './route.js?v=1897300000';
-import {CAVES} from './caves.js?v=1897300000';
-import {THIRST,settling,drying,slowed,germs,ROT,reaches,BOIL,heated,cool as settle,waits,DIRT,WOUND,MAGGOTS,newWound,HARMS,harmOf,BLEED,bleeding,wash as treat,fester,cleanEnough,worst,VENOM,strength as sting,sicken} from './water.js?v=1897300000';
-import {maims,sound,ways} from './maim.js?v=1897300000';
-import {larder as foodAt,chips,busy as foodBusy} from './larder.js?v=1897300000';
-import {ails,FELT,clearOf} from './ails.js?v=1897300000';
-import {remedies,pictureOf,CURES} from './remedy.js?v=1897300000';
-import {HIDE,hideOf,RACK,drying as hang_,stage,WEAR,CLOTHES,BARE,turned,PATCH,SOG,sogging,sheds,wardrobe,SLOTS,outfit,SINEW,sinewsOf,TREAD} from './clothes.js?v=1897300000';
-import {BEDS,BEDSHAPE,beds as BEDKINDS,bedName,seated} from './home.js?v=1897300000';
-import {trophies,finery,isPrize,CURIOS,FURNITURE,curioAt,LIMIT,whose,ROWS} from './trophies.js?v=1897300000';
-import {traps,trapShapes} from './traps.js?v=1897300000';
-import {MOVES,making,raising,read,usual,at,pose} from './deeds.js?v=1897300000';
-import {WADE} from './stalk.js?v=1897300000';
-import {toughness,heft as fishKg} from './toughness.js?v=1897300000';
-import {unmake,plenty,scorch,bigBones,MARROW,rank,ROAM,away,OUTDOES,CHORES,fineBones,stoutBones,GUTTING,isGuts,gutsOf,TOOLS,DRAWN,temptation,drawnBy,fold,front,SORTED,builds,kitWants,ARMS,arms,nextSpear,armsOver,myTurn,both_,sameBag,foodKey,bothFood} from './rules.js?v=1897300000';
-import {FORGE,KILN,degrees,bake,baked,greened} from './forge.js?v=1897300000';
-import {COPPER,edged,GROUPS,grouped,picks,SEWS,TAILOR,HOIST,STRIPS,curesAt,joinRacks,soonest,inTime,RESCUE,swept,STOREWET,flooded,waterTook,airing,thinned,PEST,storedSeeds,edible,crawl,found as finds,brought,washedAt} from './rules.js?v=1897300000';
+import {swelter,felt,exposure,soaking,numbing,bitter,NUMB,burning,missing,SMOKE,SNOW,WINTER} from './winter.js?v=1898300000';
+import {clean,pace,become} from './who.js?v=1898300000';
+import {cleanLook,SKINS} from './looks.js?v=1898300000';
+import {skilled,learnt,mastery,practiceFor,deft,brawn,HANDS,HANDSECS,throwing,THROW,savour,knack,shin,LIMBS,ROPE_AT,TREETOP,BREAK,buoyed,SPRAIN,THINGS,HOLD,some,MAKE,lacking,HUNGER,STARVE,FOODCAP,BASKETCAP,COOK,BURN,isGrub,critter,isBug,SPIT,threads,spits,stickOf,skewers,HUNT,fits,SHINY,maggoted,CATCH,CRITTERS,catchOdds,age,fill,risk,stateOf,foodName,pieces,wound,CELL,looseAt,EMBERS,BURNS,FUELS,burnStep,lasts,BANK,bankable,bank,unbank,flame,coalHeat,unlit,HAND,OILS,WICKS,torchOf,fatOf,HARDEN,MUD,daunt,masked,boneYards,YARDR,BONEBACK,PAINTS,LUMP,DYED,dye,WHISTLE,DAGGER,BOLAS,tangled,OVEN,SKILLS,DAB,level,RUB,rubbing,SOAK,DRY,TEND,kindled,LIGHTNING,DAY,CHILL,GREENS,STUFF,HOARD,STOKE,STASH,SPARE,ONLY,spareKg,steadyKg,foodKg,tread as treadOf,easeOf,DRAG,tugOf,PACK,SLING,BROTH,foodRoom as foodRoom_,roomIn as roomIn_,eats,reach,emberSecs,fungusAt,spotLuck,spotId,GRATE,FLESH,fleshStep,tough as hardy,wane,bones,total,KILOS,laden,strain,winded,tank,swift,padded,stifled,FELL,fellSecs,TREE,span,coreIn,HEART,takeOff as cutFrom,sized,cross,boughKg,logsIn,barkOn,limbing,resize,BED,restful,LIVES,SOFT,remains} from './rules.js?v=1898300000';
+import {grove,SEEDS,SOAKED,SOAKING,SINK,FEED as RICHER,DIG,GROW,AGAIN,bears,isNut} from './grove.js?v=1898300000';
+import {build,shapes,trunkHold,hearthShape,PIECES,P as PC,strength,COURSES,LAY,HANG,STAKES,HEWN,HEW,LINTEL,HUT} from './build.js?v=1898300000';
+import {easel,redraw,swatches,cost,PW,PH} from './paint.js?v=1898300000';
+import {icon,pics} from './wheel.js?v=1898300000';
+import {trance,cupAt,ROUND as RING,round_} from './trance.js?v=1898300000';
+import {music,MUSIC,PLAIN} from './music.js?v=1898300000';
+import {barbs} from './barbs.js?v=1898300000';
+import {fishing,shapes as tackle,isSpear} from './fishing.js?v=1898300000';
+import {TRAITS} from './traits.js?v=1898300000';
+import {diving,shapes as seabed,pearls,SHELLS} from './dive.js?v=1898300000';
+import {boating,shapes as hulls,HULLS,AFLOAT} from './boats.js?v=1898300000';
+import {plans} from './plans.js?v=1898300000';
+import {moving} from './move.js?v=1898300000';
+import {errands} from './errand.js?v=1898300000';
+import {routes} from './route.js?v=1898300000';
+import {CAVES} from './caves.js?v=1898300000';
+import {THIRST,settling,drying,slowed,germs,ROT,reaches,BOIL,heated,cool as settle,waits,DIRT,WOUND,MAGGOTS,newWound,HARMS,harmOf,BLEED,bleeding,wash as treat,fester,cleanEnough,worst,VENOM,strength as sting,sicken} from './water.js?v=1898300000';
+import {maims,sound,ways} from './maim.js?v=1898300000';
+import {larder as foodAt,chips,busy as foodBusy} from './larder.js?v=1898300000';
+import {ails,FELT,clearOf} from './ails.js?v=1898300000';
+import {remedies,pictureOf,CURES} from './remedy.js?v=1898300000';
+import {HIDE,hideOf,RACK,drying as hang_,stage,WEAR,CLOTHES,BARE,turned,PATCH,SOG,sogging,sheds,wardrobe,SLOTS,outfit,SINEW,sinewsOf,TREAD} from './clothes.js?v=1898300000';
+import {BEDS,BEDSHAPE,beds as BEDKINDS,bedName,seated} from './home.js?v=1898300000';
+import {trophies,finery,isPrize,CURIOS,FURNITURE,curioAt,LIMIT,whose,ROWS} from './trophies.js?v=1898300000';
+import {traps,trapShapes} from './traps.js?v=1898300000';
+import {MOVES,making,raising,read,usual,at,pose} from './deeds.js?v=1898300000';
+import {WADE} from './stalk.js?v=1898300000';
+import {toughness,heft as fishKg} from './toughness.js?v=1898300000';
+import {unmake,plenty,scorch,bigBones,MARROW,rank,ROAM,away,OUTDOES,CHORES,fineBones,stoutBones,GUTTING,isGuts,gutsOf,TOOLS,DRAWN,temptation,drawnBy,fold,front,SORTED,builds,kitWants,ARMS,arms,nextSpear,armsOver,myTurn,both_,sameBag,foodKey,bothFood} from './rules.js?v=1898300000';
+import {FORGE,KILN,degrees,bake,baked,greened} from './forge.js?v=1898300000';
+import {SOUP,soup,eatenAs} from './soup.js?v=1898300000';
+import {COPPER,edged,GROUPS,grouped,picks,SEWS,TAILOR,HOIST,STRIPS,curesAt,joinRacks,soonest,inTime,RESCUE,swept,STOREWET,flooded,waterTook,airing,thinned,PEST,storedSeeds,edible,crawl,found as finds,brought,washedAt} from './rules.js?v=1898300000';
 const {sin,cos,PI,sqrt,hypot,min,max,abs,random,floor,exp}=Math,U=22,M=1/U,clamp=(v,a=0,b=1)=>min(b,max(a,v)),rnd=(a,b)=>a+random()*(b-a),lerp=(a,b,t)=>a+(b-a)*t,$=i=>document.getElementById(i);
 const wrap=a=>Math.atan2(sin(a),cos(a)),el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e};
 // animals keep this far from a fire that is burning well: 7 metres
@@ -943,7 +944,14 @@ export function camp(G){
   const open_=()=>D.cuts.some(c=>D.t-c.w>WOUND.again),bathe=q=>{for(const c of D.cuts)if(D.t-c.w>WOUND.again)treat(c,q,D.t);snd('splash',.5);touch()};
   // one mouthful of the sea is enough to know it by: after that it isn't offered
   function gulp(q,n){D.water=clamp(q.salt?D.water-THIRST.sea:D.water+n);if(q.salt){D.brine=1;got('Salt')}else{if(random()<q.g*(.5+n)&&!illIn&&!(ill>0))illIn=rnd(20,45);if(D.water>.97)got('That’s enough')}touch()}
-  const sip=o=>{if(doing||!o||!(o.w>0))return;act('Drinking',1.5,'sip:sip:bowl',()=>{const n=min(o.w,.5);if(!(n>0)||D.bowl!==o)return;o.w-=n;if(o.br)feed(n*BROTH.food);gulp(o,n*2*THIRST.drink)})};
+  const sip=o=>{if(doing||!o||!(o.w>0))return;act('Drinking',1.5,'sip:sip:bowl',()=>{const n=min(o.w,.5);if(!(n>0)||D.bowl!==o)return;o.w-=n;if(o.br){feed(n*(o.fd??BROTH.food));cold=max(0,cold-n*SOUP.warm*(o.h||0));if(random()<(o.rk||0)*n&&!illIn&&!(ill>0))illIn=rnd(14,30);for(const k of o.of||[])D.eaten[k]=(D.eaten[k]||0)+1;delete o.of}gulp(o,n*2*THIRST.drink)})};
+  // Soup (Vin: "There's none. No soup in the game"): see soup.js. What he has on him and what lies in the stores round him go in alike. Bugs for bait he keeps, and a fish is cleaned first
+  const stock=()=>{const e=G.me();if(!e)return[];let keep=CHORES.bait;return[D,...pantries(e,q=>!q.w&&q.food.length)].flatMap(q=>q.food.filter(p=>!whole_(p)&&!(threads(p)&&!p.c&&keep-->0)).map(p=>({p,q})))},
+    brew=()=>soup(stock().map(o=>o.p),kit().bone>0),
+    /* is he hungry or cold enough to go to the trouble by himself, with a bowl and something to put in it? Water for a wound comes first */
+    souping=()=>D.bag.bowl>0&&!D.bowl?.br&&!dirty_()&&(D.belly<BROTH.want||cold>CHORES.chilly&&D.belly<.95)&&!!brew(),
+    steeps=o=>o?.w>.3&&!o.salt&&!o.br&&o.h>BROTH.hot&&o.g<=BOIL.still;
+  function simmer(){const o=D.bowl,S=D.bag.bowl&&steeps(o)?brew():null;if(!S)return;if(S.bone)use('bone');for(const p of S.L){const q=stock().find(t=>t.p===p)?.q;if(!q)continue;q.food.splice(q.food.indexOf(p),1);if(q!==D&&q.g)showStore(q)}emptied();Object.assign(o,{br:1,fd:S.fd/o.w,rk:S.rk,n:S.n,of:S.L.map(eatenAs)});D.held='bowl';practise('cook',1);snd('splash',.4);got(cap(S.n)+', once it cools');findT=0;touch()}
   // Seeing to an ordinary wound: tie it to stop the blood, and wash it, only in water he has boiled himself. Without anything to tie, he can still press on it
   const blood=()=>D.cuts.reduce((s,c)=>s+(c.b||0),0),clear_=()=>{const o=D.bag.bowl?D.bowl:null;return o?.w>.2&&!o.br&&cleanEnough(o)?o:null},dirty_=()=>D.cuts.some(c=>(c.q>0||c.g>.1)&&!(c.care>.3)&&D.t-c.w>WOUND.again)||MA.stumps().some(o=>o.fresh<.5);
   function staunch(){if(!MA.hands()||!(blood()>FELT.bleed))return[];const tied=()=>kit().fibre>0;if(!tied()&&blood()<.15)return[];
@@ -952,18 +960,18 @@ export function camp(G){
   function maggoty(){const bad=()=>[...D.cuts,...MA.stumps()].filter(c=>c.q>MAGGOTS.from&&!(c.mg>0)),p=D.food.find(maggoted);if(!p||!bad().length||!MA.hands()||G.winter()>MAGGOTS.cold)return[];
     return[{n:'Put maggots in the wound',w:'*',down:1,first:D.done.maggots?2:1,...(D.done.maggots&&{auto:1}),f:()=>act('',3.5,'mud:pick:grub>smear:grub',()=>{const i=D.food.indexOf(p),B=bad();if(i<0||!B.length)return;D.food.splice(i,1);emptied();for(const c of B)c.mg=MAGGOTS.secs;D.done.maggots=1;practise('mend',2);G.tell('The maggots eat what has gone bad, and leave the rest of you alone.',5000);touch()})}]}
   // He sees to his own water (Vin): at the edge he drinks and fills his bowl, and at a fire he boils it. Finding water is the player's, he leaves the sea and fouled water alone, and nothing is ever said about which water is safe
-  const raw=o=>o?.w>.1&&!o.salt&&o.h<1&&o.g>BOIL.still,boils=e=>kit().bowl>0&&D.fires.some(f=>(f.fuel>0||f.coal>60)&&!f.bank&&hypot(f.x-e.x,f.z-e.z)<CHORES.reach*M&&((f.rocks?.n||0)>=BOIL.stones||(kit().stone||0)>=BOIL.stones-(f.rocks?.n||0))),
+  const raw=o=>o?.w>.1&&!o.salt&&!o.br&&o.h<1&&o.g>BOIL.still,boils=e=>kit().bowl>0&&D.fires.some(f=>(f.fuel>0||f.coal>60)&&!f.bank&&hypot(f.x-e.x,f.z-e.z)<CHORES.reach*M&&((f.rocks?.n||0)>=BOIL.stones||(kit().stone||0)>=BOIL.stones-(f.rocks?.n||0))),
     /* q: a bowl, a skin, or what lies in front of him. Is he dry enough to drink it himself? What is better comes first, in his bowl or his skin, and then what he could boil at a fire a few steps away */
     drinks=(q,e)=>!q.salt&&D.water<waits(q.g,[D.bag.bowl&&!D.bowl?.br&&D.bowl,D.bag.waterskin&&D.wskin].some(o=>o&&o!==q&&o.w>.1&&!o.salt&&(o.g<=BOIL.still?q.g>BOIL.still:SAFE(o)&&!SAFE(q)))?2:e&&boils(e)?1:0);
   // A water skin holds SKIN bowls. He fills it where the water runs, pours in what he has boiled, and drinks from it on the way
   const SKIN=3,SAFE=q=>q&&!q.salt&&q.g<=BOIL.running;
   function skinful(s){const k=D.bag.waterskin?D.wskin||{w:0,g:0,h:0}:null,o=D.bag.bowl?D.bowl:null,L=[];if(!k)return L;
     if(k.w>0&&D.water<.97)L.push({n:'Drink from the water skin',w:'waterskin',low:1,...(q=>({top:q,auto:q}))(drinks(k,G.me())),f:()=>{if(!doing)act('Drinking',1.5,'sip:sip:waterskin',()=>{if(D.wskin!==k||!(k.w>0))return;k.w=max(0,k.w-.5);gulp(k,THIRST.drink)})}});
-    if(o?.w>.2&&!o.salt&&!o.br&&o.g<=BOIL.still&&o.h<BOIL.scald&&k.w<SKIN-.4&&!dirty_())L.push({n:'Pour it into the water skin',w:'waterskin',now:1,auto:k.w<=0||k.g<=BOIL.running,f:()=>act('',1.6,'grab:fill:waterskin',()=>{if(!D.bag.waterskin||D.bowl!==o||!(o.w>0))return;const w=min(o.w,SKIN-k.w);k.g=(k.g*k.w+o.g*w)/(k.w+w);k.w+=w;o.w-=w;D.wskin=k;snd('splash',.35);touch()})});
+    if(o?.w>.2&&!o.salt&&!o.br&&o.g<=BOIL.still&&o.h<BOIL.scald&&k.w<SKIN-.4&&!dirty_())L.push({n:'Pour it into the water skin',w:'waterskin',now:1,auto:(k.w<=0||k.g<=BOIL.running)&&!(souping()&&boils(G.me())),f:()=>act('',1.6,'grab:fill:waterskin',()=>{if(!D.bag.waterskin||D.bowl!==o||!(o.w>0))return;const w=min(o.w,SKIN-k.w);k.g=(k.g*k.w+o.g*w)/(k.w+w);k.w+=w;o.w-=w;D.wskin=k;snd('splash',.35);touch()})});
     if(s&&k.w<SKIN-.4){const at=waterAt(...s);if(!at.salt)L.push({n:'Fill the water skin',w:'waterskin',...(SAFE(at)&&(k.w<=0||k.g<=BOIL.running||k.g>=at.g)?{now:1,auto:1}:{low:1}),f:()=>act('',2,'grab:fill:waterskin',()=>{if(!D.bag.waterskin)return;const q=waterAt(...s);if(q.salt)return;D.wskin={w:SKIN,h:0,...q,g:k.w>0?max(q.g,k.g*k.w/SKIN):q.g};snd('splash',.5);touch()})})}
     return L}
   function watery(){const e=G.me(),L=[],o=D.bag.bowl?D.bowl:null,s=e&&!e.up&&!e.face?shore(e):null;L.push(...skinful(s));
-    if(o?.w>0&&o.h<BOIL.scald){if(D.water<.97||o.br&&D.belly<.95)L.push({n:o.br?'Drink the broth':'Drink from the bowl',w:'bowl',low:1,...(q=>({top:q,auto:q}))(o.br&&D.belly<BROTH.want||(dirty_()?!o.salt&&o.g<=BOIL.clear&&D.water<BOIL.parched:drinks(o,e))),f:()=>sip(o)});if(open_()&&!o.br)L.push({n:'Wash the wound from the bowl',w:'bowl',...(clear_()&&dirty_()?{first:2,auto:1,down:1}:{}),f:()=>act('Washing it',3,'mud:wash',()=>{if(D.bowl!==o||!(o.w>0))return;o.w=max(0,o.w-.5);bathe(o);practise('mend',1)})})}
+    if(o?.w>0&&o.h<BOIL.scald){if(o.br&&o.g>=BOIL.clear)L.push({n:'Tip the old soup out',w:'bowl',now:1,auto:1,f:()=>act('',1.4,'grab:fill:bowl',()=>{if(D.bowl===o){D.bowl=null;snd('splash',.4);touch()}})});else if(D.water<.97||o.br&&D.belly<.95)L.push({n:o.br?'Drink the '+(o.n||'broth'):'Drink from the bowl',w:'bowl',low:1,...(q=>({top:q,auto:q}))(o.br&&(D.belly<BROTH.want||cold>CHORES.chilly)||(dirty_()?!o.salt&&o.g<=BOIL.clear&&D.water<BOIL.parched:drinks(o,e))),f:()=>sip(o)});if(open_()&&!o.br)L.push({n:'Wash the wound from the bowl',w:'bowl',...(clear_()&&dirty_()?{first:2,auto:1,down:1}:{}),f:()=>act('Washing it',3,'mud:wash',()=>{if(D.bowl!==o||!(o.w>0))return;o.w=max(0,o.w-.5);bathe(o);practise('mend',1)})})}
     if(!s){const q=e&&!e.up&&!e.face&&!e.lie&&(D.bag.axe||D.bag.stone)?icy(e):null;if(q)L.push({n:'Chop through the ice',w:D.bag.axe?'axe':'stone',top:D.water<THIRST.want,auto:D.water<THIRST.low&&quiet(),f:()=>chopIce(...q)});return L}
     const at=waterAt(...s),fit=!at.salt&&at.g<BOIL.clear;
     if(D.bag.bowl&&!(o?.w>.95&&o.h>0))L.push({n:o?.w>0?'Fill the bowl afresh':'Fill the bowl',w:'bowl',low:o?.w>0,...(fit&&(!(o?.w>.1)||dirty_()&&(!(o.w>.2)||o.salt))&&{now:1,auto:1}),f:()=>act('',1.2,'grab:fill:bowl',()=>{if(!D.bag.bowl)return;const q=waterAt(...s);D.bowl={w:1,h:0,...q,m:q.g};D.held||='bowl';snd('splash',.5);touch()})});
@@ -1388,16 +1396,17 @@ export function camp(G){
       const lit=f.fuel>0,hotNow=()=>flame(f)+coalHeat(f.coal),size=()=>Object.values(f.bed).reduce((s,q)=>s+q[0]+q[1],0);
       if(over?.f===f)return[opt('Take it out of the fire',()=>pull())];
       // stones heated here and dropped in a bowl of water
-      {const q=f.rocks,have=q?.n||0,short=BOIL.stones-have,o=b.bowl?D.bowl:null,care=o?.w>.1&&boilFor(),pot_=near_.pot>0&&lit,want=(raw(o)||care)&&!pot_; // water for a wound comes before the other jobs
+      {const q=f.rocks,have=q?.n||0,short=BOIL.stones-have,o=b.bowl?D.bowl:null,care=o?.w>.1&&boilFor(),pot_=near_.pot>0&&lit,brews=souping(),want=(raw(o)||care||brews&&o?.w>.3&&!o.salt&&!(o.h>BROTH.hot))&&!pot_; // water for a wound comes before the other jobs
         // he does all of it himself (Vin). At a fire with a ring of stones round it he puts them in before there is any water, so that they are hot when it comes
         // stones that have been used go back in the fire, so that they are there and hot the next time. When one cracks, another is put in from what is in reach
         const top_=()=>{const a=min(BOIL.stones-(f.rocks?.n||0),kit().stone||0);if(a>0){use('stone',a);f.rocks={n:(f.rocks?.n||0)+a,t:min(f.rocks?.t||0,.5)};snd('knock',.5)}};
-        // a bone in water that has just boiled gives broth
-        if(near_.bone>0&&o?.w>.3&&!o.salt&&!o.br&&!care&&o.h>BROTH.hot&&o.g<=BOIL.still)L.push({...opt('Put a bone in the hot water',()=>act('',1.6,'grab:scald:bone:bowl',()=>{if(D.bowl!==o||!D.bag.bowl||!(kit().bone>0)||o.br)return;use('bone');o.br=1;snd('splash',.4);got('Broth, once it cools');touch()}),0,'bone'),now:1,auto:D.belly<BROTH.want&&!dirty_()});
+        // whatever can be eaten, in water that has just boiled, makes soup. Out of water, he pours some from his skin for it
+        if(steeps(o)&&!care){const S=brew();if(S){const w=S.L.length?'food0':'bone';L.push({...opt('Make '+(S.L.length?S.n:'some bone broth'),()=>act('Making '+S.n,SOUP.secs,'grab:drop:'+w+':bowl>stir:stick:bowl',simmer),0,'bowl'),now:1,auto:souping()})}}
+        {const k=b.waterskin?D.wskin:null;if(b.bowl&&k?.w>.4&&!k.salt&&!(o?.w>.3)&&brews&&boils(G.me()))L.push({...opt('Pour water in the bowl',()=>act('',1.6,'grab:fill:bowl',()=>{const o=D.bowl,k=D.wskin;if(!D.bag.bowl||!(k?.w>0)||o?.w>.3)return;const w=min(1,k.w);D.bowl={w,h:0,g:k.g,salt:0,m:k.g};k.w-=w;D.held='bowl';snd('splash',.4);touch()}),0,'bowl'),now:1,auto:1})}
         if(short<1&&q.t>.25&&o?.w>.1)L.push({...opt('Drop the hot stones in the water',()=>act('',2.2,'grab:scald:stone:bowl',()=>{const r=f.rocks,o=D.bowl;if(!D.fires.includes(f)||!r||!o||!D.bag.bowl)return;o.h=heated(o.h||0,r.t);if(o.h>=1)o.g=0;snd('splash',1,.6);snd('crackle',1);let n=0;for(let i=0;i<r.n;i++)if(random()>=BOIL.crack)n++;f.rocks=n?{n,t:0}:null;top_();D.held||='bowl';bump(f);touch()}),0,'bowl'),now:want,auto:want&&q.t>=BOIL.ready,low:!want,...(care&&q.t>=BOIL.ready&&{first:2})});
         else if(short>0&&(near_.stone||0)>=short&&(lit||f.coal>60))L.push({...opt('Put stones in the fire',()=>{if(!D.fires.includes(f))return;top_();gest('feed:stone>feed:stone',1.6);findT=0;bump(f);touch()},0,'stone'),now:1,auto:want||!!b.bowl&&!f.open,...(care&&{first:2})})}
       // water boils in a pot without any stones
-      {const o=b.bowl?D.bowl:null,care=o?.w>.1&&boilFor();if(near_.pot&&lit&&!f.bank&&o?.w>.1&&(raw(o)||care))L.push({...opt('Boil the water in the pot',()=>act('Waiting for it to boil',7,'touch:hold:pot',()=>{const o=D.bowl;if(!o||!(kit().pot>0)||!(f.fuel>0))return;o.h=1;o.g=0;snd('splash',.5);bump(f);touch()}),0,'pot'),now:1,auto:1,...(care&&{first:2})})}
+      {const o=b.bowl?D.bowl:null,care=o?.w>.1&&boilFor();if(near_.pot&&lit&&!f.bank&&o?.w>.1&&(raw(o)||care||o.w>.3&&!o.salt&&!(o.h>BROTH.hot)&&souping()))L.push({...opt('Boil the water in the pot',()=>act('Waiting for it to boil',7,'touch:hold:pot',()=>{const o=D.bowl;if(!o||!(kit().pot>0)||!(f.fuel>0))return;o.h=1;o.g=0;snd('splash',.5);bump(f);touch()}),0,'pot'),now:1,auto:1,...(care&&{first:2})})}
       L.push(...kilning(f,near_,lit,opt));
       // Something hot against what's laid there. It takes or it doesn't
       const hold_=(h,t)=>{f.src=h;f.srcT=t;mine.set(f,'light');bump(f)};
@@ -1522,7 +1531,7 @@ export function camp(G){
   const run=i=>do_(acts[i]),do_=o=>{const e=G.me();if(!o||o.off||doing||!e||e.dead)return;if(o.of)return G.choices(o);if(ER.on)ER.stop();if(o.at&&hypot(o.at.x-e.x,o.at.z-e.z)>2.2*M)fetchFor({},o.at,()=>o.f());else o.f();findT=0};
   function hud(){emptied();const k=D.held,f=k==='food'?D.food[best()]:null,h=$('held'),t=f?'Eat':k?k==='torch'&&!flaming()?'Blow':k==='mask'&&maskOn()?'Take off':THINGS[k].verb||'Holding':'Empty',n=f?foodName(f):k?cap(k==='torch'?burningName():k==='bowl'?bowlName():THINGS[k].n)+(D.bag[k]>1?' × '+D.bag[k]:''):'hands';if(h.dataset.k!==t+n){h.dataset.k=t+n;const c=el('small','',D.bag[k]>1?D.bag[k]:k==='food'?D.food.length:'');c.hidden=!c.textContent;h.replaceChildren(icon(k||'hand'),c);h.setAttribute('aria-label',t+' '+n+'. Hold for the menu')}
     const st=G.me()?.st||'walk',m=$('mood');if(m.dataset.s!==st){m.dataset.s=st;m.hidden=!(st==='sneak'||st==='loud');if(!m.hidden){m.replaceChildren(icon(st));m.setAttribute('aria-label',st==='sneak'?'Sneaking. Tap to stand up':st==='dance'?'Dancing. Tap to stop':'Being loud. Tap to calm down')}}$('swap').hidden=HOLD.filter(q=>D.bag[q]).length+(D.food.length?1:0)<2;const b=$('belly');b.firstElementChild.style.transform='scaleX('+D.belly.toFixed(2)+')';b.classList.toggle('low',D.belly<.2);if(D.belly>bellyWas+.01)fedT=D.t+4;bellyWas=D.belly;b.classList.toggle('show',D.belly<.25||D.t<fedT);const w=$('thirst');w.firstElementChild.style.transform='scaleX('+D.water.toFixed(2)+')';w.classList.toggle('low',D.water<THIRST.low);w.classList.toggle('dry',D.water<.1);if(D.water>waterWas+.01)drunkT=D.t+4;waterWas=D.water;w.classList.toggle('show',D.water<.5||D.t<drunkT);const q=G.me()?.dead?0:fever();$('fever').style.opacity=(q*(.6+.25*sin(G.TIME.value*4.4))).toFixed(3)}
-  const bowlName=()=>{const o=D.bowl;return!(o?.w>0)?'empty bowl':o.h>.85?'bowl of steaming water':o.h>.3?'bowl of warm water':o.w<.6?'half a bowl of water':'bowl of water'};let waterWas=1,drunkT=0;
+  const bowlName=()=>{const o=D.bowl;return!(o?.w>0)?'empty bowl':o.br?(o.h>.3?'hot ':'')+(o.n||'bone broth'):o.h>.85?'bowl of steaming water':o.h>.3?'bowl of warm water':o.w<.6?'half a bowl of water':'bowl of water'};let waterWas=1,drunkT=0;
   const burningName=()=>D.hand?{stick:'stick',bark:'strip of bark',fibre:'fibre',made:'torch'}[D.hand.k]+(D.hand.t>0?', burning':', glowing'):THINGS.torch.n;
   let bellyWas=1,fedT=0;const takeUp=k=>{if(k&&k!=='food'&&!D.bag[k]&&!takeOut(k)||k==='food'&&!D.food.length)return;D.held=k;drawn_=.35;touch()},holds=()=>[...HOLD.filter(k=>D.bag[k]).map(k=>({k,n:cap(D.bag[k]>1?D.bag[k]+' '+THINGS[k].many:k==='torch'?burningName():k==='bowl'?bowlName():THINGS[k].n)})),...(D.food.length?[{k:'food',n:foodName(D.food[best()])}]:[]),...(K=>HOLD.filter(k=>!D.bag[k]&&K[k]&&STASH.toHand.includes(k)&&!THINGS[k].on).map(k=>({k,n:cap(THINGS[k].n)})))(lying(CHORES.reach))];
   function swap(){const L=HOLD.filter(q=>D.bag[q]&&!hasOn(q));if(D.food.length)L.push('food');if(!L.length)return;D.held=L[(L.indexOf(D.held)+1)%L.length];drawn_=.35;touch()}
@@ -1549,7 +1558,7 @@ export function camp(G){
   const HH=new T.Group,arm=new T.Mesh(shape('hand'),armM),arm2=new T.Mesh(shape('hand'),armM),item=new T.Mesh(shape('stick'),handM.clone()),item2=new T.Mesh(shape('stone'),handM);arm2.scale.x=-1;HH.add(arm,arm2);arm.add(item);arm2.add(item2);HH.visible=false;G.S.add(HH);const branch=flames();branch.scale.setScalar(.25);branch.position.y=.44*M;branch.visible=false;item.add(branch);const tip=new T.Mesh(new T.SphereGeometry(.026*M,8,6),glowM());tip.frustumCulled=false;item.add(tip);for(const o of[arm,arm2,item,item2,branch])o.frustumCulled=false;
   // where the thing sits in the fist: how far along itself it is held, in metres, and a turn
   const GRIP={torch:[[0,-.04,0],[-.62,0,.3]],stick:[[0,.22,0],[-.5,0,.12]],spear:[[0,.32,0],[-1.12,0,.05]],bonespear:[[0,.32,0],[-1.12,0,.05]],tuskspear:[[0,.32,0],[-1.12,0,.05]],knife:[[0,.05,0],[-.55,0,0]],axe:[[0,.16,0],[-.35,-1.57,0]],stone:[[0,.045,-.03],[0,0,0]],food:[[0,.05,-.03],[0,.5,0]],made:[[0,-.04,0],[-.62,0,.3]],bowl:[[-.04,.07,-.08],[0,0,0]],log:[[0,.02,0],[-.5,0,1.2]],embers:[[0,.07,-.02],[.3,0,0]]};GRIP.bone=[[0,.12,0],[-.5,0,0]];GRIP.bowdrill=[[0,.1,0],[-.5,0,.1]];GRIP.drillstick=[[-.055,-.03,.02],[0,0,0]];GRIP.dagger=[[0,.02,0],[-.75,0,0]];GRIP.toothclub=[[0,.07,0],[-.45,0,.1]];GRIP.bolas=[[0,.02,-.02],[.15,0,0]];GRIP.sling=[[0,.04,0],[-.5,0,.35]];GRIP.bigbone=[[0,.12,0],[-.5,0,.9]];GRIP.drum=[[-.13,-.04,-.05],[.5,0,.12]];GRIP.core=GRIP.stick;GRIP.thrower=[[0,.1,0],[-.5,0,0]];GRIP.copperspear=GRIP.spear;GRIP.pot=GRIP.rawpot=[[-.04,-.05,-.1],[.2,0,0]];GRIP.bellows=[[-.1,0,-.08],[.2,.9,0]];GRIP.javelin=GRIP.hardspear=GRIP.heartspear=GRIP.leister=GRIP.harpoon=GRIP.noose=GRIP.spear;GRIP.castnet=GRIP.gillnet=[[0,-.02,-.06],[.2,.3,0]];GRIP.lure=[[0,.05,-.03],[0,.5,0]];GRIP.rod=[[0,.62,0],[-.75,0,.05]];GRIP.net=[[0,.25,0],[-.9,0,.05]];GRIP.fishtrap=[[-.05,.02,-.12],[.2,.5,0]];GRIP.bigspear=[[0,.36,0],[-1.12,0,.05]];for(const k of['hide','bighide','rawhide','bigrawhide',...CLOTHES])GRIP[k]=[[-.05,.06,-.06],[.2,.3,0]];
-  const gash=new T.Mesh(shape('gash'),handM.clone()),pool=new T.Mesh(new T.CircleGeometry(.118*M,12).rotateX(-PI/2),new T.MeshStandardMaterial({roughness:.12,envMapIntensity:.8}));const cuff=new T.Mesh(shape('cuff_cloak'),handM),cuff2=new T.Mesh(shape('cuff_cloak'),handM);cuff.visible=cuff2.visible=cuff.frustumCulled=cuff2.frustumCulled=false;arm.add(cuff);arm2.add(cuff2);gash.frustumCulled=pool.frustumCulled=false;arm.add(gash);item.add(pool);const daubM=handM.clone(),daubs=[arm,arm2].map(a=>{const o=new T.Mesh(shape('daub0'),daubM);o.frustumCulled=false;o.visible=false;a.add(o);return o});daubM.transparent=true;const CLEAR=new T.Color('#5d7f86'),MURK=new T.Color('#5d5a2e');
+  const gash=new T.Mesh(shape('gash'),handM.clone()),pool=new T.Mesh(new T.CircleGeometry(.118*M,12).rotateX(-PI/2),new T.MeshStandardMaterial({roughness:.12,envMapIntensity:.8}));const cuff=new T.Mesh(shape('cuff_cloak'),handM),cuff2=new T.Mesh(shape('cuff_cloak'),handM);cuff.visible=cuff2.visible=cuff.frustumCulled=cuff2.frustumCulled=false;arm.add(cuff);arm2.add(cuff2);gash.frustumCulled=pool.frustumCulled=false;arm.add(gash);item.add(pool);const daubM=handM.clone(),daubs=[arm,arm2].map(a=>{const o=new T.Mesh(shape('daub0'),daubM);o.frustumCulled=false;o.visible=false;a.add(o);return o});daubM.transparent=true;const CLEAR=new T.Color('#5d7f86'),MURK=new T.Color('#5d5a2e'),STEWED=new T.Color('#9a5f2a');
   // stand still with nothing in your hand and you look at where it hurts
   const nursing=e=>D.cuts.length&&!D.held&&still>1.2&&!doing&&swing<=0&&scoop<=0&&e.st!=='loud'&&e.st!=='dance';
   function sore(){const n=D.cuts.length,q=fever();gash.visible=n>0;if(!n)return;gash.geometry=shape(q>.15?'sore':D.cuts.reduce((a,b)=>b.d>a.d?b:a).k==='claw'?'claws':'gash');gash.position.set(.004*M,.03*M,.115*M);gash.scale.setScalar(.7+.35*max(...D.cuts.map(c=>c.d))+.5*q)}
@@ -1583,7 +1592,7 @@ export function camp(G){
     if(src!==src_){fromR=lastR;fromL=lastL;mix_=swing>0||scoop>0&&!W||src_==='swing'?1:0;src_=src}mix_=min(1,mix_+dt/.2);
     HH.visible=want||mix_<1||bitsM.visible;if(!HH.visible){lastR=AWAY;lastL=AWAY2;return}
     const stout=1+.14*(D.flesh-1);arm.scale.x=arm.scale.z=arm2.scale.z=stout;arm2.scale.x=-stout;aim=lerp(aim,swing>0?1:0,min(1,dt*14));const[wide,tall]=G.body(HH,aim);if(!MA.good('armR'))HH.scale.x*=-1;
-    const g=k;item.visible=!!g&&!(bare_>0);pool.visible=(g==='bowl'||g2==='bowl')&&D.bowl?.w>0;(g2==='bowl'?item2:item).add(pool);if(pool.visible){pool.position.y=(-.03+.06*D.bowl.w)*M;pool.scale.setScalar(.78+.18*D.bowl.w);pool.material.color.copy(CLEAR).lerp(MURK,D.bowl.salt?0:clamp(D.bowl.m??D.bowl.g))}
+    const g=k;item.visible=!!g&&!(bare_>0);pool.visible=(g==='bowl'||g2==='bowl')&&D.bowl?.w>0;(g2==='bowl'?item2:item).add(pool);if(pool.visible){pool.position.y=(-.03+.06*D.bowl.w)*M;pool.scale.setScalar(.78+.18*D.bowl.w);D.bowl.br?pool.material.color.copy(STEWED):pool.material.color.copy(CLEAR).lerp(MURK,D.bowl.salt?0:clamp(D.bowl.m??D.bowl.g))}
     if(g){item.geometry=shape(d?.many&&g==='food'?'spit'+f.c:g==='torch'&&D.hand&&D.hand.k!=='stick'?D.hand.k:g==='food'?(isGrub(f)?'grub'+(f.c||''):isNut(f)?f.from:(critter(f)?'bug':'food')+f.c):edged(g,D.bag)||g);fit_(item,g,g==='bowl'||g==='torch'?null:grip);if(g==='food'&&critter(f)&&!d?.many)item.scale.setScalar(.65);if(g==='torch'&&D.hand?.k==='fibre')item.scale.setScalar(.4)}
     {const H=g==='torch'?D.hand:null,fl=H?flaming():0,gl=H?(H.t>0?0:H.g/H.G):g==='embers'?D.ember/EMBERS[D.emberK]:0,bl=blowT>0?1.7:1,at_=H?H.k==='bark'?.13:H.k==='fibre'?.5:.44:0;const hot=g==='bowl'&&D.bowl?.w>0?D.bowl.h:0;branch.visible=fl>0||gl>.02||hot>.3;branch.position.y=(hot>.3?-.2:at_)*M;branch.scale.setScalar(H?.k==='fibre'?.8:.34);branch.material.uniforms.on.value=fl>0?.22+.95*fl:0;branch.material.uniforms.sm.value=gl>0?.25+.5*gl:hot>.3?2.2*hot:0;
       tip.visible=gl>.01;if(tip.visible){tip.position.y=(H?H.k==='bark'?.12:.47:.01)*M;tip.scale.setScalar((g==='embers'?1.5:1)*(.55+.45*gl));tip.material.opacity=clamp((.18+.72*gl)*bl*(.85+.15*sin(G.TIME.value*5)))}item.material.color.setScalar(over&&g==='spear'?1-.72*clamp(over.t/HARDEN[1]):1);if(W&&Q.d.m.hot)item.material.color.setRGB(3.2,.75,.25)}if(W&&Q.d.m.shrinks&&g)item.scale.multiplyScalar(1-.55*Q.u);
