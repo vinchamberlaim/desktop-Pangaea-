@@ -8,7 +8,7 @@
 // How sure is this? Hundreds of Coelophysis were buried together at Ghost Ranch, but that may only mean they gathered at water or died in one flood. Nobody has shown that any
 // dinosaur of the time hunted as a pack. Living crocodiles, Komodo dragons and many birds do mob a kill together without any plan, so that is what this copies: a loose crowd, not wolves.
 // That they had grasping hands with sharp claws, and rows of blade-like teeth, is in the bones. Every number is a guess.
-import {TEMPER} from './rules.js?v=1902300000';
+import {TEMPER} from './rules.js?v=1903300000';
 const {sin,cos,PI,hypot,min,max,abs,random,atan2}=Math,U=22,M=1/U,clamp=(v,a=0,b=1)=>min(b,max(a,v)),rnd=(a,b)=>a+random()*(b-a),wrap=a=>atan2(sin(a),cos(a));
 // pack: how strongly a kind is drawn on by company (humans.js) to do this at all. kg: the heaviest that does it. least, most: how many it takes, and how many come. call: how far the first one's call brings others, in metres
 // new: seconds a new character is left alone. hold: how many can hang on at once, standing and on the ground. leap: from how far it jumps, in metres, and how long it's in the air
