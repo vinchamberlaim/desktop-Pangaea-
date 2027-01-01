@@ -1,6 +1,6 @@
 // What is wrong with you, as a picture and a word or two on the screen in Walk, and in a few more words when you tap it. Only what you could see or feel: camp.js says how things are, and this picks the words.
 // Vin's rule: you can always tell what's wrong. What it doesn't give away is what you couldn't know yet: that a bite was venomous, that the water was bad, or that a wound is going to turn before it has.
-import {pics} from './wheel.js?v=1884300000';
+import {pics} from './wheel.js?v=1885300000';
 Object.assign(pics,{
   a_leg:'M9 2v7l-2 4M7 13l-1 3M6 16l1 4h7M14 2v8M10 12l5 2M9 15l5 1',a_arm:'M4 5l7 3 1 3M13 13l1 3 6 1M4 9l5 2M14 19l6 2M11 14l3-4',a_neck:'M12 2.500a4 4 0 1 0 .1 0M10.500 10l-1 4M13.500 10l1 4M4 21c0-4 2-6 5-7M20 21c0-4-2-6-5-7M9 12l6 1',
   a_wound:'M4 15L20 8M7 10l3 7M11 8.500l3 7M15 6.500l3 7',a_burn:'M12 2v3M4.500 5l2 2M19.500 5l-2 2M12 8a5 5 0 1 0 .1 0M10 12v.1M14 12v.1M5 21c2-2 4 1 7-.5s5 1 7-.5',
@@ -34,3 +34,5 @@ export function ails(s){
   for(const[k,o]of limbs)if(o.s===3||o.s===1&&s.part(k))add(k,k[0]==='l'?'a_leg':'a_arm',o.s===3?(o.peg?'Wooden leg':'Lost '+LIMB[k][1]):'Weak '+LIMB[k][1],o.s===3?'Your '+LIMB[k][0]+' is gone. It has healed over.':'Your '+LIMB[k][0]+' has some use in it again.',0);
   if(s.bent>0&&!(s.leg>0))add('bent','a_leg','Crooked leg','It knit, but not straight.',0);
   return L.sort((a,b)=>b.bad-a.bad)}
+// Where a box may stand so that it covers nothing in L: as near its own place as it can be, and further down if it must. box and L: {x,y,w,h}. end: no lower than this. Null if there is no room, and then it is the one to go, never the message
+export function clearOf(box,L,end,gap=6){let y=box.y;const over=o=>o.w>0&&o.h>0&&o.x<box.x+box.w+gap&&o.x+o.w+gap>box.x&&o.y<y+box.h+gap&&o.y+o.h+gap>y;for(let i=0;i<=L.length;i++){const o=L.find(over);if(!o)return y+box.h<=end?y:null;y=o.y+o.h+gap}return null}
