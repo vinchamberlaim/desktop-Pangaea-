@@ -1,7 +1,7 @@
 // Moving what is already in camp (Vin): touch a thing, drag it where it should go, and he shifts it there. Or touch it without dragging, and he turns it.
 // camp.js calls moving() once. A store goes with all that is in it. A fire goes as embers, with its wood and what is cooking, and is a little cooler for it
 // It goes by weight like everything else he carries. What he can lift he carries. What he can't, he drags along the ground. What he can't drag either he takes a load at a time
-import {laden,KILOS,DRAG,tugOf,GRATE} from './rules.js?v=1890300000';
+import {laden,KILOS,DRAG,tugOf,GRATE} from './rules.js?v=1891300000';
 const {sin,cos,PI,hypot,min,max,ceil}=Math,U=22,M=1/U;
 // near: how far off he can take hold of something or put it, in metres. tap: how close to it a finger has to land, in pixels. turn: how far one touch turns it
 export const MOVE={near:6,tap:70,turn:PI/4};

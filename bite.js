@@ -40,7 +40,7 @@ export function biting(G){const B=BITE,at=new Map,len=b=>b.row[2]*(b.grow||1);le
   // the way there through the water: straight, or round one bend. Null if there is none
   function way(b,c){if(clear(b,b.x,b.z,c.x,c.z))return[c.x,c.z];const dx=c.x-b.x,dz=c.z-b.z;for(const k of[.25,-.25,.5,-.5,.9,-.9]){const x=b.x+dx/2-dz*k,z=b.z+dz/2+dx*k;if(b.ok(x,z)&&clear(b,b.x,b.z,x,z)&&clear(b,x,z,c.x,c.z))return[x,z]}return null}
   // L: what there is in the water with bait on it. x, z: where. kind: of bait. up: how high off the bed it hangs, in metres. t: seconds it has been there. peck(b,hard), and take(b), which answers true if the fish has it in its mouth now. line: it can swim off with it
-  function step(dt,L){for(const[b,n]of[...at])if(b.bait!==n)at.delete(b)/* it has died out there, and another lives in its place */;else if(!fit(b)||!G.mine(b)||!L.includes(n.c)||!n.c.kind||n.c.on&&n.c.on!==b||(n.age+=dt)>70)leave(b,n.c.on?rnd(3,9):undefined);else nose(b,n,dt);
+  function step(dt,L){for(const[b,n]of[...at])if(b.bait!==n)at.delete(b)/* it has died out there, and another lives in its place */;else if(n.st==='fight'){if(b.dead||b.away||!G.mine(b))leave(b)}else if(!fit(b)||!G.mine(b)||!L.includes(n.c)||!n.c.kind||n.c.on&&n.c.on!==b||(n.age+=dt)>70)leave(b,n.c.on?rnd(3,9):undefined);else nose(b,n,dt);
     if((t-=dt)>0)return;t=B.look;const now=G.now(),dark=G.night(),dim=G.dim();
     for(const c of L){if(!c.kind||c.on||c.full)continue;const deep=-G.hw(c.x,c.z)*U;for(const b of G.beasts){if(at.has(b)||now<(b.offT||0)||now<(b.calm||0)||!fit(b))continue;const d=hypot(b.x-c.x,b.z-c.z)*U;if(d>B.smell*1.1)continue;const s=G.sheet(b.id),l=len(b);
         if(random()>=notice(s,l,c.kind,{d,dh:feeds(b.id,deep)-c.up,t:c.t,light:max(1-B.dark*dark,c.lit||0),hunger:b.hunger??.6,dim}))continue;const w=way(b,c);if(!w||!G.take(b))continue;
@@ -56,6 +56,8 @@ export function biting(G){const B=BITE,at=new Map,len=b=>b.row[2]*(b.grow||1);le
     // trying it, a little at a time
     b.to=[c.x,c.z];n.v=b.speed*.7;if(n.t>0||d>by+.25)return;if(n.left-->0){n.t=n.m.every*rnd(.6,1.5);b.txt='Pecking at it';c.peck?.(b,n.m.hard);return}bite(b,n)}
   function bite(b,n){if(!n.c.take(b)){if(at.has(b))leave(b);return}if(n.c.line){n.c.on=b;n.st='on';n.to=null}else{at.delete(b);b.bait=null}}
+  // the hook is in it: from here on fight.js says where it goes
+  const hooked=(b,c)=>{const n=at.get(b)||{c,age:0,v:b.speed,up:c.up};n.st='fight';at.set(b,b.bait=n)};
   // what was at this leaves it. scare: it got a fright
   function off(c,scare){for(const[b,n]of[...at])if(n.c===c){leave(b);if(scare)G.spook(b,c.x,c.z,scare)}}
-  return{step,leave,off,at:c=>[...at].filter(([,n])=>n.c===c).map(([b])=>b)}}
+  return{step,leave,off,hooked,at:c=>[...at].filter(([,n])=>n.c===c).map(([b])=>b)}}
