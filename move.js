@@ -1,12 +1,12 @@
 // Moving what is already in camp (Vin): touch a thing, drag it where it should go, and he shifts it there. Or touch it without dragging, and he turns it.
 // camp.js calls moving() once. A store goes with all that is in it. A fire goes as embers, with its wood and what is cooking, and is a little cooler for it
 // It goes by weight like everything else he carries. What he can lift he carries. What he can't, he drags along the ground. What he can't drag either he takes a load at a time
-import {laden,KILOS,DRAG,tugOf,GRATE} from './rules.js?v=1886300000';
+import {laden,KILOS,DRAG,tugOf,GRATE} from './rules.js?v=1887300000';
 const {sin,cos,PI,hypot,min,max,ceil}=Math,U=22,M=1/U;
 // near: how far off he can take hold of something or put it, in metres. tap: how close to it a finger has to land, in pixels. turn: how far one touch turns it
 export const MOVE={near:6,tap:70,turn:PI/4};
 // what the thing itself weighs, in kilos, without what is in it
-const FRAME={baskets:o=>o.g?8:1.5,beds:o=>[,3,9,30,60,14,18,50][o.g]??12,racks:()=>7,hung:()=>5,piles:()=>0,ground:()=>0,fires:o=>{let n=0;for(let g=0;g<(o.open?0:o.g||1);g++)n+=GRATE[g].stones||0;return 2+n*KILOS.stone},finds:o=>KILOS[o.k]??14};
+const FRAME={baskets:o=>o.g?8:1.5,beds:o=>[,3,9,30,60,14,18,50][o.g]??12,racks:()=>7,hung:o=>5*(o.n||1),piles:()=>0,ground:()=>0,fires:o=>{let n=0;for(let g=0;g<(o.open?0:o.g||1);g++)n+=GRATE[g].stones||0;return 2+n*KILOS.stone},finds:o=>KILOS[o.k]??14};
 export const weigh=(k,o)=>FRAME[k](o)+laden(o.bag||{},o.food?.filter(p=>p.from)||[])+(k==='ground'&&o.food[0]?.k?(KILOS[o.food[0].k]??.15)*(o.s?o.n||0:o.n||1):0);
 // how he goes about it with so much strength to spare: how, and how many times he has to go
 export const means=(kg,free)=>{free=max(free,5);return kg<=free?{how:'carry',n:1}:tugOf(kg,DRAG.bare)<=free?{how:'drag',n:1}:{how:'loads',n:ceil(kg/free)}};
