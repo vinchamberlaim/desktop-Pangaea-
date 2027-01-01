@@ -2,13 +2,13 @@
 // camp.js calls fishing() once with what it needs to know about the world. The numbers are at the top. Nothing in here tells the player which way is best.
 // What rests on something real: straight bone gorges and basket traps are old, and so are stone walls that the falling tide leaves fish behind (one off Alaska is about 11,100 years old).
 // Fish coming to a light at night, and hiding under banks and stones, is how living ones behave. The times, chances and distances are all guesses.
-import {BIG} from './cast.js?v=1901300000';
-import {BARB} from './barbs.js?v=1901300000';
-import {BAITS,biting,manner} from './bite.js?v=1901300000';
-import {fighting} from './fight.js?v=1901300000';
-import {WAYS,ways,wayShapes} from './ways.js?v=1901300000';
-import {ARMS,arms,nextSpear,throwing,hurled,pieces} from './rules.js?v=1901300000';
-import {heft} from './toughness.js?v=1901300000';
+import {BIG} from './cast.js?v=1902300000';
+import {BARB} from './barbs.js?v=1902300000';
+import {BAITS,biting,manner} from './bite.js?v=1902300000';
+import {fighting} from './fight.js?v=1902300000';
+import {WAYS,ways,wayShapes} from './ways.js?v=1902300000';
+import {ARMS,arms,nextSpear,throwing,hurled,pieces} from './rules.js?v=1902300000';
+import {heft} from './toughness.js?v=1902300000';
 const {sin,cos,PI,hypot,min,max,abs,random,floor,exp,atan2,ceil}=Math,U=22,M=1/U,clamp=(v,a=0,b=1)=>min(b,max(a,v)),lerp=(a,b,t)=>a+(b-a)*t,rnd=(a,b)=>a+random()*(b-a),wrap=a=>atan2(sin(a),cos(a));
 export const FISHING={
   // your hands. reach in metres, longest: the longest fish you could hold on to. calm, scared: how often you get one that hasn't noticed you, and one that has
@@ -184,7 +184,7 @@ export function fishing(G){
       // what goes first is the hook or the line, whichever is the worse
       else if(random()<c.R.lose/(c.R.lose+c.R.snap)){gear().hook=-1;gear().w=0;G.got('It got away, and the hook has snapped')}else{lost(c);G.got('The line has snapped')}}G.touch()}
   function lost(c){const k=c.lu?D().bag.rod?'rod':'line':c.k;if(c.lu)G.use('lure');G.use(k);if(k==='rod')G.give('stick');plain()}
-  const FT=fighting({me,brawn:()=>G.brawn?.()||1,felt:(what,b,q)=>{if(what==='run'){G.buzz(50);G.wash(b.x,b.z,.3+.5*q);G.sound('splash',1.4+.8*q,.3+.5*q,[b.x,wl(b.x,b.z),b.z])}else{G.buzz(Math.round(8+30*q));const e=me();if(q>.8&&e)G.sound('tock',.5+.5*q,.5,[e.x,e.y+1.2*M,e.z])}}});
+  const FT=fighting({me,depth:(x,z)=>-hw(x,z)*U,blocked:(b,x,z)=>WY.fenced(b,x,z),brawn:()=>G.brawn?.()||1,felt:(what,b,q)=>{if(what==='run'){G.buzz(50);G.wash(b.x,b.z,.3+.5*q);G.sound('splash',1.4+.8*q,.3+.5*q,[b.x,wl(b.x,b.z),b.z])}else{G.buzz(Math.round(8+30*q));const e=me();if(q>.8&&e)G.sound('tock',.5+.5*q,.5,[e.x,e.y+1.2*M,e.z])}}});
   let hauling=0,spent=0;
   // a finger is down, or up again. Down while one has the bait in its mouth, he pulls
   function tugs(v){hauling=v?1:0;if(v)spent=0;if(v&&cast&&!cast.f&&cast.bite>0)pull()}

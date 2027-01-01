@@ -112,7 +112,7 @@ body:not(.walk):not(.desk) #top.gone:is(.offer,:has(#bring:not([hidden]))){opaci
 #who .btns{justify-content:space-between;margin:0}#who #whoGo{margin:0;font-weight:700;min-width:130px}
 @media(orientation:landscape) and (max-height:560px){#who{max-width:min(860px,calc(100% - 16px));display:grid;grid-template:auto auto auto minmax(0,1fr) auto/minmax(0,2fr) minmax(0,3fr);gap:6px 12px;padding:8px 12px}#who h2{font-size:22px;grid-area:1/1}#whoC{grid-area:2/1/5/2;height:100%}#who .tabs{grid-area:1/2/3/3}#whoS{grid-area:3/2}#whoS p{display:none}#who .pg{grid-area:4/2}#who .btns{grid-area:5/1/6/3}}
 /* pictures beside the words, and the button that reads a card out (aloud.js) */
-#ui .sign{width:24px;height:24px;flex:none}#msg .sign,#got .sign{display:inline-block;vertical-align:-6px;margin-right:8px}#ui .do:has(.deed),#ring.list button:has(.deed){display:flex;align-items:center;gap:10px}.deed{display:flex;gap:4px;flex:none}#ui .do kbd{margin-right:0}
+#ui .sign{width:24px;height:24px;flex:none}#msg .sign,#got .sign{display:inline-block;vertical-align:-6px;margin-right:8px}#ui #got :is(.s-pit,.s-loop){display:block;width:84px;height:84px;margin:4px auto}#ui .do:has(.deed),#ring.list button:has(.deed){display:flex;align-items:center;gap:10px}.deed{display:flex;gap:4px;flex:none}#ui .do kbd{margin-right:0}
 #say h2{display:flex;align-items:center;gap:14px;padding-right:62px;min-height:52px}#say h2 .sign{width:64px;height:64px;flex:none;color:#ffb79f;stroke-width:1.600}#say .ok{display:inline-flex;align-items:center;gap:9px}#say .ok .sign{width:24px;height:24px}
 #readit{position:absolute;right:12px;top:12px;width:52px;height:52px;border-radius:50%;background:#363b31;display:grid;place-items:center;padding:0}#readit .sign{width:30px;height:30px}
 /* fires and bodies to find again (track.js) */
@@ -151,8 +151,8 @@ body:not(.walk):not(.desk) #top.gone:is(.offer,:has(#bring:not([hidden]))){opaci
 <div id="ask" role="status" hidden></div><div id="crew" class="dlg" role="dialog" aria-modal="true" aria-labelledby="crewT" hidden><h2 id="crewT">Invite a friend</h2><button id="crewX" class="ok">Close</button><div id="crewB" class="panel"></div></div>
 <div id="app" class="dlg" role="dialog" aria-modal="true" aria-labelledby="appT" hidden><h2 id="appT"></h2><button id="appX" class="ok">Close</button><div id="appB" class="panel"></div></div>
 <div id="say" class="dlg" role="dialog" aria-modal="true" hidden><h2></h2><p></p><button class="ok">OK</button><button class="ok alt" id="say2" hidden></button></div>
-<script type="module" src="idea.js?v=1901300000"></script>
-<script type="module" src="app.js?v=1901300000"></script>
-<script type="module" src="aloud.js?v=1901300000"></script>
-<script type="module" src="life.js?v=1901300000"></script>
+<script type="module" src="idea.js?v=1902300000"></script>
+<script type="module" src="app.js?v=1902300000"></script>
+<script type="module" src="aloud.js?v=1902300000"></script>
+<script type="module" src="life.js?v=1902300000"></script>
 </body></html>

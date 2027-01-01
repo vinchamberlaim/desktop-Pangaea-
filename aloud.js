@@ -2,13 +2,14 @@
 // It only watches the page, so nothing else has to know about it. Whatever turns up in #msg, #got and #say is read when Read aloud is on, and gets a picture whether it's on or not.
 // A new way to die or a new warning needs a line in SIGNS, and a new thing to do needs one in DEEDS: node tools/test-aloud.mjs says which have none.
 // It reads out what is on the screen and never more, so it gives nothing away that the game keeps to itself.
-import {pics} from './wheel.js?v=1901300000';
-import {THINGS,CRITTERS,SKILLS} from './rules.js?v=1901300000';
+import {pics} from './wheel.js?v=1902300000';
+import {THINGS,CRITTERS,SKILLS} from './rules.js?v=1902300000';
 
 export const DRAW={
   jaws:'M3 5c5-2 12-2 18 1l-1 4-2.500-1.500L16 11l-2.500-2.500L11 11 8.500 8.500 6 11 3.500 9zM4 19c5 1.500 11 1 16-2l-1.500-3-2.500 1.500-2-2-2.500 2.500-2.500-2.500L6.500 16 4 14.500z',
   pack:'M2 4l8 1-1.500 2.500-2-1-1.500 2L3 6.500zM14 5l8-1-1 2.500-2 2-1.500-2-2 1zM7 13l10 0-1.500 3-2-1.500L12 17l-1.500-2.500-2 1.500zM8 20c3 1 5 1 8 0',
   fall:'M4 3v18h5M14 3v6M11.500 6.500L14 9l2.500-2.500M12 13l4 1.500 4-2M16 14.500l-1 3.500 4 1.500M15 18l-3 2M21 16.500a1.500 1.500 0 1 0 .1 0',
+  pit:'M1.500 8h5v13h11V8h5M12 1.500v6M9.500 5L12 7.500 14.500 5M8 18.500c0-4 2-6 4-6s4 2 4 6M10.500 15.500v.1M13.500 15.500v.1',loop:'M12 1.500v8M12 9.500a6 6 0 1 0 .1 0M8.500 17l2-2M13.500 15l2 2',
   crushed:'M6 4l6-2 6 3 1 6-6 3-7-2zM3 21h18M5 18h11M19 17.500a1.200 1.200 0 1 0 .1 0',
   flame:'M12 21c-4 0-6.500-2.700-6.500-6 0-4 3-5 3.500-9 2 1 3 2.700 3 4.500 1-.7 1.500-2 1.300-3.500 3 1.800 5.200 4.500 5.200 8 0 3.300-2.500 6-6.500 6z',
   hungry:'M3 11h18c0 5-3.500 9-9 9s-9-4-9-9zM7 3l10 5M17 3L7 8',
@@ -33,7 +34,7 @@ export const DRAW={
   read:'M3 20c0-3 1-4 1-6-1-5 2-10 7-10 4 0 6 3 6 6l1.500 2.500-1.500.8V16c0 1-1 1.500-3 1.300V20M19.500 6.500a5 5 0 0 1 0 6M21.500 5a7.500 7.500 0 0 1 0 9'};
 
 // what killed you, and what the game warns you about. The first that fits wins
-export const SIGNS=[[/ soup| broth/i,'soup'],[/^Dinner|dried meat/,'eat'],[RegExp('^('+Object.values(SKILLS).map(s=>s.n).join('|')+') \\d+$'),'rise'],[/pack of/,'pack'],[/^(Eaten|Killed) by an? (?!fall)|in its jaws/,'jaws'],[/on sharp stakes/,'wound'],[/^Killed by a fall|hard landing/,'fall'],[/^Crushed/,'crushed'],[/^Burnt|burning|^The embers/,'flame'],[/^Starved/,'hungry'],[/^Died of thirst/,'thirst'],
+export const SIGNS=[[/^Something has .* your (pit|trench)$/,'pit'],[/^Something is caught/,'loop'],[/ soup| broth/i,'soup'],[/^Dinner|dried meat/,'eat'],[RegExp('^('+Object.values(SKILLS).map(s=>s.n).join('|')+') \\d+$'),'rise'],[/pack of/,'pack'],[/^(Eaten|Killed) by an? (?!fall)|in its jaws/,'jaws'],[/on sharp stakes/,'wound'],[/^Killed by a fall|hard landing/,'fall'],[/^Crushed/,'crushed'],[/^Burnt|burning|^The embers/,'flame'],[/^Starved/,'hungry'],[/^Died of thirst/,'thirst'],
   [/^Bled|bleeding/i,'blood'],[/maggots/,'bug'],[/^Died of a wound|torn your|closed|healed over/,'wound'],[/^Died of a bite/,'fangs'],[/knife$|It’s off/,'cut'],[/^Their story/,'end'],
   [/lightning/,'bolt'],[/ankle| leg /,'leg'],[/stomach|chest is tight|Bitter/,'ill'],[/shivering|^Your fingers won|^You feel warm|^Froze/,'cold'],[/smelt the meat|still after you|is after you/,'jaws'],[/gone quiet/,'quiet'],[/close to you/,'near'],[/^The ice|through the ice/,'ice'],[/^Bones|old body/,'bones'],[/in your book|lives round here/,'book'],[/one to keep/,'skull'],[/^The ground is hard/,'lie'],[/^Your fire is out|^An ember|^It smoked/,'flame'],[/Somebody new/,'person'],
   [/^Look round|haven’t seen one|No room to stand/,'eye'],[/out of breath/,'ill'],[/You killed/,'yes'],[/got away/,'no'],[/can’t carry|were carrying/,'bag'],[/mark stone|painting/,'paint'],[/smells of animal|long was here/,'near'],[/calling out|can’t get up/,'shout'],[/cleaned it and bound|on your wound|shows you/,'wound'],[/your weight again|hand again/,'yes'],[/^(Drag to look|W A S D or)| was .* to the | was here/,'eye'],[/as a friend|[Ff]riend|[Tt]eam|online|offline|Connected|can’t right now|on the way|is here|has gone/,'people'],[/hisses|won’t catch|too wet/,'thirst'],[/mud|riverbank/,'mud'],[/have gone green|The pot has burst/,'flame']];
@@ -68,7 +69,7 @@ export function teller({synth,Say,voice=()=>null,dumb=()=>{}}){let left=[],now=-
   return{stop,get now(){return now},say(t,p=NEWS){if(!bits(t).length)return;if(now<0)return begin(t,p);if(p>=ASKED){stop();return begin(t,p)}if(p===NEWS)next=[t,p]}}}
 
 function start(){const $=i=>document.getElementById(i),NS='http://www.w3.org/2000/svg',card=$('say'),B=$('aloud'),synth=window.speechSynthesis;
-  const draw=k=>{const s=document.createElementNS(NS,'svg'),p=document.createElementNS(NS,'path');s.setAttribute('viewBox','0 0 24 24');s.setAttribute('aria-hidden','true');s.setAttribute('class','sign');p.setAttribute('d',DRAW[k]||pics[k]);s.append(p);return s};
+  const draw=k=>{const s=document.createElementNS(NS,'svg'),p=document.createElementNS(NS,'path');s.setAttribute('viewBox','0 0 24 24');s.setAttribute('aria-hidden','true');s.setAttribute('class','sign s-'+k);p.setAttribute('d',DRAW[k]||pics[k]);s.append(p);return s};
   const watch=(e,f,o)=>new MutationObserver(f).observe(e,o),kids={childList:true};
   let on=false,T=null;try{on=!!synth&&localStorage.getItem('aloud')==='1'}catch{}
   const lab=t=>{B.lastElementChild.textContent=t},show=()=>{B.setAttribute('aria-pressed',on);lab(on?'Reading aloud':'Read aloud')};
