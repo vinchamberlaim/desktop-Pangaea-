@@ -80,6 +80,7 @@ export function joinery({T,paint,fuse,lump,rod}){
     // held where the cords meet, with the stones hanging
     bolas:()=>fuse([0,1,2].flatMap(i=>{const a=i*2*PI/3;return[paint(new T.CylinderGeometry(.004,.004,.34,5).translate(0,-.17,0).rotateZ(.28),ST,.2),lump(.042,'#77726a',.9,i+1).translate(.095,-.35,0)].map(g=>g.rotateY(a))})),
     // the bow is held near one end, with its cord on the side of the drill. The drill is held by the stone on top of it, and stands in a notch in a flat piece
+    guts:()=>fuse([0,1,2,3].map(i=>paint(new T.TorusGeometry(.03+.006*i,.011,6,12,4.6).rotateX(1.3+.25*i).rotateY(i*1.7).translate(.018*(i%2?1:-1),.012*i,.014*(i>1?1:-1)),i%2?'#9c5a55':'#b77a6c',.2))),
     bowdrill:()=>{const O=[],y=i=>-.14+i*.088,x=i=>.05*sin(i*PI/7);for(let i=0;i<7;i++)O.push(paint(new T.CylinderGeometry(.009,.01,hypot(.088,x(i+1)-x(i))+.004,6).rotateZ(-Math.atan2(x(i+1)-x(i),.088)).translate((x(i)+x(i+1))/2,(y(i)+y(i+1))/2,0),W,.18));O.push(paint(new T.CylinderGeometry(.003,.003,.616,5).translate(-.004,.168,0),ST,.2));return fuse(O)},
     drillstick:()=>fuse([lump(.036,'#77726a',.7,3).translate(0,.005,0),paint(new T.CylinderGeometry(.012,.01,.33,7).translate(0,-.16,0),L,.15),paint(new T.BoxGeometry(.09,.022,.3).translate(.01,-.33,0),D,.2)]),
     whistle:()=>fuse([paint(new T.CylinderGeometry(.011,.013,.1,9,1,true),BONE,.1),paint(new T.SphereGeometry(.016,8,5).scale(1,.6,1).translate(0,-.05,0),BONE,.12),paint(new T.BoxGeometry(.012,.012,.004).translate(0,.02,.012),'#2a1d12',.1)]),
@@ -115,6 +116,8 @@ export function living({G,T,D,list,lev,hide,redraw,flames,wor,opt,act,use,kit,sh
   const quiet=new WeakMap,shake=new Map,lamp=new T.PointLight('#ffb35c',0,1,2);wor.add(lamp);let syncT=0;
   return{near,sit,seats:e=>near(e,REACH.sit,(F,o)=>F.seats).find(o=>free(o,e).length),
     options(e){const L=lamps(e);if(!e.lie&&stillFor()>.4){const o=near(e,REACH.sit,F=>F.seats&&!F.flat).concat(near(e,1.2,F=>F.flat)).find(o=>free(o,e).length);if(o)L.push({n:'Sit down',w:'*',f:()=>sit(o)})}return L},
+    // the nearest place to work at, and how much quicker it goes there
+    bench:(e,far)=>{let b=null,bd=far*M;for(const o of list()){const w=HOME[o.k]?.work,d=w?hypot(o.x-e.x,o.z-e.z):9;if(d<bd){bd=d;b={x:o.x,z:o.z,y:lev(o),work:w}}}return b},
     // how much quicker making things goes where you are
     help:e=>working(list().map(o=>[o.k,hypot(o.x-e.x,o.z-e.z)/M])),
     // how high the seat is that somebody sits on, for drawing them
