@@ -45,7 +45,9 @@ assert.deepEqual(run([[0,1],[1,.2],[0,1],[1,.2],[0,1]].map(q=>[!!q[0],q[1]])),[f
 // whatever goes in a store can be got out of it from as far off, or the cooking stops when the stash isn't beside the fire
 {const s=read('camp.js');assert(/pantry=\(e,ok,far=CHORES\.reach\)/.test(s)&&!/by\(stashes\(\)\)/.test(s)&&/pantry\(e,k=>k\.food\.some\(can\)\)/.test(s));assert(R.CHORES.plenty>R.CHORES.scoop.stick)}
 // one in the stash is his as well, or he makes another each time he has put one away (Vin: "infinite paddle obsession")
-{const s=read('camp.js');assert(/kit\(\)\[r\.k\]>=plenty\(r\.k\)/.test(s)&&R.plenty('paddle')===2&&R.plenty('axe')===1&&R.plenty('stick')===Infinity);assert(R.STASH.toHand.includes('paddle')&&R.SPARE.paddle===2)}
+{const s=read('camp.js');assert(/K\[r\.k\]>=plenty\(r\.k\)/.test(s)&&R.plenty('paddle')===2&&R.plenty('axe')===1&&R.plenty('stick')===Infinity);assert(R.STASH.toHand.includes('paddle')&&R.SPARE.paddle===2)}
+// everything stored round him is his to use, by one reach, whatever it lies in (Vin: "my inventory effectively should combine with the stashes around me")
+{const s=read('camp.js');assert(/lying\(CHORES\.reach\)/.test(s)&&!/lying\(NEARBY\)|stores\(NEARBY\)/.test(s)&&/by=o=>hypot\(o\.x-e\.x,o\.z-e\.z\)<r\*M/.test(s));assert(/options\(o\)\{const b=\{\.\.\.D\.bag\};for\(const k of WORKS\)/.test(s)&&/WORKS\.includes\(k\)&&!D\.bag\[k\]\)takeOut\(k\)/.test(s));assert(!/\.(find|filter)\(able\)/.test(s),'able takes a second argument, so it must not be handed an index')}
 // a length cut off a felled trunk is kept among the boats, and a sled too, but neither is anything to paddle (Vin had no boat)
 {const s=read('camp.js'),B=await import('../boats.js');assert(/D\.boats\.some\(o=>o\.g>=1&&AFLOAT\.includes\(HULLS\[o\.k\]\)/.test(s));assert.deepEqual(B.AFLOAT,['raft','float','coracle','dugout'])}
 // old camps: two paddles stay, and the rest go back to sticks, bark and fibre
