@@ -42,6 +42,9 @@ assert.deepEqual(run([[0,1],[1,.2],[0,1],[1,.2],[0,1]].map(q=>[!!q[0],q[1]])),[f
 {const C=R.CHORES;assert(C.gets>C.cooks&&C.gets<=R.FOODCAP&&C.keeps<=C.cooks);for(const n of['Get the raw meat out','Put up a curing rack','Make the curing rack bigger','Put the two racks together'])assert(A.deedOf(n).length,n);const S=R.MAKE.find(r=>r.k==='strips');assert(S.need.stick<=C.aside.stick+3&&S.put)}
 // food comes off in time: well before it burns, seldom burnt by a beginner and never by a good hand
 {const C=R.CHORES;assert(C.late>R.COOK&&C.late<R.BURN-10);assert(R.scorch(0)>.05&&R.scorch(0)<.2&&R.scorch(10)<R.scorch(0)/2&&R.scorch(30)<.01);for(const n of['Eat from the stash','Eat from the basket'])assert(A.deedOf(n)?.length,n)}
+// he starts on the camp's jobs only where you have left him at camp, never with a body there that still has something on it, and not when you have just taken him off them
+{const C=R.CHORES,s=read('camp.js');assert(C.camp<C.reach&&C.near<C.camp&&C.rest>=30&&C.pause>C.wait);assert(/tended=\(\)=>handsOff&&still>=1&&!!G\.me\(\)&&!halted&&\(!prey_/.test(s)&&/atCamp=\(\)=>tended\(\)/.test(s)&&/if\(tended\(\)&&\(back/.test(s));
+  assert(R.rank({auto:1,soon:1,now:1,first:1.5})<R.rank({now:1,first:1})&&R.rank({first:2})<R.rank({first:1.5}),'a body comes before the fire, and a wound before the body')}
 // whatever goes in a store can be got out of it from as far off, or the cooking stops when the stash isn't beside the fire
 {const s=read('camp.js');assert(/pantry=\(e,ok,far=CHORES\.reach\)/.test(s)&&!/by\(stashes\(\)\)/.test(s)&&/pantries\(e,k=>k\.food\.some\(can\)\)/.test(s));assert(R.CHORES.plenty>R.CHORES.scoop.stick)}
 // one in the stash is his as well, or he makes another each time he has put one away (Vin: "infinite paddle obsession")
