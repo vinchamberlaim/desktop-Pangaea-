@@ -2,6 +2,7 @@
 // There are no classes. All it does is set where a skill, your bones or your weight begin, and everything else follows from the rules those already have.
 import {SKILLS,practiceFor} from './rules.js?v=1873300000';
 import {PARTS,cleanLook,turn,anyLook} from './looks.js?v=1873300000';
+import {describe} from './describe.js?v=1873300000';
 // free: what everybody has to spend. back: the most that taking things down can add to it. learn: how fast you learn what is up, and what is down. All guesses
 export const WHO={free:4,back:4,learn:{up:1.25,down:.8}};
 // c: what it costs up, and what it gives back down. up, down: the level a skill starts at. No down where being worse at it would cost a beginner nothing
@@ -43,13 +44,17 @@ export function anybody(rnd=Math.random){const K=Object.keys(TRAITS),any=()=>K[M
    Two pages, what you look like and what you're good at, beside a picture of the person as they are now (portrait in life.js draws it).
    o: read(), save(text) for what was picked last time, so that starting again is one press */
 export function chooser(o){
-  const $=i=>document.getElementById(i),el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e},d=$('who'),cv=$('whoC');let P={},L=anyLook(),done=null,rows={},looks=[],near=false,spin=null;
+  const $=i=>document.getElementById(i),el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e},d=$('who'),cv=$('whoC');let P={},L=anyLook(),words='',done=null,told=()=>{},rows={},looks=[],near=false,spin=null;
   const end=r=>{d.hidden=true;const f=done;done=null;f?.(r)};
   function draw(){const n=left(P);$('whoN').textContent=n?n+' left to spend':'All spent';for(const k in rows){const r=rows[k],v=P[k]||0,t=TRAITS[k];r.e.dataset.v=v;r.say.textContent=t.say[v+1];r.up.disabled=!move(P,k,1);r.down.disabled=!move(P,k,-1);
     r.up.setAttribute('aria-label',t.n+' up'+(v===0?', costs '+t.c:''));r.down.setAttribute('aria-label',t.n+' down'+(v===0?', gives '+t.c:''))}
     looks.forEach((s,i)=>{const c=PARTS[i][1][L[i]];s.textContent=c.n;s.style.setProperty('--c',c.c||'transparent');s.classList.toggle('hue',!!c.c)})}
   function fill(){const b=$('whoB'),l=$('whoL');b.replaceChildren();l.replaceChildren();rows={};looks=PARTS.map(([n],i)=>{const e=el('div','stat'),w=el('div'),s=el('small'),back=el('button','','‹'),on=el('button','','›');s.setAttribute('aria-live','polite');w.append(el('b','',n),s);
       for(const[q,k,t]of[[back,-1,'the one before'],[on,1,'the next one']]){q.setAttribute('aria-label',n+', '+t);q.onclick=()=>{L=turn(L,i,k);near=i>0;draw()}}e.append(back,w,on);l.append(e);return s});
+    // or say roughly who they are, and get somebody to put right
+    {const f=el('form'),t=el('input'),go=el('button','','Make them'),say=el('small');t.type='text';t.maxLength=200;t.placeholder='old, white hair, big and slow';t.autocomplete='off';t.enterKeyHint='done';t.setAttribute('aria-label','Describe them in a few words');say.setAttribute('role','status');say.hidden=true;f.append(el('b','','Describe them'),t,go,say);l.prepend(f);told=x=>{say.textContent=x;say.hidden=!x};
+      f.onsubmit=e=>{e.preventDefault();const x=t.value.trim();if(!x)return t.focus();const r=describe(x,L);t.blur();if(r.got){L=r.L;P=r.P;words=x;near=false;draw()}
+        const up=Object.keys(P).map(k=>TRAITS[k].n+(P[k]>0?' up':' down')),no=[...r.over.map(k=>TRAITS[k].n)];told(r.got?(up.length?up.join(', ')+'. ':'')+(no.length?'Not enough to spend for '+no.join(' or ')+'. ':'')+(r.lost.length?'I don’t know “'+r.lost.slice(0,3).join('”, “')+'”. ':'')+'Now change what you like.':'I didn’t get that. Try words like old, long hair, strong or slow.')}}
     ['Your body','What you know'].forEach((h,g)=>{b.append(el('h3','',h));for(const k in TRAITS){const t=TRAITS[k];if(t.g!==g)continue;const e=el('div','stat'),w=el('div'),say=el('small'),down=el('button','','−'),up=el('button','','+'),n=el('b','',t.n);
       say.setAttribute('aria-live','polite');n.append(el('i','','•'.repeat(t.c)));w.append(n,say);down.style.visibility=t.down===undefined?'hidden':'';up.style.visibility=t.up===undefined?'hidden':'';
       for(const[q,s]of[[down,-1],[up,1]])q.onclick=()=>{const m=move(P,k,s);if(m){P=m;near=false;draw()}};e.append(w,down,up);b.append(e);rows[k]={e,say,up,down}}})}
@@ -57,10 +62,10 @@ export function chooser(o){
   $('whoTL').onclick=()=>page('looks');$('whoTS').onclick=()=>page('stats');
   // drag to turn them round, and tap to look closer or stand back
   {let x0=null,moved=0,s0=0;cv.onpointerdown=e=>{x0=e.clientX;moved=0;s0=spin??-.35;cv.setPointerCapture?.(e.pointerId)};cv.onpointermove=e=>{if(x0===null)return;const m=e.clientX-x0;if(Math.abs(m)>8)moved=1;if(moved)spin=s0+m*.012};cv.onpointerup=()=>{if(x0!==null&&!moved)near=!near;x0=null};cv.onpointercancel=()=>{x0=null}}
-  $('whoAny').onclick=()=>{if(d.dataset.page==='stats')P=anybody();else L=anyLook();draw()};$('whoGo').onclick=()=>{try{o.save(JSON.stringify({P,L}))}catch{}end({P,L})};$('whoNo').onclick=()=>end(null);
+  $('whoAny').onclick=()=>{if(d.dataset.page==='stats')P=anybody();else L=anyLook();draw()};$('whoGo').onclick=()=>{try{o.save(JSON.stringify({P,L,words}))}catch{}end({P,L,words})};$('whoNo').onclick=()=>end(null);
   d.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Escape')end(null)});
   return{get open(){return!d.hidden},shut(){if(done)end(null)},
     // what the picture shows, or null when nobody is choosing
     get now(){return d.hidden?null:{canvas:cv,look:L,flesh:P.flesh<0?TRAITS.flesh.down:1,near,spin}},
-    // gives {P: the picks, L: the look}, or null if they would rather not. t: the words at the top, no: what the way out says
-    ask(t,no){if(done)end(null);if(!d.dataset.full){d.dataset.full=1;fill()}let s=null;try{s=JSON.parse(o.read())}catch{}P=clean(s?.P);L=cleanLook(s?.L)||anyLook();spin=null;near=false;$('whoT').textContent=t;$('whoNo').textContent=no;page('looks');draw();d.hidden=false;$('whoB').scrollTop=$('whoL').scrollTop=0;$('whoGo').focus({preventScroll:true});return new Promise(f=>{done=f})}}}
+    // gives {P: the picks, L: the look, words: what they were described as, if they were}, or null if they would rather not. t: the words at the top, no: what the way out says
+    ask(t,no){if(done)end(null);if(!d.dataset.full){d.dataset.full=1;fill()}let s=null;try{s=JSON.parse(o.read())}catch{}P=clean(s?.P);L=cleanLook(s?.L)||anyLook();words='';told('');spin=null;near=false;$('whoT').textContent=t;$('whoNo').textContent=no;page('looks');draw();d.hidden=false;$('whoB').scrollTop=$('whoL').scrollTop=0;$('whoGo').focus({preventScroll:true});return new Promise(f=>{done=f})}}}
