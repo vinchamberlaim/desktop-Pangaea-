@@ -3,8 +3,8 @@
 // camp.js calls plans() once. A plan is {x,z,y,a,n,m,d,h,k,f,c}: its middle, how high the feet of its walls are, which way it faces, how many squares long and deep, which stretch of wall has the door (counted round from the front), h: which square has the fire and the smoke hole over it, and 3 in k if the walls are to be of stone. f: 1 once it is up but still has walls of sticks in it, 2 when there is nothing left to better. c: the old wood that lay there has been cleared off.
 // Nothing is remembered about what has been done: he looks at what stands there. So friends can help, you can put pieces up yourself, and what falls down is put back.
 // A long trunk is worth what it weighs, as logs are. One that reaches from end to end of a wall does the whole of it at once, a few rows at a time
-import {THINGS} from './rules.js?v=1918300000';
-import {PIECES,P,S,H,COURSES,LAY,HANG,LINTEL,VENT,strength} from './build.js?v=1918300000';
+import {THINGS} from './rules.js?v=1919300000';
+import {PIECES,P,S,H,COURSES,LAY,HANG,LINTEL,VENT,strength} from './build.js?v=1919300000';
 const {sin,cos,PI,hypot,min,max,abs,round,floor}=Math,U=22,M=1/U,clamp=(v,a=0,b=1)=>min(b,max(a,v)),wrap=a=>Math.atan2(sin(a),cos(a));
 export const SORTS=[{wall:'wall',door:'door',floor:'base',n:'Stick walls'},{wall:'logwall',door:'logdoor',floor:'halves',n:'Log walls'},{wall:'cabin',door:'cabindoor',floor:'halves',n:'Notched logs'},{wall:'stone',door:'stonedoor',n:'Stone walls'}];
 // long: the most squares it can be one way, and deep: the other way, which is as far as a roof reaches. near: how close he has to be to work on a piece, by: how close the wood has to lie, in metres. pegs: sticks it takes to mark out. sizes: what it can be, from one corner to the other. least, far: how far apart the corners can be. clear: trees this near to it come down too
@@ -150,13 +150,12 @@ export function plans(G){const {T,B}=G,ht=G.floor,D=()=>G.data(),L_=()=>D().plan
   /* ---------------- carrying on ----------------
      Vin: "I stopped building the foundation and it won't start building", "maybe run out of material". Whatever keeps him from going on, he goes and sees to it if he can, and if he can't the button says what it is.
      on_: the hut he is at, until you walk him off. So long as he is, he may go further from where you left him than for other jobs */
-  let on_=null,halt=false,axed=null;const leave=()=>{on_=null};
-  // wood for it from what lies or stands about: first the branches off a trunk, then logs off it. A tree that stands is only felled for it if you say so
+  let on_=null,halt=false;const leave=()=>{on_=null};
+  // wood for it from what lies or stands about: first the branches off a trunk, then logs off it. Then he stops. Finding more is the player's part (Vin: "They should have to go and explore"), and so is picking a tree to fell
   function supply(o,e,N){if(N.fibre){if(D().bag.bark>0)return{bark:1};const l=D().bag.knife>0&&G.fallen().filter(l=>!(l.f.b>0)&&G.bark(l.f)>0&&hypot(l[0]-o.x,l[2]-o.z)<PLAN.wood*M).sort((a,b)=>hypot(a[0]-e.x,a[2]-e.z)-hypot(b[0]-e.x,b[2]-e.z))[0];if(l)return{peel:l.f,go:toTrunk(l,e)}}
     if(!(D().bag.axe>0)||!(N.log||N.stick))return null;const at=(x,z)=>hypot(x-o.x,z-o.z)<PLAN.wood*M,far=l=>hypot(l[0]-e.x,l[2]-e.z),F=G.fallen().filter(l=>!l.f.q&&at(l[0],l[2])).sort((a,b)=>far(a)-far(b)),b=F.find(l=>l.f.b>0);
     if(b)return{limb:b.f,go:toTrunk(b,e)};const l=N.log&&F.find(l=>l.f.n>0);if(l)return{cut:l.f,most:N.log,go:toTrunk(l,e)};
-    /* the one you set him to, until it is down */if(axed&&!G.down(axed.id)&&at(axed.x,axed.z)&&!cant.has(axed))return toTree(axed,e);
-    const t=G.trees.filter(t=>t.id!==undefined&&!G.down(t.id)&&at(t.x,t.z)&&G.mayFell(t)&&!cant.has(t)).sort((a,b)=>hypot(a.x-o.x,a.z-o.z)+a.r*8-hypot(b.x-o.x,b.z-o.z)-b.r*8)[0];return t?{ask:1,...toTree(t,e)}:null}
+    return null}
   /* ---------------- what is left to do ----------------
      Vin: "Does it create a list of things that need to be done to get it built?" It is read off what stands there, like all the rest: jobs is [what, how many done, how many in all], and need what there isn't enough of within reach for all that is left. Logs still in a trunk beside it count, as he cuts them himself */
   function left(o){const K=kd(o),axe=D().bag.axe>0,flat=even(o),N={},add=(k,t=1)=>{const n=PIECES[P[k]].need;for(const i in n)N[i]=(N[i]||0)+n[i]*t},jobs=[],E=edges(o),Q=squares(o),R=roofs(o),t=oldWood(o).length+inWay(o).length,floors=K.floor&&!(flat&&K.floor==='base')&&(!flat||axe&&can(K.floor));
@@ -167,7 +166,7 @@ export function plans(G){const {T,B}=G,ht=G.floor,D=()=>G.data(),L_=()=>D().plan
   let list_=null,listT=0,said='';function list(dt,e){if(typeof document==='undefined'||(listT-=dt)>0)return;listT=.5;const o=!mk&&e&&!e.dead&&!e.vr&&L_().filter(o=>!o.f&&away(o,e)<PLAN.near).sort((a,b)=>away(a,e)-away(b,e))[0];if(!o){list_?.remove();list_=null;said='';return}
     const{jobs,need}=left(o),L=Object.entries(need).map(([k,n])=>k==='axe'?'a stone axe':n+' '+(k==='fibre'?'plant fibre':THINGS[k][n>1?'many':'n'])),t=JSON.stringify([jobs,L,halt]);if(t===said)return;said=t;
     if(!list_){list_=document.createElement('div');list_.id='hutlist';list_.setAttribute('aria-label','What is left to do on the hut');document.body.append(list_)}list_.replaceChildren(...['The hut',...jobs.map(([n,a,b])=>(b&&a>=b?'✓ ':'○ ')+n+(b&&a<b?' '+a+' of '+b:'')),...(L.length?['Still needs',...L]:halt?['Something is in the way']:[])].map((t,i)=>{const d=document.createElement(/^(The hut|Still needs)$/.test(t)?'b':'span');d.textContent=t;return d}))}
-  const do_=(o,q)=>{const e=G.me();if(!e||!L_().includes(o))return;on_=o;if(q.fell){if(hypot(q.fell.x-e.x,q.fell.z-e.z)>by_(q.fell)+.8*M){if(q.go)cant.add(q.fell);return G.again()}if(q.ask)axed=q.fell;return G.chop(q.fell)}if(q.bark)return G.strip();if(q.peel)return G.peel(q.peel);if(q.limb)return G.limb(q.limb);if(q.cut)return G.cutUp(q.cut,q.most);build(o)};
+  const do_=(o,q)=>{const e=G.me();if(!e||!L_().includes(o))return;on_=o;if(q.fell){if(hypot(q.fell.x-e.x,q.fell.z-e.z)>by_(q.fell)+.8*M){if(q.go)cant.add(q.fell);return G.again()}return G.chop(q.fell)}if(q.bark)return G.strip();if(q.peel)return G.peel(q.peel);if(q.limb)return G.limb(q.limb);if(q.cut)return G.cutUp(q.cut,q.most);build(o)};
   function options(e){if(e.go)leave();if(mk||e.vr||e.st==='crawl')return[];const o=L_().filter(o=>o.f!==2&&away(o,e)<(o.f?PLAN.near:PLAN.wood)).sort((a,b)=>(a.f||0)-(b.f||0)||away(a,e)-away(b,e))[0];if(!o)return[];if(!o.f&&done(o)||o.f&&!edges(o).some(q=>onEdge(o,q))){settle(o);return[]}want=null;halt=false;const L=[],roam=on_===o;let q=step(o,e);
     if(q&&!q.go)L.push({n:q.fell?'Fell it for the hut':q.old?'Clear the old wood':q.old_?'Change the sticks for logs':'Work on the hut',now:1,auto:1,w:'*',f:()=>build(o)});
     else if(!o.f&&!busy(o)){
@@ -176,10 +175,11 @@ export function plans(G){const {T,B}=G,ht=G.floor,D=()=>G.data(),L_=()=>D().plan
       const N=short(),near=away(o,e)<PLAN.near;
       if(q)L.push({n:q.fell?'Fell it for the hut':'Carry on with the hut',...(near||roam?{now:1}:{}),auto:near||roam?1:0,roam,at:q.go,w:'*',f:()=>do_(o,q)});
       else{const no=!(D().bag.axe>0)&&(inWay(o).length||!even(o)&&squares(o).some(q=>!deckAt(o,q))),s=!no&&supply(o,e,N);halt=!no&&!Object.keys(N).length;
-        if(s)L.push({n:s.ask?'Fell a tree for the hut':s.fell?'Fell it for the hut':s.bark?'Strip fibre for the hut':s.peel?'Peel bark for the hut':s.limb?'Strip a trunk for the hut':'Cut logs for the hut',...(near||roam?{now:1}:{}),auto:!s.ask&&(near||roam)?1:0,roam,at:s.go,w:'*',f:()=>do_(o,s)});}}
+        if(s)L.push({n:s.fell?'Fell it for the hut':s.bark?'Strip fibre for the hut':s.peel?'Peel bark for the hut':s.limb?'Strip a trunk for the hut':'Cut logs for the hut',...(near||roam?{now:1}:{}),auto:near||roam?1:0,roam,at:s.go,w:'*',f:()=>do_(o,s)});}}
     if(!o.f&&G.still()>1&&G.mine(o)&&away(o,e)<2)L.push({n:'Pull the pegs up',low:1,f:()=>G.act('',2,'grab:tug:stick',()=>{if(!L_().includes(o))return;forget(o);G.give('stick',PLAN.pegs);G.touch();G.save();G.again()})});return L}
   /* ---------------- shared with friends ---------------- */
   const keeps=['a','y','n','m','d','h','k','f','c','wk','wi'],sig=o=>[o.n,o.m,o.d,o.h||0,o.k,o.f||0,o.c||0,o.wk||0,o.wk?o.wi:0].join('.');
   const sane=d=>{for(const q of['n','m','d','h','k','f','c','wk','wi'])d[q]=max(0,floor(d[q]||0));d.n=clamp(d.n,1,PLAN.long);d.m=clamp(d.m,1,PLAN.long);if(min(d.n,d.m)>PLAN.deep||!(d.y>=-1&&d.y<=9))return false;d.a=wrap(d.a||0);d.k=min(d.k,SORTS.length-1);d.f=min(d.f,2);d.c=min(d.c,1);d.d=min(d.d,2*(d.n+d.m)-1);d.h=min(d.h,d.n*d.m-1);return true};
   /* old wood that has been cleared off is gone for everybody */let swept='';const cleared=l=>L_()?.some(o=>o.c&&across(o,l)),heard=o=>{const c=L_().filter(o=>o.c).map(o=>o.x+','+o.z).join();if(c!==swept){swept=c;G.restock()}if(o.wk)seen.set(o,D().t)};
-  return{keeps,sig,sane,heard,show,hide,options,offered,start,stop,frame,hearth:nook,second,third,wants,step,build,done,judge,even,cleared,inWay,leave,left,list,get marking(){return mk},get busy(){return!!on_}}}
+  /* a hut still to be built near here wants its trunks whole, for walls of one long log */const wood=(x,z)=>L_().some(o=>!o.f&&hypot(o.x-x,o.z-z)<PLAN.wood*M);
+  return{wood,toTree,toTrunk,keeps,sig,sane,heard,show,hide,options,offered,start,stop,frame,hearth:nook,second,third,wants,step,build,done,judge,even,cleared,inWay,leave,left,list,get marking(){return mk},get busy(){return!!on_}}}
