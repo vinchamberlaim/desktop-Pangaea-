@@ -27,5 +27,11 @@ assert(R.STRIPS.rows*R.STRIPS.holds>R.CHORES.cooks*2&&R.STRIPS.sticks*R.STRIPS.r
 {const f=(g,up)=>R.flooded({g},up);assert.deepEqual([0,1,2].map(g=>[f(g,-.1),f(g,.1),f(g,.3),f(g,.7)]),[[0,1,1,2],[0,1,1,2],[0,1,1,2]]);assert.equal(f(undefined,.4),2);assert.equal(R.waterTook(['a']),'High water has been here. It took a.');assert.equal(R.waterTook(['a','b','c']),'High water has been here. It took a, b and c.')}
 // it needs no skill, so that somebody new can put one up, and only water right over it takes it away
 {const r=R.MAKE.find(r=>r.k==='strips');assert(!r.skill&&!r.meat&&r.put);assert.deepEqual([.3,.49,.7,1.1].map(R.swept),[0,0,1,2])}
-{const p=meat();R.age(p,R.STRIPS.secs/R.STRIPS.fire*2);assert(p.f>R.CHORES.waits)}
+// raw meat is still fit to dry after waiting for one lot, and what goes off soonest is seen to first, whatever it is and however fresh it looks
+{const L=Array.from({length:12},()=>meat());for(const p of L)R.age(p,R.STRIPS.secs/R.STRIPS.fire*2);assert(R.inTime(L),'twelve pieces can wait for a second lot')}
+{const old=meat({f:.3}),whole=meat({f:.4,w:.5}),young=meat({f:.9}),L=[young,old,whole];assert.deepEqual(R.soonest(L),[old,whole,young].sort((a,b)=>R.lastsFor(a)-R.lastsFor(b)));assert.equal(L[0],young,'the bag itself stays as it was');assert(R.inTime([])&&R.inTime([young])&&!R.inTime([meat({f:.15})]))}
+// the more there is, the sooner he has to begin
+{const f=.5,n=k=>Array.from({length:k},()=>meat({f}));assert(R.inTime(n(3))&&!R.inTime(n(30)));assert(!R.inTime(n(3),R.RESCUE.slack+300))}
+// left till the last moment he can still cook every piece before it goes off
+{for(const n of[3,12,24]){const L=Array.from({length:n},()=>meat());let s=0;while(R.inTime(L)&&s<1e4){for(const p of L)R.age(p,1);s++}let done=0;while(L.length){for(let i=0;i<R.RESCUE.batch;i++)for(const p of L)R.age(p,1);assert(L.every(p=>p.f>0),n+' pieces');R.soonest(L).slice(0,R.RESCUE.lot).forEach(p=>L.splice(L.indexOf(p),1));done++}}}
 console.log('Food keeps as it should');
