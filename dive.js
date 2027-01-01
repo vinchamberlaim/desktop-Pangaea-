@@ -3,7 +3,7 @@
 // What rests on something real: Korean sea women in water of about 5 m stay down some 32 seconds and rest 46 (Park and others). The oldest loose pearls from bivalves are Late Triassic (Li and others, 2016).
 // Gryphaea, a thick curled oyster, lay on soft sea beds from the Triassic on. Pinna, a fan-shaped shell stood on its point in the mud, goes back to the Permian, and living ones make pearls. The river mussel is from the cast, and living ones of its order make pearls too.
 // Where they lie, how many there are, how fast he learns and how often there is a pearl are guesses. Real pearls are far rarer.
-import {knack} from './rules.js?v=1880300000';
+import {knack} from './rules.js?v=1881300000';
 const {hypot,min,max,floor,random,sin,cos,PI}=Math,U=22,M=1/U;
 export const DIVE={
   least:1.9,float:1.21, // metres of water to dive in, and how deep you float in it
