@@ -1,6 +1,6 @@
 // A person from a few words, spoken or typed (Vin): "old bloke, white hair, big and slow". It gives a rough one, made only of what can be picked by hand anyway, to put right afterwards.
 // It is a list of words and what they mean, so it works with no signal and nothing leaves the phone. The microphone is the one on the phone's own keyboard.
-import {move} from './who.js?v=1875300000';
+import {move} from './who.js?v=1877300000';
 const W=s=>s.split(' '),map=o=>{const m=new Map;for(const k in o)for(const w of W(o[k]))m.set(w,+k);return m};
 // what a word means beside one of these: hair, beard, skin, face and so on. The numbers are places in the lists in looks.js
 const TINT=map({0:'black jet raven',1:'dark',2:'brown brunette chestnut',3:'red ginger auburn copper',4:'fair blond blonde yellow golden gold sandy',5:'grey gray silver greying graying',6:'white snowy'}),
@@ -9,7 +9,7 @@ const TINT=map({0:'black jet raven',1:'dark',2:'brown brunette chestnut',3:'red 
   SKIN=map({0:'darkest ebony',1:'black',2:'dark',3:'brown',5:'tan tanned olive',6:'light fair',7:'pale white pasty'}),
   NOSE=map({5:'hooked hook crooked roman long pointy pointed big huge large',6:'broad flat wide'}),FACE=map({1:'long thin narrow',2:'round chubby fat',3:'square wide',4:'fine pretty delicate soft',7:'heavy',8:'bony'}),
   JAW=map({3:'square strong big wide heavy'}),BROW=map({7:'heavy big thick strong large'}),CHEEK=map({8:'high sharp big strong'});
-const max0=v=>Math.max(0,v),NOUN={};for(const[k,ws]of Object.entries({hair:'hair haired air heir hare',beard:'beard bearded beards beardy',skin:'skin skinned complexion',nose:'nose nosed',face:'face faced head headed',jaw:'jaw jawed chin',brow:'brow brows browed forehead eyebrows',cheek:'cheek cheeks cheekbones cheekboned'}))for(const w of W(ws))NOUN[w]=k;
+const max0=v=>Math.max(0,v),NOUN=Object.create(null);for(const[k,ws]of Object.entries({hair:'hair haired air heir hare',beard:'beard bearded beards beardy',skin:'skin skinned complexion',nose:'nose nosed',face:'face faced head headed',jaw:'jaw jawed chin',brow:'brow brows browed forehead eyebrows',cheek:'cheek cheeks cheekbones cheekboned'}))for(const w of W(ws))NOUN[w]=k;
 const LOOK={hair:[[3,CUT],[4,TINT]],beard:[[5,BEARD],[4,TINT]],skin:[[2,SKIN]],nose:[[1,NOSE]],face:[[1,FACE]],jaw:[[1,JAW]],brow:[[1,BROW]],cheek:[[1,CHEEK]]};
 // words that stand by themselves. sex: 0 a man, 3 a woman. size: 0 ordinary, 1 lean, 2 broad. h, c, b, s, f: hair, its colour, beard, skin, head. Any other name is a stat, up or down. A ~ in front: only if nothing else says
 const ALONE=[['man bloke guy lad boy male he him his grandad grandpa dad father brother chap dude caveman fella geezer king',{sex:0}],['woman girl lady female she her grandma granny gran nan mum mother sister lass cavewoman queen',{sex:3}],

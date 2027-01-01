@@ -19,8 +19,8 @@ const WIDE=['camp','wild','web','bolt','day','sky','tune'];
 const CALLS=['roar','bellow','contact','alarm','distress','display','chirp','trumpet','snort','shout','talk','reply'];
 // what goes with an animal when it changes hands, besides where it is. Numbers only; times are on the shared clock
 // Each is kept between its limits, whatever a friend's phone says
-const LIMIT={grow:[.05,1.2],hunger:[-2,5],seed:[0,1000],dt:[0,1e5],meat:[0,1],gone:[0,1e5],hpl:[-1e3,1e5],tame:[0,1],blood:[0,100],stam:[0,1],depth:[-5,5],full:[0,1e8],lame:[0,1e8],child:[0,1],age:[0,1e5],span:[.3,2],sex:[0,1],away:[0,1],tried:[0,20]};
-export const FIELDS=['grow','hunger','seed','dt','meat','gone','hpl','tame','blood','stam','depth','full','lame','child','age','span','sex','away','tried'];
+const LIMIT={dry:[0,2],grow:[.05,1.2],hunger:[-2,5],seed:[0,1000],dt:[0,1e5],meat:[0,1],gone:[0,1e5],hpl:[-1e3,1e5],tame:[0,1],blood:[0,100],stam:[0,1],depth:[-5,5],full:[0,1e8],lame:[0,1e8],child:[0,1],age:[0,1e5],span:[.3,2],sex:[0,1],away:[0,1],tried:[0,20]};
+export const FIELDS=['grow','hunger','dry','seed','dt','meat','gone','hpl','tame','blood','stam','depth','full','lame','child','age','span','sex','away','tried'];
 const num=(v,a,b)=>typeof v==='number'&&v>=a&&v<=b,txt=(v,n)=>typeof v==='string'?v.slice(0,n):'',EDGE=120,q=v=>round(v*1e4),ok=(...L)=>L.every(v=>v>=-EDGE&&v<=EDGE),TAU=2*Math.PI,ang=a=>round(((a%TAU+TAU)%TAU)/TAU*65535)&65535,E=new TextEncoder,D=new TextDecoder;
 export const keeper=k=>k>8&&k<17;                              // seats 9 to 16. The rest are players, up to 208: see relay/room.js
 const order=k=>keeper(k)?k-1000:k;                             // who comes first
@@ -70,11 +70,11 @@ export function net(G){
   /* ---------------- whose is it ---------------- */
   const mine=b=>!on||b.own===n;
   // in the middle of something with another animal or a person: not the moment to change hands
-  const busy=b=>!!(b.mine||b.trail||b.prey_||b.chaser||b.with||b.fall||b.air||b.panic>G.time()||b.sc||b.q[0]&&(b.q[0].hunt||b.q[0].soc||b.q[0].c||b.q[0].raid||b.q[0].lie||b.q[0].fd||b.q[0].cur));
+  const busy=b=>!!(b.mine||b.tied>0||b.trail||b.prey_||b.chaser||b.with||b.fall||b.air||b.panic>G.time()||b.sc||b.q[0]&&(b.q[0].hunt||b.q[0].soc||b.q[0].c||b.q[0].raid||b.q[0].lie||b.q[0].fd||b.q[0].cur));
   // someone else runs it from now on: let go of everything that ties it to the animals and people here
-  function shed(b){b.keep=secs()+5;if(b.with?.with===b)b.with.with=null;if(b.prey_?.chaser===b)b.prey_.chaser=null;b.with=b.prey_=b.chaser=b.mine=b.trail=b.met=b.sc=b.fall=b.quarry=null;b.panic=0;b.q=[];b.nt=0;b.lock=0;b.was=''}
+  function shed(b){b.keep=secs()+5;if(b.with?.with===b)b.with.with=null;if(b.prey_?.chaser===b)b.prey_.chaser=null;b.with=b.prey_=b.chaser=b.mine=b.trail=b.met=b.sc=b.fall=b.quarry=null;b.tied=0;b.panic=0;b.q=[];b.nt=0;b.lock=0;b.was=''}
   // it is run here from now on, starting from what was last seen of it
-  function adopt(b){b.own=n;b.with=b.prey_=b.chaser=b.mine=b.trail=null;b.q=b.next?[b.next]:[];b.next=null;b.to=null;b.lk=0;b.stuck=0;b.lock=0;b.sent='';b.hold=secs()+4;if(b.dom==='tree')b.t=2}
+  function adopt(b){b.own=n;b.tied=G.cords?.(b)||0;/* still tangled, whoever has it now */b.with=b.prey_=b.chaser=b.mine=b.trail=null;b.q=b.next?[b.next]:[];b.next=null;b.to=null;b.lk=0;b.stuck=0;b.lock=0;b.sent='';b.hold=secs()+4;if(b.dom==='tree')b.t=2}
   // take an animal over because something here has just happened to it. force: even if it is busy with somebody else
   function take(b,force){if(!on||b.own===n)return true;if(!ready||!force&&(b.lock||secs()<(b.keep||0)))return false;b.ep++;adopt(b);b.hold=secs()+7;full(b);return true}
   const at=p=>p.walk?[p.x,p.z]:[p.ox,p.oz],me=()=>{const m=G.me(),o=G.view();return m?[m.x,m.z,1]:[o.x,o.z,0]};
@@ -134,7 +134,7 @@ export function net(G){
   function hear(p,e){const[k,a,c]=e;if(typeof k!=='string'||!spare(p,k))return;if(k==='hello'){if(a!==PROTO||c!==sig){G.differs?.(p);return}p.name=keeper(p.n)?'':cleanName(e[3])||'Player '+p.n;p.line=Number.isSafeInteger(e[5])&&e[5]>0?e[5]:0;const first=!p.ok;p.ok=true;if(first&&!keeper(p.n))G.came?.(p);if(e[4]&&ready&&spare(p,'world')){hello(p.n);world(p.n)}return}if(!p.ok)return;
     if(k==='f')learn(p,a);else if(k==='t'){const b=beasts[a];if(b&&b.own===p.n)b.txt=txt(c,120)}
     else if(k==='c'){const b=beasts[a];if(b&&b.own===p.n&&CALLS.includes(c)&&num(e[3],0,2))G.called(b,c,e[3],CALLS.includes(e[4])?e[4]:c)}
-    else if(k==='camp')G.camp?.apply(a,p);else if(k==='wild')G.wild?.apply(a);else if(k==='mend'){if(a===n&&num(c,0,2))G.mend?.(p,c)}else if(k==='maim')G.maim?.(p,a);else if(k==='aid'){if(a===n&&typeof c==='string')G.aid?.(p,c,e[3],e[4],e[5])}else if(k==='web')G.web?.hear(a);else if(k==='bolt'){if(num(a,-EDGE,EDGE)&&num(c,-EDGE,EDGE))G.bolt([a,c])}else if(k==='broke'){if(num(a,-EDGE,EDGE)&&num(c,-EDGE,EDGE))G.broke?.(a,c)}else if(k==='hole'){if(num(a,-EDGE,EDGE)&&num(c,-EDGE,EDGE))G.hole?.(a,c)}else if(k==='shout')G.shout?.(p);else if(k==='face')G.face?.(p,a);else if(k==='wear')G.wear?.(p,a,c,e[3],e[4],e[5],e[6]);else if(k==='look')G.look?.(p,a);else if(k==='tune')G.tune?.(p,a);else if(k==='deed')G.deed?.(p,a,c,e[3]);
+    else if(k==='camp')G.camp?.apply(a,p);else if(k==='wild')G.wild?.apply(a);else if(k==='mend'){if(a===n&&num(c,0,2))G.mend?.(p,c)}else if(k==='maim')G.maim?.(p,a);else if(k==='aid'){if(a===n&&typeof c==='string')G.aid?.(p,c,e[3],e[4],e[5])}else if(k==='web')G.web?.hear(a);else if(k==='bolt'){if(num(a,-EDGE,EDGE)&&num(c,-EDGE,EDGE))G.bolt([a,c])}else if(k==='broke'){if(num(a,-EDGE,EDGE)&&num(c,-EDGE,EDGE))G.broke?.(a,c,num(e[3],.01,.12)?e[3]:undefined)}else if(k==='hole'){if(num(a,-EDGE,EDGE)&&num(c,-EDGE,EDGE))G.hole?.(a,c)}else if(k==='shout')G.shout?.(p);else if(k==='face')G.face?.(p,a);else if(k==='wear')G.wear?.(p,a,c,e[3],e[4],e[5],e[6]);else if(k==='look')G.look?.(p,a);else if(k==='tune')G.tune?.(p,a);else if(k==='deed')G.deed?.(p,a,c,e[3]);
     else if(k==='day'){if(num(a,0,1))G.setDay(a)}else if(k==='sky'){if(!ready&&Array.isArray(a)&&a.length===2&&a.every(v=>num(v,0,1000)))G.sky(a)}
     else if(k==='away'){p.awake=false;p.walk=false}else if(k==='end'){p.end=1;if(!ready&&[...peers.values()].every(p=>!p.ok||p.end))begin()}}
   function begin(){ready=true;G.camp?.begin(true);set('on')}

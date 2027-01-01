@@ -1,7 +1,7 @@
 // Moving what is already in camp (Vin): touch a thing, drag it where it should go, and he shifts it there. Or touch it without dragging, and he turns it.
 // camp.js calls moving() once. A store goes with all that is in it. A fire goes as embers, with its wood and what is cooking, and is a little cooler for it
 // It goes by weight like everything else he carries. What he can lift he carries. What he can't, he drags along the ground. What he can't drag either he takes a load at a time
-import {laden,KILOS,DRAG,tugOf,GRATE} from './rules.js?v=1875300000';
+import {laden,KILOS,DRAG,tugOf,GRATE} from './rules.js?v=1877300000';
 const {sin,cos,PI,hypot,min,max,ceil}=Math,U=22,M=1/U;
 // near: how far off he can take hold of something or put it, in metres. tap: how close to it a finger has to land, in pixels. turn: how far one touch turns it
 export const MOVE={near:6,tap:70,turn:PI/4};
@@ -13,7 +13,7 @@ export const means=(kg,free)=>{free=max(free,5);return kg<=free?{how:'carry',n:1
 export const secs=(w,m,kg,free,fire)=>(w.how==='drag'?1.5+m*2:w.n*(1+m*.8*(1+min(1,kg/max(free,5)))))+(fire?3:0);
 
 export function moving(G){const {T}=G,D=()=>G.data();let on=null,pick=null,ghost=null,go=null;
-  const KINDS=['fires','baskets','beds','racks','hung','piles','ground','finds'],able=(k,o)=>k==='baskets'?!(o.g>1):k==='hung'?!!o.k:k==='piles'?!o.body:k==='finds'?o.m!==1:k==='beds'?!G.taken(o):true;
+  const KINDS=['fires','baskets','beds','racks','hung','piles','ground','finds'],able=(k,o)=>k==='fires'?!(o.bank&&o.food.length)/* an earth oven is buried */:k==='baskets'?!(o.g>1):k==='hung'?!!o.k:k==='piles'?!o.body:k==='finds'?o.m!==1:k==='beds'?!G.taken(o):true;
   const things=e=>KINDS.flatMap(k=>D()[k].filter(o=>able(k,o)&&hypot(o.x-e.x,o.z-e.z)<MOVE.near*M&&Math.abs(G.lev(o)-e.y)<1.5*M).map(o=>[k,o]));
   const offered=()=>{const e=G.me();return!!e&&!e.vr&&G.hands()>0&&things(e).some(([k])=>k!=='ground')};
   function start(){const e=G.me();if(!e||!offered())return;G.rise();on={x:e.x,z:e.z};G.pad(true)}

@@ -12,10 +12,10 @@
 // Plants, bugs and small water life are only numbers, one of each for every patch, where 1 is the usual amount. The animals nobody is near:
 // each is looked at about once a second, and a hunter's search for prey happens only when it's hungry.
 // Hunger: 0 is full, 1 is hungry and looking, 2 is dead. All times are in days of this world, and a day is about five minutes.
-import {sleeps,asleep,SLEEP} from './winter.js?v=1875300000';
-import {RESPITE} from './rules.js?v=1875300000';
-import {tenant} from './caves.js?v=1875300000';
-import {TRAITS,COUNTRY,fits} from './traits.js?v=1875300000';
+import {sleeps,asleep,SLEEP,thirst,chill,DRINK} from './winter.js?v=1877300000';
+import {RESPITE} from './rules.js?v=1877300000';
+import {tenant} from './caves.js?v=1877300000';
+import {TRAITS,COUNTRY,fits} from './traits.js?v=1877300000';
 const {hypot,min,max,abs,random,floor,sin,cos,round,ceil,sqrt,exp,PI}=Math,rnd=(a,b)=>a+random()*(b-a),clamp=(v,a=0,b=1)=>min(b,max(a,v)),M=1/22;
 export const RULES={
   scale:1,          // every territory times this. They are far smaller than in life, so that a place with its own animals is never far off
@@ -38,7 +38,7 @@ const PS=3.1,GRID=10; // a patch, in map units, and how many spots along each si
 
 // With several phones, G.mine(b) says whether this phone runs that animal, and G.boss() whether it's the one that keeps the plants, bugs and arrivals.
 // What has to go along when an animal changes phones: grow hunger home child age span sex away tried, and season's home and at
-export const CARRY=['grow','hunger','home','child','age','span','sex','away','tried'];
+export const CARRY=['grow','hunger','dry','home','child','age','span','sex','away','tried'];
 const hash=(i,j,k=0)=>{let h=Math.imul(i+1024,73856093)^Math.imul(j+1024,19349663)^Math.imul(k+7,83492791);h=Math.imul(h^h>>>15,2246822507);h=Math.imul(h^h>>>13,3266489909);return((h^h>>>16)>>>0)/4294967296};
 
 export function foodweb(G){
@@ -216,7 +216,12 @@ export function foodweb(G){
   function live(b,el){const s=sheet(b),d=el/DAY*(b.den&&b.pose==='sleep'?SLEEP.burn:1),a=income(share(s,land(b.x,b.z)));
     // up to hungry at one pace, then on towards starving at another. What it gathers sets against that
     if(b.hpl!==undefined){const full=s.hp*max(.15,(b.grow||1)**1.8);b.hpl+=full*d*.25;if(b.hpl>=full)b.hpl=undefined}
-    const net=1-a*min(1,max(0,b.hunger)/.9);b.hunger+=d*net/(b.hunger>1&&net>0?s.starve:s.hungry);b.hunger=max(RULES.gorge,b.hunger);
+    const kg=s.weight*(b.grow||1)**3,w=G.winter?.()||0;
+    // water, for what walks on land. Short of it, an animal does badly on what it eats, and that is what wears it down
+    if(b.dom==='land'&&G.water){b.dry=min(2,max(0,(b.dry??=rnd(0,.8))+d*thirst(kg,w)*(G.raining()?-DRINK.rain:1)))}
+    // The cold: it costs food to keep warm, except under a roof
+    const burn=b.P.swim?1:chill(kg,G.indoors(b.x,b.z)?0:G.cold?.(b.x,b.z)||0)+(b.dry>1?DRINK.waste*(b.dry-1):0);
+    const net=burn-a*min(1,max(0,b.hunger)/.9);b.hunger+=d*net/(b.hunger>1&&net>0?s.starve:s.hungry);b.hunger=max(RULES.gorge,b.hunger);
     if(b.grow<.9)b.grow=min(1,b.grow+.45*d/s.grown*clamp(1.6-b.hunger,.2,1));
     if(!b.trek){const R=reach(b);if(b.season?.at==='wet')b.home[2]=max(.6,R);else b.home[2]=max(b.dom==='land'?.14:.3,R)}
     if(b.hunger>=2)return die(b,'starved','Starved');
@@ -296,4 +301,4 @@ export function foodweb(G){
   function many(id,x,z){if(!blend||hypot(x-mx,z-mz)>.15){mx=x;mz=z;blend=G.country(x,z)}const q=nthBug.get(id);return q?land(x,z).bugs[q.i]*clamp(1.5*fits(id,blend),q.wet?.5:.1,1.2):1}
   // you caught one of these. One is next to nothing, but clear a place out and there are fewer to find until they breed back
   const fewer=(id,x,z)=>{const q=nthBug.get(id);if(!q)return;const p=land(x,z);p.bugs[q.i]=max(.03,p.bugs[q.i]*.985);tally(p)};
-  return{fewer,asleep:slept,danger,drift,stalked,peopled,flight,trod,eye,everything,changes,hear,forget,step,start,arrived,haunt,invite,where,cast,enter,fill,prey,chew,worth,killed,leave,stow,state,keep,log,count,recount,total,room,reach,living,LAND,patch,land,survey,get here(){return HERE},get hope(){return hope},get at(){return old?.at},touchy,outcome,rut,peak,dry:()=>1.6-G.wetSeason()*1.2,bold:b=>(1+.6*want(b))*(1+.6*touchy(b)),hunts:b=>sheet(b).eatsMeat,scavenges:b=>sheet(b).eatsCarrion,many,want}}
+  return{fewer,lost:(b,txt)=>die(b,'other',txt),asleep:slept,danger,drift,stalked,peopled,flight,trod,eye,everything,changes,hear,forget,step,start,arrived,haunt,invite,where,cast,enter,fill,prey,chew,worth,killed,leave,stow,state,keep,log,count,recount,total,room,reach,living,LAND,patch,land,survey,get here(){return HERE},get hope(){return hope},get at(){return old?.at},touchy,outcome,rut,peak,dry:()=>1.6-G.wetSeason()*1.2,bold:b=>(1+.6*want(b))*(1+.6*touchy(b)),hunts:b=>sheet(b).eatsMeat,scavenges:b=>sheet(b).eatsCarrion,many,want}}
