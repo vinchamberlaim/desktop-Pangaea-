@@ -1,6 +1,6 @@
 // What a felled tree gives: node tools/test-trees.mjs
 import assert from 'node:assert/strict';
-import {TREE,FELL,KILOS,STUFF,fellSecs,trunkKg,boughKg,logsIn,limbing,span,takeOff,takeTip,sized,barKg,cross,LENGTHS,resize,coreIn,HEART,MAKE,THINGS,lacking,OUTDOES} from '../rules.js';
+import {TREE,FELL,KILOS,STUFF,fellSecs,trunkKg,boughKg,logsIn,limbing,span,takeOff,takeTip,sized,barKg,cross,LENGTHS,resize,barkOn,coreIn,HEART,MAKE,THINGS,lacking,OUTDOES} from '../rules.js';
 const at=m=>m/22;
 // a bigger tree always gives more, and never more wood than was in it
 for(let m=3.7,was=0;m<=11;m+=.1){const n=logsIn(at(m),0);assert(n>=was&&n*KILOS.log<=trunkKg(at(m),0),m+' m');was=n;assert(logsIn(at(m),1)<=n)}
@@ -29,6 +29,9 @@ for(const m of[2.1,3.7,7,11])for(const k of[0,1]){const o={h:at(m),k,b:boughKg(a
   const make=k=>MAKE.filter(r=>r.k===k);assert(!lacking(make('heartspear')[0],{core:1,knife:1}));assert(make('bigspear').filter(r=>!r.without||r.without!=='core').length===1);
   assert(!THINGS.heartspear.snap&&THINGS.heartspear.power>THINGS.hardspear.power&&THINGS.heartspear.power<THINGS.bonespear.power&&OUTDOES.spear.includes('heartspear'));
   for(const m of[4,5,6,7,8,9,10,11]){const c=coreIn(tree(m),'conifer');console.log(m+' m conifer: '+(c?c.n+' lengths of heartwood and '+c.split+' split logs from the first piece, '+Math.round(Math.ceil(c.split/HEART.go)*HEART.secs)+' s':'no core worth having'))}}
+// bark: a strip for each log, which goes with the log when that is cut, and none on a dead tree. The fibre in it weighs less than the strip, and is slower to get than picking it off a plant
+{const o={h:at(5),k:0,n:logsIn(at(5),0)},all=barkOn(o);assert.equal(all,o.n);o.r=all-3;assert.equal(barkOn(o),all-3);o.n=2;assert.equal(barkOn(o),2);o.r=0;assert.equal(barkOn(o),0);assert.equal(barkOn({k:1,n:9}),0);
+  const f=MAKE.find(r=>r.k==='fibre');assert(KILOS.fibre*(f.makes||1)<=KILOS.bark*f.need.bark&&f.t>3);assert(!lacking(f,{bark:1}))}
 for(const k of['stick','twigs','bark','kindling','log','core'])assert(STUFF.includes(k),k+' can lie in a pile');
 for(const m of[3.7,5,7,9,11])console.log(m+' m: '+Math.round(fellSecs(at(m),'conifer',0))+' s to fell, '+logsIn(at(m),0)+' logs, '+boughKg(at(m),0)+' kg of branches');
 console.log('Trees give what is in them');
