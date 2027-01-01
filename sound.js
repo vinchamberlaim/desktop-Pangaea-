@@ -40,16 +40,16 @@ function smp(dst,kind,rate,vol,at=0,bend=[1,1,.9],cut=9000){const L=CUT[kind];le
 function beast(dst,type,m,s){const r=Math.min(m<1.1?2.3:1.5,Math.max(.4,Math.pow(2.4/m,.42)))*s,R=(a,b)=>a+Math.random()*(b-a),sub=(D,v)=>voice(dst,{dur:D,pitch:[62*r,74*r,58*r],rough:.3,rate:13,throat:[[110,.8,1]],sub:1.2,vol:v,up:.3});let e=0;
   switch(type){
   case'roar':e=Math.max(smp(dst,'growl',r*.6,1,0,[.8,1.15,.7]),smp(dst,'squeal',r*.33,.6,.08,[.8,1.2,.75],2200),smp(dst,'rattle',r*.5,.7,0,[1,1.1,.8]));sub(Math.min(3,e),.5);break;
-  case'bellow':e=Math.max(smp(dst,'moo',r*.7,1,0,[.85,1,.8],3500),smp(dst,'rattle',r*.45,.4,.1));if(m>4)sub(Math.min(3.5,e),.45);break;
-  case'talk':{const n=2+(Math.random()*3|0),mo=Math.random()<.45;for(let i=0;i<n;i++){const u=1+.16*i*(Math.random()<.5?1:-.6);e=mo?smp(dst,'moo',r*1.25*u,.45,e+(i?-.25:0),[.95,1.2,1.35],3200):smp(dst,'grunt',r*.78*u,.8,i?e+R(.02,.14):0,[.9,1.1,1.25])}if(Math.random()<.5)e=smp(dst,'rattle',r*.8,.3,e*.6);break}
+  case'bellow':e=Math.max(smp(dst,'moo',r*.7,1,0,[.85,1,.8],3500),smp(dst,'rattle',r*.45,.14,.1));if(m>4)sub(Math.min(3.5,e),.45);break;
+  case'talk':{const n=2+(Math.random()*3|0),mo=Math.random()<.45;for(let i=0;i<n;i++){const u=1+.16*i*(Math.random()<.5?1:-.6);e=mo?smp(dst,'moo',r*1.25*u,.45,e+(i?-.25:0),[.95,1.2,1.35],3200):smp(dst,'grunt',r*.78*u,.8,i?e+R(.02,.14):0,[.9,1.1,1.25])}break}
   // an animal close by that isn't calling to anyone: its breath, or a low grumble to itself
-  case'breath':e=smp(dst,'rattle',r*.62,.5,0,[.95,1.05,.85],1500);break;
+  case'breath':{const k=Math.min(1,m/7),b=rnd(620,760)*(1-.6*k),d=.5+.6*k;swell(dst,{dur:d,f:[b,b*1.4],q:.8,vol:1,top:.6});e=swell(dst,{at:d*rnd(.95,1.25),dur:d*1.5,f:[b*1.2,b*.6],q:.7,vol:1.3,top:.3});break} // not the snoring recording: slowed down, that's ten knocks a second
   case'mutter':e=smp(dst,'grunt',r*.6,.6,0,[.95,1.05,.85],2400);if(Math.random()<.45)e=smp(dst,'grunt',r*.55,.45,e+R(.1,.4),[1,1,.85],2000);break;
   case'chirp':{const n=1+(Math.random()*3|0);for(let i=0;i<n;i++)e=smp(dst,'croak',Math.max(1.5,r)*R(.95,1.1),.5,i?e+R(.06,.2):0,[1,1.15,.95]);break}
   case'contact':e=Math.random()<.5?smp(dst,'grunt',r*.62,.7):smp(dst,'moo',r*.95,.4,0,[.9,1,.85],2600);break;
   case'alarm':{const k=m<3?'croak':'bark',n=2+(Math.random()*2|0);for(let i=0;i<n;i++)e=smp(dst,k,r*(k==='bark'?.5:.62),1,i*R(.42,.6),[1.1,1,.75]);break}
   case'distress':e=Math.max(smp(dst,'squeal',r*.6,.9,0,[1,1.15,.8]),smp(dst,'moo',r*1.15,.6,.15,[1,1.25,.9]));break;
-  case'display':e=smp(dst,'growl',r*.55,.8,0,[.9,1.05,.8],3000);e=Math.max(e,smp(dst,'rattle',r*.5,.6,.2));break;
+  case'display':e=smp(dst,'growl',r*.55,.8,0,[.9,1.05,.8],3000);e=Math.max(e,smp(dst,'rattle',r*.5,.25,.2));break;
   case'snort':e=smp(dst,'grunt',R(.85,1.1)*s,.8);if(Math.random()<.5)e=smp(dst,'grunt',R(.7,.9)*s,.6,e+.12);break;
   case'trumpet':e=Math.max(smp(dst,'squeal',.72*s,.55,0,[.8,1.25,.9],5200),sing(dst,'trumpet',m,s,1));smp(dst,'rattle',.45*s,.5,.1);break}
   return e}
@@ -113,12 +113,12 @@ let small=0;export function foley(type,m,vol,get,x={}){const tune=TUNES[type];if
   // one arm stroke of somebody swimming, and a leg pushed through water too deep to lift a foot out of. One rise each, or one after another turns into a knocking
   case'stroke':{const f=rnd(480,680);e=swell(g,{dur:rnd(1.3,2),f:[f,f*rnd(.9,1.25)],vol:rnd(.3,.5),top:rnd(.4,.55)});break}
   case'wade':{const f=rnd(420,620);e=swell(g,{dur:rnd(.75,1.15),f:[f,f*rnd(1.1,1.5)],vol:rnd(.28,.42),top:rnd(.35,.5)});break}
-  case'munch':for(let i=0;i<3;i++)e=hiss(g,{at:i*rnd(.34,.46),dur:.2,f:[rnd(1500,2700)-900*big,800],q:1.8,vol:1});break;
-  case'tear':e=hiss(g,{dur:.32,f:[700,2100],q:1.5,vol:1.2});hiss(g,{at:.34,dur:.12,f:[1700,500],q:2,vol:1});break;
-  case'lap':for(let i=0;i<4;i++)e=hiss(g,{at:i*.19,dur:.07,f:[900,1900],q:3,vol:1});break;
-  case'dig':for(let i=0;i<3;i++)e=hiss(g,{at:i*.2,dur:.14,f:[1000,420],q:.9,vol:1});break;
+  case'munch':{let t=0;for(let i=0,n=2+(Math.random()*2|0);i<n;i++){e=swell(g,{at:t,dur:rnd(.26,.38),f:[rnd(1300,2100)-800*big,750-250*big],q:1,vol:rnd(.6,1),top:.35});t+=rnd(.4,.75)}break}
+  case'tear':e=swell(g,{dur:rnd(.45,.7),f:[700,1900],q:1,vol:1,top:.7});break;
+  case'lap':{let t=0;for(let i=0,n=3+(Math.random()*3|0);i<n;i++){e=swell(g,{at:t,dur:rnd(.2,.3),f:[rnd(520,760),rnd(900,1300)],q:1,vol:rnd(.5,.9),top:.45});t+=rnd(.26,.5)}break}
+  case'dig':{let t=0;for(let i=0,n=2+(Math.random()*2|0);i<n;i++){e=swell(g,{at:t,dur:rnd(.28,.42),f:[rnd(800,1100),420],q:.7,vol:rnd(.7,1),top:.35});t+=rnd(.38,.62)}break}
   case'chomp':hiss(g,{dur:.05,f:[2600,900],q:.8,vol:1.6});thump(150-70*big,.09,1.2);e=hiss(g,{at:.07,dur:.16,f:[900,400],q:1.4,vol:.7});break;
-  case'sniff':for(let i=0;i<2;i++)e=hiss(g,{at:i*.17,dur:.1,f:[2300,3100],q:1.2,vol:.45});break;
+  case'sniff':{const b=2000-900*big;swell(g,{dur:.2,f:[b,b*1.4],q:.9,vol:.45,top:.6});e=swell(g,{at:rnd(.26,.4),dur:.24,f:[b,b*1.5],q:.9,vol:.4,top:.6});break}
   case'pant':{const b=900-450*big;swell(g,{dur:.42,f:[b,b*1.5],q:.9,vol:.45,top:.6});e=swell(g,{at:.4,dur:.62,f:[b*1.35,b*.7],q:.8,vol:.5,top:.3});break}
   case'sizzle':e=1.3;hiss(g,{dur:.12,f:[1500,3800],q:.8,vol:1.1});hiss(g,{at:.06,dur:1.25,f:[5200,2600],q:.6,vol:.7});break; // something hot in water, or wet meat on the embers
   case'knock':thump(190,.07,1.3);hiss(g,{dur:.04,f:[2600,1200],q:2,vol:.9});break;
