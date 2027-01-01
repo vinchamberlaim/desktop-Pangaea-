@@ -77,7 +77,7 @@ export function fighting(G){const F=FIGHT;let f=null,sore=null;const now=()=>G.n
     else if(f.going&&f.vig>.35&&f.L>.35&&!S&&G.depth(b.x,b.z)>.45&&random()<dt*F.leaps){f.air=.95;f.up_=1;f.vig-=F.costs;G.felt('leap',b,clamp(f.L/1.5))}
     if(loose>F.slack&&random()<dt*F.falls*(1-f.keeps))return'off';
     // where it is going, and what the line lets it do about it
-    const v=f.run*go*M,T=1-clamp(f.vig/.35);b.to=[b.x+cos(f.a)*.09,b.z+sin(f.a)*.09];b.bait.v=v;b.bait.up=f.deep===undefined?undefined:lerp(f.deep*.92,f.deep*.45,f.vig);b.bait.roll=f.slid>0?1:T*T*(f.going?.5:1);f.slid=max(0,(f.slid||0)-dt);b.txt=S?'Round a rock':f.vig<.2?'Worn out':f.going?'Fighting the line':'Getting its breath back';f.edge=0;
+    const v=f.run*go*M,T=1-clamp(f.vig/.35);b.to=[b.x+cos(f.a)*.09,b.z+sin(f.a)*.09];b.bait.v=v;b.bait.up=f.deep===undefined?undefined:lerp(f.deep*.92,f.deep*.45,f.vig);b.bait.roll=f.slid>0?1:T*T*(f.going?.5:1);f.slid=max(0,(f.slid||0)-dt);b.txt=f.air>0?'Leaping':S?'Round a rock':f.vig<.2?'Worn out':f.going?'Fighting the line':'Getting its breath back';f.edge=0;
     if(d>f.out){const s=min(d1,d-max(f.out,d-2.2*dt))/d1,X=b.x-dx*s,Z=b.z-dz*s;if(b.ok(X,Z)){b.x=X;b.z=Z}else{
       // too shallow for it to swim. It comes over the mud on its side if he can pull that hard, the harder the less water there is under it. Behind stakes, or a bank, it stays, and the line saws on that
       const w=G.depth(X,Z),lies=kilos(f.L)*F.slides*clamp(1-w/(.35*f.L)),can=max(f.T,hauls?arm:0)-hard*.5;f.edge=1;
