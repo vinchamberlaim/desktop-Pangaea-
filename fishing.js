@@ -177,7 +177,7 @@ export function fishing(G){
   const FT=fighting({me,brawn:()=>G.brawn?.()||1,felt:(what,b,q)=>{if(what==='run'){G.buzz(50);G.wash(b.x,b.z,.3+.5*q);G.sound('splash',1.4+.8*q,.3+.5*q,[b.x,wl(b.x,b.z),b.z])}else{G.buzz(Math.round(8+30*q));const e=me();if(q>.8&&e)G.sound('tock',.5+.5*q,.5,[e.x,e.y+1.2*M,e.z])}}});
   let hauling=0,spent=0;
   // a finger is down, or up again. Down while one has the bait in its mouth, he pulls
-  function haul(v){hauling=v?1:0;if(v)spent=0;if(v&&cast&&!cast.f&&cast.bite>0)pull()}
+  function tugs(v){hauling=v?1:0;if(v)spent=0;if(v&&cast&&!cast.f&&cast.bite>0)pull()}
   function fish(dt,e){const c=cast;if(!c)return;const d=D();if(d.held!==c.k||!d.bag[c.k]||e.lie||e.up||e.face||e.held||!c.f&&hypot(c.x-e.x,c.z-e.z)*U>c.R.cast+4||!G.hands())return stop();c.t+=dt;if(c.f)return tussle(c,dt,e);hang(c);
     if(c.lu&&!c.on&&WY.drawn(c,dt,e)<0){stop();G.got('Nothing took it');G.touch();return}
     // it has had it in its mouth long enough, or something frightened it
@@ -189,7 +189,7 @@ export function fishing(G){
   const PALE=[.73,.67,.5],RED=[1,.22,.1];
   function tussle(c,dt,e){const f=c.f,b=f.b;if(b.dead||b.away||b.bait?.st!=='fight'){stop();G.got('It’s gone');return G.touch()}
     b.sc=null;f.deep=max(0,-hw(b.x,b.z)*U);const how=FT.step(dt,hauling);if(how)return ends(c,b,how);
-    c.x=b.x+cos(b.yaw)*b.size*.4;c.z=b.z-sin(b.yaw)*b.size*.4;const rod=c.kind_==='rod',bend=clamp(f.ratio),[hx,hz]=fwd(e,rod?1.7-.35*bend:.5),hy=e.y+(rod?2-.7*bend:1.15)*M,y=min(wl(c.x,c.z),b.y+b.size*.1),sag=clamp((f.out-hypot(b.x-e.x,b.z-e.z)*U)*.5,0,.9)*M+(f.T<.5?.006:0),sh=bend>.55?(bend-.55)*.012*sin(c.t*55):0,p=c.l.geometry.attributes.position,hot=clamp((f.ratio-.75)/.45);
+    c.x=b.x+cos(b.yaw)*b.size*.4;c.z=b.z-sin(b.yaw)*b.size*.4;const rod=c.kind_==='rod',bend=clamp(f.ratio),[hx,hz]=fwd(e,rod?1.7-.35*bend:.5),hy=e.y+(rod?2-.7*bend:1.15)*M,y=min(wl(c.x,c.z),b.y+b.size*.1),sag=f.T>.05?0:.006+clamp((f.out-hypot(b.x-e.x,b.z-e.z)*U)*.5,0,.9)*M,sh=bend>.55?(bend-.55)*.003*sin(c.t*55):0,p=c.l.geometry.attributes.position,hot=clamp((f.ratio-.75)/.45);
     lineM.color?.setRGB(lerp(PALE[0],RED[0],hot),lerp(PALE[1],RED[1],hot),lerp(PALE[2],RED[2],hot));c.o.position.set(c.x,y-(c.lu?.05*M:0),c.z);p.setXYZ(0,hx,hy,hz);p.setXYZ(1,(hx+c.x)/2+sh,(hy+y)/2-sag+sh,(hz+c.z)/2);p.setXYZ(2,c.x,y+.002,c.z);p.needsUpdate=true;
     if(f.going&&(c.sp=(c.sp||0)-dt)<=0){c.sp=.35;if(f.deep<2.5||f.vig<.5)G.ripple(b.x,b.z,.4+.5*bend)}}
 
@@ -262,7 +262,7 @@ export function fishing(G){
   // what draws a calm fish: bait thrown in, or a light over the water at night
   function lure(b){const e=me();if(e&&!e.dead&&G.night()>.4&&D().held==='torch'&&G.flaming()>0){const d=hypot(e.x-b.x,e.z-b.z);if(d<7*M&&d>1.7*M)return{x:e.x+(b.x-e.x)/d*1.6*M,z:e.z+(b.z-e.z)/d*1.6*M}}return WY.draw(b)}
   const WY=ways(G,{TR,put,lift,show,act,grab,haul,spot,mid,since,spend,fwd,wade,salt,lv,ahead,live,len,water,bait,baitOf,lead,gear,pickUp,goesIn,sort,room,most:F.most});
-  return{bites:BT,haul,/* the press that ended a fight isn't the start of something else */spent:()=>{const s=spent;spent=0;return!!s},get fight(){return FT.on},barbed,runs:b=>b.P.fishy&&len(b)<F.throw.small,/* a spear goes straight through one this small, and it stays on it */lay:(k,x,z)=>put({x,z,a:random()*6,k:3,s:max(0,SPEARS.indexOf(k)),food:[]}),fit,fitted,plain,about,gear,options,at,use,mark,struck,lands:F.jab.lands,step,world,stop:()=>{stop();WY.stop()},fenced:WY.fenced,ways:WY,buoy:()=>{const B=F.tackle.buoy,n=gear().buoy||0;return{n,tires:B.tires[n],rest:B.rest[n],bleed:B.bleed[n]}},land,show,lure,find:go=>{for(const o of TR())if(o.k!==3)go('trap',o,o.x,o.z,o.k===1?3.2:2.4,o.k===2?.03:0,-.5)},get out(){return!!cast},get cast(){return cast},get air(){return air.length}}}
+  return{bites:BT,haul:tugs,/* the press that ended a fight isn't the start of something else */spent:()=>{const s=spent;spent=0;return!!s},get fight(){return FT.on},barbed,runs:b=>b.P.fishy&&len(b)<F.throw.small,/* a spear goes straight through one this small, and it stays on it */lay:(k,x,z)=>put({x,z,a:random()*6,k:3,s:max(0,SPEARS.indexOf(k)),food:[]}),fit,fitted,plain,about,gear,options,at,use,mark,struck,lands:F.jab.lands,step,world,stop:()=>{stop();WY.stop()},fenced:WY.fenced,ways:WY,buoy:()=>{const B=F.tackle.buoy,n=gear().buoy||0;return{n,tires:B.tires[n],rest:B.rest[n],bleed:B.bleed[n]}},land,show,lure,find:go=>{for(const o of TR())if(o.k!==3)go('trap',o,o.x,o.z,o.k===1?3.2:2.4,o.k===2?.03:0,-.5)},get out(){return!!cast},get cast(){return cast},get air(){return air.length}}}
 
 // what each thing looks like, in metres. s: the ways of making shapes in camp.js
 export const shapes=({T,paint,fuse,rod,lump,wrapOf,GREY,PALE})=>{const CORD='#b39a5a',WEAVE='#94803f',hoop=(r,x,c)=>paint(new T.TorusGeometry(r,.014,5,14).rotateY(PI/2).translate(x,r*.95,0),c,.2),coil=(r,n,c)=>Array.from({length:n},(_,i)=>paint(new T.TorusGeometry(r+.004*i,.005,4,14).rotateX(PI/2+.12*(i-1)).translate(0,.01*i,0),c,.2));
