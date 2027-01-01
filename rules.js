@@ -77,6 +77,7 @@ export const MAKE=[
   {k:'coat',n:'Thick hides to wear',do:'Tie the thick hides on in layers',skill:{clothes:1},need:{bigrawhide:3,fibre:5},have:{knife:1},t:18,how:'whittle',say:'Thick hide, laid over itself and tied down.'},
   // sewn. The needle only comes to mind once there is a hide to sew. claws, plates, beads, skulls: any of that sort will do (GROUPS)
   {k:'needle',n:'Bone needle',need:{bone:1},have:{knife:1,rawhide:1},t:7,how:'whittle',say:'A splinter of bone, ground thin, with a hole through one end.'},
+  {k:'needle',n:'Bone needle',do:'Make a needle from a fine bone',without:'bone',need:{gorge:1},have:{knife:1,rawhide:1},t:4,how:'whittle',say:'A fine bone, sharp already. All it wants is a hole through the thick end.'},
   {k:'shoes',n:'Hide shoes',do:'Sew hide shoes',need:{rawhide:1,sinew:1},have:{knife:1,needle:1},t:9,how:'whittle',say:'A piece of hide drawn up round each foot.'},
   {k:'hood',n:'Hide hood',do:'Sew a hide hood',need:{rawhide:1,sinew:1},have:{knife:1,needle:1},t:8,how:'whittle',say:'Over the ears, and down the back of the neck.'},
   {k:'leggings',n:'Hide leggings',do:'Sew hide leggings',need:{rawhide:2,sinew:2},have:{knife:1,needle:1},t:12,how:'whittle',say:'A tube of hide for each leg.'},
@@ -131,7 +132,7 @@ export const MAKE=[
   {k:'bigrug',n:'Thick hide rug',need:{bigrawhide:1},have:{},t:2,how:'whittle',put:1,say:'A dried hide from something big, spread on the floor.'},
   {k:'table',n:'Table',need:{split:3,stick:4,fibre:2},have:{axe:1},t:12,how:'hit',put:1,say:'Three rough boards on four legs. Work goes quicker beside it.'},
   {k:'bonetable',n:'Bone table',need:{bigbone:6,fibre:4},have:{},t:12,how:'whittle',put:1,say:'Flat bones laced together, on legs of long ones. Work goes quicker beside it.'},
-  {k:'stonetable',n:'Stone table',need:{slab:1,stone:4},have:{},t:6,how:'knap',put:1,say:'A long flat stone on two piles of others. Work goes quicker beside it.'},
+  {k:'stonetable',n:'Stone table',need:{slab:1,stone:4},have:{},t:6,how:'knap',put:1,say:'A long flat stone on two piles of others. Work goes quicker beside it, and it is the place to clean a catch.'},
   {k:'rattle',n:'Rattle line',need:{bone:4,stick:2,fibre:3},have:{knife:1},t:9,how:'whittle',put:1,say:'Bones hung close together on a line. Anything that walks into it lets you know.'},
   {k:'lamp',n:'Fat lamp',need:{stone:1,fibre:1},have:{flint:1},t:10,how:'knap',put:1,say:'A stone hollowed out to hold fat, with a twist of fibre in it to burn.'},
   {k:'shelf',n:'Shelf',need:{split:2,stick:4,fibre:2},have:{axe:1},t:9,how:'hit',put:1,say:'Two rough boards on four sticks.'},
@@ -320,7 +321,7 @@ export const MARROW={food:.16,want:.6,secs:3};
 export const bigBones=(plan,long)=>{const f=BIGBONE.from[plan];return!f||!(long>=f)?0:Math.min(BIGBONE.most,2+Math.floor((long-f)*BIGBONE.each))};
 export const KILOS={dagger:.15,toothclub:1.9,bolas:2.2,whistle:.03,flute:.08,hidepack:1.5,sling:.15,waterskin:.5,stick:.6,paddle:1.2,stone:1.1,flint:.4,fibre:.1,knife:.3,axe:1.4,spear:1.2,hardspear:1.2,heartspear:1.9,bonespear:1.3,tuskspear:1.6,bigspear:4.2,hide:3.5,bighide:8,rawhide:1.3,bigrawhide:3.6,cape:1.6,cloak:3.2,coat:13,sinew:.05,needle:.02,shirt:4,plated:19,leggings:2.6,shoes:.9,hood:1,toothband:.4,skullhat:1.6,clawneck:.3,beadneck:.2,bone:.8,bigbone:3.5,tusk:1.5,log:9,slab:24,split:3,core:5,rope:1.5,made:.9,torch:.7,red:.7,yellow:.7,grey:.7,white:.7,kindling:.4,twigs:.3,firesticks:.6,bowdrill:1.8,nut:.1,bowl:.2,cord:.1,gorge:.02,hook:.02,line:.15,rod:.8,net:.7,harpoon:2.4,castnet:2.6,gillnet:1.8,noose:.6,lure:.05,fishtrap:1.6,leister:1.3,mask:.5,drum:3.4,cup:.02,badcup:.02,beetle:.01,seed:.03,shoot:.03,redseed:.05,yellowseed:.04,soakseed:.04,charcoal:.1,blood:.2,green:.05,orange:.2,bone_black:.1,crimson:.05,plum:.05,tinder:.1,bark:.2,punk:.15,crust:.05,knob:.1,jelly:.1,resin:.15,gum:.15,tallow:.4,grease:.4,oil:.4,embers:.5};
 // a piece of food by what it is: a bug, a seed, something in a shell, or meat, which loses water as it cooks and most of it as it dries
-export const foodKg=p=>p.from===undefined?KILOS[p.k]??.15:isBug(p)?.03:isNut(p)?.1:p.diet==='bug'?.15:p.s===2?.3:p.c?.65:.8;
+export const foodKg=p=>p.from===undefined?KILOS[p.k]??.15:isBug(p)?.03:isNut(p)?.1:isGuts(p)?.3:p.diet==='bug'?.15:p.s===2?.3:p.c?.65:.8;
 /* What is in a tree comes from its own size, h being its height in the game's units, and everything cut from it is taken off that. thick: radius at the foot for its height. taper: how much of that is gone at the top. wet, dry: kilos in a cubic metre
    of a live one and a dead one. notch: how much wood the axe turns to chips, as a share of the radius. boughs: what the branches weigh beside the trunk. goes: how many it takes to strip them all. log: seconds for each log. bark: how far in the bark goes. snap: how often a branch comes down while he chops. hull: metres a trunk must be across for a boat */
 export const TREE={thick:.03,taper:.72,wet:730,dry:480,notch:.8,boughs:.2,goes:16,log:4.5,bark:.2,snap:.12,hull:.28};
@@ -511,6 +512,15 @@ export const WICKS={fibre:[.9,1.35],bark:[1.35,.7],tinder:[.55,.8],punk:[.8,.6]}
 // on: one or two lumps. Resin and fat worked together burn better than either. Rotten wood only smoulders
 export function torchOf(on,wick){const L=on.map(k=>OILS[k]),n=L.length,avg=q=>L.reduce((s,o)=>s+(o[q]||0),0)/n,res=avg('res'),w=WICKS[wick];
   return{flame:L.reduce((s,o)=>s+o.secs*w[o.res?0:1],0)*(res>0&&res<1?1.15:1),glow:wick==='punk'?60:14,hot:avg('hot')*(wick==='punk'?.35:wick==='tinder'?1.1:1),wind:avg('wind'),damp:avg('damp')}}
+/* Bones in fish. Out of one he eats whole come fine ones, sharp as they are, which do for anything a splinter of bone does: a gorge, a prong, a needle. One that has to be cut up where it lies has bones as good as any animal's.
+   Fine bones are for whatever is taken home whole (p.w is how long it is, in metres, until it is cleaned), fish or not. A mouthful goes down bones and all. Sharks and their kin are gristle inside (GRISTLE), with nothing but the spines in front of their fins, and how many of those: two in the hybodonts and Nemacanthus, one in Mooreodontus and the ratfish's relative, and for the other two none are counted. All the numbers are guesses. L: length of a grown one, in metres */
+export const GRISTLE={Hybodus:2,Acrodus:2,Polyacrodus:2,Nemacanthus:2,Lissodus:2,Lonchidion:2,Reticulodus:2,Mooreodontus:1,Agkistracanthus:1,Synechodus:0,Pseudodalatias:0};
+// fine: how many come out of one that was taken home whole. stout: how many proper ones can be cut out of one that wasn't, by length for a fish and by weight for the rest, whose skeleton gives more once it is bare
+export const fineBones=(id,L)=>!(L>=.2)?0:Object.hasOwn(GRISTLE,id)?GRISTLE[id]:L<.4?1:L<.7?2:3;
+export const stoutBones=(id,L,kg,fish)=>fish?L<1?0:Object.hasOwn(GRISTLE,id)?GRISTLE[id]:Math.min(5,Math.round(L*1.6)):Math.min(3,Math.max(1,Math.round(Math.sqrt(kg/20))));
+/* Cleaning what he catches (Vin): bones, meat, and the guts for bait. Guts are food to everything that eats meat, so they go under the hook or the log before good meat does. They go off in half the time meat does, and smell like it. What still has its guts in goes off sooner as well.
+   secs: a start, and then so many for each metre of it. from: the shortest that is worth gutting. lasts: as for LASTS. quick: how much faster it spoils uncleaned */
+export const GUTTING={secs:[1.2,2.4],from:.12,lasts:300,quick:1.5,cut:2.6},isGuts=p=>p.from==='guts',gutsOf=kg=>Math.min(4,Math.max(1,Math.round(Math.sqrt(kg/4))));
 // which fat an animal gives, by the broad kind of animal: guesses, from how fats differ today
 export const fatOf=(swims,diet)=>swims?'oil':diet==='meat'?'grease':'tallow';
 // how likely waving a burning branch is to send an animal off. attack: how often its kind goes for people, out of 100 (humans.js)
@@ -532,7 +542,7 @@ export const HOIST={from:5,high:[2.6,4],keeps:1.2,holds:12,sniff:.05,swoop:.07};
 export const STRIPS={secs:130,night:.15,fire:2.2,damp:.6,wet:1.6,raw:.5,rained:1.5,keeps:6,holds:4,thin:1.35,sticks:3};
 // one moment of a frame of meat. o.d: how dry, 0 to 1. sun, rain, damp and fire: 0 to 1
 export function airing(o,dt,{sun=1,rain=0,damp=0,fire=0}){const wet=rain>.1&&!fire;o.d=Math.min(1,Math.max(0,(o.d||0)+dt/STRIPS.secs*(wet?-rain*STRIPS.wet:(STRIPS.night+(1-STRIPS.night)*sun)*(1-STRIPS.damp*damp)*(1+(STRIPS.fire-1)*fire)*(o.c?STRIPS.thin:1))));for(const p of o.food)age(p,dt,o.d>=1?1/STRIPS.keeps:wet?STRIPS.rained:STRIPS.raw)}
-export const thinned=p=>!p.c&&!p.s&&p.f>0&&!isBug(p)&&!isNut(p);
+export const thinned=p=>!p.c&&!p.s&&p.f>0&&!isBug(p)&&!isNut(p)&&!isGuts(p);
 // PEST: beetles whose grubs live in stored food. True weevils came later, in the Jurassic, so these are Ademosyne, a beetle of the right age. That it ate stores is a guess: nobody knows what it ate. w on a basket or stash is how bad it is, 0 to 1. Nothing says it is there: you see them on the ground round it, and there is less than you left.
 // start: the chance in a day that they find a store with food in it. old: how much more they like it once it is going off. near: how much sooner if another store within so many metres has them. first: how many come. fills: days until it is as bad as it gets. eats: seconds for each piece at the worst. dies: days without any food until the last of them is gone
 // Whatever comes out of such a store has some in it (b on the piece), and takes them wherever it goes next. Cooking, smoking and drying kills those
@@ -575,13 +585,13 @@ export const SHINY={of:['Notocupes','Holcoptera'],odds:.35};
 // meat with maggots in it
 export const maggoted=p=>!p.k&&!p.c&&!p.s&&p.f<=0&&!isNut(p)&&!isBug(p);
 export const catchOdds=(base,sneaking,skill)=>Math.min(.97,base+(sneaking?CATCH.sneak:0)+CATCH.skill*skill);
-export function age(p,dt,k=1){p.f=Math.max(0,p.f-dt*k/(isBug(p)&&!p.c?500:isNut(p)?6000:LASTS[p.c]*(p.s===2?STRIPS.keeps:p.s?SMOKE.keeps:1)))}
-export const fill=p=>isNut(p)?kernelOf(p.from).kernel*(p.f>0?1:.5):isGrub(p)?.16*[1,1.15,.5][p.c||0]:critter(p)?critter(p).fill*[1,1.15,.5][p.c]*(p.f>0?1:.5):[.28,.42,.16][p.c]*(FRY.includes(p.from)?.55:1)*(p.f>0?1:.5);
+export function age(p,dt,k=1){p.f=Math.max(0,p.f-dt*k*(p.w&&!p.c&&!p.s?GUTTING.quick:1)/(isGuts(p)?GUTTING.lasts:isBug(p)&&!p.c?500:isNut(p)?6000:LASTS[p.c]*(p.s===2?STRIPS.keeps:p.s?SMOKE.keeps:1)))}
+export const fill=p=>isNut(p)?kernelOf(p.from).kernel*(p.f>0?1:.5):isGrub(p)?.16*[1,1.15,.5][p.c||0]:critter(p)?critter(p).fill*[1,1.15,.5][p.c]*(p.f>0?1:.5):isGuts(p)?.08:[.28,.42,.16][p.c]*(FRY.includes(p.from)?.55:1)*(p.f>0?1:.5);
 // the chance it makes you ill. Animals that eat other animals pick up their parasites; cooking right through kills most of them, but does little for rotten meat. Fresh grubs are always safe, because you may go days without a fire
 const RISK={plant:.1,root:.12,bug:.12,any:.25,meat:.5};
-export function risk(p){if(isNut(p))return p.f>0?kernelOf(p.from).kbad:.6;if(isGrub(p))return p.f>0?0:.4;if(critter(p))return p.f>0?critter(p).bad*[1,.05,.02][p.c]:.4;if(p.f<=0)return p.c?.75:.95;return Math.min(.95,(RISK[p.diet]??.25)*(1+1.6*(1-p.f))*[1,.05,.02][p.c]*(p.s===2?.5:1))}
+export function risk(p){if(isNut(p))return p.f>0?kernelOf(p.from).kbad:.6;if(isGrub(p))return p.f>0?0:.4;if(critter(p))return p.f>0?critter(p).bad*[1,.05,.02][p.c]:.4;if(p.f<=0)return p.c?.75:.95;if(isGuts(p))return .9;return Math.min(.95,(RISK[p.diet]??.25)*(1+1.6*(1-p.f))*[1,.05,.02][p.c]*(p.s===2?.5:1))}
 export const stateOf=p=>p.f<=0?'rotten':p.f<.3?'going off':p.f<.7?'a day or two old':'fresh';
-export const foodName=p=>isNut(p)?'Roasted '+THINGS[p.from].n:isGrub(p)?['Grubs','Roasted grubs','Burnt grubs'][p.c||0]:critter(p)?['','Cooked ','Burnt '][p.c]+(p.c?critter(p).n:critter(p).n[0].toUpperCase()+critter(p).n.slice(1)):(p.s===2?'Dried ':p.s?'Smoked ':['Raw ','Cooked ','Burnt '][p.c])+p.from+' meat';
+export const foodName=p=>isGuts(p)?'Guts':isNut(p)?'Roasted '+THINGS[p.from].n:isGrub(p)?['Grubs','Roasted grubs','Burnt grubs'][p.c||0]:critter(p)?['','Cooked ','Burnt '][p.c]+(p.c?critter(p).n:critter(p).n[0].toUpperCase()+critter(p).n.slice(1)):(p.s===2?'Dried ':p.s?'Smoked ':['Raw ','Cooked ','Burnt '][p.c])+p.from+' meat';
 // how many pieces a carcass has in it when nobody has eaten any
 /* ---------------- food lying on the ground ---------------- */
 // What each kind eats is in humans.js. Seeds and shoots are found by eye from close by. Meat is found by smell, further off the older it is and the better the nose.
@@ -699,7 +709,7 @@ export const OUTDOES={...Object.fromEntries(SPEARS.map((k,i)=>[k,SPEARS.slice(i)
 // Camp jobs he does without being told. camp, near: how close a live fire has to be, and how far off he'll see to things, in metres. tidy: the same for clearing up meat. laid: seconds he leaves be what was only just put down. wait: seconds you've stood still with your hands off before he starts. soon: the same at a carcass. next: between one job and the next. eat, starving: how empty he is when he eats, and when eating comes before all else. cooks: pieces he has done, or on the fire, before he dries the rest, if there is a frame to dry it on. keeps: how many he holds on to when he puts food by. low: how long a fire has left, in seconds, when he'll burn the last of the wood on it. swift: he stops loading himself up when it would cut his pace to this much
 // splits: how many split logs he keeps ready. carry: his kit, besides one of each tool (kitTools), which stays on him and is topped up from the stash: enough for a splint, a bandage and a fire. again: seconds before he looks to his kit again. scoop: how many of each he picks up by himself as he walks by, so that he always has some and is never weighed down. arm: how far he reaches for them, in metres
 // Vin's rule: he does more or less everything himself, unless it uses up a lot or it is part of the game to do it: finding things out, going places, hunting, painting, what to build and where, and anything that can't be undone. So a new option gets self() in camp.js unless it is one of those.
-// gather: up to how many of each he takes himself when you stand still beside it. aside: what must be left after making something small for the fire. bait: how many pieces of food he keeps before he baits a trap. chilly: how cold he is when he puts on what he has to wear. ember: how low what he carries burns before he feeds it
+// guts: how many lots he keeps for bait. gather: up to how many of each he takes himself when you stand still beside it. aside: what must be left after making something small for the fire. bait: how many pieces of food he keeps before he baits a trap. chilly: how cold he is when he puts on what he has to wear. ember: how low what he carries burns before he feeds it
 // When friends stand at one camp they take turns at what they do by themselves, turn seconds each, or both would use the same sticks before either heard of the other. at: the time in seconds, n: your number, all: everyone's there
 export const myTurn=(at,n,all,turn=CHORES.turn)=>{const L=[...new Set([n,...all])].sort((a,b)=>a-b),w=at/turn;return L.length<2||Math.floor(w)%L.length===L.indexOf(n)&&w%1<.6};
 // Two people have changed the same store. was: how it stood before the other one's change, now: how they left it, mine: how it stands here. Both changes count
@@ -709,7 +719,7 @@ export const sameBag=(a,b)=>[...new Set([...Object.keys(a),...Object.keys(b)])].
 export const foodKey=p=>typeof p==='string'?p:(p.from||p.k)+'.'+(p.c||0)+(p.s||'');
 export function bothFood(was,now,mine){const left=[...was],add=[],out=[...mine];for(const p of now){const i=left.indexOf(foodKey(p));i<0?add.push(p):left.splice(i,1)}for(const k of left){const i=out.findIndex(p=>foodKey(p)===k);if(i>=0)out.splice(i,1)}return[...out,...add]}
 export const kitTools=['knife','axe','bowdrill','firesticks','bowl','waterskin','needle'];
-export const CHORES={turn:2,gather:{stick:3,stone:4,flint:2,fibre:6,bone:1,tusk:1},aside:{stick:3,fibre:5},bait:3,chilly:.25,ember:.35,scoop:{stick:6,stone:4,flint:2,fibre:6},arm:1,again:90,splits:6,carry:{stick:3,stone:3,fibre:5,flint:1,tinder:1,kindling:1},camp:6,near:4,tidy:6,laid:20,wait:2.5,soon:1.2,next:.7,eat:.5,starving:.25,cooks:3,gets:6,passing:2,late:44,putby:20,reach:15,plenty:30,keeps:3,low:120,swift:.76,hides:2,sinew:6,racks:3,frames:3,waits:.4};
+export const CHORES={guts:2,turn:2,gather:{stick:3,stone:4,flint:2,fibre:6,bone:1,tusk:1},aside:{stick:3,fibre:5},bait:3,chilly:.25,ember:.35,scoop:{stick:6,stone:4,flint:2,fibre:6},arm:1,again:90,splits:6,carry:{stick:3,stone:3,fibre:5,flint:1,tinder:1,kindling:1},camp:6,near:4,tidy:6,laid:20,wait:2.5,soon:1.2,next:.7,eat:.5,starving:.25,cooks:3,gets:6,passing:2,late:44,putby:20,reach:15,plenty:30,keeps:3,low:120,swift:.76,hides:2,sinew:6,racks:3,frames:3,waits:.4};
 // the tools he makes for himself at camp when he has what they take, best first
 export const TOOLS=['knife','axe','bowl','tuskspear','bonespear','spear','needle','rod','line','waterskin'];
 // The clothes he sews for himself, one for each part of him that has nothing on it. What slows you down, takes a lot of hide or is only to look at is up to you, and comes up at your fire once you have what it takes
