@@ -92,7 +92,7 @@ export function herd({keeper,knows,send,say,now=()=>Date.now()/1000}){
     for(const g of changed)for(const q of g.seen)if(q!==p||g.own!==p)tell(q,fact(q,g));
     for(const q of L){const O=out.get(q);if(q===p)continue;const hears=tune&&!to&&!keeper(q)&&q.at&&far(q.at,x,z)<EARS;
       if(!p.vis.has(q)){if(O.R.length)meet(q,p,{by:1});else{const W=to?[]:rest.filter(e=>WIDE.has(e[0]));if(hears)W.push(tune);if(W.length)say(q,{t:'e',n:p.n,L:W});flush(q);continue}}
-      const h=!keeper(q)&&hidden(q,p,eyes(q));if(!to||q.n===to)for(const e of rest)if(!(h&&(e[0]==='shout'||e[0]==='face'||e[0]==='maim'||e[0]==='deed'||e[0]==='wear')))O.ev.push(e);if(hears)O.ev.push(tune);
+      const h=!keeper(q)&&hidden(q,p,eyes(q));if(!to||q.n===to)for(const e of rest)if(!(h&&(e[0]==='shout'||e[0]==='face'||e[0]==='maim'||e[0]==='deed'||e[0]==='wear'||e[0]==='look')))O.ev.push(e);if(hears)O.ev.push(tune);
       // nothing to say but that they are still here: once a second will do
       if(!O.R.length&&!O.ev.length){if(to&&q.n!==to)continue;if(h){const H=q.heard??={};if(t-(H[p.n]||0)<1)continue;H[p.n]=t}}
       const j=O.ev.length?E.encode(JSON.stringify(O.ev)):null,b=Buffer.alloc(HEAD+O.R.length*REC+(j?j.length:0));m.copy(b,0,0,HEAD);if(h){b[3]|=128;b[2]&=~4;b.fill(0,4,16);b.fill(0,20,28)}b.writeUInt16BE(O.R.length,40);

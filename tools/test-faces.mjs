@@ -1,7 +1,7 @@
 // Run with: node tools/test-faces.mjs
 // Checks when players' faces change, and that nothing odd sent by another phone gets through. Needs no browser.
 import {readFileSync,writeFileSync,mkdtempSync} from 'node:fs';import {tmpdir} from 'node:os';import {join} from 'node:path';import {pathToFileURL,fileURLToPath} from 'node:url';import assert from 'node:assert/strict';
-const f=join(mkdtempSync(join(tmpdir(),'faces-')),'face.mjs');writeFileSync(f,readFileSync(fileURLToPath(new URL('../face.js',import.meta.url))));const {faces,told,MOODS,MOOD}=await import(pathToFileURL(f).href);
+const dir=mkdtempSync(join(tmpdir(),'faces-')),f=join(dir,'face.js');writeFileSync(join(dir,'package.json'),'{"type":"module"}');for(const n of['face.js','looks.js'])writeFileSync(join(dir,n),readFileSync(fileURLToPath(new URL('../'+n,import.meta.url))));const {faces,told,MOODS,MOOD}=await import(pathToFileURL(f).href);
 function world(o={}){const w={t:100,me:{x:0,z:0,y:0,hp:1,air:1,red:0},up:false,night:0,sees:true,near:[],bodies:[],fire:false,sent:[],body:{grim:0,cold:0,ill:0,data:{leg:0,sprain:0,belly:1,water:1},fever:()=>0},...o};
   w.F=faces({me:()=>w.me,above:()=>w.up,now:()=>w.t,night:()=>w.night,ht:()=>0,sees:()=>w.sees,near:()=>w.near,fierce:()=>true,bodies:()=>w.bodies,byFire:()=>w.fire,say:(...a)=>w.sent.push(a),body:w.body});
   w.run=(s,each)=>{const L=[];for(let i=0;i<s*20;i++){w.t+=.05;each?.(i);w.F.step(.05);if(L.at(-1)!==w.F.mood)L.push(w.F.mood)}return L};return w}
