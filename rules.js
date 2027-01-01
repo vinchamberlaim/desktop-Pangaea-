@@ -2,8 +2,8 @@
 // Nothing in here draws anything, so it can be run and changed on its own. Distances are in the game's units (1 unit = 22 m), times in seconds.
 // A day in this world is about 288 seconds.
 
-import {SEEDS,isNut,kernelOf} from './grove.js?v=1916300000';
-import {SMOKE} from './winter.js?v=1916300000';
+import {SEEDS,isNut,kernelOf} from './grove.js?v=1917300000';
+import {SMOKE} from './winter.js?v=1917300000';
 /* ---------------- things ---------------- */
 // cap: 1 is a tool or something to wear, and one is all he makes. How much you can carry goes by weight alone (room_). reach in metres. power: hit points a good hit takes off (a person has 100). point: the toughest hide it gets through (see toughness.js)
 export const THINGS={
@@ -267,7 +267,7 @@ export const SKILLS={
   strong:{n:'Strength',A:50,learn:{5:'Your arms don’t shake the way they did.',20:'You lift things without thinking about it now.'}},
   fit:{n:'Fitness',A:50,learn:{5:'You get your breath back sooner than you did.',20:'You could keep this pace up all day.'}},
   mend:{n:'Healer',A:12,learn:{1:'You keep looking from the sticks to your leg.',5:'Your knots hold.',6:'You know now where you would cut, if you had to.'}},
-  keep:{n:'Food keeping',A:0.86,learn:{4:'What you put by doesn’t all last, and you’ve started to see why. It might do better up off the ground, or dried in the sun.',11:'You cut your strips thinner now, and they dry sooner. And you’ve noticed that what lies deepest keeps the longest. A really big pit would hold the lot.'}},
+  keep:{n:'Food keeping',A:0.86,learn:{4:'What you put by doesn’t all last, and you’ve started to see why. It might do better up off the ground, or dried in the sun.',11:'You cut your strips thinner now, and they dry sooner. And you’ve noticed that what lies deepest keeps the longest. A really big pit would hold the lot.',16:'It’s always cool at the bottom of that pit. If you dug on down under the roof, you’d have a cellar you could stand up in.'}},
   trap:{n:'Trapper',A:0.86,learn:{4:'You’ve started to see how little it takes to hold a heavy thing up.',11:'Your loops hang where heads go.',19:'You look at a bit of ground and know what walks there.'}},
   music:{n:'Music',A:5.7,learn:{2:'Your hands have stopped arguing with each other.',6:'You can hear where the beat is going before it gets there.',12:'People’s feet move when you play.'}},
   dance:{n:'Dancing',A:5.7,learn:{2:'You’ve stopped watching your feet.',6:'You know what your body will do next, and so do the people round you.',12:'When you dance, it’s hard to look anywhere else.'}},
@@ -662,7 +662,7 @@ export const foodName=p=>isGuts(p)?'Guts':isNut(p)?'Roasted '+THINGS[p.from].n:i
 export const GREENS=[...Object.keys(SEEDS),'soakseed','shoot','fibre','cup','badcup'];
 // a stash. It is a basket with a g: 1 is a frame of sticks, 2 a hole in the ground under a big stone, 3 a storage pit, big enough to get down into (Vin). holds: how many things, and food: how many pieces of food besides. dig: what it takes to make the one into the other, out of your bag or the stash itself. The numbers are guesses
 // toHand: what stays on you when you put everything in
-export const STASH={holds:[0,400,1500,4000],food:[0,60,150,400],/* how fast food goes off in each, next to lying in the open. Deep under a roof it stays cool. shut: a storage pit with its logs on */rots:[.65,.65,.65,.55],shut:.3,dig:{stone:10,stick:2},secs:24,toHand:['copperspear','copperblade','copperhead','knife','axe','spear','hardspear','heartspear','bonespear','tuskspear','bigspear','leister','harpoon','rod','line','lure','net','castnet','gillnet','noose','javelin','thrower','torch','embers','bowl','rope','firesticks','bowdrill','made','mask','drum','paddle','needle','cape','cloak','coat','shirt','plated','leggings','shoes','hood','toothband','skullhat','clawneck','beadneck']};
+export const STASH={holds:[0,400,1500,4000],food:[0,60,150,400],/* how fast food goes off in each, next to lying in the open. Deep under a roof it stays cool. shut: a storage pit with its logs on */rots:[.65,.65,.65,.55],shut:.3,/* metres down that is for. Deeper is cooler */cool:1.4,dig:{stone:10,stick:2},secs:24,toHand:['copperspear','copperblade','copperhead','knife','axe','spear','hardspear','heartspear','bonespear','tuskspear','bigspear','leister','harpoon','rod','line','lure','net','castnet','gillnet','noose','javelin','thrower','torch','embers','bowl','rope','firesticks','bowdrill','made','mask','drum','paddle','needle','cape','cloak','coat','shirt','plated','leggings','shoes','hood','toothband','skullhat','clawneck','beadneck']};
 // how many of a thing are enough, on him and in the stash, so that he makes no more: two paddles (Vin), and one of whatever else you have one of
 export const plenty=k=>k==='paddle'?2:THINGS[k]?.cap===1?1:Infinity;
 // takes a camp's things of one kind down to so many, and gives back what each was made of: in the stash it lay in, or in the first there is, or on him. Those on him are kept first. Returns how many went
