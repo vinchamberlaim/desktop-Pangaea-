@@ -38,12 +38,14 @@ export const BEARDS=[{n:'None',cover:0,thick:0},{n:'Stubble',cover:.42,thick:0},
 // what can be chosen, in the order a look keeps them
 export const PARTS=[['Body',FRAMES],['Head',HEADS],['Skin',SKINS],['Hair',HAIRS],['Hair colour',TINTS],['Beard',BEARDS]];
 // a look from a saved game or another phone, made safe, or null
-export const cleanLook=a=>Array.isArray(a)&&a.length===PARTS.length&&a.every((v,i)=>Number.isInteger(v)&&v>=0&&v<PARTS[i][1].length)?[...a]:null;
+// Somebody picked from the people in crowd.js has their name there on the end as well, as their face is their own. The rest of it is still up to whoever picked them
+export const ONE=/^p\d{4}-[0-9a-f]{6}$/;
+export const cleanLook=a=>Array.isArray(a)&&(a.length===PARTS.length||a.length===PARTS.length+1&&typeof a[6]==='string'&&ONE.test(a[6]))&&PARTS.every(([,L],i)=>Number.isInteger(a[i])&&a[i]>=0&&a[i]<L.length)?[...a]:null;
 export const turn=(a,i,d)=>{const n=PARTS[i][1].length,o=[...a];o[i]=(o[i]+d+n)%n;return o};
 // anybody at all. Mostly no beard on a woman, and grey hair is for a few
 export function anyLook(rnd=Math.random){const a=PARTS.map(([,L])=>floor(rnd()*L.length));if(a[4]>4&&rnd()<.6)a[4]=floor(rnd()*3);if(a[0]>2)a[5]=0;return a}
 // for whoever draws a head: what a look changes in it. C makes a colour
-export function person(a,C){const h=HAIRS[a[3]],b=BEARDS[a[5]];return{skin:C(SKINS[a[2]].c),hair:C(TINTS[a[4]].c),beard:b.cover>0,cut:h,brd:b,face:HEADS[a[1]],pic:a[1]}}
+export function person(a,C){const h=HAIRS[a[3]],b=BEARDS[a[5]];return{skin:C(SKINS[a[2]].c),hair:C(TINTS[a[4]].c),beard:b.cover>0,cut:h,brd:b,face:HEADS[a[1]],pic:a[1],who:a[6],pale:a[2]>5}}
 // The same head pulled into another shape. x forward, y up, z across, each -1 to 1 on the plain head; p is where that point of it lies, in metres, and is changed. The mouth and the eyes stay where they are
 export function mould(f,x,y,z,p){if(!f)return p;const a=abs(z),s=z<0?-1:1;p[2]*=1+f.jaw*ss(-.36,-.68,y)*ss(-.6,.1,x);if(x>0){const N=gs(z,.19)*(y>-.14?gs(y+.14,.25):gs(y+.14,.09));
   p[0]+=f.nose*N+f.hook*gs(z,.12)*gs(y-.02,.09)+f.chin*gs(y+.76,.17)*gs(z,.38)+f.brow*gs(y-.27,.09)*ss(.78,.55,a)+f.cheek*.5*gs(a-.55,.18)*gs(y+.1,.17);p[2]+=s*(f.wing*gs(a-.14,.08)*gs(y+.18,.08)+f.cheek*gs(a-.6,.18)*gs(y+.1,.17))}return p}
