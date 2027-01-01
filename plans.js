@@ -3,11 +3,12 @@
 // camp.js calls plans() once. A plan is {x,z,y,a,n,m,d,h,k,f,c}: its middle, how high the feet of its walls are, which way it faces, how many squares long and deep, which stretch of wall has the door (counted round from the front), h: which square has the fire and the smoke hole over it, and 3 in k if the walls are to be of stone. f: 1 once it is up but still has walls of sticks in it, 2 when there is nothing left to better. c: the old wood that lay there has been cleared off.
 // Nothing is remembered about what has been done: he looks at what stands there. So friends can help, you can put pieces up yourself, and what falls down is put back.
 // A long trunk is worth what it weighs, as logs are. One that reaches from end to end of a wall does the whole of it at once, a few rows at a time
-import {PIECES,P,S,H,COURSES,LAY,HANG,LINTEL,VENT,strength} from './build.js?v=1913300000';
+import {THINGS} from './rules.js?v=1914300000';
+import {PIECES,P,S,H,COURSES,LAY,HANG,LINTEL,VENT,strength} from './build.js?v=1914300000';
 const {sin,cos,PI,hypot,min,max,abs,round,floor}=Math,U=22,M=1/U,clamp=(v,a=0,b=1)=>min(b,max(a,v)),wrap=a=>Math.atan2(sin(a),cos(a));
 export const SORTS=[{wall:'wall',door:'door',floor:'base',n:'Stick walls'},{wall:'logwall',door:'logdoor',floor:'halves',n:'Log walls'},{wall:'cabin',door:'cabindoor',floor:'halves',n:'Notched logs'},{wall:'stone',door:'stonedoor',n:'Stone walls'}];
 // long: the most squares it can be one way, and deep: the other way, which is as far as a roof reaches. near: how close he has to be to work on a piece, by: how close the wood has to lie, in metres. pegs: sticks it takes to mark out. sizes: what it can be, from one corner to the other. least, far: how far apart the corners can be. clear: trees this near to it come down too
-export const PLAN={long:4,deep:2,near:6,by:9,pegs:4,spare:.3,cut:.5,room:40,sizes:[[1,1],[2,1],[2,2],[3,2],[4,2]],least:1.6,far:16,clear:1};
+export const PLAN={long:4,deep:2,near:6,by:9,pegs:4,spare:.3,cut:.5,room:40,wood:15,sizes:[[1,1],[2,1],[2,2],[3,2],[4,2]],least:1.6,far:16,clear:1};
 export const LOG=9; // kilos in an ordinary log
 /* ---------------- the pieces of a plan, worked out from its size alone ---------------- */
 const at=(o,i,j)=>[o.x+(cos(o.a)*i+sin(o.a)*j)*S*M,o.z+(-sin(o.a)*i+cos(o.a)*j)*S*M];
@@ -21,9 +22,10 @@ export const hearth=(o,i)=>{const r=roofs(o)[i];return[r.x+sin(r.a)*VENT.mid*M,r
 // two slopes that meet in the middle if it is two squares deep, and one if it is only one. It always climbs across the short way
 export const roofs=o=>squares(o).map(q=>{const across=o.n<o.m,c=across?o.n:o.m,k=across?q.i:q.j,a=o.a+(across?PI/2:0);return{x:q.x,z:q.z,a:wrap(c>1&&k?a+PI:a)}});
 
-export function plans(G){const {T,B}=G,ht=G.floor,D=()=>G.data(),L_=()=>D().plans,know=()=>G.know('build'),can=k=>know()>=PIECES[P[k]].skill,
+export function plans(G){const {T,B}=G,ht=G.floor,D=()=>G.data(),L_=()=>D().plans,know=()=>G.know('build'),can=k=>know()>=PIECES[P[k]].skill,top=k=>(PIECES[P[k]].wood?HANG:LAY)[COURSES-1],full=k=>!PIECES[P[k]].laid||know()>=top(k),
     // the best he knows how to build. Logs take an axe, and stone is only for a hut that was meant to be of stone
-    sort_=()=>D().bag.axe>0&&[2,1].find(i=>can(SORTS[i].wall))||0,kd=o=>SORTS[o.k===3&&can('stone')?3:sort_()];
+    sort_=()=>D().bag.axe>0&&[2,1].find(i=>can(SORTS[i].wall)&&full(SORTS[i].wall))||0,kd=o=>SORTS[o.k===3&&can('stone')&&full('stone')?3:sort_()];
+  // whether he can lay it to its full height. One he can only get halfway up would never be done
   const wide=o=>max(o.n,o.m)*S/2,away=(o,e)=>{const X=(e.x-o.x)*U,Z=(e.z-o.z)*U,u=X*cos(o.a)-Z*sin(o.a),v=X*sin(o.a)+Z*cos(o.a);return hypot(max(0,abs(u)-o.n*S/2),max(0,abs(v)-o.m*S/2))};
   // what stands there already
   const stands=(x,z,ok)=>B.near(x,z,.5*M).find(ok),onEdge=(o,q)=>stands(q.x,q.z,w=>B.kind(w).sort==='edge'&&abs(sin(w.a-q.a))<.3&&abs(B.bottom(w)-o.y)<.6*M),
@@ -34,25 +36,27 @@ export function plans(G){const {T,B}=G,ht=G.floor,D=()=>G.data(),L_=()=>D().plan
   const spec=(o,k,q,y=o.y)=>({x:q.x,z:q.z,y,a:q.a??o.a,p:P[k]});
   /* ---------------- what he does next ----------------
      The first thing there is the wood for. null when there is nothing he can do with what is here: he can only wait for more */
-  const lacks=need=>{const K=G.kit();for(const k in need)if((K[k]||0)<need[k])return true;return false};
+  let want=null;const lacks=need=>{const K=G.kit();for(const k in need)if((K[k]||0)<need[k]){want??=need;return true}return false},/* want: the first thing there wasn't enough for */short=()=>{const K=G.kit(),N={};for(const k in want||{})if((K[k]||0)<want[k])N[k]=want[k]-(K[k]||0);return N};
   // whether something lies or stands over the floor of it, or within so many metres
   const inside_=(o,x,z,r=0)=>away(o,{x,z})<=r,across=(o,l,r=.2)=>[-.5,-.25,0,.25,.5].some(t=>inside_(o,l[0]+cos(l[4])*l[3]*t,l[2]-sin(l[4])*l[3]*t,r));
   const inWay=o=>G.trees.filter(t=>t.id!==undefined&&!G.down(t.id)&&G.mayFell(t)&&inside_(o,t.x,t.z,PLAN.clear+t.r*U)),oldWood=o=>o.c?[]:G.oldLogs().filter(l=>across(o,l));
+  // a tree he couldn't get to is left alone for a bit. by_: how near he has to be to cut at it
+  const cant_=new WeakMap,cant={has:t=>D().t-(cant_.get(t)??-99)<20,add:t=>cant_.set(t,D().t)},by_=t=>t.r+1.4*M,toTree=(t,e,at)=>{const d=hypot(t.x-e.x,t.z-e.z);return d<by_(t)?{at,fell:t}:{at,fell:t,go:{x:t.x+(e.x-t.x)/d*(t.r+.5*M),z:t.z+(e.z-t.z)/d*(t.r+.5*M)}}},toTrunk=(l,e)=>{if(reach(l,e))return;let b=null,bd=9;for(const t of[-.4,-.2,0,.2,.4]){const x=l[0]+cos(l[4])*l[3]*t,z=l[2]-sin(l[4])*l[3]*t,d=hypot(x-e.x,z-e.z);if(d<bd){bd=d;b={x,z}}}return b};
   // First he clears the ground: old wood is dragged off it, the trees in the way and close to it come down, and their branches come off
-  function clearing(o,e){const old=oldWood(o);if(old.length){const l=old.find(l=>hypot(l[0]-e.x,l[2]-e.z)<PLAN.near*M);return l?{at:400,old}:{wait:1}}if(!(D().bag.axe>0))return null;
-    const T_=inWay(o);if(T_.length){const t=T_.filter(t=>hypot(t.x-e.x,t.z-e.z)<t.r+1.4*M).sort((a,b)=>hypot(a.x-e.x,a.z-e.z)-hypot(b.x-e.x,b.z-e.z))[0];return t?{at:401,fell:t}:{wait:1}}
+  function clearing(o,e){const old=oldWood(o);if(old.length){const l=old.find(l=>hypot(l[0]-e.x,l[2]-e.z)<PLAN.near*M);return l?{at:400,old}:{at:400,old,go:{x:old[0][0],z:old[0][2]}}}if(!(D().bag.axe>0))return null;
+    const t=inWay(o).filter(t=>!cant.has(t)).sort((a,b)=>hypot(a.x-e.x,a.z-e.z)-hypot(b.x-e.x,b.z-e.z))[0];if(t)return toTree(t,e,401);if(inWay(o).length)return{wait:1};
     const F=G.fallen().find(l=>l.f.b>0&&across(o,l)&&reach(l,e));return F?{at:402,limb:F.f}:null}
   const reach=(l,e)=>[-.5,-.25,0,.25,.5].some(t=>hypot(l[0]+cos(l[4])*l[3]*t-e.x,l[2]-sin(l[4])*l[3]*t-e.z)<2.5*M);
   /* ---------------- bettering it ----------------
      A wall of sticks is no start for one of logs, so it comes down, and the new one goes up in its place in the same go: the roof stays up and only one side is ever open. That is why all the wood for it has to be there first */
-  const poor=w=>w&&(w.p===P.wall||w.p===P.door);
+  /* and so does one of notched logs or stone that he can't get any higher */const poor=w=>w&&(w.p===P.wall||w.p===P.door||B.kind(w).laid&&!B.whole(w)&&know()<(B.kind(w).wood?HANG:LAY)[w.g||1]);
   function better(o,e,ok){const i=sort_(),n=i===2&&know()>=HANG[COURSES-1]?2:i?1:0;if(!n)return null;for(const q of edges(o)){const w=onEdge(o,q);if(!ok(q.i)||!poor(w)||!near_(q,e)||!G.mayTake(w))continue;const k=q.i===o.d?SORTS[n].door:SORTS[n].wall,N=PIECES[P[k]],times=N.laid?COURSES:1,need={log:N.need.log*times};if(!can(k))continue;
       if(!lacks(need))return{at:q.i,old_:w,k,q,need,times};const t=trunk(e,S+PLAN.cut);if(t&&t.kg/t.l*min(t.l,S+PLAN.cut)>=need.log*LOG)return{at:q.i,old_:w,k,q,trunk:t,kg:need.log*LOG,times}}return null}
   const near_=(q,e)=>hypot(q.x-e.x,q.z-e.z)<PLAN.near*M;
   // at: which bit of the hut it is, so that a friend can take another. only: just that one, to see whether it still wants doing
   function step(o,e,only){const skip=busy(o)?o.wi:-1,ok=i=>only===undefined?i!==skip:i===only,near=q=>hypot(q.x-e.x,q.z-e.z)<PLAN.near*M,K=kd(o),E=edges(o),flat=even(o),axe=D().bag.axe>0;if(o.f>1)return null;if(!o.f){const c=clearing(o,e);if(c)return c.wait||!ok(c.at)?null:c}
     // a floor that isn't needed to stand anything on comes last, inside
-    const floors=()=>{if(!K.floor||flat&&K.floor==='base'||!can(K.floor)||!axe)return null;for(const[i,q]of squares(o).entries()){const at=100+i;if(!ok(at)||deckAt(o,q)||!near(q))continue;const s=spec(o,K.floor,q),need=PIECES[P[K.floor]].need;s.a=wrap(o.n<o.m?o.a+PI/2:o.a);if(!B.fits(s))continue;if(!lacks(need))return{at,s,need};
+    const floors=()=>{if(!K.floor||flat&&K.floor==='base'||!can(K.floor)||!axe)return null;for(const[i,q]of squares(o).entries()){const at=100+i;if(!ok(at)||deckAt(o,q)||!near(q))continue;const s={...spec(o,K.floor,q),sunk:1},need=PIECES[P[K.floor]].need;s.a=wrap(o.n<o.m?o.a+PI/2:o.a);if(!B.fits(s))continue;if(!lacks(need))return{at,s,need};
         // logs he hasn't got, but there is a trunk to cut them off
         if(K.floor==='base'&&!lacks({...need,log:0})){const t=G.trunks(e.x,e.z,PLAN.by).find(t=>t.f?.n>0);if(t)return{at:404,cut:t.f,most:need.log*squares(o).filter(q=>!deckAt(o,q)).length}}
         // half logs that reach right across the row are split out of a trunk
@@ -68,10 +72,10 @@ export function plans(G){const {T,B}=G,ht=G.floor,D=()=>G.data(),L_=()=>D().plan
         if(ok(300+s)&&(only===undefined?!(skip<100&&open.some(({q})=>q.i===skip)):true)&&kinds.need.log&&axe&&W.every(({w,k})=>w||can(k))){const n=W.length,row=open.length*kinds.need.log*LOG,long=n*S+PLAN.cut,mid=W[floor(n/2)].q,t=near(mid)&&trunk(e,long,row);if(t&&open.every(({q,w,k})=>w?G.bears(w):B.fits(spec(o,k,q)))){const times=laid?clamp(floor(t.kg/t.l*long/row),1,(know()<HANG[1]?1:know()<HANG[2]?2:COURSES)-c):1;return{at:300+s,row:open,trunk:t,long,times,course:c}}}
         for(const{q,w,k}of open){if(!ok(q.i)||skip===300+s||!near(q))continue;const N=PIECES[P[k]],need={...N.need};if(N.have&&!axe)continue;let li=0;if(k==='stonedoor'&&c===COURSES-1){li=[2,1].find(i=>!lacks({[LINTEL[i]]:1}));if(!li)continue;need[LINTEL[li]]=1}
           if(lacks(need))continue;if(w){if(G.bears(w))return{at:q.i,w,need,li,course:c}}else{const s=spec(o,k,q);if(B.fits(s))return{at:q.i,s,need}}}}}
-    for(const[i,q]of roofs(o).entries()){if(!ok(200+i)||roofAt(o,q)||!near(q))continue;const k=i===o.h?'vent':'roof',s=spec(o,k,q,o.y+H*M);if(!lacks(PIECES[P[k]].need)&&B.fits(s))return{at:200+i,s,need:PIECES[P[k]].need}}
+    /* a roof needs all of its walls under it. Only the doorway may be open still */if(E.every(q=>q.i===o.d||onEdge(o,q)))for(const[i,q]of roofs(o).entries()){if(!ok(200+i)||roofAt(o,q)||!near(q))continue;const k=i===o.h?'vent':'roof',s=spec(o,k,q,o.y+H*M);if(!lacks(PIECES[P[k]].need)&&B.fits(s))return{at:200+i,s,need:PIECES[P[k]].need}}
     return better(o,e,ok)||(flat?floors():null)||offIt()}
   const trunk=(e,long,kg=0)=>{let b=null;for(const t of G.trunks(e.x,e.z,PLAN.by))if(t.l>=long-PLAN.spare&&t.kg*min(1,long/t.l)>=kg&&(!b||t.l<b.l))b=t;return b};
-  const done=o=>edges(o).every(q=>{const w=onEdge(o,q);return w?B.whole(w):q.i===o.d&&!can(kd(o).door)})&&roofs(o).every(q=>roofAt(o,q))&&(!kd(o).floor||even(o)&&kd(o).floor==='base'||!can(kd(o).floor)||squares(o).every(q=>deckAt(o,q)||!B.fits({...spec(o,kd(o).floor,q),a:wrap(o.n<o.m?o.a+PI/2:o.a)})));
+  const done=o=>edges(o).every(q=>{const w=onEdge(o,q);return w?B.whole(w):q.i===o.d&&!can(kd(o).door)})&&roofs(o).every(q=>roofAt(o,q))&&(!kd(o).floor||even(o)&&kd(o).floor==='base'||!can(kd(o).floor)||squares(o).every(q=>deckAt(o,q)||!B.fits({sunk:1,...spec(o,kd(o).floor,q),a:wrap(o.n<o.m?o.a+PI/2:o.a)})));
   // once it is up, the line and the pegs are gone. What is kept is only where it stands, for as long as it has walls of sticks that could be better
   const settle=o=>{const E=edges(o).map(q=>onEdge(o,q)).filter(Boolean);if(!E.length)return forget(o);const was=o.f||0;o.f=E.some(poor)?1:2;if(o.f!==was){G.touch();hide(o);if(o.f>1&&!o.c)forget(o)}};
   // wood that is left over goes out by the nearest wall, where it is in nobody's way, and not by the door
@@ -81,7 +85,7 @@ export function plans(G){const {T,B}=G,ht=G.floor,D=()=>G.data(),L_=()=>D().plan
   // friends at the same hut take different bits of it. Whoever is at something says which, for as long as it takes
   const seen=new WeakMap,busy=o=>o.wk&&o.wk!==G.myN()&&D().t-(seen.get(o)??-99)<14;
   const free=o=>{if(o.wk===G.myN())o.wk=0};
-  function build(o,e=G.me()){if(!e||!L_().includes(o))return;const q=step(o,e);if(!q)return;if(q.fell)return G.chop(q.fell);if(q.limb)return G.limb(q.limb);if(q.cut)return G.cutUp(q.cut,q.most);if(q.old)return clearOld(o,q.old);if(q.old_)return swap(o,q);const lv=know(),k=q.s?.p??q.w?.p??P[q.row[0].k],K=PIECES[k],kg=q.trunk?q.trunk.kg/q.trunk.l*(q.long||S+PLAN.cut):0,t=(q.trunk?6+kg/30:K.t+2*(q.course||0))*(1-.12*min(3,lv));
+  function build(o,e=G.me()){if(!e||!L_().includes(o))return;on_=o;const q=step(o,e);if(!q||q.go)return;if(q.fell)return G.chop(q.fell);if(q.limb)return G.limb(q.limb);if(q.cut)return G.cutUp(q.cut,q.most);if(q.old)return clearOld(o,q.old);if(q.old_)return swap(o,q);const lv=know(),k=q.s?.p??q.w?.p??P[q.row[0].k],K=PIECES[k],kg=q.trunk?q.trunk.kg/q.trunk.l*(q.long||S+PLAN.cut):0,t=(q.trunk?6+kg/30:K.t+2*(q.course||0))*(1-.12*min(3,lv));
     o.wk=G.myN();o.wi=q.at;G.touch();G.act(q.trunk?q.s?'Splitting a trunk':'Raising a trunk':q.s&&K.sort==='base'&&K.deck?'Splitting logs':'Building',t,q.trunk?'hit:hew:axe>lift:log>lay:log':K.deck?'hit:hew:axe>lay:split':'hit:'+G.raising(K),()=>{if(!L_().includes(o))return;free(o);const now=G.me(),r=now&&step(o,now,q.at);/* a friend may have been quicker, or the wood gone */if(!r||!!r.trunk!==!!q.trunk||r.w!==q.w||r.course!==q.course){G.touch();return build(o)}
       const over=r.row&&r.trunk?floor((r.trunk.kg/r.trunk.l*min(r.trunk.l,r.long)-r.row.reduce((n,i)=>n+PIECES[P[i.k]].need.log,0)*r.times*LOG)/LOG):0;if(r.trunk&&!G.useTrunk(r.trunk,min(r.trunk.l,r.long||S+PLAN.cut)))return;if(over>0)/* a fat trunk is more than the wall wants, and what is hewn off it is still logs */toss(o,'log',over);for(const i in r.need||{})G.use(i,r.need[i]);
       if(r.row)for(const{q:i,w,k:n}of r.row)w?higher(w,r.times):place(o,spec(o,n,i),r.times);else if(r.w)higher(r.w,1,r.li);else{place(o,r.s);if(r.s.p===P.vent)G.vented();if(r.trunk){/* what is over from a length goes on to the next square */const left=floor((r.trunk.kg/r.trunk.l*min(r.trunk.l,S+PLAN.cut)-r.kg)/LOG);if(left>0)toss(o,'log',left)}}
@@ -90,7 +94,7 @@ export function plans(G){const {T,B}=G,ht=G.floor,D=()=>G.data(),L_=()=>D().plan
   function clearOld(o,L){o.wk=G.myN();o.wi=400;G.touch();G.act('Clearing the old wood',3+2*L.length,'grab:tug:log',()=>{free(o);if(!L_().includes(o)||o.c)return;o.c=1;const e=G.me(),n=L.reduce((s,l)=>s+(G.once(l)?max(1,min(3,round(l[3]*U/2))):0),0);if(n&&e)toss(o,'split',n);G.restock();G.touch();G.save();G.again()});G.doing().quit=()=>{free(o);G.touch()}}
   function swap(o,q){const N=PIECES[P[q.k]];o.wk=G.myN();o.wi=q.at;G.touch();G.act('Changing sticks for logs',N.t*1.5+3,['grab:tug:stick',G.raising(N)].join('>'),()=>{if(!L_().includes(o))return;free(o);const e=G.me(),r=e&&step(o,e,q.at);if(!r||r.old_!==q.old_||r.k!==q.k||!!r.trunk!==!!q.trunk){G.touch();return}
       if(r.trunk){const left=floor((r.trunk.kg/r.trunk.l*min(r.trunk.l,S+PLAN.cut)-r.kg)/LOG);if(!G.useTrunk(r.trunk,min(r.trunk.l,S+PLAN.cut)))return;if(left>0)toss(o,'log',left)}else for(const i in r.need)G.use(i,r.need[i]);
-      const W=D().walls,w=r.old_;W.splice(W.indexOf(w),1);place(o,spec(o,r.k,r.q),r.times);/* the ties are done for, and a stick or so snaps. The rest goes on the wood pile, and is as good for the fire as any */toss(o,'stick',max(1,round((PIECES[w.p].need.stick-1)*min(1,w.hp/strength(w)))));
+      const W=D().walls,w=r.old_;W.splice(W.indexOf(w),1);place(o,spec(o,r.k,r.q),r.times);/* the ties are done for, and a stick or so snaps. The rest goes on the wood pile, and is as good for the fire as any */{const K=PIECES[w.p],k=K.laid?K.wood?'log':'stone':'stick';toss(o,k,K.laid?K.need[k]*(w.g||1):max(1,round((K.need.stick-1)*min(1,w.hp/strength(w)))))}
       G.practise('build',2);G.rebuilt();/* with the roof still to do it isn't up yet */if(o.f||done(o)){const first=!o.f;settle(o);if(first)G.finished()}G.touch();G.save();if(L_().includes(o))build(o)});G.doing().quit=()=>{free(o);G.touch()}}
   // a fire put down close to where one belongs goes right there
   const nook=(x,z)=>{let b=[x,z],bd=1.2*M;for(const q of[...G.holes(),...L_().filter(o=>!o.f).map(o=>hearth(o,o.h||0))]){const d=hypot(q[0]-x,q[1]-z);if(d<bd){bd=d;b=q}}return b};
@@ -143,11 +147,39 @@ export function plans(G){const {T,B}=G,ht=G.floor,D=()=>G.data(),L_=()=>D().plan
     // enough stone lying ready for the first course all round: then that is what it is to be of
     if(can('stone')&&(G.kit().stone||0)>=edges(o).length*PIECES[P.stone].need.stone)o.k=3;
     const put=()=>{if(lacks({stick:PLAN.pegs}))return;G.use('stick',PLAN.pegs);if(!oldWood(o).length)o.c=0;L_().push(o);show(o);G.touch();G.save();G.again();const n=inWay(o).length;if(n)G.tell(D().bag.axe?(n>1?n+' trees are':'A tree is')+' in the way. Go and stand by '+(n>1?'each of them':'it')+', and he’ll fell it.':'There are trees in the way. You’ll need an axe.',7000)};if(off)put();else G.act('Pegging it out',4,'mud:delve:stick>stake:stick',put)}
-  function options(e){if(mk||e.vr||e.st==='crawl')return[];const o=L_().filter(o=>o.f!==2&&away(o,e)<PLAN.near).sort((a,b)=>(a.f||0)-(b.f||0)||away(a,e)-away(b,e))[0];if(!o)return[];if(!o.f&&done(o)||o.f&&!edges(o).some(q=>onEdge(o,q))){settle(o);return[]}const L=[],q=step(o,e);
-    if(q)L.push({n:q.fell?'Fell it for the hut':q.old?'Clear the old wood':q.old_?'Change the sticks for logs':'Work on the hut',now:1,auto:1,w:'*',f:()=>build(o)});
+  /* ---------------- carrying on ----------------
+     Vin: "I stopped building the foundation and it won't start building", "maybe run out of material". Whatever keeps him from going on, he goes and sees to it if he can, and if he can't the button says what it is.
+     on_: the hut he is at, until you walk him off. So long as he is, he may go further from where you left him than for other jobs */
+  let on_=null,halt=false,axed=null;const leave=()=>{on_=null};
+  // wood for it from what lies or stands about: first the branches off a trunk, then logs off it. A tree that stands is only felled for it if you say so
+  function supply(o,e,N){if(N.fibre){if(D().bag.bark>0)return{bark:1};const l=D().bag.knife>0&&G.fallen().filter(l=>!(l.f.b>0)&&G.bark(l.f)>0&&hypot(l[0]-o.x,l[2]-o.z)<PLAN.wood*M).sort((a,b)=>hypot(a[0]-e.x,a[2]-e.z)-hypot(b[0]-e.x,b[2]-e.z))[0];if(l)return{peel:l.f,go:toTrunk(l,e)}}
+    if(!(D().bag.axe>0)||!(N.log||N.stick))return null;const at=(x,z)=>hypot(x-o.x,z-o.z)<PLAN.wood*M,far=l=>hypot(l[0]-e.x,l[2]-e.z),F=G.fallen().filter(l=>!l.f.q&&at(l[0],l[2])).sort((a,b)=>far(a)-far(b)),b=F.find(l=>l.f.b>0);
+    if(b)return{limb:b.f,go:toTrunk(b,e)};const l=N.log&&F.find(l=>l.f.n>0);if(l)return{cut:l.f,most:N.log,go:toTrunk(l,e)};
+    /* the one you set him to, until it is down */if(axed&&!G.down(axed.id)&&at(axed.x,axed.z)&&!cant.has(axed))return toTree(axed,e);
+    const t=G.trees.filter(t=>t.id!==undefined&&!G.down(t.id)&&at(t.x,t.z)&&G.mayFell(t)&&!cant.has(t)).sort((a,b)=>hypot(a.x-o.x,a.z-o.z)+a.r*8-hypot(b.x-o.x,b.z-o.z)-b.r*8)[0];return t?{ask:1,...toTree(t,e)}:null}
+  /* ---------------- what is left to do ----------------
+     Vin: "Does it create a list of things that need to be done to get it built?" It is read off what stands there, like all the rest: jobs is [what, how many done, how many in all], and need what there isn't enough of within reach for all that is left. Logs still in a trunk beside it count, as he cuts them himself */
+  function left(o){const K=kd(o),axe=D().bag.axe>0,flat=even(o),N={},add=(k,t=1)=>{const n=PIECES[P[k]].need;for(const i in n)N[i]=(N[i]||0)+n[i]*t},jobs=[],E=edges(o),Q=squares(o),R=roofs(o),t=oldWood(o).length+inWay(o).length,floors=K.floor&&!(flat&&K.floor==='base')&&(!flat||axe&&can(K.floor));
+    if(t)jobs.push(['Clear the ground',0,0]);if(floors){const u=Q.filter(q=>!deckAt(o,q)).length;add(K.floor,u);jobs.push(['Floor',Q.length-u,Q.length])}
+    let up=0;for(const q of E){const w=onEdge(o,q),k=wallOf(o,q);if(w&&B.whole(w))up++;else if(w&&B.kind(w).laid&&!poor(w)){const n=B.kind(w).need;for(const i in n)N[i]=(N[i]||0)+n[i]*(COURSES-(w.g||1))}else add(k,PIECES[P[k]].laid?COURSES:1)}jobs.push(['Walls',up,E.length]);
+    let on=0;for(const[i,q]of R.entries())if(roofAt(o,q))on++;else add(i===o.h?'vent':'roof');jobs.push(['Roof',on,R.length]);
+    const kit=G.kit(),need={};if(axe)kit.log=(kit.log||0)+G.fallen().reduce((n,l)=>n+(hypot(l[0]-o.x,l[2]-o.z)<PLAN.wood*M?l.f.n:0),0);if(!axe&&(inWay(o).length||floors&&N.log))need.axe=1;for(const k in N)if(N[k]>(kit[k]||0))need[k]=N[k]-(kit[k]||0);return{jobs,need}}
+  let list_=null,listT=0,said='';function list(dt,e){if(typeof document==='undefined'||(listT-=dt)>0)return;listT=.5;const o=!mk&&e&&!e.dead&&!e.vr&&L_().filter(o=>!o.f&&away(o,e)<PLAN.near).sort((a,b)=>away(a,e)-away(b,e))[0];if(!o){list_?.remove();list_=null;said='';return}
+    const{jobs,need}=left(o),L=Object.entries(need).map(([k,n])=>k==='axe'?'a stone axe':n+' '+(k==='fibre'?'plant fibre':THINGS[k][n>1?'many':'n'])),t=JSON.stringify([jobs,L,halt]);if(t===said)return;said=t;
+    if(!list_){list_=document.createElement('div');list_.id='hutlist';list_.setAttribute('aria-label','What is left to do on the hut');document.body.append(list_)}list_.replaceChildren(...['The hut',...jobs.map(([n,a,b])=>(b&&a>=b?'✓ ':'○ ')+n+(b&&a<b?' '+a+' of '+b:'')),...(L.length?['Still needs',...L]:halt?['Something is in the way']:[])].map((t,i)=>{const d=document.createElement(/^(The hut|Still needs)$/.test(t)?'b':'span');d.textContent=t;return d}))}
+  const do_=(o,q)=>{const e=G.me();if(!e||!L_().includes(o))return;on_=o;if(q.fell){if(hypot(q.fell.x-e.x,q.fell.z-e.z)>by_(q.fell)+.8*M){if(q.go)cant.add(q.fell);return G.again()}if(q.ask)axed=q.fell;return G.chop(q.fell)}if(q.bark)return G.strip();if(q.peel)return G.peel(q.peel);if(q.limb)return G.limb(q.limb);if(q.cut)return G.cutUp(q.cut,q.most);build(o)};
+  function options(e){if(e.go)leave();if(mk||e.vr||e.st==='crawl')return[];const o=L_().filter(o=>o.f!==2&&away(o,e)<(o.f?PLAN.near:PLAN.wood)).sort((a,b)=>(a.f||0)-(b.f||0)||away(a,e)-away(b,e))[0];if(!o)return[];if(!o.f&&done(o)||o.f&&!edges(o).some(q=>onEdge(o,q))){settle(o);return[]}want=null;halt=false;const L=[],roam=on_===o;let q=step(o,e);
+    if(q&&!q.go)L.push({n:q.fell?'Fell it for the hut':q.old?'Clear the old wood':q.old_?'Change the sticks for logs':'Work on the hut',now:1,auto:1,w:'*',f:()=>build(o)});
+    else if(!o.f&&!busy(o)){
+      // from the middle of it all of it is in reach: is there anything he could do if he stood closer?
+      if(!q){want=null;const c={x:o.x,z:o.z},p=step(o,c),at=p&&(p.s||p.w||p.q||p.row?.[p.row.length>>1].q);if(at)q={go:{x:at.x,z:at.z}};else if(p&&!p.fell&&!p.old)q={...p,go:c}}
+      const N=short(),near=away(o,e)<PLAN.near;
+      if(q)L.push({n:q.fell?'Fell it for the hut':'Carry on with the hut',...(near||roam?{now:1}:{}),auto:near||roam?1:0,roam,at:q.go,w:'*',f:()=>do_(o,q)});
+      else{const no=!(D().bag.axe>0)&&(inWay(o).length||!even(o)&&squares(o).some(q=>!deckAt(o,q))),s=!no&&supply(o,e,N);halt=!no&&!Object.keys(N).length;
+        if(s)L.push({n:s.ask?'Fell a tree for the hut':s.fell?'Fell it for the hut':s.bark?'Strip fibre for the hut':s.peel?'Peel bark for the hut':s.limb?'Strip a trunk for the hut':'Cut logs for the hut',...(near||roam?{now:1}:{}),auto:!s.ask&&(near||roam)?1:0,roam,at:s.go,w:'*',f:()=>do_(o,s)});}}
     if(!o.f&&G.still()>1&&G.mine(o)&&away(o,e)<2)L.push({n:'Pull the pegs up',low:1,f:()=>G.act('',2,'grab:tug:stick',()=>{if(!L_().includes(o))return;forget(o);G.give('stick',PLAN.pegs);G.touch();G.save();G.again()})});return L}
   /* ---------------- shared with friends ---------------- */
   const keeps=['a','y','n','m','d','h','k','f','c','wk','wi'],sig=o=>[o.n,o.m,o.d,o.h||0,o.k,o.f||0,o.c||0,o.wk||0,o.wk?o.wi:0].join('.');
   const sane=d=>{for(const q of['n','m','d','h','k','f','c','wk','wi'])d[q]=max(0,floor(d[q]||0));d.n=clamp(d.n,1,PLAN.long);d.m=clamp(d.m,1,PLAN.long);if(min(d.n,d.m)>PLAN.deep||!(d.y>=-1&&d.y<=9))return false;d.a=wrap(d.a||0);d.k=min(d.k,SORTS.length-1);d.f=min(d.f,2);d.c=min(d.c,1);d.d=min(d.d,2*(d.n+d.m)-1);d.h=min(d.h,d.n*d.m-1);return true};
   /* old wood that has been cleared off is gone for everybody */let swept='';const cleared=l=>L_()?.some(o=>o.c&&across(o,l)),heard=o=>{const c=L_().filter(o=>o.c).map(o=>o.x+','+o.z).join();if(c!==swept){swept=c;G.restock()}if(o.wk)seen.set(o,D().t)};
-  return{keeps,sig,sane,heard,show,hide,options,offered,start,stop,frame,hearth:nook,second,third,wants,step,build,done,judge,even,cleared,inWay,get marking(){return mk}}}
+  return{keeps,sig,sane,heard,show,hide,options,offered,start,stop,frame,hearth:nook,second,third,wants,step,build,done,judge,even,cleared,inWay,leave,left,list,get marking(){return mk}}}

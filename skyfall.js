@@ -4,8 +4,8 @@
 // It goes by the same clock as the tides, which is the real one, so everybody sees the same stars fall at the same moment without a word between their phones, and they go on falling while nobody is playing.
 // What rests on something real: small ones far outnumber big ones; iron gets through the air in one piece more often than stone does; the bang comes long after the light, at the speed of sound;
 // fallen stones are black and melted on the outside. Guesses: how many there are, which is far more than the real sky has, and how long a crater lasts.
-import {WORLD,HALF,STEP,TC,VC,coast,height,f16} from './land.js?v=1913300000';
-import {CAVES} from './caves.js?v=1913300000';
+import {WORLD,HALF,STEP,TC,VC,coast,height,f16} from './land.js?v=1914300000';
+import {CAVES} from './caves.js?v=1914300000';
 const {floor,min,max,hypot,sqrt,exp,imul,sin,cos,PI}=Math,U=22,clamp=(v,a=0,b=1)=>min(b,max(a,v));
 export const FALL={
   slots:72,            // chances for one in a day of the game, so one every four seconds

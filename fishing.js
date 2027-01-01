@@ -2,13 +2,13 @@
 // camp.js calls fishing() once with what it needs to know about the world. The numbers are at the top. Nothing in here tells the player which way is best.
 // What rests on something real: straight bone gorges and basket traps are old, and so are stone walls that the falling tide leaves fish behind (one off Alaska is about 11,100 years old).
 // Fish coming to a light at night, and hiding under banks and stones, is how living ones behave. The times, chances and distances are all guesses.
-import {BIG} from './cast.js?v=1913300000';
-import {BARB} from './barbs.js?v=1913300000';
-import {BAITS,biting,manner} from './bite.js?v=1913300000';
-import {fighting} from './fight.js?v=1913300000';
-import {WAYS,ways,wayShapes} from './ways.js?v=1913300000';
-import {ARMS,arms,nextSpear,throwing,hurled,pieces} from './rules.js?v=1913300000';
-import {heft} from './toughness.js?v=1913300000';
+import {BIG} from './cast.js?v=1914300000';
+import {BARB} from './barbs.js?v=1914300000';
+import {BAITS,biting,manner} from './bite.js?v=1914300000';
+import {fighting} from './fight.js?v=1914300000';
+import {WAYS,ways,wayShapes} from './ways.js?v=1914300000';
+import {ARMS,arms,nextSpear,throwing,hurled,pieces} from './rules.js?v=1914300000';
+import {heft} from './toughness.js?v=1914300000';
 const {sin,cos,PI,hypot,min,max,abs,random,floor,exp,atan2,ceil}=Math,U=22,M=1/U,clamp=(v,a=0,b=1)=>min(b,max(a,v)),lerp=(a,b,t)=>a+(b-a)*t,rnd=(a,b)=>a+random()*(b-a),wrap=a=>atan2(sin(a),cos(a));
 export const FISHING={
   // your hands. reach in metres, longest: the longest fish you could hold on to. calm, scared: how often you get one that hasn't noticed you, and one that has
