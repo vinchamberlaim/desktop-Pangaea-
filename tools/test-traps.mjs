@@ -61,4 +61,15 @@ function world(at=[0,0]){const D={t:0,snares:[],walls:[],fires:[],baskets:[],bed
   let turned=0;for(let i=0;i<200;i++){r=go(4,300,{mine:{}});assert(!r.h.trap);turned+=r.h.mine?0:1}assert(turned>70&&turned<150,'turned '+turned)}
 // taken apart, you have back what went into it
 {const w=world([.5,.5]),o=w.trap('snare',0,0);w.W.options(o).find(q=>/down/.test(q.n)).f();assert.deepEqual(w.D.bag,{stick:1,cord:1});assert.equal(w.D.snares.length,0)}
+// a loop on a bent sapling holds more, and what it lifts is out of reach of whatever hears it
+assert.equal(X.looped(30,.5,1),'hold');assert.equal(X.looped(100,.5,1),'break');assert.equal(X.looped(400,.5,1),'trample');
+{const go=(k,kg)=>{const w=world([.5,.5]),o=w.trap(k,0,0),b=w.beast('Small',kg,1,0,0),h=w.beast('Hunter',80,3,.5,0,{P:{diet:'meat'},v:0});w.W._.hold(b,o,1e6);let came=0,up=0;for(let i=0;i<400&&b.trap;i++){w.run(1);came|=h.q[0]?.hunt===b?1:0;up=Math.max(up,w.W.lift(b))}return{came,up,o}};
+  let a=0,c=0;for(let i=0;i<20;i++){a+=go('snare',5).came;const r=go('snare1',5);c+=r.came;assert(r.up>0);assert.equal(r.o.g,1)}assert(a>15&&c===0,a+' '+c);assert.equal(go('snare1',30).up,0)}
+// a swinging log needs no bait. It kills what a man could carry, sends a big one off lame, and lets small things go under the cord
+{const go=(len,kg,o)=>{const w=world([.5,.5]),t=w.trap('deadfall2',0,0),h=w.beast('Big',kg,len,0,0,{P:{diet:'meat'},...o});for(let i=0;i<30&&!t.st&&!h.fled&&!h.dead;i++){h.x=h.z=0;w.run(5)}return{w,t,h}};
+  let r=go(.6,3,{});assert.equal(r.t.st,0);r=go(1.8,40,{mine:{}});assert(r.h.dead);assert.equal(r.t.st,1);r=go(6,1500,{mine:{}});assert(!r.h.dead&&!r.h.mine&&r.h.lame>r.w.now);assert(r.h.hp<1);
+  assert(!r.w.W.options(r.t).some(q=>/under it/.test(q.n)));r.w.me.x=.1;r.w.W.options(r.t).find(q=>/^Haul/.test(q.n)).f();assert.equal(r.t.st,0);
+  r.w.me.x=r.w.me.z=0;r.w.beast;r.h.x=1;r.w.me.v=.04;r.w.run(1);assert.equal(r.t.st,0,'you step over the cord');r.w.me.v=.1;r.w.run(1);assert.equal(r.t.st,1);assert(r.w.log.includes('staked'));
+  r.w.W.options(r.t).find(q=>/apart/.test(q.n)).f();assert.equal(r.w.D.bag.rope,1)}
+{const w=world(),d={k:1,st:0,g:2,food:[]},e={k:0,st:0,g:2,food:[]};w.W.sane(d,{});w.W.sane(e,{});assert.deepEqual([d.g,e.g],[2,1])}
 console.log('Traps catch what they should');
