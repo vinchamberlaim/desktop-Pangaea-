@@ -4,7 +4,7 @@
 // that wrap round: the spot at x is always in the same column, and what was 136 m to the west of it used to be in that column before.
 // As you walk, a strip of tiles is worked out ahead of time by land-worker.js, and takes the place of the strip furthest behind you.
 import * as T from 'three';
-import {HALF,N,STEP,TC,TILES,TILE,PERIOD,VM,VC,WORLD,tile,treeId,height,fresh,coast} from './land.js?v=1889300000';
+import {HALF,N,STEP,TC,TILES,TILE,PERIOD,VM,VC,WORLD,tile,treeId,height,fresh,coast} from './land.js?v=1890300000';
 const {floor,abs,min,max,round}=Math,mod=(v,n)=>((v%n)+n)%n;
 const lies=(x,z)=>{const t=min(1,max(0,(coast(x,z)-.18)/.32));return 1-t*t*(3-2*t)};
 
@@ -22,7 +22,7 @@ export function ground({moving,beach,HM,FR,TM,CM}){
   const done=new Map,want=new Map,key=(a,b)=>a*4096+b,KEEP=TILES*TILES+260;let crew=null,queue=[],free=[];
   const known=t=>{t.trees=t.trees.map(([x,z,y,h,r,k],i)=>({x,z,y,h,r,k,id:treeId(t.a,t.b,i)}));return t};
   const arrive=t=>{const k=key(t.a,t.b),w=want.get(k);done.set(k,known(t));want.delete(k);w?.forEach(f=>f(done.get(k)))};
-  function hire(){crew=[];try{const n=min(3,max(1,(navigator.hardwareConcurrency||4)-2));for(let i=0;i<n;i++){const w=new Worker(new URL('./land-worker.js?v=1889300000',import.meta.url),{type:'module'});w.job=null;w.onmessage=e=>{const j=w.job;w.job=null;free.push(w);arrive(e.data);hand()};w.onerror=e=>{console.error('land-worker',e.message);dismiss()};crew.push(w);free.push(w)}}catch(e){console.error(e);dismiss()}}
+  function hire(){crew=[];try{const n=min(3,max(1,(navigator.hardwareConcurrency||4)-2));for(let i=0;i<n;i++){const w=new Worker(new URL('./land-worker.js?v=1890300000',import.meta.url),{type:'module'});w.job=null;w.onmessage=e=>{const j=w.job;w.job=null;free.push(w);arrive(e.data);hand()};w.onerror=e=>{console.error('land-worker',e.message);dismiss()};crew.push(w);free.push(w)}}catch(e){console.error(e);dismiss()}}
   // no background help on this phone: do it here, a tile at a time
   let alone=false;function dismiss(){for(const w of crew||[]){if(w.job)queue.unshift(w.job);w.terminate()}crew=[];free=[];if(!alone){alone=true;slog()}}
   function slog(){const t0=performance.now();while(queue.length&&performance.now()-t0<9){const[a,b]=queue.shift();if(want.has(key(a,b)))arrive(tile(a,b,beach))}setTimeout(slog,queue.length?4:60)}
