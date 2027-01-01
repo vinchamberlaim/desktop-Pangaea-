@@ -36,6 +36,8 @@ export function reaches(a,b,d){let v=0;if(a.r>=0&&a.r===b.r){const s=b.s-a.s;if(
 // Heat a few stones in the fire and drop them in. Too soon and it only gets warm. Nothing says when: they start to glow
 // stones: how many it takes. secs: how long they take over a good fire. hold: seconds for boiling water to go cold. crack: the chance that a stone breaks, as the rest stay in the fire to be used again. ready: how hot they are when he drops them in by himself. still: boiled water that has stood until it is worse than this is boiled again. clear: water worse than this has something rotting in it, and he leaves it alone. running: water as good as a river's, which he drinks sooner than a pool's. parched: so dry that he won't wait for it to boil. stale: how long boiled water takes to be no better than a pool
 export const BOIL={stones:3,secs:26,hold:70,crack:.05,ready:.9,still:.03,clear:.3,running:.1,parched:.12,stale:5*DAY,scald:.45};
+// How dry he lets himself get before he drinks water this bad, of his own accord: 1 is full, 0 is never. The better his other choices, the longer he waits. other: 2 when he has better water with him, 1 when he could boil this, 0 when there is nothing else
+export const waits=(g,other)=>g>BOIL.clear?0:g<=BOIL.still?THIRST.want:other>1?BOIL.parched:g<BOIL.running?other?THIRST.low:THIRST.want:other?BOIL.parched:THIRST.low;
 // heat of the water once stones as hot as t (0 to 1) have gone into it. 1 is boiling
 export const heated=(h,t)=>min(1.15,h+1.2*t);
 // a bowl: {w: how full, g: germs, salt, h: how hot}
