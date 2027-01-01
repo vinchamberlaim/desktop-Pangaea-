@@ -8,7 +8,7 @@ const I={exit:'M13 4H5v16h8M10 12h11M17 8l4 4-4 4',hand:'M8 12V5.500a1.500 1.500
   bag:'M5 9h14l-1.500 11h-11zM8.500 9a3.500 3.500 0 0 1 7 0',sneak:'M4 18h16M6 14c2-4 5-6 8-6l3 2M14 8a2 2 0 1 1 3.500-1.500',walk:'M8 21l3-6.500L10 9l4 1 3 2.500M10 9l-3 1.500-1 3M11 14.500l3.500 2L16 21M13 2.500a2 2 0 1 0 .1 0',loud:'M4 10v4h3l5 4V6L7 10zM15.500 9a4 4 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11',
   sky:'M2 9c3.500-2.500 7-2 10 2.500C15 7 18.500 6.500 22 9M12 11.500c-.8 2-.8 4 0 6 .8-2 .8-4 0-6',menu:'M5 7h14M5 12h14M5 17h14',up:'M12 20V5M6 11l6-6 6 6',here:'M6 12h.1M12 12h.1M18 12h.1'};
 I.redseed=I.soakseed=I.yellowseed=I.seed='M12 6a6 5.500 0 1 0 .1 0M12 6l2-3';I.nut='M5 18c0-6 6-13 13-14 1 7-6 13-13 14z';I.blood='M12 3c4 5 6 8 6 11a6 6 0 0 1-12 0c0-3 2-6 6-11z';
-I.bonespear=I.tuskspear=I.hardspear=I.heartspear=I.spear;I.javelin='M3 21L15 9M14 6l7-3-3 7-3.500-.500zM5 19l-2-1M5 19l1 2';I.thrower='M4 20L17 5c1-1.500 3-1 3 .5s-1.500 2-2.500 1.200M4 20l2 1M7 16.500l2 1.500';I.bigspear='M3 20.500L14.500 9M4.500 21.500L15.500 10.500M21 3l-2 7.500-5.500-5.500z';
+I.bonespear=I.tuskspear=I.hardspear=I.heartspear=I.spear;I.rawpot=I.pot='M8 4h8M9 4c0 3-4 4-4 9 0 4 3 7 7 7s7-3 7-7c0-5-4-6-4-9';I.bellows='M4 12c3-7 9-7 12-2v4c-3 5-9 5-12-2zM16 12h5M8 5l-2-3M8 19l-2 3';I.copper='M5 15l3-6 6-2 5 5-2 6-7 1zM8 9l4 4 7-1M12 13l-2 6';I.greenstone='M5 17l2-8 6-4 6 5v7zM9 11l3 2M14 9l2 3';I.copperspear='M3 21L16 8M14 5l7-2-2 7-3-1zM12 9l3 3';I.copperblade='M4 20l6-6M8 12l4 4M9.500 13.500L18 4c2 3 1 7-6 12';I.copperhead='M6 21L15 5M11 6l8-2c1 3 1 6-1 8l-6-2z';I.javelin='M3 21L15 9M14 6l7-3-3 7-3.500-.500zM5 19l-2-1M5 19l1 2';I.thrower='M4 20L17 5c1-1.500 3-1 3 .5s-1.500 2-2.500 1.200M4 20l2 1M7 16.500l2 1.500';I.bigspear='M3 20.500L14.500 9M4.500 21.500L15.500 10.500M21 3l-2 7.500-5.500-5.500z';
 // hides, and what you wear
 I.hide=I.bighide=I.rawhide=I.bigrawhide='M6 3l3 2.500h6L18 3l2 3-2.500 3v6l2.500 3-2 3-3-2.500H9L6 21l-2-3 2.500-3V9L4 6z';I.cape=I.cloak='M9 4a3 3 0 0 1 6 0c3 1 4 3 4.500 6L21 20c-6 1.500-12 1.500-18 0l1.500-10C5 7 6 5 9 4zM12 6v14.500';I.coat='M9 4a3 3 0 0 1 6 0l5 2.500 1 5-3.500.5V20h-11v-8L3 11.500l1-5zM6.500 13h11M12 6v14';
 Object.assign(I,{plated:I.coat+'M8 15h2.500M13.500 15H16M8 18h2.500M13.500 18H16',sinew:'M7 3c3 5-3 9 1 18M12 3c2 6-2 10 0 18M17 3c-3 5 3 9-1 18M5 6h14',needle:'M4 20L17 7M20.500 3.500a2.200 2.200 0 0 1-1 4l-2.500-.5-.5-2.500a2.200 2.200 0 0 1 4-1zM8 21c4 1 8-2 12-6',shirt:'M8 4l4 2.500L16 4l5 3.500-2.500 4L17 10.500V21H7V10.500l-1.500 1L3 7.500zM12 6.500V13',leggings:'M6 3h12l1 18h-5l-2-11-2 11H5zM6 6.500h12',shoes:'M3 7h5v5c2 1 4 1.500 4 4.500H3zM12 12.500h4v4c2.500.7 5 1.500 5 4.500h-9zM3 9.500h5',hood:'M12 3c5 0 7.500 4 7.500 9 0 4 1 6 2 8H2.500c1-2 2-4 2-8 0-5 2.500-9 7.500-9zM12 7.500c-3 0-4 2.500-4 5S9.500 17 12 17s4-2 4-4.500-1-5-4-5z',
@@ -39,7 +39,7 @@ export const icon=k=>{const s=document.createElementNS(NS,'svg'),p=document.crea
 // how long a press is a hold, and how far to slide before it points at something, in pixels
 const HOLD=240,FAR=30;
 
-import {within,page,sorted,BUILD,FURNISH,ROOM} from './rules.js?v=1893300000';
+import {within,page,sorted,BUILD,FURNISH,ROOM} from './rules.js?v=1894300000';
 export function wheel({me,camp,stance,ears}){
   const B=$('held'),R=$('ring'),btn=(k,n,f,sub,c)=>({k,n,f,sub,c});let open=null,on=-1,press=null,skip=0;
   // listening for one sort of creature. The colour is the one its sounds show in
