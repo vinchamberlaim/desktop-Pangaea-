@@ -1,44 +1,44 @@
 // Living off the land on foot: gathering, making, fire, food, walls and weapons. The numbers are in rules.js; this puts them in the world.
 // life.js calls camp() once with what it needs to know about the world, and then the functions at the bottom.
 import * as T from 'three';
-import {swelter,felt,exposure,soaking,numbing,bitter,NUMB,burning,missing,SMOKE,SNOW,WINTER} from './winter.js?v=1920300000';
-import {clean,pace,become} from './who.js?v=1920300000';
-import {cleanLook,SKINS} from './looks.js?v=1920300000';
-import {angry,skilled,learnt,mastery,practiceFor,deft,brawn,HANDS,HANDSECS,throwing,THROW,savour,knack,shin,LIMBS,ROPE_AT,TREETOP,BREAK,buoyed,SPRAIN,THINGS,HOLD,some,MAKE,lacking,HUNGER,STARVE,FOODCAP,BASKETCAP,COOK,BURN,isGrub,critter,isBug,SPIT,threads,spits,stickOf,skewers,HUNT,fits,SHINY,maggoted,CATCH,CRITTERS,catchOdds,age,fill,risk,stateOf,foodName,pieces,wound,CELL,looseAt,EMBERS,BURNS,FUELS,burnStep,lasts,BANK,bankable,bank,unbank,flame,coalHeat,unlit,HAND,OILS,WICKS,torchOf,fatOf,HARDEN,MUD,daunt,masked,boneYards,YARDR,BONEBACK,PAINTS,LUMP,DYED,dye,WHISTLE,DAGGER,BOLAS,tangled,OVEN,SKILLS,DAB,level,RUB,rubbing,SOAK,DRY,TEND,kindled,LIGHTNING,DAY,CHILL,GREENS,STUFF,HOARD,STOKE,STASH,SPARE,ONLY,spareKg,steadyKg,foodKg,tread as treadOf,easeOf,DRAG,tugOf,PACK,SLING,BROTH,foodRoom as foodRoom_,roomIn as roomIn_,eats,reach,emberSecs,fungusAt,spotLuck,spotId,GRATE,FLESH,fleshStep,tough as hardy,wane,bones,total,KILOS,laden,strain,winded,tank,swift,padded,stifled,FELL,fellSecs,TREE,span,coreIn,HEART,takeOff as cutFrom,sized,cross,boughKg,logsIn,barkOn,limbing,resize,BED,restful,LIVES,SOFT,remains} from './rules.js?v=1920300000';
-import {grove,SEEDS,SOAKED,SOAKING,SINK,FEED as RICHER,DIG,GROW,AGAIN,bears,isNut} from './grove.js?v=1920300000';
-import {build,shapes,trunkHold,hearthShape,PIECES,P as PC,strength,COURSES,LAY,HANG,STAKES,HEWN,HEW,LINTEL,HUT,VENT} from './build.js?v=1920300000';
-import {easel,redraw,swatches,cost,PW,PH} from './paint.js?v=1920300000';
-import {icon,pics} from './wheel.js?v=1920300000';
-import {trance,cupAt,ROUND as RING,round_} from './trance.js?v=1920300000';
-import {music,MUSIC,PLAIN} from './music.js?v=1920300000';
-import {barbs} from './barbs.js?v=1920300000';
-import {fishing,shapes as tackle,isSpear} from './fishing.js?v=1920300000';
-import {TRAITS} from './traits.js?v=1920300000';
-import {diving,shapes as seabed,pearls,SHELLS} from './dive.js?v=1920300000';
-import {boating,shapes as hulls,HULLS,AFLOAT} from './boats.js?v=1920300000';
-import {plans} from './plans.js?v=1920300000';
-import {moving} from './move.js?v=1920300000';
-import {errands} from './errand.js?v=1920300000';
-import {routes} from './route.js?v=1920300000';
-import {CAVES} from './caves.js?v=1920300000';
-import {THIRST,settling,drying,slowed,germs,ROT,reaches,BOIL,heated,cool as settle,waits,DIRT,WOUND,MAGGOTS,newWound,HARMS,harmOf,BLEED,bleeding,wash as treat,fester,cleanEnough,worst,VENOM,strength as sting,sicken} from './water.js?v=1920300000';
-import {maims,sound,ways} from './maim.js?v=1920300000';
-import {larder as foodAt,chips,busy as foodBusy} from './larder.js?v=1920300000';
-import {ails,FELT,clearOf} from './ails.js?v=1920300000';
-import {remedies,pictureOf,CURES} from './remedy.js?v=1920300000';
-import {HIDE,hideOf,RACK,drying as hang_,stage,WEAR,CLOTHES,BARE,turned,PATCH,SOG,sogging,sheds,wardrobe,SLOTS,outfit,SINEW,sinewsOf,TREAD} from './clothes.js?v=1920300000';
-import {BEDS,BEDSHAPE,beds as BEDKINDS,bedName,seated} from './home.js?v=1920300000';
-import {trophies,finery,isPrize,CURIOS,FURNITURE,curioAt,LIMIT,whose,ROWS} from './trophies.js?v=1920300000';
-import {traps,trapShapes} from './traps.js?v=1920300000';
-import {MOVES,making,raising,read,usual,at,pose} from './deeds.js?v=1920300000';
-import {WADE} from './stalk.js?v=1920300000';
-import {toughness,heft as fishKg} from './toughness.js?v=1920300000';
-import {unmake,plenty,scorch,bigBones,MARROW,rank,ROAM,away,OUTDOES,CHORES,fineBones,stoutBones,GUTTING,isGuts,gutsOf,TOOLS,DRAWN,temptation,drawnBy,fold,front,SORTED,builds,kitWants,ARMS,arms,nextSpear,armsOver,myTurn,both_,sameBag,foodKey,bothFood} from './rules.js?v=1920300000';
-import {FORGE,KILN,degrees,bake,baked,greened} from './forge.js?v=1920300000';
-import {SOUP,soup,eatenAs} from './soup.js?v=1920300000';
-import {COPPER,edged,GROUPS,grouped,picks,SEWS,TAILOR,HOIST,STRIPS,curesAt,joinRacks,soonest,inTime,RESCUE,swept,STOREWET,flooded,waterTook,airing,thinned,PEST,storedSeeds,edible,crawl,fades,found as finds,brought,washedAt} from './rules.js?v=1920300000';
-import {FALL,fellIn} from './skyfall.js?v=1920300000';
-import {quarry as diggings,nearest} from './quarry.js?v=1920300000';import {shifting,SHIFT} from './shift.js?v=1920300000';
+import {swelter,felt,exposure,soaking,numbing,bitter,NUMB,burning,missing,SMOKE,SNOW,WINTER} from './winter.js?v=1921300000';
+import {clean,pace,become} from './who.js?v=1921300000';
+import {cleanLook,SKINS} from './looks.js?v=1921300000';
+import {angry,skilled,learnt,mastery,practiceFor,deft,brawn,HANDS,HANDSECS,throwing,THROW,savour,knack,shin,LIMBS,ROPE_AT,TREETOP,BREAK,buoyed,SPRAIN,THINGS,HOLD,some,MAKE,lacking,HUNGER,STARVE,FOODCAP,BASKETCAP,COOK,BURN,isGrub,critter,isBug,SPIT,threads,spits,stickOf,skewers,HUNT,fits,SHINY,maggoted,CATCH,CRITTERS,catchOdds,age,fill,risk,stateOf,foodName,pieces,wound,CELL,looseAt,EMBERS,BURNS,FUELS,burnStep,lasts,BANK,bankable,bank,unbank,flame,coalHeat,unlit,HAND,OILS,WICKS,torchOf,fatOf,HARDEN,MUD,daunt,masked,boneYards,YARDR,BONEBACK,PAINTS,LUMP,DYED,dye,WHISTLE,DAGGER,BOLAS,tangled,OVEN,SKILLS,DAB,level,RUB,rubbing,SOAK,DRY,TEND,kindled,LIGHTNING,DAY,CHILL,GREENS,STUFF,HOARD,STOKE,STASH,SPARE,ONLY,spareKg,steadyKg,foodKg,tread as treadOf,easeOf,DRAG,tugOf,PACK,SLING,BROTH,foodRoom as foodRoom_,roomIn as roomIn_,eats,reach,emberSecs,fungusAt,spotLuck,spotId,GRATE,FLESH,fleshStep,tough as hardy,wane,bones,total,KILOS,laden,strain,winded,tank,swift,padded,stifled,FELL,fellSecs,TREE,span,coreIn,HEART,takeOff as cutFrom,sized,cross,boughKg,logsIn,barkOn,limbing,resize,BED,restful,LIVES,SOFT,remains} from './rules.js?v=1921300000';
+import {grove,SEEDS,SOAKED,SOAKING,SINK,FEED as RICHER,DIG,GROW,AGAIN,bears,isNut} from './grove.js?v=1921300000';
+import {build,shapes,trunkHold,hearthShape,PIECES,P as PC,strength,COURSES,LAY,HANG,STAKES,HEWN,HEW,LINTEL,HUT,VENT} from './build.js?v=1921300000';
+import {easel,redraw,swatches,cost,PW,PH} from './paint.js?v=1921300000';
+import {icon,pics} from './wheel.js?v=1921300000';
+import {trance,cupAt,ROUND as RING,round_} from './trance.js?v=1921300000';
+import {music,MUSIC,PLAIN} from './music.js?v=1921300000';
+import {barbs} from './barbs.js?v=1921300000';
+import {fishing,shapes as tackle,isSpear} from './fishing.js?v=1921300000';
+import {TRAITS} from './traits.js?v=1921300000';
+import {diving,shapes as seabed,pearls,SHELLS} from './dive.js?v=1921300000';
+import {boating,shapes as hulls,HULLS,AFLOAT} from './boats.js?v=1921300000';
+import {plans} from './plans.js?v=1921300000';
+import {moving} from './move.js?v=1921300000';
+import {errands} from './errand.js?v=1921300000';
+import {routes} from './route.js?v=1921300000';
+import {CAVES} from './caves.js?v=1921300000';
+import {THIRST,settling,drying,slowed,germs,ROT,reaches,BOIL,heated,cool as settle,waits,DIRT,WOUND,MAGGOTS,newWound,HARMS,harmOf,BLEED,bleeding,wash as treat,fester,cleanEnough,worst,VENOM,strength as sting,sicken} from './water.js?v=1921300000';
+import {maims,sound,ways} from './maim.js?v=1921300000';
+import {larder as foodAt,chips,busy as foodBusy} from './larder.js?v=1921300000';
+import {ails,FELT,clearOf} from './ails.js?v=1921300000';
+import {remedies,pictureOf,CURES} from './remedy.js?v=1921300000';
+import {HIDE,hideOf,RACK,drying as hang_,stage,WEAR,CLOTHES,BARE,turned,PATCH,SOG,sogging,sheds,wardrobe,SLOTS,outfit,SINEW,sinewsOf,TREAD} from './clothes.js?v=1921300000';
+import {BEDS,BEDSHAPE,beds as BEDKINDS,bedName,seated} from './home.js?v=1921300000';
+import {trophies,finery,isPrize,CURIOS,FURNITURE,curioAt,LIMIT,whose,ROWS} from './trophies.js?v=1921300000';
+import {traps,trapShapes} from './traps.js?v=1921300000';
+import {MOVES,making,raising,read,usual,at,pose} from './deeds.js?v=1921300000';
+import {WADE} from './stalk.js?v=1921300000';
+import {toughness,heft as fishKg} from './toughness.js?v=1921300000';
+import {unmake,plenty,scorch,bigBones,MARROW,rank,ROAM,away,OUTDOES,CHORES,fineBones,stoutBones,GUTTING,isGuts,gutsOf,TOOLS,DRAWN,temptation,drawnBy,fold,front,SORTED,builds,kitWants,ARMS,arms,nextSpear,armsOver,myTurn,both_,sameBag,foodKey,bothFood} from './rules.js?v=1921300000';
+import {FORGE,KILN,degrees,bake,baked,greened} from './forge.js?v=1921300000';
+import {SOUP,soup,eatenAs} from './soup.js?v=1921300000';
+import {COPPER,edged,GROUPS,grouped,picks,SEWS,TAILOR,HOIST,STRIPS,curesAt,joinRacks,soonest,inTime,RESCUE,swept,STOREWET,flooded,waterTook,airing,thinned,PEST,storedSeeds,edible,crawl,fades,found as finds,brought,washedAt} from './rules.js?v=1921300000';
+import {FALL,fellIn} from './skyfall.js?v=1921300000';
+import {quarry as diggings,nearest} from './quarry.js?v=1921300000';import {shifting,SHIFT} from './shift.js?v=1921300000';
 const {sin,cos,PI,sqrt,hypot,min,max,abs,random,floor,exp}=Math,U=22,M=1/U,clamp=(v,a=0,b=1)=>min(b,max(a,v)),rnd=(a,b)=>a+random()*(b-a),lerp=(a,b,t)=>a+(b-a)*t,$=i=>document.getElementById(i);
 const wrap=a=>Math.atan2(sin(a),cos(a)),el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e};
 // animals keep this far from a fire that is burning well: 7 metres
@@ -1337,7 +1337,7 @@ export function camp(G){
     if(!f)return[];const left=lasts(f)/GRATE[grade(f)].slow;if(left>=STOKE.secs||Object.values(f.bed).reduce((n,q)=>n+q[0]+q[1],0)>=STOKE.most)return[];const K=kit(),W=['split','stick','log','twigs','bark'],scarce=k=>K[k]<=leaves(k),has=[D.held,...W].filter(k=>W.includes(k)&&K[k]),k=has.find(k=>!scarce(k))||has[0];/* by himself he leaves some for making things, as in stoke() */return k?[{n:'Put '+some(k,1)+(f.fuel>0?' on the fire':' on the embers'),w:k,first:!smoking(f)&&(!scarce(k)||left<STOKE.low)&&!(left>CHORES.low&&pressing(e)),/* flames would spoil the smoke */auto:!smoking(f)&&(!scarce(k)||left<CHORES.low),f:()=>feedIt(f,k)}]:[]}
   // A fire that has gone out. Once he knows how, and has the things in reach, he lights it again himself (Vin): makes what he rubs it with, makes tinder, lays the wood and keeps trying. Every try takes its time and a bundle of tinder, and can fail. That only goes for the fire of a camp, with nothing else alight there. Any other one is for you to start
   // what he can't do without, he says, as there is nothing on the screen to press
-  const homeFire=f=>!D.fires.some(q=>(q.fuel>0||q.coal>8)&&hypot(q.x-f.x,q.z-f.z)<CHORES.camp*M)&&[D.baskets,D.beds,D.walls].some(L=>L.some(o=>hypot(o.x-f.x,o.z-f.z)<CHORES.reach*M));
+  const settled=f=>[D.baskets,D.beds,D.walls].some(L=>L.some(o=>hypot(o.x-f.x,o.z-f.z)<CHORES.reach*M)),homeFire=f=>!D.fires.some(q=>(q.fuel>0||q.coal>8)&&hypot(q.x-f.x,q.z-f.z)<CHORES.camp*M)&&settled(f);
   let wantT=0,wanted='';
   function rekindling(e){if(lvF()<RUB.from||!MA.hands()||inWater(e))return[];let f=null,bd=(tended()?yard():2.5)*M;for(const q of D.fires){const d=hypot(q.x-e.x,q.z-e.z);if(d>=bd||!walks(q,e)||!(tended()&&homeFire(q))&&d>.6*M&&abs(wrap(Math.atan2(q.x-e.x,q.z-e.z)-Math.atan2(-sin(e.yaw),-cos(e.yaw))))>1.15)continue;bedOf(q);if(q.fuel>0||q.coal>8||q.bank||q.srcT>0)continue;bd=d;f=q}
     /* with embers or something burning in his hand, he only lays the wood */if(!f)return[];const hot=D.bag.embers||D.hand,home=homeFire(f),K=kit(),T=drill_(),L=[],can=k=>MAKE.find(r=>r.k===k&&able(r)),step=o=>L.push({...o,now:1,auto:home&&quiet()?1:undefined}),want=t=>{if(home&&handsOff&&still>=1&&quiet()&&$('say').hidden&&(t!==wanted||D.t>wantT||wantT-D.t>300)){wanted=t;wantT=D.t+300;G.tell(t,6000)}};
@@ -1524,7 +1524,7 @@ export function camp(G){
         if(b.embers)L.push({...opt('Tip in some embers and blow',()=>act('',1,'grab:put:embers',()=>{if(!D.bag.embers)return;hold_(emberHeat(),4.5);if(D.emberK!=='fibre'&&D.ember>170)D.ember-=130;else{D.ember=0;use('embers')}snd('whoosh',.35)}),0,'embers'),...(homeFire(f)&&quiet()&&{auto:1,now:1})});
         if(f.coal>8)L.push(chore(opt('Blow on the embers',()=>{f.blow=4;mine.set(f,'light');bump(f);snd('whoosh',.35);act('',3,'touch:blowOn',()=>{})})));
         }
-      {const g=grade(f),q=GRATE[g];if(q.stones&&!f.in&&!(g>1&&covered(f))&&!B.by(f.x,f.z).some(o=>o.tr!==undefined&&abs(B.bottom(o)-lev(f))<.2*M)&&lvF()>=q.tend&&(near_.stone||0)>=q.stones)L.push(opt(g<1?'Put stones round it':g<2?'Build the stones up round it':'Build the stones up higher',()=>act('Laying stones',g?7:3,'knap:lay:stone',()=>{if(!D.fires.includes(f)||(kit().stone||0)<q.stones)return;const e=G.me();use('stone',q.stones);if(g>1)underHole(f);if(g<2&&e)f.a=Math.atan2(e.x-f.x,e.z-f.z);if(!g)delete f.open;f.g=g+1;hide(f);showFire(f);tend('light');bump(f);touch();save()},{stone:q.stones},f),0,'stone'))}
+      {const g=grade(f),q=GRATE[g];if(q.stones&&!f.in&&!(g>1&&covered(f))&&!B.by(f.x,f.z).some(o=>o.tr!==undefined&&abs(B.bottom(o)-lev(f))<.2*M)&&lvF()>=q.tend&&(near_.stone||0)>=q.stones)L.push(self(opt(g<1?'Put stones round it':g<2?'Build the stones up round it':'Build the stones up higher',()=>act('Laying stones',g?7:3,'knap:lay:stone',()=>{if(!D.fires.includes(f)||grade(f)!==g||(kit().stone||0)<q.stones)return;const e=G.me();use('stone',q.stones);if(g>1)underHole(f);if(g<2&&e)f.a=Math.atan2(e.x-f.x,e.z-f.z);if(!g)delete f.open;f.g=g+1;hide(f);showFire(f);tend('light');bump(f);touch();save()},{stone:q.stones},f),0,'stone'),/* he sees to it himself (Vin), where he has settled. The chimney is for under a roof: a hearth in the open can still be made into a kiln, and a chimney can't */settled(f)&&(g<2||airAt(f).dry>.3)))}
       if(size()<14)for(const k of FUELS)if(near_[k])L.push(opt((lit?'Put '+some(k,1)+' on the fire':f.coal>8?'Put '+some(k,1)+' on the embers':'Add '+some(k,1)+' to the cold pile'),()=>feedIt(f,k),0,k)),L.at(-1).low=lit&&k!==D.held;
       if(bankable(f)&&lvF()>=BANK.from){if(!D.told.ash){D.told.ash=1;dirty=1;G.tell('The embers are deep now. Covered with ash, they stay hot far longer, ready to flame again. But with no flames, nothing keeps hunters away.',9000)}L.push(opt('Cover the embers with ash',()=>act('Covering it over',5,'touch:sweep',()=>{if(!D.fires.includes(f)||!bankable(f))return;bank(f,D.skill.fire);f.fuel=0;snd('dig',.4);got('The embers will stay hot under there');bump(f);touch();save()})))}
       // the same, with meat shut in on top of hot stones. It is a way to cook a lot at once and walk away from it
