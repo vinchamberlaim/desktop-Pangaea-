@@ -119,7 +119,9 @@ export function boating(G){
   function hauling(dt,e){const o=haul,K=kind(o);if(!L_().includes(o)){haul=null;return}if(!able(e)||!G.sound_legs()||(e.red||0)>.6)return drop();const d=K.long/2+.5;
     if(K.land){tug=lerp(tug,pulls(o,e),min(1,dt*3));
       // it trails behind on its strap, so it cuts the corners
-      const X=e.x-o.x,Z=e.z-o.z,far=hypot(X,Z)*U;if(far>d+1.2||deep(e.x,e.z)>.5)return drop();if(far>d){const a=atan2(-X,-Z),x=e.x+sin(a)*d*M,z=e.z+cos(a)*d*M,t=G.solid(x,z,K.wide*.3*M,.3);if(!(t&&hypot(t.x-x,t.z-z)<hypot(t.x-o.x,t.z-o.z))&&G.inside(x,z)&&deep(x,z)<.35&&!G.blocks(o.x,o.z,x,z,ht(x,z))){o.x=x;o.z=z;o.a=wrap(o.a+wrap(a-o.a)*min(1,dt*6));if((went+=e.v*dt*U)>10){went=0;G.practise('strong',.2+tug/100);G.practise('fit',.15)}}if((drops-=dt)<0&&e.v>.004){drops=.8;G.sound('dig',1.5,.35,[o.x,ht(o.x,o.z),o.z])}}
+      const X=e.x-o.x,Z=e.z-o.z,far=hypot(X,Z)*U;if(far>d+1.2||deep(e.x,e.z)>.5)return drop();if(far>d){const a=atan2(-X,-Z),hits=(x,z)=>{const t=G.solid(x,z,K.wide*.3*M,.3);return t&&hypot(t.x-x,t.z-z)<hypot(t.x-o.x,t.z-o.z)?t:null};let x=e.x+sin(a)*d*M,z=e.z+cos(a)*d*M;const t=hits(x,z);
+        /* against a trunk it slides off to the side it is pulled to, as anything on a strap does */if(t){const nx=o.x-t.x,nz=o.z-t.z,n=hypot(nx,nz)||1e-6,vx=x-o.x,vz=z-o.z,l=hypot(vx,vz),s=(vz*nx-vx*nz)>=0?1:-1;x=o.x-nz/n*l*s;z=o.z+nx/n*l*s;const r=hypot(x-t.x,z-t.z)||1e-6,q=max(1,n/r);x=t.x+(x-t.x)*q;z=t.z+(z-t.z)*q}
+        if(!hits(x,z)&&G.inside(x,z)&&deep(x,z)<.35&&!G.blocks(o.x,o.z,x,z,ht(x,z))){o.x=x;o.z=z;o.a=wrap(o.a+wrap(a-o.a)*min(1,dt*6));if((went+=e.v*dt*U)>10){went=0;G.practise('strong',.2+tug/100);G.practise('fit',.15)}}if((drops-=dt)<0&&e.v>.004){drops=.8;G.sound('dig',1.5,.35,[o.x,ht(o.x,o.z),o.z])}}
     }else if(K.back){o.x=e.x;o.z=e.z;o.a=e.yaw}else{if(e.v>.004){const a=wrap(o.a+clamp(wrap(e.yaw-o.a),-1.1*dt,1.1*dt)),x=e.x-sin(a)*d*M,z=e.z-cos(a)*d*M,t=G.solid(x,z,K.wide*.3*M,.3);if(!(t&&hypot(t.x-x,t.z-z)<hypot(t.x-o.x,t.z-o.z))&&G.inside(x,z)&&!G.iced(x,z)){o.x=x;o.z=z;o.a=a}else if(hypot(o.x-e.x,o.z-e.z)*U>d+.9)return drop();if((drops-=dt)<0){drops=.7;G.sound(deep(o.x,o.z)>.05?'splash':'dig',1.2,.5,[o.x,ht(o.x,o.z),o.z]);G.practise('strong',.08)}}}
     if(K.land){launch=0;pose(o,dt);return}
     // once there is enough water under it he gets in by himself
@@ -181,7 +183,7 @@ export function boating(G){
   // how the view tips, over and forward
   const lean=calm=>{const e=G.me(),o=e?.boat;if(!o||hop)return null;const[,p,r]=bob(o),k=calm?.25:1;return[(r*.8+(e.pass?0:roll()*.8))*k,p*.5*k]};
   return{keeps,sig,sane,clash,yours:mine,lean,options,step,world,sail,stop,show,stops,shore,place,trunk,hull,begin,most,loose,trunks,shorten,weighs,shock,board,out,capsize,rider,take,floats,gap,rough,seat,
-    of:n=>L_().find(o=>o.r===n&&!o.c&&rider(o)?.n===n)||null,get arms(){return hop?'':busy_},get beat(){return ph},get roll(){return G.me()?.boat?roll():0},get on(){return!!G.me()?.boat},get haul(){return haul},get tug(){return haul?tug:0},drag,spare,sleds,drop,stow:(...a)=>G.stow(...a),get tip(){return tip},get speed(){return v},pace:()=>!haul?1:kind(haul).land?kind(haul).pace:kind(haul).pace*(1+.5*knack(G.strong())),get towing(){return haul?kind(haul).land?'draw':kind(haul).back?'shoulder':'heave':''}}}
+    of:n=>L_().find(o=>o.r===n&&!o.c&&rider(o)?.n===n)||null,get arms(){return hop?'':busy_},get beat(){return ph},get roll(){return G.me()?.boat?roll():0},get on(){return!!G.me()?.boat},get haul(){return haul},get tug(){return haul?tug:0},drag,spare,sleds,drop,stow:(...a)=>G.stow(...a),stowFood:(...a)=>G.stowFood(...a),get tip(){return tip},get speed(){return v},pace:()=>!haul?1:kind(haul).land?kind(haul).pace:kind(haul).pace*(1+.5*knack(G.strong())),get towing(){return haul?kind(haul).land?'draw':kind(haul).back?'shoulder':'heave':''}}}
 const WADE_=.055;
 
 // what each looks like, in metres. The bow points away from you, to -z, and the lowest point is at 0
