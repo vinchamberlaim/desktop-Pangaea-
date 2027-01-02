@@ -3,7 +3,7 @@
 // What rests on something real: clay turns to pot for good at some 600 °C, which an open wood fire reaches and not by much. Copper melts at 1085 °C, which takes charcoal, walls and blown air, and its green ore gives up the metal when charcoal burns shut in with it.
 // People fired clay long before they smelted anything, and the first smelting was done in pots hardly bigger than a hand. Copper does stain the Late Triassic red beds of Arizona and New Mexico green. The flames over it are green too.
 // The game never says how hot it is. The colour of the embers does
-import {BURNS,flame,coalHeat} from './rules.js?v=1922300000';
+import {BURNS,flame,coalHeat} from './rules.js?v=1923300000';
 // wood, charcoal: how hot each can get, in °C. full: how much has to burn for most of that. keep: what it loses to the open air, by what stands round it (GRATE): bare ground, a ring, a hearth, a chimney in three courses, and a kiln of clay. air: how much hotter with a bellows. hard: how much faster it then burns
 export const FORGE={wood:780,charcoal:950,full:.6,keep:[.88,.91,.95,.95,.95,.95,1.15],air:1.2,hard:1.6,blowing:1.5,
   // What can be in the fire, by number, as that is what goes over the air. need: the heat at which it starts to change. secs: how long it takes at that
