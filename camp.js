@@ -1,6 +1,7 @@
 // Living off the land on foot: gathering, making, fire, food, walls and weapons. The numbers are in rules.js; this puts them in the world.
 // life.js calls camp() once with what it needs to know about the world, and then the functions at the bottom.
 import * as T from 'three';
+import {fist} from './body.js?v=1921300000';
 import {swelter,felt,exposure,soaking,numbing,bitter,NUMB,burning,missing,SMOKE,SNOW,WINTER} from './winter.js?v=1921300000';
 import {clean,pace,become} from './who.js?v=1921300000';
 import {cleanLook,SKINS} from './looks.js?v=1921300000';
@@ -163,7 +164,8 @@ const SHAPE={earth:()=>lump(.13,'#6b543a',.6),core:()=>paint(new T.CylinderGeome
   heap:()=>fuse([rod(.62,.024).rotateZ(1.25).translate(0,.09,0),rod(.4,.009).rotateZ(1.1).rotateY(1).translate(0,.08,0),rod(.4,.009).rotateZ(1.1).rotateY(2.4).translate(0,.08,0),paint(new T.CylinderGeometry(.3,.35,.02,11).translate(0,.01,0),'#66543c',.2)]),
   hearth(){const L=[];for(let i=0;i<9;i++)L.push(lump(.11,GREY).rotateY(i).translate(cos(i*.698)*.42,.045,sin(i*.698)*.42));for(let i=0;i<7;i++)L.push(rod(.62,.028,i%2?'#33261c':WOOD).translate(0,.3,0).rotateZ(.62).rotateY(i*.9));L.push(paint(new T.CylinderGeometry(.33,.36,.03,12).translate(0,.015,0),'#241f1b',.2));return fuse(L)},
   wall(){const L=[];for(let i=0;i<12;i++){const h=rnd(1.45,1.8);L.push(rod(h,.045,i%3?WOOD:'#6a4d33').rotateZ(rnd(-.05,.05)).translate(-1.03+i*.187,h/2-.12,rnd(-.02,.02)))}for(const y of[.5,1.15])L.push(rod(2.2,.03,'#8b6a48').rotateZ(PI/2).translate(0,y,.06),rod(2.2,.026,'#8b6a48').rotateZ(PI/2).translate(0,y+.05,-.06));for(let i=0;i<6;i++)L.push(paint(new T.TorusGeometry(.065,.014,4,7).rotateY(PI/2).translate(-.94+i*.374,.52,0),STRAW),paint(new T.TorusGeometry(.065,.014,4,7).rotateY(PI/2).translate(-.94+i*.374,1.17,0),STRAW));return fuse(L)},
-  hand(){const s='#a87350',L=[paint(new T.CylinderGeometry(.031,.05,.6,9).rotateX(PI/2).translate(0,-.012,.33),s,.05),paint(new T.SphereGeometry(.045,10,8).scale(.95,.85,1.1),s,.05)];for(let i=0;i<4;i++)L.push(paint(new T.CapsuleGeometry(.0115,.04,3,7).rotateZ(PI/2).translate(-.012,.026-i*.019,-.036),s,.05));L.push(paint(new T.CapsuleGeometry(.0125,.04,3,7).rotateX(1.1).translate(.03,.03,-.03),s,.05));return fuse(L)}};
+  // his own hand, in front of his eyes
+  hand:()=>fist(T)};
 
 Object.assign(SHAPE,wardrobe({T,paint,fuse,rnd}),tackle({T,paint,fuse,rod,lump,wrapOf,GREY,PALE}));
 // what he holds up when he has landed one, whichever fish it was
