@@ -3,7 +3,7 @@
 //
 // How much each one holds is a guess. It is set beside what the same traps do today: a hand-twisted loop takes a hare or a small deer and is broken by anything bigger,
 // a propped log or stone kills what is well under its own weight, and a pit holds whatever can't reach the rim.
-import {scoopOf,SOIL,KILOS} from './rules.js?v=1922300000';
+import {scoopOf,SOIL,KILOS} from './rules.js?v=1923300000';
 const {hypot,min,max,abs,random,sin,cos,exp,sqrt,PI}=Math,U=22,M=1/U,DAY=288,clamp=(v,a=0,b=1)=>min(b,max(a,v)),rnd=(a,b)=>a+random()*(b-a);
 
 /* ---------------- the numbers ---------------- */
