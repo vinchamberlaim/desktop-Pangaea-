@@ -724,14 +724,28 @@ export function looseAt(i,j,here){const x=(i+.15+.7*h1(i,j,1))*CELL,z=(j+.15+.7*
 // kg: what comes out of each quarter of an ordinary pit. Far less than a real one, as the digging is far quicker too, but the same hole always holds the same weight however it is dug.
 // at: x, z, slope, wet and bank as for looseAt, dry 0 to 1 away from fresh water, sea. deep: 0 at the top, 1 at the bottom. Gives the share of each by weight. The numbers are guesses: clay by the water, stones on slopes and dry ground, in some stretches more than in others, and more of them the deeper you go. Green stone only in its seams
 export const SOIL={kg:200,patch:1.1};
-export function inGround(at,deep){const rocky=Math.min(1,.1+.35*h1(Math.floor(at.x/SOIL.patch),Math.floor(at.z/SOIL.patch),88)+.9*at.slope+.25*at.dry),w={stone:(.07+.45*rocky)*(.5+deep),clay:(.07+.5*at.bank)*(.7+.5*deep),flint:(.006+.02*rocky)*(.5+deep),greenstone:seam(at.x,at.z)*(1-at.wet)*(.4+deep)*.25};
+// Where clay lies bare, and where stones do. One rule for both, by how the water runs (Vin: "abundant", "in the sort of places you'd expect to find it").
+// Still water lets the finest mud settle, so there is clay all round lakes and pools, and on the flat ground a slow river floods. Water that runs, and steep ground, carry it off and leave the stones.
+// size: how far across a bed is, in map units of 22 m. lake, river: how much of the bank is clay, where it is flat, beside each. steep: the slope at which hardly any stays
+export const CLAY={size:.34,lake:.78,river:.54,steep:.5,kg:2};
+const vary=(x,z,k)=>{const i=Math.floor(x),j=Math.floor(z),s=t=>t*t*(3-2*t),u=s(x-i),v=s(z-j),a=h1(i,j,k),b=h1(i,j+1,k);return(a+(h1(i+1,j,k)-a)*u)*(1-v)+(b+(h1(i+1,j+1,k)-b)*u)*v};
+// at: as for inGround, and still: 1 by a lake, 0 by a river. Gives 0 to 1, how much of the ground is bare clay
+export function clayBed(at){if(!(at.bank>0))return 0;const flat=1-.85*Math.min(1,at.slope/CLAY.steep),share=(at.still?CLAY.lake:CLAY.river)*flat*Math.min(1,at.bank*2.2),n=.7*vary(at.x/CLAY.size,at.z/CLAY.size,91)+.3*vary(at.x/CLAY.size*2.7,at.z/CLAY.size*2.7,92),t=Math.max(0,Math.min(1,(n-.78+.56*share)/.1));return t*t*(3-2*t)}
+// which clay a bed is made of: one kind to a stretch, and grey in every third
+export const clayOf=(x,z,sea)=>clay(x,z,sea,h1(Math.floor(x/.42),Math.floor(z/.42),93));
+export function inGround(at,deep){const rocky=Math.min(1,.1+.35*h1(Math.floor(at.x/SOIL.patch),Math.floor(at.z/SOIL.patch),88)+.9*at.slope+.25*at.dry),w={stone:(.07+.45*rocky)*(.5+deep),clay:(.07+.5*at.bank)*(.7+.5*deep)+CLAY.kg*(at.clay||0),flint:(.006+.02*rocky)*(.5+deep),greenstone:seam(at.x,at.z)*(1-at.wet)*(.4+deep)*.25};
   const all=w.stone+w.clay+w.flint+w.greenstone,k=Math.min(1,.85/all);for(const q in w)w[q]*=k;w.earth=1-all*k;return w}
 // one scoop of it. r, r2: two numbers from 0 to 1
-export function scoopOf(at,deep,r,r2){const w=inGround(at,deep);for(const k in w)if((r-=w[k])<0)return k==='clay'?clay(at.x,at.z,at.sea,r2):k;return'earth'}
+export function scoopOf(at,deep,r,r2){const w=inGround(at,deep);for(const k in w)if((r-=w[k])<0)return k==='clay'?at.clay>.5?clayOf(at.x,at.z,at.sea):clay(at.x,at.z,at.sea,r2):k;return'earth'}
 // Stones that running water and waves have washed out, on top of what looseAt finds. tries: how many more there can be in each square. odds: the chance of each right at the water
 export const WASHED={tries:2,odds:.75};
 // edge(x,z) is 1 at the water, falling to 0 where the bank ends
 export function washedAt(i,j,here,edge){const L=[];for(let n=0;n<WASHED.tries;n++){const q=40+n*6,x=(i+.05+.9*h1(i,j,q))*CELL,z=(j+.05+.9*h1(i,j,q+1))*CELL;if(h1(i,j,q+2)<WASHED.odds*edge(x,z)&&here(x,z))L.push({k:'stone',x,z,a:h1(i,j,q+3)*6.283,s:.7+.6*h1(i,j,q+4),key:i+','+j+'w'+n})}return L}
+// And more of them where you would look for stones (Vin: "rocks down by streams easily"): beside water that runs, and on and under steep ground, where they have rolled down. Their own keys, so nothing that was there before has moved.
+// tries: how many more there can be in each square. river, steep: the chance of each right at the water, and under ground as steep as slope[1]; none under slope[0]. reach: how far down from it they roll, in metres
+export const STONY={tries:7,river:.9,steep:.8,slope:[.32,.7],reach:4};
+// runs(x,z): 1 at running water, falling to 0 where the bank ends. steep(x,z): the steepest slope within reach uphill. bare(x,z): how much of it is clay, as that buries them
+export function stonyAt(i,j,here,runs,steep,bare){const L=[],S=STONY;let most=0;for(let n=0;n<S.tries;n++){const q=100+n*6,x=(i+.05+.9*h1(i,j,q))*CELL,z=(j+.05+.9*h1(i,j,q+1))*CELL,r=h1(i,j,q+2);if(!n)most=Math.max(0,Math.min(1,(steep(x,z)-S.slope[0])/(S.slope[1]-S.slope[0])));const k=Math.max(S.river*runs(x,z),S.steep*most);if(r<k&&r<k*(1-bare(x,z))&&here(x,z))L.push({k:'stone',x,z,a:h1(i,j,q+3)*6.283,s:.7+.7*h1(i,j,q+4),key:i+','+j+'r'+n})}return L}
 
 /* ---------------- a spear held in the fire ---------------- */
 // Seconds over the flames until the point is hard, and until it is only a burnt stick. Fire makes wood a little harder but about a third easier to break (Ennos and Chan 2016), so it hits better and now and then it snaps (snap in THINGS)
