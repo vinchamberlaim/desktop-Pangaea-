@@ -3,7 +3,7 @@
 // The stars are not ours: over some 200 million years they have all moved on, so none of our constellations would have been there. Here they are made up, and the same every night, so a path can be learnt by them.
 // What falls, and when, is in skyfall.js. Here is how it looks and sounds, and what it does where it lands.
 import * as T from 'three';
-import {FALL,one,still,slotOf,delay,loud,dent,bits} from './skyfall.js?v=1923300000';
+import {FALL,one,still,slotOf,delay,loud,dent,bits} from './skyfall.js?v=1924300000';
 const {sin,cos,PI,hypot,min,max,abs,sqrt,floor}=Math,U=22,clamp=(v,a=0,b=1)=>min(b,max(a,v)),smooth=t=>{t=clamp(t);return t*t*(3-2*t)};
 export const NIGHT={lat:12*PI/180,stars:1500,year:383,far:11.4,
   trail:150,         // how many pieces a trail is drawn in
