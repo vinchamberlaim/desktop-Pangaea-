@@ -22,3 +22,5 @@ The recording inside breath.mp3, also CC0 from freesound.org by way of ESC-50, c
 Breathing.mp3, by movethemoon: http://www.freesound.org/people/movethemoon/sounds/205526/
 
 Faces (faces/, people/ and crowd.js): made with an image generator, Z-Image Turbo. None of them is meant to be anybody.
+
+Creature skins (skins/): made with an image generator, Z-Image Turbo, painted over the game's own bodies. No skin of these animals has been found, so every one is a guess.
